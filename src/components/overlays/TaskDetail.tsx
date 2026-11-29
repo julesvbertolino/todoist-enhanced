@@ -9,7 +9,7 @@ import { useProjectPeople } from '@/hooks/useProjectPeople';
 import { AssigneeBadge } from '../AssigneeBadge';
 import { AssigneeField } from '../AssigneeField';
 import { useCreateTag } from '@/hooks/useCreateTag';
-import { Fragment, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Fragment, Suspense, lazy, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { copyText, isTemporaryId, todoistTaskUrl } from '@/api/links';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { Overlay } from './Overlay';
@@ -40,7 +40,7 @@ import { dueForDate } from '@/domain/recurrence';
 import { DurationField } from '../DurationField';
 import { TaskNameField } from '../TaskNameField';
 import { PlacementField } from '../PlacementField';
-import { CommentThread } from '../CommentThread';
+const CommentThread = lazy(() => import('../CommentThread').then((module) => ({ default: module.CommentThread })));
 import { DateField } from '../DateField';
 import { markerStyle } from '@/domain/colors';
 import { assignees } from '@/domain/sharing';
@@ -1086,7 +1086,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
           </section>
 
 
-          <CommentThread itemId={item.id} />
+          <Suspense fallback={null}><CommentThread itemId={item.id} /></Suspense>
         </div>
 
         <aside className="detail-side">

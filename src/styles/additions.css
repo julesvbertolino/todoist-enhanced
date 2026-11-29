@@ -1751,7 +1751,7 @@ html.desktop-app .macapp,html.desktop-app .macapp-line{display:none}
 @media(pointer:coarse){.task-date-shortcuts button,.task-priority-shortcuts button{height:44px}}
 
 .task-date-shortcuts button{position:relative}
-.task-date-shortcuts button[data-tooltip]:is(:hover,:focus-visible)::after{content:attr(data-tooltip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);background:#202020;color:white;border-radius:5px;padding:5px 8px;white-space:nowrap;font-size:11px;pointer-events:none;z-index:5}
+.task-date-shortcuts button[data-tooltip]:is(:hover,:focus-visible)::after{content:attr(data-tooltip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);background:var(--text);color:var(--surface);border-radius:5px;padding:5px 8px;white-space:nowrap;font-size:11px;pointer-events:none;z-index:5}
 .task-priority-shortcuts{margin-bottom:6px}
 .task-date-shortcuts{border-bottom:0}
 

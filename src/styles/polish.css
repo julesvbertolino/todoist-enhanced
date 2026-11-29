@@ -678,3 +678,12 @@
 .descedit.composer .description-fallback::placeholder{color:var(--faint)}
 .subtaskactions .trow-actions { visibility:visible; }
 .subtaskactions .trow-actions > button:not(.row-more), .subtaskactions .trow-actions > .row-assignee { display:none; }
+
+/* Slash formatting menu, shared by both description editors. */
+.md-slash{position:fixed;z-index:150;width:288px;max-width:calc(100vw - 16px);max-height:min(420px,65vh);overflow:auto;padding:6px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;box-shadow:var(--sh-lg)}
+.md-slash-title{padding:7px 9px;color:var(--faint);font-size:11px;font-weight:600}
+.md-slash button{display:flex;align-items:center;gap:10px;width:100%;padding:7px;border:0;border-radius:6px;background:transparent;color:inherit;text-align:left}
+.md-slash button:hover,.md-slash button[aria-selected="true"]{background:var(--hover)}
+.md-slash-icon{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid var(--border);border-radius:6px;color:var(--muted)}
+.md-slash strong,.md-slash small{display:block}.md-slash strong{font-size:13px;font-weight:600}.md-slash small{font-size:11px;color:var(--muted);margin-top:2px}
+.md-slash-empty{padding:8px;color:var(--faint);font-size:11px}
