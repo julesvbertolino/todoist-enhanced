@@ -42,6 +42,12 @@ translation lives in CHANGELOG.fr.md.
 - Only what a person using the app can see or do. No technical work, no
   intermediate states of the same release.
 
+## 2.41.0
+
+🆕 **Better format descriptions with a slash.** Type `/` while editing a task’s description to quickly add a heading, list, checklist and more.
+
+🐛 **Various fixes.** Hovering over a board section title now hints that it can be renamed. Bullet points now appear in task comments. Dates, headings and other details should be easier to read in dark mode.
+
 ## 2.40.0
 
 🎨 **Performance refinements.** The sidebar responds the moment you click, and long lists appear up to twice as fast. On large accounts, typing a task, opening one and opening the search are more responsive.

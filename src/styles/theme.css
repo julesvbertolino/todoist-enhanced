@@ -446,6 +446,8 @@
 .md h3{font-size:var(--fs-16)}
 .md h4,.md h5,.md h6{font-size:var(--fs-14)}
 .md ul,.md ol{margin:0 0 .6em;padding-left:1.35em}
+.md ul{list-style-type:disc}.md ol{list-style-type:decimal}
+.md ul ul{list-style-type:circle}.md ul ul ul{list-style-type:square}
 .md li{margin:.15em 0}
 .md a{color:var(--info);text-decoration:underline;overflow-wrap:anywhere}
 .md{overflow-wrap:anywhere}

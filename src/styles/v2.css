@@ -2466,3 +2466,24 @@ html[data-navigation="pointer"] .task:focus-visible::after{content:none}
   .detail-body:has(.detail-edit-surface.is-editing) .detail-side,
   .detail-body:has(.detail-edit-surface.is-editing) .detail-section{transition:none}
 }
+
+/* Readable text on the dark surfaces: fills and icons keep their original tones. */
+:root[data-theme="dark"] .meta .late,
+:root[data-theme="dark"] .icard.late .ikicker,
+:root[data-theme="dark"] .latelist time,
+:root[data-theme="dark"] .filtererror,
+:root[data-theme="dark"] .quickshortcut-problem { color: var(--late-dark); }
+:root[data-theme="dark"] .quadrant.urgent-important .gname { color:#f08a80; }
+:root[data-theme="dark"] .quadrant.not-urgent-important .gname { color:#f0b35a; }
+:root[data-theme="dark"] .quadrant.urgent-not-important .gname { color:#8ab4f0; }
+:root[data-theme="dark"] .addsection-label { color:var(--accent-dark); }
+:root[data-theme="dark"] .sidebar .navitem.tagitem .taglabel { color:var(--muted); }
+:root[data-theme="dark"] .sidebar .navitem.tagitem[aria-current="page"] .taglabel { color:var(--side-icon-sel); }
+
+/* Make editable board section names discoverable (#502). */
+.chead-title .gnamewrap[role="button"]{cursor:text;border-radius:4px;transition:background-color .15s}
+.chead-title .gnamewrap[role="button"]:hover,.chead-title .gnamewrap[role="button"]:focus-visible,.chead-title .gnamearea:focus{background:var(--hover)}
+
+/* The board name has the same inset in read and edit states. */
+.chead-title .gnamewrap[role="button"],.chead-title .gnamearea{padding:3px 6px;margin:-3px -6px;box-sizing:content-box;width:100%;border-radius:5px}
+.chead-title .gnamewrap[role="button"]:hover,.chead-title .gnamearea:focus{background:var(--hover)}

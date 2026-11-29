@@ -8,6 +8,12 @@ Chaque ligne est marquée :
 - 🎨 Amélioré : ce qui existait et fonctionne ou se présente mieux,
 - 🐛 Corrigé : un bug ou une régression corrigés.
 
+## 2.41.0
+
+🆕 **Mettez les descriptions en forme avec une barre oblique.** Tapez `/` en modifiant la description d’une tâche pour ajouter rapidement un titre, une liste, une checklist et plus encore.
+
+🐛 **Diverses corrections.** Dans un tableau, le survol du titre d’une section indique qu’il peut être renommé. Les puces s’affichent dans les commentaires des tâches. En mode sombre, les dates, les titres et d’autres détails devraient être plus faciles à lire.
+
 ## 2.40.0
 
 🎨 **Performances affinées.** La barre latérale réagit dès le clic et les longues listes s’affichent jusqu’à deux fois plus vite. Sur les gros comptes, saisir une tâche, en ouvrir une ou lancer la recherche est plus réactif.
