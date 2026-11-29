@@ -34,7 +34,9 @@ test('dark Matrix headings have readable contrast in both dark styles', async ({
 
 test('board section names show an editing cue and remain editable', async ({ demo: page }) => {
   await go(page, '#/project/site');
-  await page.evaluate(() => (window as unknown as { __store: { getState: () => { setViewPrefs: (key: string, value: object) => void } } }).__store.getState().setViewPrefs('project:site', { mode: 'board', group: 'none' }));
+  await page.getByRole('button', { name: 'Display', exact: true }).click();
+  await page.getByRole('button', { name: 'Board', exact: true }).click();
+  await page.keyboard.press('Escape');
   const board = page.locator('.screen.active .board');
   const name = board.locator('.chead-title .gnamewrap[role="button"]').first();
   await expect(name).toBeVisible();
