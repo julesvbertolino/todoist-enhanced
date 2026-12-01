@@ -111,7 +111,8 @@ test('emoji picker loads the needed language and keeps bilingual French search',
   await page.keyboard.press('Escape');
   await page.evaluate(async () => {
     // Keep the test comment while loading the same dictionary as the language switch.
-    const i18n = await import(/* @vite-ignore */ '/src/i18n/index.ts');
+    const modulePath = '/src/i18n/index.ts';
+    const i18n = await import(/* @vite-ignore */ modulePath);
     await i18n.loadLocale('fr');
     const store = (window as unknown as { __store: { getState(): { setPrefs(prefs: { locale: string }): void } } }).__store;
     store.getState().setPrefs({ locale: 'fr' });
