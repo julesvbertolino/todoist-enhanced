@@ -100,8 +100,12 @@ describe('matrixRoots (#448)', () => {
   });
 
   it('lists the subtask when its parent is outside the chosen horizon', async () => {
-    const tasks = [item({ id: 'parent', due: due('2026-12-01') }), item({ id: 'a', parent_id: 'parent', due: today })];
-    expect(ids((await run(tasks, { horizon: 'today' })).cards)).toEqual(['a']);
+    const { vi } = await import('vitest');
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-09-24T12:00:00'));
+    try {
+      const tasks = [item({ id: 'parent', due: due('2026-12-01') }), item({ id: 'a', parent_id: 'parent', due: today })];
+      expect(ids((await run(tasks, { horizon: 'today' })).cards)).toEqual(['a']);
+    } finally { vi.useRealTimers(); }
   });
 
   it('shows top-level tasks only with "Show subtasks" off', async () => {

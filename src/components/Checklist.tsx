@@ -127,6 +127,7 @@ interface DescriptionEditorProps {
   ariaLabel: string;
   /** Put the caret in at the end when it opens. */
   autoFocus?: boolean;
+  focusPoint?: { x: number; y: number } | null;
   /** `detail` is the task panel's field; `composer` is the quieter one under a new task's name. */
   variant?: 'detail' | 'composer';
 }
@@ -139,7 +140,7 @@ interface DescriptionEditorProps {
  * source of truth, so the words around a checklist are never rewritten.
  */
 export function DescriptionEditor({
-  value, onChange, onCommit, onCancel, commitOnBlur = true, placeholder, ariaLabel, autoFocus = false, variant = 'detail',
+  value, onChange, onCommit, onCancel, commitOnBlur = true, placeholder, ariaLabel, autoFocus = false, focusPoint, variant = 'detail',
 }: DescriptionEditorProps) {
   const { t } = useT();
   const [full, setFull] = useState(false);
@@ -185,6 +186,7 @@ export function DescriptionEditor({
         placeholder={placeholder}
         ariaLabel={ariaLabel}
         autoFocus={autoFocus || fallbackFocused}
+        focusPoint={focusPoint}
         initialLinkSelection={pendingLink}
         removable
         accept={(next, previous) => fitsDescription(next) || next.length <= previous.length}

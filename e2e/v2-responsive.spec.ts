@@ -39,7 +39,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.getByRole('button', { name: 'Setup', exact: true }).click();
       await page.locator('.setup').getByRole('button', { name: 'Continue' }).click();
       const box = (await page.locator('.setup').boundingBox())!;
-      expect(box.width).toBeLessThanOrEqual(375);
+      expect(box.width).toBeLessThanOrEqual(376); // Allow subpixel rounding at the viewport edge.
       await expect(page.locator('.setup').getByRole('button', { name: 'Continue' })).toBeInViewport();
     });
 

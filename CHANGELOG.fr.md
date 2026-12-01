@@ -8,6 +8,20 @@ Chaque ligne est marquée :
 - 🎨 Amélioré : ce qui existait et fonctionne ou se présente mieux,
 - 🐛 Corrigé : un bug ou une régression corrigés.
 
+## 2.42.0
+
+🎨 **Réorganisez plus facilement vos sections.** En vue tableau, faites glisser une section par son en-tête pour la déplacer où vous le souhaitez. Vous voyez exactement où elle sera placée avant de la déposer.
+
+🎨 **Les pages d’étiquettes s’améliorent.** Ajoutez une étiquette à vos favoris depuis son titre, ou utilisez son menu pour la modifier, copier son lien ou la supprimer.
+
+🎨 **Répondre à quelqu’un est plus facile.** Todoist ne propose pas de réponses en fil, mais vous pouvez maintenant répondre au commentaire d’un collaborateur en le mentionnant automatiquement. Le champ de modification s’adapte aussi aux commentaires plus longs.
+
+🎨 **Ajoutez plusieurs tâches plus rapidement.** Lorsque vous collez une liste de tâches et confirmez leur création, elles apparaissent pendant que la synchronisation se poursuit.
+
+🐛 **Les descriptions restent plus stables à l’édition.** Les titres, paragraphes et listes conservent plus fidèlement leur disposition lorsque vous modifiez une description.
+
+🐛 **Les sections sont plus lisibles en vue table.** Leurs titres sont alignés avec les cases des tâches et le chevron permet de les replier ou de les déplier.
+
 ## 2.41.0
 
 🆕 **Mettez les descriptions en forme avec une barre oblique.** Tapez `/` en modifiant la description d’une tâche pour ajouter rapidement un titre, une liste, une checklist et plus encore.

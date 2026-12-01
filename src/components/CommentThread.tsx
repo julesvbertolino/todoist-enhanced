@@ -112,7 +112,7 @@ function Avatar({ picture, name }: { picture: string | null; name: string | unde
   );
 }
 
-function CommentRow({ note, itemId }: { note: Note; itemId: string }) {
+function CommentRow({ note, itemId, onReply }: { note: Note; itemId: string; onReply?: () => void }) {
   const { t, locale } = useT();
   const confirm = useConfirm();
   const toast = useStore((s) => s.toast);
@@ -218,7 +218,7 @@ function CommentRow({ note, itemId }: { note: Note; itemId: string }) {
                 event.stopPropagation();
                 if (editSlash.keydown(event)) return;
                 if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing) { event.preventDefault(); save(); }
-                if (event.key === 'Escape') { event.preventDefault(); event.currentTarget.blur(); }
+                if (event.key === 'Escape') { event.preventDefault(); setEditing(false); }
               }}
             />
             {editSlash.popup}
@@ -252,6 +252,7 @@ function CommentRow({ note, itemId }: { note: Note; itemId: string }) {
           actions at its right edge. */}
       {!editing && (
         <div className={`comment-actions${menu ? ' open' : ''}`} ref={holder}>
+          {onReply && <button className="comment-reply" aria-label={t('comment.reply')} title={t('comment.reply')} onClick={onReply}>{t('comment.reply')}</button>}
           <button
             ref={reactButton}
             className="iconbtn sm"
@@ -519,7 +520,16 @@ export function CommentThread({ itemId }: { itemId: string }) {
         )}
       </h3>
 
-      {shown.map((note) => <CommentRow key={note.id} note={note} itemId={itemId} />)}
+      {shown.map((note) => {
+        const person = people.find((p) => p.id === note.posted_uid);
+        return <CommentRow key={note.id} note={note} itemId={itemId} onReply={person ? () => {
+          const prefix = `@${person.name} `;
+          setDraft((current) => prefix + current);
+          setPicked((all) => all.some((p) => p.id === person.id) ? all : [...all, person]);
+          pendingCaret.current = prefix.length;
+          field.current?.focus();
+        } : undefined} />;
+      })}
 
       <div className="comment comment-new">
         <Avatar picture={avatarUrl(me)} name={me?.full_name} />

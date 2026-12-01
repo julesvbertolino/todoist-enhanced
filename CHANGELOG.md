@@ -42,6 +42,20 @@ translation lives in CHANGELOG.fr.md.
 - Only what a person using the app can see or do. No technical work, no
   intermediate states of the same release.
 
+## 2.42.0
+
+🎨 **Sections are easier to reorder.** In board view, drag a section by its header to move it where you need it. You can see exactly where it will land before letting go.
+
+🎨 **Tag pages got better.** Add a tag to your favourites from its title, or use its menu to edit it, copy its link or delete it.
+
+🎨 **Responding to someone is easier.** Todoist doesn’t support threaded replies, but you can now reply to a collaborator’s comment with their name already mentioned. The edit field also grows to fit longer comments.
+
+🎨 **Add multiple tasks faster.** When you paste a list of tasks and confirm, they appear while synchronisation continues.
+
+🐛 **Descriptions stay steadier while editing.** Headings, paragraphs and lists keep their layout more closely when you edit a description.
+
+🐛 **Sections are clearer in table view.** Section titles align with the task checkboxes, and the chevron lets you collapse or expand a section.
+
 ## 2.41.0
 
 🆕 **Better format descriptions with a slash.** Type `/` while editing a task’s description to quickly add a heading, list, checklist and more.

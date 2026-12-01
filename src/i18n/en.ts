@@ -628,6 +628,7 @@ export const en = {
   'reaction.none': 'No emoji matches',
   'reaction.loading': 'Loading…',
   'reaction.unavailable': 'The emoji could not be loaded. Check the connection and try again.',
+  'comment.reply': 'Reply',
   'comment.react': 'Add a reaction',
   'comment.more': 'Comment actions',
   'comment.edit': 'Edit comment',

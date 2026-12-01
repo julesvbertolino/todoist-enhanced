@@ -630,6 +630,7 @@ export const fr: Record<TranslationKey, string> = {
   'reaction.none': 'Aucun emoji ne correspond',
   'reaction.loading': 'Chargement…',
   'reaction.unavailable': 'Les emoji n’ont pas pu être chargés. Vérifiez la connexion et réessayez.',
+  'comment.reply': 'Répondre',
   'comment.react': 'Réagir',
   'comment.more': 'Actions du commentaire',
   'comment.edit': 'Modifier le commentaire',

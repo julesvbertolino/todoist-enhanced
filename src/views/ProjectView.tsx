@@ -291,6 +291,7 @@ function ProjectBody({
             group.id === 'none' ? { projectId } : { projectId, sectionId: group.id },
           ),
           onRename: group.id === 'none' ? undefined : (name: string) => void updateSectionFields(group.id, { name }),
+          onDelete: group.id === 'none' ? undefined : () => void deleteSection(group),
         })),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- updateSectionFields comes from the store and is stable.
@@ -465,6 +466,7 @@ function ProjectBody({
               dropTarget: { kind: 'section', sectionId: null, projectId }, reorderable: 'project', onAddTask: () => onAddTaskTo({ projectId }) },
             ...sectionGroups.map((group) => ({ title: group.title, items: group.items, childrenOf, onOpen,
               sectionId: group.id, projectId, reorderable: 'project' as const,
+              onRename: (name: string) => void updateSectionFields(group.id, { name }), onDelete: () => void deleteSection(group),
               dropTarget: { kind: 'section' as const, sectionId: group.id, projectId },
               onAddTask: () => onAddTaskTo({ projectId, sectionId: group.id }) })),
           ]} />
