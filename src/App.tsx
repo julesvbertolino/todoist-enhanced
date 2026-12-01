@@ -11,9 +11,9 @@ import { DragProvider } from './components/dnd/DragProvider';
 import { Composer } from './components/overlays/Composer';
 import { TaskDetail } from './components/overlays/TaskDetail';
 import { useTodoistLinks } from './hooks/useTodoistLinks';
-import { Issues } from './components/overlays/Issues';
-import { Search } from './components/overlays/Search';
-import { Shortcuts } from './components/overlays/Shortcuts';
+const Issues = lazy(() => import('./components/overlays/Issues').then((module) => ({ default: module.Issues })));
+const Search = lazy(() => import('./components/overlays/Search').then((module) => ({ default: module.Search })));
+const Shortcuts = lazy(() => import('./components/overlays/Shortcuts').then((module) => ({ default: module.Shortcuts })));
 import { InsightsPanel } from './components/overlays/InsightsPanel';
 import { unreadCount } from './domain/notifications';
 import { ShareSheet } from './components/overlays/ShareSheet';
@@ -24,11 +24,11 @@ import { Overlay } from './components/overlays/Overlay';
 import { IconTooltips } from './components/IconTooltips';
 import { QUICK_ADD, QuickAdd } from './QuickAdd';
 import { WeekView } from './views/WeekView';
-import { SearchView } from './views/SearchView';
-import { UpcomingView } from './views/UpcomingView';
-import { SimpleListView } from './views/SimpleListView';
+const SearchView = lazy(() => import('./views/SearchView').then((module) => ({ default: module.SearchView })));
+const UpcomingView = lazy(() => import('./views/UpcomingView').then((module) => ({ default: module.UpcomingView })));
+const SimpleListView = lazy(() => import('./views/SimpleListView').then((module) => ({ default: module.SimpleListView })));
 const WorkspaceView = lazy(() => import('./views/WorkspaceView').then((module) => ({ default: module.WorkspaceView })));
-import { ProjectView } from './views/ProjectView';
+const ProjectView = lazy(() => import('./views/ProjectView').then((module) => ({ default: module.ProjectView })));
 const LabelsView = lazy(() => import('./views/LabelsView').then((module) => ({ default: module.LabelsView })));
 const FiltersView = lazy(() => import('./views/FiltersView').then((module) => ({ default: module.FiltersView })));
 const InsightsView = lazy(() => import('./views/InsightsView').then((module) => ({ default: module.InsightsView })));
@@ -1049,14 +1049,14 @@ function AppShell({
         onClose={() => setOpenTaskId(null)}
         onOpen={openTask}
       />
-      <Issues open={issuesOpen} onClose={() => setIssuesOpen(false)} onOpen={openTask} />
-      <Search
-        open={searchOpen}
+      {issuesOpen && <Suspense fallback={null}><Issues open onClose={() => setIssuesOpen(false)} onOpen={openTask} /></Suspense>}
+      {searchOpen && <Suspense fallback={null}><Search
+        open
         seed={searchSeed}
         onClose={() => setSearchOpen(false)}
         onOpen={openTask}
-      />
-      <Shortcuts open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      /></Suspense>}
+      {shortcutsOpen && <Suspense fallback={null}><Shortcuts open onClose={() => setShortcutsOpen(false)} /></Suspense>}
       <ProjectSheet target={projectSheet} onClose={() => setProjectSheet(null)} />
 
       {/* The same sidebar, as a page. One list of destinations, not two that

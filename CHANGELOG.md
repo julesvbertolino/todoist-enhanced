@@ -42,6 +42,10 @@ translation lives in CHANGELOG.fr.md.
 - Only what a person using the app can see or do. No technical work, no
   intermediate states of the same release.
 
+## 2.42.1
+
+🎨 **A faster first visit.** Enhanced loads less code before showing your tasks, especially when you open it on a slower connection.
+
 ## 2.42.0
 
 🎨 **Sections are easier to reorder.** In board view, drag a section by its header to move it where you need it. You can see exactly where it will land before letting go.
