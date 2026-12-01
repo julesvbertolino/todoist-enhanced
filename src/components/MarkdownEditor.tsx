@@ -43,6 +43,7 @@ interface MarkdownEditorProps {
   placeholder: string;
   ariaLabel: string;
   autoFocus?: boolean;
+  focusPoint?: { x: number; y: number } | null;
   /** A link shortcut pressed while the editor was still loading. */
   initialLinkSelection?: { from: number; to: number } | null;
   variant?: EditorVariant;
@@ -149,6 +150,13 @@ function buildDecorations(view: EditorView, labels: Labels, removable: boolean):
     const note: NoteLine = readLine(line.text);
     const active = n >= first && n <= last;
     const classes = ['md-line'];
+    if (!line.text.trim()) {
+      classes.push('md-empty');
+      const previous = n > 1 ? readLine(state.doc.line(n - 1).text) : null;
+      const next = n < state.doc.lines ? readLine(state.doc.line(n + 1).text) : null;
+      if (next?.level) classes.push('md-before-heading');
+      else if (previous?.level) classes.push('md-after-heading');
+    }
     if (note.kind !== 'paragraph') classes.push(`md-${note.kind}`);
     if (note.level) classes.push(`md-h${note.level}`);
     if (note.checked) classes.push('md-done');
@@ -382,7 +390,7 @@ const taskTyping = EditorView.inputHandler.of((view, from, to, text) => {
 const baseKeymap = defaultKeymap.filter((binding) => !/Enter|Escape/.test(`${binding.key ?? ''}${binding.mac ?? ''}`));
 
 export function MarkdownEditor({
-  value, onChange, onCommit, onCancel, commitOnBlur = true, placeholder, ariaLabel, autoFocus = false, variant = 'detail',
+  value, onChange, onCommit, onCancel, commitOnBlur = true, placeholder, ariaLabel, autoFocus = false, focusPoint, variant = 'detail',
   accept, onRefused, removable = false, initialLinkSelection,
 }: MarkdownEditorProps) {
   const { t } = useT();
@@ -473,11 +481,11 @@ export function MarkdownEditor({
   live.current = { onChange, onCommit, onCancel, commitOnBlur, accept, onRefused, variant };
   const labels = useRef<Labels>({ tick: t('checklist.tick'), remove: t('checklist.remove') });
   labels.current = { tick: t('checklist.tick'), remove: t('checklist.remove') };
-  const initial = useRef({ value, ariaLabel, placeholder, autoFocus, removable, initialLinkSelection });
+  const initial = useRef({ value, ariaLabel, placeholder, autoFocus, focusPoint, removable, initialLinkSelection });
 
   useEffect(() => {
     let disposing = false;
-    const { value: first, ariaLabel: label, placeholder: hint, autoFocus: focus, removable: del, initialLinkSelection: pendingLink } = initial.current;
+    const { value: first, ariaLabel: label, placeholder: hint, autoFocus: focus, focusPoint: point, removable: del, initialLinkSelection: pendingLink } = initial.current;
 
     const formatting = ViewPlugin.fromClass(class {
       decorations: DecorationSet;
@@ -660,10 +668,11 @@ export function MarkdownEditor({
     const editor = new EditorView({ state, parent: content.current! });
     view.current = editor;
     if (focus) {
-      editor.focus();
+      editor.contentDOM.focus({ preventScroll: true });
+      const position = point ? editor.posAtCoords(point) : null;
       editor.dispatch({ selection: pendingLink
         ? { anchor: Math.min(pendingLink.from, editor.state.doc.length), head: Math.min(pendingLink.to, editor.state.doc.length) }
-        : { anchor: editor.state.doc.length } });
+        : { anchor: position ?? editor.state.doc.length } });
     }
     if (pendingLink) openLink();
     return () => { disposing = true; view.current = null; editor.destroy(); };

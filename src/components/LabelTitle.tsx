@@ -25,7 +25,7 @@ export function LabelTitle({ name }: { name: string }) {
     if (reason) { setDraft(name); setError(reason); return; }
     setError(null); void rename(id!, next);
   }
-  return <><input className="titlefield" value={draft} size={Math.max(1, draft.length)} aria-label={t('label.rename')} aria-invalid={!!error || undefined}
+  return <><input className="titlefield label-titlefield" value={draft} size={Math.max(1, draft.length)} aria-label={t('label.rename')} aria-invalid={!!error || undefined}
     onChange={(e) => { setDraft(e.target.value); setError(null); }} onBlur={commit}
     onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); }
       if (e.key === 'Escape') { e.preventDefault(); cancel.current = true; setDraft(name); setError(null); e.currentTarget.blur(); } }} />

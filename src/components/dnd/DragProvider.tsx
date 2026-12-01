@@ -234,6 +234,7 @@ export function DragProvider({ children }: { children: ReactNode }) {
   const apply = useStore((s) => s.apply);
   const toast = useStore((s) => s.toast);
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [draggingBoardSection, setDraggingBoardSection] = useState(false);
   /* The tasks a drag carries when it starts on a picked row: the whole
      selection, in the order it is drawn, a subtask left to go with its
      picked parent (#105). Empty for a task dragged on its own. */
@@ -365,6 +366,7 @@ export function DragProvider({ children }: { children: ReactNode }) {
     const isProject = id.startsWith('project-row:');
 
     setDraggingId(id);
+    setDraggingBoardSection(event.active.data.current?.surface === 'board-section');
     /* None of these is a task being filed somewhere, so the "a task is in
        flight" flag stays down and the empty drop zones stay closed. A subtask
        being reordered is moving inside its parent, not out of it. */
@@ -405,6 +407,7 @@ export function DragProvider({ children }: { children: ReactNode }) {
 
   function onDragCancel() {
     setDraggingId(null);
+    setDraggingBoardSection(false);
     setDragging(null);
     setDraggingSection(null);
     setNesting(false);
@@ -432,6 +435,7 @@ export function DragProvider({ children }: { children: ReactNode }) {
     const activeId = String(event.active.id);
     dragClock.endedAt = Date.now();
     setDraggingId(null);
+    setDraggingBoardSection(false);
     setDragging(null);
     setDraggingSection(null);
     const { nesting, outdenting: pulledOut } = useStore.getState();
@@ -1294,7 +1298,7 @@ export function DragProvider({ children }: { children: ReactNode }) {
             {carrying.length > 1 && <span className="dragcount">{carrying.length}</span>}
           </div>
         )}
-        {draggingSection && (
+        {draggingSection && !draggingBoardSection && (
           <div className="dragoverlay section">{draggingSection.name || '—'}</div>
         )}
         {/* A project and a tag are carried the same way a task is. Without a

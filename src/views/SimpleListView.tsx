@@ -1,3 +1,9 @@
+import { FavouriteStar } from '@/components/FavouriteStar';
+import { PageMenu } from '@/components/PageMenu';
+import { TagSheet, type TagSheetTarget } from '@/components/overlays/TagSheet';
+import { useConfirm } from '@/components/overlays/Confirm';
+import { copyText, todoistLabelUrl } from '@/api/links';
+import { navigate } from '@/hooks/useRoute';
 import { EmptyState } from '@/components/EmptyState';
 import { stepLabel, type Step } from '@/domain/steps';
 import { filterRoots } from '@/domain/filterSelection';
@@ -73,12 +79,15 @@ function SimpleListBody({
   kind, labelName, filterId, onOpen, onInsights, onUnestimated, onAddTaskTo, onProjectSheet,
 }: SimpleListViewProps) {
   const { t } = useT();
+  const [tagSheet, setTagSheet] = useState<TagSheetTarget>(null);
+  const confirm = useConfirm();
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const inboxProject = kind === 'inbox'
     ? Object.values(useStore.getState().snapshot.projects).find((p) => p.inbox_project && !p.is_deleted)
     : undefined;
   const timePill = useTimePill();
   const { snapshot, items, childrenOf: allChildrenOf } = useData(viewKeyOf({ kind, labelName, filterId }));
+  const label = kind === 'label' ? Object.values(snapshot.labels).find((l) => l.name === labelName && !l.is_deleted) : undefined;
   const prefs = useStore((s) => s.prefs);
   const [filterSheet, setFilterSheet] = useState<FilterSheetTarget>(null);
   const viewKey = viewKeyOf({ kind, labelName, filterId });
@@ -269,7 +278,7 @@ function SimpleListBody({
     <div className={pageClass(current)}>
       <PageHeader
         hireNote={!hireInList}
-        title={filter ? <FilterTitle filter={filter} /> : kind === 'label' ? <LabelTitle name={title} /> : title}
+        title={filter ? <FilterTitle filter={filter} /> : kind === 'label' ? <><LabelTitle name={title} /> {label && <FavouriteStar on={label.is_favorite} onToggle={() => void useStore.getState().setLabelFavourite(label.id, !label.is_favorite)} />}</> : title}
         subtitle={filter ? <FilterDescription filter={filter} /> : undefined}
         actions={
           <>
@@ -281,6 +290,11 @@ function SimpleListBody({
               groups={['none', 'project', 'priority', 'label', 'step', 'estimate', 'day', 'month', 'year']}
             />
             <InsightsButton onClick={onInsights} />
+            {label && <PageMenu label={t('labels.actions')} items={[
+              { key: 'edit', label: t('labels.edit'), icon: 'edit', onPick: () => setTagSheet({ mode: 'edit', labelId: label.id }) },
+              { key: 'link', label: t('labels.copyLink'), icon: 'link', onPick: () => void copyText(todoistLabelUrl(label.id)).then((ok) => useStore.getState().toast(t(ok ? 'task.linkCopied' : 'task.linkNotCopied'))) },
+              { key: 'delete', label: t('labels.delete'), icon: 'trash', danger: true, onPick: () => void confirm({ title: t('labels.deleteTitle', { name: label.name }), body: t('labels.deleteBody', { count: labelRoots(items, label.name, snapshot).length }), confirmLabel: t('labels.delete'), destructive: true }).then((yes) => { if (yes) { void useStore.getState().deleteLabel(label.id); navigate('labels'); } }) },
+            ]} />}
             {filter && <FilterMenu filter={filter} onEdit={() => setFilterSheet({ mode: 'edit', filterId: filter.id })} />}
             {inboxProject && (
               <span className="pmenu-wrap">
@@ -427,6 +441,7 @@ function SimpleListBody({
           addToGroup={commaBoard ? undefined : addToGroup}
         />
       )}
+      <TagSheet target={tagSheet} onClose={() => setTagSheet(null)} />
       {kind === 'filter' && <FilterSheet target={filterSheet} onClose={() => setFilterSheet(null)} />}
     </div>
   );

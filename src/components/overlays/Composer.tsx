@@ -409,7 +409,7 @@ export function Composer({
     setSaving(true);
     try {
       const inbox = snapshot.user?.inbox_project_id;
-      await createTasks(lines.map((line) => {
+      const pending = createTasks(lines.map((line) => {
         const read = parseShorthand(line, snapshot, naturalDates, [], dateFormat, undefined, undefined, locale);
         return {
           content: read.content || line,
@@ -426,6 +426,7 @@ export function Composer({
         };
       }));
       onClose();
+      await pending;
     } finally {
       submitting.current = false;
       setSaving(false);

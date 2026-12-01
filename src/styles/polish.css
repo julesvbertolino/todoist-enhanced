@@ -687,3 +687,15 @@
 .md-slash-icon{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid var(--border);border-radius:6px;color:var(--muted)}
 .md-slash strong,.md-slash small{display:block}.md-slash strong{font-size:13px;font-weight:600}.md-slash small{font-size:11px;color:var(--muted);margin-top:2px}
 .md-slash-empty{padding:8px;color:var(--faint);font-size:11px}
+
+/* Match the rendered description's heading sizes and line heights in task detail. */
+.descedit.detail .md-h1{font-size:var(--fs-16);line-height:1.3;letter-spacing:normal}
+.descedit.detail .md-h2,.descedit.detail .md-h3{font-size:var(--fs-14);line-height:1.3;letter-spacing:normal}
+
+.descedit.detail .cm-line.md-empty{line-height:.6em}
+
+/* Match the reader's heading margins and list spacing in task descriptions. */
+.descedit.detail .cm-line.md-empty.md-after-heading{line-height:.4em}
+.descedit.detail .cm-line.md-empty.md-before-heading{line-height:1em}
+.descedit.detail .cm-line:is(.md-bullet,.md-number){padding-left:1.35em;text-indent:-1.35em;padding-bottom:.15em}
+.descedit.detail :is(.md-dot,.md-num){width:1.35em;min-width:1.35em}
