@@ -3,9 +3,10 @@ import { test, expect } from './demo';
 test.skip(process.env.PLAYWRIGHT_DEV !== '1', 'Controlled development fixtures');
 test('the composer highlights and saves only dates in its selected language', async ({ demo: page }) => {
   await page.evaluate(() => {
-    const store = (window as unknown as { __store: { getState: () => { setPrefs: (patch: { locale: string }) => void } } }).__store;
-    store.getState().setPrefs({ locale: 'fr' });
+    const store = (window as unknown as { __store: { getState: () => { setLocale: (locale: 'fr') => void } } }).__store;
+    store.getState().setLocale('fr');
   });
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await page.keyboard.press('q');
   const title = page.locator('.composerbox textarea').first();
   await title.fill('Appeler mon client');

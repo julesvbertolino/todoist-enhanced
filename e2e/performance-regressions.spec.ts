@@ -109,7 +109,10 @@ test('emoji picker loads the needed language and keeps bilingual French search',
   await expect.poll(() => requests.some((url) => url.includes('/en/compact.json'))).toBe(true);
   expect(requests.some((url) => url.includes('/fr/compact.json'))).toBe(false);
   await page.keyboard.press('Escape');
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
+    // Keep the test comment while loading the same dictionary as the language switch.
+    const i18n = await import(/* @vite-ignore */ '/src/i18n/index.ts');
+    await i18n.loadLocale('fr');
     const store = (window as unknown as { __store: { getState(): { setPrefs(prefs: { locale: string }): void } } }).__store;
     store.getState().setPrefs({ locale: 'fr' });
   });
