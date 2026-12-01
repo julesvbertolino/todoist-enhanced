@@ -202,7 +202,7 @@ test('#335 dragging a heading moves the column and opens no menu; Display follow
   await expect(page.locator('.tablemenu')).toHaveCount(0);
   expect(await sorted()).toEqual(sortedBefore);
   await page.reload();
-  expect((await headings(page)).map((name) => name.replace(/ [↑↓]$/, ''))[1]).toBe('Tags');
+  await expect.poll(async () => (await headings(page)).map((name) => name.replace(/ [↑↓]$/, ''))[1]).toBe('Tags');
 });
 
 test('#335 the assignee column is a person icon with its own name, off by default', async ({ demo: page }) => {

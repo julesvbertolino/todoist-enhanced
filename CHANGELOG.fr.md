@@ -8,6 +8,10 @@ Chaque ligne est marquée :
 - 🎨 Amélioré : ce qui existait et fonctionne ou se présente mieux,
 - 🐛 Corrigé : un bug ou une régression corrigés.
 
+## 2.42.1
+
+🎨 **Un premier accès plus rapide.** Enhanced charge moins de code avant d’afficher vos tâches, notamment lorsque votre connexion est plus lente.
+
 ## 2.42.0
 
 🎨 **Réorganisez plus facilement vos sections.** En vue tableau, faites glisser une section par son en-tête pour la déplacer où vous le souhaitez. Vous voyez exactement où elle sera placée avant de la déposer.

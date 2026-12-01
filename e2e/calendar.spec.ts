@@ -201,7 +201,7 @@ test('demo preview works in dark French and a tag page; now line stays in today 
   await page.screenshot({ path: '../../outputs/calendar-3-days.png', fullPage: true });
   await option(page, 'Presentation', 'Month');
   await page.screenshot({ path: '../../outputs/calendar-month.png', fullPage: true });
-  await page.evaluate(() => (window as unknown as { __store: { getState: () => { setPrefs: (s: Record<string, unknown>) => void } } }).__store.getState().setPrefs({ locale: 'fr' }));
+  await page.evaluate(() => (window as unknown as { __store: { getState: () => { setLocale: (locale: 'fr') => void } } }).__store.getState().setLocale('fr'));
   await expect(calendar(page).getByRole('button', { name: /Sans date/ })).toBeVisible();
   await page.screenshot({ path: '../../outputs/calendar-francais.png', fullPage: true });
 });
@@ -368,7 +368,7 @@ test('full changelog keeps its history visible and current footer actions', asyn
   await page.screenshot({ path: '../../outputs/changelog-complet-2.10.0.png', fullPage: true });
   await dialog.locator('.whatsnew-body').evaluate((el) => { el.scrollTop = 370; });
   await page.screenshot({ path: '../../outputs/changelog-historique-2.10.0.png', fullPage: true });
-  await page.evaluate(() => { const s = (window as any).__store; s.setState({ prefs: { ...s.getState().prefs, locale: 'fr' } }); }); // eslint-disable-line @typescript-eslint/no-explicit-any
+  await page.evaluate(() => { const s = (window as any).__store; s.getState().setLocale('fr'); }); // eslint-disable-line @typescript-eslint/no-explicit-any
   await expect(dialog.locator('.whatsnew-illustrated').filter({ hasText: 'Vue Calendrier' }).first()).toBeVisible();
   await dialog.locator('.whatsnew-body').evaluate((el) => { el.scrollTop = 0; });
   await page.screenshot({ path: '../../outputs/changelog-complet-fr-2.10.0.png', fullPage: true, animations: 'disabled' });
@@ -464,7 +464,7 @@ test('historical features show relevant previews, in English even when the app i
   await page.screenshot({ path: '../../outputs/changelog-filtres-historique.png', fullPage: true, animations: 'disabled' });
   const overflow = await history.locator('.whatsnew-illustrated').evaluateAll((rows) => rows.filter((row) => row.scrollWidth > row.clientWidth + 1).length);
   expect(overflow).toBe(0);
-  await page.evaluate(() => { const s = (window as any).__store; s.setState({ prefs: { ...s.getState().prefs, locale: 'fr' } }); }); // eslint-disable-line @typescript-eslint/no-explicit-any
+  await page.evaluate(() => { const s = (window as any).__store; s.getState().setLocale('fr'); }); // eslint-disable-line @typescript-eslint/no-explicit-any
   // The pictures stay in English whatever the language of the text around them.
   await expect(sidebar).toContainText('Filters');
   await expect(sidebar).toContainText('Favourites');
