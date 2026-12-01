@@ -142,7 +142,9 @@ function UpcomingBody({ onOpen, onInsights, onUnestimated, onAddTaskTo }: Upcomi
     const periods = new Map<string, { id: string; title: string; items: typeof scoped; dropTarget?: { kind: 'day'; date: Date }; capacityMinutes?: number | null }>();
     for (const day of days) {
       const start = group === 'day' ? day : group === 'week' ? startOfWeek(day, { weekStartsOn: 1 }) : startOfMonth(day);
-      const id = toApiDate(start);
+      // A period can start today (Monday or the first of the month), but
+      // Today is a separate leading group with that same calendar date.
+      const id = group === 'day' ? toApiDate(start) : `${group}:${toApiDate(start)}`;
       let title = formatDayHeading(start, locale);
       if (group === 'week') {
         const weeks = differenceInCalendarWeeks(start, today, { weekStartsOn: 1 });

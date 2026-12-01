@@ -79,3 +79,23 @@ test('board Today button returns to the current day after paging forward', async
   await page.locator('.screen.active .boardnav').getByRole('button', { name: 'Today' }).click();
   await expect.poll(() => board.evaluate((element) => element.scrollLeft)).toBeLessThan(400);
 });
+
+
+for (const [date, group] of [['2026-12-01T12:00:00', 'month'], ['2026-11-30T12:00:00', 'week']] as const) {
+  for (const mode of ['list', 'board', 'table'] as const) {
+    test(`today remains distinct from the ${group} beginning today in ${mode}`, async ({ demo: page }) => {
+      await page.clock.install({ time: new Date(date) });
+      await seed(page, mode, group);
+      const active = page.locator('.screen.active');
+      await expect(active.locator('[data-task-id="today-489"]')).toHaveCount(1);
+      await expect(active.locator('[data-task-id="future-489"]')).toHaveCount(1);
+      const todayTask = active.locator('[data-task-id="today-489"]');
+      const futureTask = active.locator('[data-task-id="future-489"]');
+      const groupSelector = mode === 'board' ? '.col' : '.group';
+      const todayTitle = await todayTask.locator(`xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' ${mode === 'board' ? 'col' : 'group'} ')][1]`).locator(mode === 'board' ? '.chead' : '.ghead').innerText();
+      const futureTitle = await futureTask.locator(`xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' ${mode === 'board' ? 'col' : 'group'} ')][1]`).locator(mode === 'board' ? '.chead' : '.ghead').innerText();
+      expect(todayTitle).not.toEqual(futureTitle);
+      expect(await active.locator(groupSelector).count()).toBeGreaterThanOrEqual(2);
+    });
+  }
+}
