@@ -1,4 +1,15 @@
 import { test, expect, go } from './demo';
+import type { Page } from '@playwright/test';
+
+async function createTag(page: Page, name: string) {
+  await go(page, '#/labels');
+  await page.locator('.screen.active').getByRole('button', { name: 'New tag' }).click();
+  const sheet = page.getByRole('dialog', { name: 'New tag' });
+  await sheet.getByRole('textbox', { name: 'Tag name' }).fill(name);
+  await sheet.getByRole('button', { name: 'Create tag' }).click();
+  await expect(page.locator('.screen.active .tagcard').filter({ hasText: name })).toBeVisible();
+}
+
 
 test('section actions are available in list, table and board', async ({ demo: page }) => {
   await go(page, '#/project/site');
@@ -65,8 +76,7 @@ test('board section drag changes the order and survives switching view', async (
 });
 
 test('tag page can favourite and edit a tag', async ({ demo: page }) => {
-  await page.evaluate(() => (window as unknown as {__store: {getState(): {createLabel(name: string, color: string, favourite: boolean): void}}}).__store.getState().createLabel('test-tag', 'charcoal', false));
-  await go(page, '#/labels');
+  await createTag(page, 'test-tag');
   const card = page.locator('.screen.active .tagcard').filter({hasText: 'test-tag'});
   const name = await card.locator('.tagcard-text strong').innerText();
   await card.locator('.tagcard-open').click();
@@ -87,14 +97,20 @@ test('tag page can favourite and edit a tag', async ({ demo: page }) => {
 test('description headings retain their size when editing', async ({ demo: page }) => {
   await go(page, '#/inbox');
   const row = page.locator('.screen.active [data-task-id]').first();
-  const id = await row.getAttribute('data-task-id');
-  await page.evaluate(({id}) => {
-    const store = (window as unknown as {__store: {getState(): {updateTask(id: string, patch: {description: string}): void}}}).__store;
-    store.getState().updateTask(id!, {description: '# Heading\n\nA paragraph\n\n## Subheading\n\nAnother paragraph'});
-  }, {id});
   await row.locator('.ttitle').click();
   const dialog = page.getByRole('dialog', {name:'Task', exact:true});
+  await dialog.locator('.descview').click();
+  const editor = dialog.locator('.descedit .cm-content');
+  await expect(editor).toBeFocused();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.setData('text/plain', '# Heading\n\nA paragraph\n\n## Subheading\n\nAnother paragraph');
+    document.activeElement?.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+  await dialog.locator('.titleactions .primary').click();
   const heading = dialog.locator('.descview h3');
+  await expect(heading).toHaveText('Heading');
   const before = await heading.evaluate(el => getComputedStyle(el).fontSize);
   const readHeight = await dialog.locator('.descview').evaluate(el => el.getBoundingClientRect().height);
   await heading.click();
@@ -106,6 +122,7 @@ test('description headings retain their size when editing', async ({ demo: page 
 });
 
 test('reply preserves a draft and stores a real mention', async ({ demo: page }) => {
+  test.skip(process.env.PLAYWRIGHT_DEV !== '1', 'Controlled collaborator fixture uses the development store');
   await go(page, '#/project/site');
   await page.locator('.screen.active [data-task-id] .ttitle').first().click();
   const dialog = page.getByRole('dialog', {name: 'Task', exact: true});
@@ -136,6 +153,7 @@ test('reply preserves a draft and stores a real mention', async ({ demo: page })
 });
 
 test('pasting twenty tasks closes before a delayed sync completes', async ({ demo: page }) => {
+  test.skip(process.env.PLAYWRIGHT_DEV !== '1', 'Controlled delayed sync uses the development store');
   await go(page, '#/inbox');
   await page.evaluate(() => {
     type Create = (...args: never[]) => Promise<boolean>;
@@ -202,8 +220,7 @@ test('table sections have a visible working caret and nearby menu', async ({demo
 });
 
 test('tag favourite star is next to the name', async ({demo: page}) => {
- await page.evaluate(() => (window as unknown as {__store:{getState():{createLabel(name:string,color:string,favourite:boolean):void}}}).__store.getState().createLabel('status','charcoal',false));
- await go(page,'#/labels'); await page.locator('.screen.active .tagcard').filter({hasText:'status'}).locator('.tagcard-open').click();
+ await createTag(page, 'status'); await page.locator('.screen.active .tagcard').filter({hasText:'status'}).locator('.tagcard-open').click();
  const title=page.locator('.screen.active .ptitle'); const input=title.locator('input'); const star=title.locator('.tagcard-star');
  const textWidth=await input.evaluate((el:HTMLInputElement) => {const canvas=document.createElement('canvas');const ctx=canvas.getContext('2d')!;const css=getComputedStyle(el);ctx.font=`${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;return ctx.measureText(el.value).width;});
  const box=await input.boundingBox(); const starBox=await star.boundingBox();
