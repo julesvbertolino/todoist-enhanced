@@ -28,12 +28,16 @@ test.describe('the phone shell (#291)', () => {
     }
   });
 
-  test('the bar grows and names the page once the page has scrolled, and stays solid', async ({ demo: page }) => {
+  test('the bar stays in place and names the page once the page has scrolled', async ({ demo: page }) => {
     await go(page, '#/week');
     await expect(page.locator('.mobile-top')).not.toHaveClass(/scrolled/);
+    const before = await page.locator('.mobile-top').boundingBox();
+    const buttonBefore = await page.locator('.mobile-top .iconbtn').first().boundingBox();
     await page.evaluate(() => { document.querySelector('.screen.active')!.scrollTop = 320; });
     await expect(page.locator('.mobile-top')).toHaveClass(/scrolled/);
     await expect(page.locator('.mobile-top strong')).toHaveClass(/shown/);
+    expect((await page.locator('.mobile-top').boundingBox())!.height).toBe(before!.height);
+    expect((await page.locator('.mobile-top .iconbtn').first().boundingBox())!.y).toBe(buttonBefore!.y);
     // A plain bar: solid, never translucent.
     const bar = await page.locator('.mobile-top').evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).backdropFilter]);
     expect(bar[0]).not.toMatch(/rgba\(.*, 0\)$/);

@@ -66,7 +66,7 @@ const DOMAIN_LABEL = '[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?';
  * `@` — the domain half of an email address is not a link on its own.
  */
 const BARE_DOMAIN = new RegExp(
-  `(^|[\\s(])(?<![@.\\w])(${DOMAIN_LABEL}(?:\\.${DOMAIN_LABEL})*\\.(?:${COMMON_TLDS.join('|')})(?:/[^\\s<>"')]*)?)\\b`,
+  `(^|[\\s(])(?<![@.\\w])(${DOMAIN_LABEL}(?:\\.${DOMAIN_LABEL})*\\.(?:${COMMON_TLDS.join('|')})(?![a-zA-Z0-9-])(?:/[^\\s<>"']*)?)`,
   'gi',
 );
 
@@ -85,6 +85,23 @@ export interface LinkSpan {
  * renderer below, `titleLinks`, and the composer's live mark while typing —
  * one reading of what counts as a link, used everywhere one is drawn.
  */
+/** Remove prose punctuation without dropping balanced URL parentheses. */
+function trimBareUrl(value: string): string {
+  let end = value.length;
+  while (end > 0) {
+    const last = value[end - 1];
+    // Rendered text is HTML-escaped before link detection; keep an escaped ampersand intact.
+    if (last === ';' && value.slice(0, end).endsWith('&amp;')) break;
+    if (/[.,;:!?]/.test(last)) { end--; continue; }
+    if (last === ')') {
+      const part = value.slice(0, end);
+      if ((part.match(/\)/g)?.length ?? 0) > (part.match(/\(/g)?.length ?? 0)) { end--; continue; }
+    }
+    break;
+  }
+  return value.slice(0, end);
+}
+
 export function findLinks(text: string): LinkSpan[] {
   const found: LinkSpan[] = [];
   const claimed: Array<[number, number]> = [];
@@ -96,19 +113,21 @@ export function findLinks(text: string): LinkSpan[] {
     found.push({ start, end, href, label });
   };
 
-  for (const m of text.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)) {
+  for (const m of text.matchAll(/\[([^\]]+)\]\(((?:[^()\s]+|\([^()\s]*\))+)\)/g)) {
     const href = safeUrl(m[2]);
     if (href) take(m.index!, m.index! + m[0].length, href, m[1]);
   }
-  for (const m of text.matchAll(/(^|[\s(])([a-z][a-z0-9+.-]+:\/\/[^\s<>"')]*)/gi)) {
+  for (const m of text.matchAll(/(^|[\s(])([a-z][a-z0-9+.-]+:\/\/[^\s<>"']*)/gi)) {
     // A web address needs a host; an app's `scheme://` alone is how its own app is opened.
-    if (!isLinkUrl(m[2]) || /^https?:\/\/$/i.test(m[2])) continue;
+    const url = trimBareUrl(m[2]);
+    if (!isLinkUrl(url) || /^https?:\/\/$/i.test(url)) continue;
     const start = m.index! + m[1].length;
-    take(start, start + m[2].length, m[2], m[2]);
+    take(start, start + url.length, url, url);
   }
   for (const m of text.matchAll(BARE_DOMAIN)) {
     const start = m.index! + m[1].length;
-    take(start, start + m[2].length, `https://${m[2]}`, m[2]);
+    const url = trimBareUrl(m[2]);
+    take(start, start + url.length, `https://${url}`, url);
   }
 
   return found.sort((a, b) => a.start - b.start);

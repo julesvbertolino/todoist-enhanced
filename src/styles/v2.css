@@ -1120,7 +1120,7 @@ html.dragging-row .col .taskwrap{transition:margin .16s ease}
 .timescope.seg-slide > button[aria-pressed="true"],.timescope.seg-slide > button[aria-checked="true"]{color:var(--on-accent,#fff)}
 .timesummary{margin:0;border-radius:14px}
 .timelist{display:grid;background:var(--subtle);border-radius:18px;padding:4px 12px}
-.timelist .timerow{margin-inline:0;padding:10px 0}
+.timelist .timerow{margin-inline:0;padding:10px 8px 10px 10px}
 .timehint,.timenothing,.timefoot{margin:0 8px;color:var(--muted);font-size:13px;line-height:1.5}
 .timefoot{text-align:center}
 

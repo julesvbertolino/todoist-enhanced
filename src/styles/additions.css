@@ -1808,3 +1808,13 @@ html.desktop-app .macapp,html.desktop-app .macapp-line{display:none}
 /* A standing title occupies the checkbox track in the task view too. */
 .detail-headline[data-uncompletable] > .detail-content,
 .detail-section .subtaskrow[data-uncompletable] > :is(.subtaskbody, .namefield) { grid-column: span 2; }
+
+/* Actions in the time panel remain available to keyboard and touch users. */
+.timerow{grid-template-columns:18px minmax(0,1fr) auto auto}
+.time-suggestion{border:0;border-radius:999px;padding:3px 9px;background:var(--btn-soft);color:var(--text);cursor:pointer}
+.time-focus{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--muted);opacity:0;cursor:pointer}
+.time-focus .ic{width:16px;height:16px}
+.timerow:hover .time-focus,.timerow:focus-within .time-focus{opacity:1}
+.time-focus:hover{background:var(--hover);color:var(--text)}
+.time-focus:focus-visible,.time-suggestion:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (hover:none){.time-focus{opacity:1;min-width:44px;min-height:44px}}

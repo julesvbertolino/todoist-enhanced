@@ -74,7 +74,12 @@ export function DisplayFields({
         <div className="panelrow display-fullwidth">
           <span><Icon name="full-width" size="sm" /> {t('toolbar.fullWidth')}</span>
           <button type="button" className="switch" role="switch" aria-checked={value.fullWidth === true} aria-label={t('toolbar.fullWidth')}
-            onClick={() => onChange({ fullWidth: value.fullWidth !== true })} />
+            onClick={() => {
+              const page = document.querySelector<HTMLElement>('.screen.active .page');
+              page?.classList.add('is-changing-width');
+              window.setTimeout(() => page?.classList.remove('is-changing-width'), 400);
+              onChange({ fullWidth: value.fullWidth !== true });
+            }} />
         </div>
       )}
       {value.mode === 'table' && (

@@ -8,6 +8,16 @@ Chaque ligne est marquée :
 - 🎨 Amélioré : ce qui existait et fonctionne ou se présente mieux,
 - 🐛 Corrigé : un bug ou une régression corrigés.
 
+## 2.43.0
+
+🎨 **Lancez un Pomodoro depuis « J’ai du temps ».** Survolez une tâche dans le panneau « J’ai du temps » et cliquez sur le minuteur pour lancer un Pomodoro. Si aucune tâche ne correspond, cliquez sur la durée suggérée pour voir ce que vous pouvez faire.
+
+🐛 **Les descriptions bougent moins à l’édition.** Le texte pouvait changer de taille ou passer à la ligne différemment lorsque vous commenciez à le modifier. Il reste désormais plus stable, y compris sur mobile.
+
+🐛 **Les liens sont mieux détectés.** Les liens contenant des parenthèses sont reconnus en entier et la ponctuation en fin de phrase reste en dehors du lien.
+
+🐛 **Corrections de design.** La barre supérieure mobile reste en place pendant le défilement. Le focus clavier est plus visible dans la revue quotidienne et la barre de mise en forme des descriptions.
+
 ## 2.42.1
 
 🎨 **Un premier accès plus rapide.** Enhanced charge moins de code avant d’afficher vos tâches, notamment lorsque votre connexion est plus lente.
