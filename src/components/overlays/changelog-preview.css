@@ -220,3 +220,20 @@
 .cv-subtask-actions-dates,.cv-subtask-actions-priorities{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:4px 1px}
 .cv-subtask-actions-dates{color:var(--muted)}
 .cv-subtask-actions-priorities span{display:inline-flex;align-items:center;gap:1px;font-size:8px}
+
+/* "Undo a completed task": the real checkbox (rounded square, tinted when open,
+   filled in its priority colour when done) and the real toast. */
+.cv-undo{display:grid;gap:14px;justify-items:center}
+.cv-undo-list{width:100%;border:1px solid var(--border);border-radius:9px;padding:3px}
+.cv-undo-row{display:flex;align-items:center;gap:9px;padding:8px 9px;font-size:11px;min-width:0}
+.cv-undo-row>span:not(.cv-check){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-undo-row>small{margin-left:auto;flex:none;font-size:9px;color:var(--muted)}
+.cv-undo-row.done>span:not(.cv-check){color:var(--muted);text-decoration:line-through}
+.cv-check{--pc:var(--p1);flex:none;width:16px;height:16px;border:2px solid var(--pc);border-radius:5px;background:color-mix(in srgb,var(--pc) 8%,transparent);display:grid;place-items:center;color:#fff}
+.cv-check.p2{--pc:var(--p2)}.cv-check.p3{--pc:var(--p3)}
+.cv-check.on{background:var(--pc)}
+.cv-check .ic{width:10px;height:10px;stroke-width:2.4}
+.cv-undo-toast{display:flex;align-items:center;gap:10px;background:var(--text);color:var(--surface);border-radius:var(--r-md,9px);padding:8px 12px;font-size:10px;box-shadow:0 8px 24px #00000030}
+.cv-undo-toast .ic{width:12px;height:12px}
+.cv-undo-toast b{margin-left:12px;font-weight:700;text-decoration:underline;color:color-mix(in srgb,var(--accent) 60%,#fff)}
+:root[data-theme="dark"] .cv-undo-toast b{color:color-mix(in srgb,var(--accent) 70%,#000)}

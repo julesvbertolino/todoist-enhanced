@@ -525,6 +525,7 @@ export function App() {
                 <span>{toast.message}</span>
                 {toast.undo && (
                   <button
+                    className="toastundo"
                     aria-label={`${t('common.undo')} — ${toast.message}`}
                     onClick={() => { toast.undo?.(); dismissToast(toast.id); }}
                   >
