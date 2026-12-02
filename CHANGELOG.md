@@ -42,6 +42,10 @@ translation lives in CHANGELOG.fr.md.
 - Only what a person using the app can see or do. No technical work, no
   intermediate states of the same release.
 
+## 2.44.0
+
+🆕 **Undo a completed task.** When you tick a task, a "Task completed" message appears with an Undo button, on every screen and on your phone. Complete several at once and you get a single message. A repeating task goes back to the date it had.
+
 ## 2.43.0
 
 🎨 **Start a Pomodoro from “I have time”.** Hover over a task in the “I have time” panel and click the timer to start a Pomodoro for that task. When nothing fits, click the suggested duration to see more tasks.

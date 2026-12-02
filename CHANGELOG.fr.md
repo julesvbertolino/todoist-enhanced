@@ -8,6 +8,10 @@ Chaque ligne est marquée :
 - 🎨 Amélioré : ce qui existait et fonctionne ou se présente mieux,
 - 🐛 Corrigé : un bug ou une régression corrigés.
 
+## 2.44.0
+
+🆕 **Annulez une tâche terminée.** Quand vous cochez une tâche, un message « Tâche terminée » apparaît avec un bouton Annuler, sur tous les écrans et sur mobile. Si vous en terminez plusieurs d’un coup, un seul message s’affiche. Une tâche récurrente retrouve la date qu’elle avait.
+
 ## 2.43.0
 
 🎨 **Lancez un Pomodoro depuis « J’ai du temps ».** Survolez une tâche dans le panneau « J’ai du temps » et cliquez sur le minuteur pour lancer un Pomodoro. Si aucune tâche ne correspond, cliquez sur la durée suggérée pour voir ce que vous pouvez faire.

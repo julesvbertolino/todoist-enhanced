@@ -65,6 +65,17 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
   let content: ReactNode;
   switch (kind) {
     case null: return null;
+    case 'completionUndo': {
+      const box = (priority: 'p1' | 'p2' | 'p3', done = false) => <span className={`cv-check ${priority}${done ? ' on' : ''}`}>{done && <Icon name="check" size="sm" />}</span>;
+      content = <div className="cv-undo">
+        <div className="cv-undo-list">
+          <div className="cv-undo-row">{box('p2')}<span>Send the quote</span><small>Tomorrow</small></div>
+          <div className="cv-undo-row done">{box('p1', true)}<span>{task}</span><small>Today</small></div>
+          <div className="cv-undo-row">{box('p3')}<span>{review}</span><small>Friday</small></div>
+        </div>
+        <div className="cv-undo-toast"><Icon name="check" size="sm" />{say('Task completed')}<b>{say('Undo')}</b></div>
+      </div>; break;
+    }
     case 'slashFormatting': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={slashFormatting} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
     case 'subtaskActions':
       content = <div className="cv-subtask-actions">
