@@ -28,21 +28,19 @@
 .searchpill{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
 
 @media (max-width:720px){
-  /* ---- Shell: a plain bar, taller once the page has scrolled (#291) ---- */
+  /* ---- Shell: a stable bar with an edge on scroll ---- */
   .workspace{position:relative}
-  .screen.active{padding-top:calc(44px + env(safe-area-inset-top))}
+  .screen.active{padding-top:calc(48px + env(safe-area-inset-top))}
   .mobile-top{position:absolute;top:0;left:0;right:0;z-index:15;height:auto;
-    min-height:calc(44px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 4px 0;
+    min-height:calc(48px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 4px 0;
     border-bottom:1px solid transparent;background:var(--bg);
-    transition:min-height .18s ease,padding-top .18s ease,border-color .18s ease}
-  /* Once the page has been scrolled the bar is a little taller and draws its edge. */
-  .mobile-top.scrolled{min-height:calc(54px + env(safe-area-inset-top));padding-top:calc(env(safe-area-inset-top) + 8px);
-    border-bottom-color:var(--border-strong)}
+    transition:border-color .18s ease}
+  /* Draw the edge without moving the controls. */
+  .mobile-top.scrolled{border-bottom-color:var(--border-strong)}
   .mobile-top .iconbtn{width:44px;height:44px;border-radius:var(--r-full)}
   .mobile-top .iconbtn .ic{width:22px;height:22px}
   .mobile-top strong{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 13px);max-width:52%;
     font-size:16px;font-weight:700;transform:translate(-50%,4px)}
-  .mobile-top.scrolled strong{top:calc(env(safe-area-inset-top) + 17px)}
   .mobile-top strong.shown{transform:translate(-50%,0)}
   .mobile-top-end{display:flex;align-items:center;gap:2px;margin-left:auto}
   .demochip{height:24px;padding:0 10px;border:0;border-radius:var(--r-full);background:var(--accent-soft);

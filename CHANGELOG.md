@@ -42,6 +42,16 @@ translation lives in CHANGELOG.fr.md.
 - Only what a person using the app can see or do. No technical work, no
   intermediate states of the same release.
 
+## 2.43.0
+
+🎨 **Start a Pomodoro from “I have time”.** Hover over a task in the “I have time” panel and click the timer to start a Pomodoro for that task. When nothing fits, click the suggested duration to see more tasks.
+
+🐛 **Descriptions move less when editing.** Text could change size or wrap onto different lines when you started editing. It now stays more consistent, including on mobile.
+
+🐛 **Links are detected more accurately.** Links with parentheses are recognised in full, and punctuation at the end of a sentence stays outside the link.
+
+🐛 **Design fixes.** The mobile top bar stays in place while scrolling. Keyboard focus is easier to see in the daily review and the description formatting toolbar.
+
 ## 2.42.1
 
 🎨 **A faster first visit.** Enhanced loads less code before showing your tasks, especially when you open it on a slower connection.
