@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image à partager · bento réordonnable</title>
+<style>
+:root{--accent:#d1453b;--on:#fff;--ink:#202020;--lab:#5f5f5f;--sub:#6a6a6a;--lo:#ececee;--f1:#d1453b;--f2:#eb8909;--f3:#246fe0}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;background:#f4f4f6;color:var(--ink);padding:28px;display:flex;flex-direction:column;align-items:center;gap:18px}
+h1{margin:0;font-size:20px}
+p.help{margin:0;max-width:760px;text-align:center;color:#666;font-size:14px;line-height:1.5}
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+button,select{font:inherit;font-size:13px;border:1px solid #d6d6da;background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer}
+button.primary{background:var(--accent);color:#fff;border-color:transparent}
+.swatch{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d0d0d4;cursor:pointer;padding:0}
+.frame{width:min(1180px,100%);aspect-ratio:16/10;border-radius:24px;padding:2.2%;position:relative;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.2);background:radial-gradient(50% 60% at 12% 0%,rgba(255,255,255,.26),transparent 70%),radial-gradient(45% 55% at 100% 100%,rgba(0,0,0,.2),transparent 70%),linear-gradient(160deg,color-mix(in srgb,var(--accent) 86%,#fff),var(--accent) 50%,color-mix(in srgb,var(--accent) 82%,#000))}
+.grid{position:absolute;inset:2.2%;display:grid;gap:1.1%;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
+.slot{min-width:0;min-height:0;transition:transform .25s}
+.slot.w2{grid-column:span 2}
+.tile{height:100%;border-radius:18px;background:#fff;padding:5% 6%;display:flex;flex-direction:column;justify-content:space-between;gap:8px;cursor:grab;overflow:hidden;position:relative;container-type:inline-size;user-select:none}
+.tile:active{cursor:grabbing}
+.slot.over .tile{outline:3px dashed rgba(255,255,255,.9);outline-offset:-3px}
+.slot.drag{opacity:.35}
+.tile.title{background:transparent;color:var(--on);align-items:center;justify-content:center;text-align:center;box-shadow:none}
+.tile.title b{font-size:clamp(26px,5.6cqi,70px);letter-spacing:-.05em;line-height:.95}
+.tile.title small{font-size:clamp(11px,1.6cqi,16px);opacity:.88;font-weight:600}
+.k{font-size:clamp(11px,6.6cqi,17px);font-weight:700;color:var(--lab)}
+.v{display:block;font-size:clamp(20px,16cqi,46px);font-weight:800;letter-spacing:-.04em;line-height:1.02;margin-top:2px}
+.s{font-size:clamp(10px,6cqi,16px);color:var(--sub);margin-top:2px}
+.bars{display:flex;align-items:flex-end;gap:2.4%;height:44px}
+.bars i{flex:1;background:var(--lo);border-radius:3px}.bars i.pk{background:var(--accent)}
+.ax{display:flex;justify-content:space-between;font-size:10px;color:var(--sub);margin-top:4px}
+.pill{position:absolute;top:10px;right:12px;background:var(--accent);color:var(--on);font-size:12px;font-weight:700;padding:3px 10px;border-radius:12px}
+.prog{height:9px;border-radius:6px;background:var(--lo);overflow:hidden}.prog i{display:block;height:100%;background:var(--accent)}
+.who{display:flex;align-items:center;gap:8px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on);display:grid;place-items:center;font-weight:700;font-size:13px}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.sq{display:grid;grid-template-columns:repeat(14,1fr);gap:3px}.sq i{aspect-ratio:1;background:var(--accent);border-radius:2px}
+.cal{width:62px;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px #e4e4e8,0 4px 10px rgba(0,0,0,.1);text-align:center;transform:rotate(-2deg);background:#fff;flex:none}
+.cal em{display:block;background:var(--accent);color:var(--on);font-style:normal;font-size:9px;font-weight:800;letter-spacing:.08em;padding:3px 0}.cal b{display:block;font-size:30px;letter-spacing:-.05em;line-height:1.1}.cal small{display:block;font-size:9px;color:#8a8a8a;padding-bottom:4px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pr{display:flex;gap:3px;height:11px}.pr i{border-radius:4px}
+.prk{display:grid;grid-template-columns:repeat(4,1fr);font-size:10px;font-weight:700;margin-top:4px}
+.note{display:inline-block;background:#fff3a6;color:#3a3200;padding:6px 9px;border-radius:3px;transform:rotate(-2deg);box-shadow:0 4px 9px rgba(0,0,0,.14);font-size:12px;line-height:1.35}
+#out{font:12px ui-monospace,Menlo,monospace;color:#555;background:#fff;border:1px solid #ddd;border-radius:8px;padding:8px 12px;max-width:760px;word-break:break-word}
+</style>
+</head>
+<body>
+<h1>Image à partager · bento réordonnable</h1>
+<p class="help">Glissez une carte sur une autre pour les échanger. Les cartes s'adaptent à la place qu'elles prennent (étroite ou large). L'ordre est gardé dans ce navigateur ; « Copier l'ordre » donne une ligne à me coller pour que je l'applique à l'app.</p>
+<div class="bar">
+  <button id="reset">Réinitialiser</button>
+  <button id="copy" class="primary">Copier l'ordre</button>
+  <span>Couleur :</span>
+  <button class="swatch" style="background:#d1453b" data-c="#d1453b" aria-label="Rouge"></button>
+  <button class="swatch" style="background:#246fe0" data-c="#246fe0" aria-label="Bleu"></button>
+  <button class="swatch" style="background:#299438" data-c="#299438" aria-label="Vert"></button>
+  <button class="swatch" style="background:#7a4fd6" data-c="#7a4fd6" aria-label="Violet"></button>
+  <button class="swatch" style="background:#202020" data-c="#202020" aria-label="Noir"></button>
+</div>
+<div class="frame"><div class="grid" id="grid"></div></div>
+<div id="out"></div>
+<script>
+const bars=(vals,pk,ax)=>`<div><div class="bars">${vals.map((n,i)=>`<i class="${i===pk?'pk':''}" style="height:${Math.max(6,n/Math.max(...vals)*100)}%"></i>`).join('')}</div><div class="ax">${ax.map(a=>`<span>${a}</span>`).join('')}</div></div>`;
+const LOGO=`<svg viewBox="0 0 512 512" width="22" height="22" style="display:block"><rect width="512" height="512" rx="115" fill="#fff"/><circle cx="150" cy="166" r="32" fill="var(--accent)"/><path d="M136 166l10 10 20-22" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><rect x="206" y="144" width="160" height="44" rx="22" fill="var(--accent)"/><circle cx="150" cy="256" r="26" fill="none" stroke="var(--accent)" stroke-width="12"/><rect x="206" y="234" width="130" height="44" rx="22" fill="var(--accent)" opacity=".75"/><circle cx="150" cy="346" r="26" fill="none" stroke="var(--accent)" stroke-width="12"/><rect x="206" y="324" width="100" height="44" rx="22" fill="var(--accent)" opacity=".75"/></svg>`;
+const months=[3,4,3,5,4,4,3,6,7,7,9,2], week=[3.5,3.7,3.6,3.7,3.9,1.1,1.1], hours=[0,0,0,1,3,4,5,3,3,2,3,4,3,3,5,4,3,5,6,3,1,0,0,0];
+const CARDS={
+ rank:{w:1,html:()=>`<div><div class="who"><span class="av">R</span><span class="k">Robin</span></div><span class="v" style="color:var(--accent);margin-top:8px">Grand maître</span><div class="s">23 480 points de karma</div></div><div class="mid"><div class="prog"><i style="width:12%"></i></div><div class="ax"><span>Grand maître</span><span>Illuminé · 26 520 pts</span></div></div>`},
+ total:{w:2,html:()=>`<span class="pill">Stable vs 2025</span><div><span class="k">Tâches terminées</span><span class="v">1 001</span><div class="s">depuis janvier 2026 · 2,9 par jour</div></div>${bars(months,10,'JFMAMJJASOND'.split(''))}`},
+ streak:{w:1,html:()=>`<div><span class="k">Plus longue série</span><span class="v">135 jours</span><div class="s">26 juillet → 7 décembre</div></div><div class="sq">${'<i></i>'.repeat(98)}</div>`},
+ day:{w:1,html:()=>`<div><span class="k">Jour le plus productif</span><span class="v">Vendredi</span><div class="s">3,9 tâches en moyenne</div></div>${bars(week,4,'LMMJVSD'.split(''))}`},
+ title:{w:2,cls:'title',html:()=>`<b>2026 dans Todoist</b><small>au 7 décembre</small><small style="display:flex;align-items:center;gap:8px;justify-content:center">Faites le vôtre sur ${LOGO}<b style="font-size:inherit;letter-spacing:0">todoistenhanced.julesbertolino.fr</b></small>`},
+ hour:{w:1,html:()=>`<div><span class="k">Heure de pointe</span><span class="v">17 h</span><div class="s">plutôt actif l'après-midi</div></div>${bars(hours.slice(6),11,['6 h','12 h','18 h','24 h'])}`},
+ record:{w:1,html:()=>`<div class="row" style="flex:1"><div><span class="k">Journée record</span><span class="v">8 tâches</span><div class="s">votre record</div></div><div class="cal"><em>NOV</em><b>6</b><small>vendredi</small></div></div>`},
+ focus:{w:2,html:()=>`<div><span class="k">Score de focus</span><span class="v">50 %</span><div class="s">de vos tâches en priorité 1 ou 2</div></div><div><div class="pr"><i style="flex:25;background:var(--f1)"></i><i style="flex:25;background:var(--f2)"></i><i style="flex:25;background:var(--f3)"></i><i style="flex:25;background:var(--lo)"></i></div><div class="prk"><span style="color:var(--f1)">P1 · 25 %</span><span style="color:var(--f2)">P2 · 25 %</span><span style="color:var(--f3)">P3 · 25 %</span><span style="color:#6a6a6a">P4 · 25 %</span></div></div>`},
+ active:{w:1,html:()=>`<div><span class="k">Jours actifs</span><span class="v">332</span><div class="s">avec au moins une tâche</div></div>${bars(months,10,'JFMAMJJASOND'.split(''))}`},
+};
+const DEFAULT=['total','record','rank','day','title','streak','hour','active','focus'];
+let order=JSON.parse(localStorage.getItem('bento-order-2')||'null');
+if(!order||order.length!==DEFAULT.length||DEFAULT.some(k=>!order.includes(k)))order=[...DEFAULT];
+const grid=document.getElementById('grid'),out=document.getElementById('out');
+function render(){
+  grid.innerHTML='';
+  order.forEach((key)=>{
+    const c=CARDS[key];const slot=document.createElement('div');
+    slot.className='slot'+(c.w===2?' w2':'');slot.draggable=true;slot.dataset.key=key;
+    slot.innerHTML=`<div class="tile ${c.cls||''}">${c.html()}</div>`;
+    slot.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',key);slot.classList.add('drag')});
+    slot.addEventListener('dragend',()=>slot.classList.remove('drag'));
+    slot.addEventListener('dragover',e=>{e.preventDefault();slot.classList.add('over')});
+    slot.addEventListener('dragleave',()=>slot.classList.remove('over'));
+    slot.addEventListener('drop',e=>{e.preventDefault();slot.classList.remove('over');const from=e.dataTransfer.getData('text/plain');const a=order.indexOf(from),b=order.indexOf(key);if(a<0||b<0||a===b)return;[order[a],order[b]]=[order[b],order[a]];save()});
+    grid.appendChild(slot);
+  });
+  out.textContent='Ordre : '+order.join(' · ');
+}
+function save(){localStorage.setItem('bento-order-2',JSON.stringify(order));render()}
+document.getElementById('reset').onclick=()=>{order=[...DEFAULT];save()};
+document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(order.join(' '));out.textContent='Copié : '+order.join(' ')}catch{out.textContent='Ordre : '+order.join(' ')}};
+document.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>document.documentElement.style.setProperty('--accent',b.dataset.c));
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ten ways to explain Date / My week / Someday</title>
+<style>
+:root{--accent:#d1453b;--deep:#770800;--text:#202020;--muted:#666;--line:#eee;--stage:#faf6f5;--soft:#feefe5;--ok:#2f7d4f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff;background:linear-gradient(180deg,var(--accent) 0%,var(--deep) 100%) fixed;
+  font:14px/1.5 "SF Pro Text","SF Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;padding:40px 20px 70px}
+.wrap{max-width:1040px;margin:0 auto}
+h1{margin:0 0 6px;font-size:30px;letter-spacing:-.03em}
+.intro{margin:0 0 30px;max-width:64ch;opacity:.9}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.tile{background:#fff;color:var(--text);border-radius:28px;padding:20px 22px 18px;box-shadow:0 24px 64px rgba(69,8,0,.28);display:flex;flex-direction:column}
+.tile h2{margin:0;font-size:16px;letter-spacing:-.01em}
+.tile h2 b{color:var(--accent);margin-right:6px}
+.pitch{margin:2px 0 12px;color:var(--muted);font-size:13px}
+.stage{position:relative;height:210px;border-radius:18px;background:var(--stage);overflow:hidden}
+.vs{margin:12px 0 0;font-size:12px;color:var(--muted);display:grid;gap:3px}
+.vs span b{color:var(--text)}
+.chip{display:inline-block;background:#fff;border:1px solid #e6dcda;border-radius:9px;padding:4px 10px;font-size:12px;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.06);white-space:nowrap}
+.tag{font-size:11px;font-weight:700;color:var(--accent)}
+button,select{font:inherit}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* 1 questions */
+.s1{display:grid;place-items:center;gap:8px;padding:14px}
+.s1 .task{transition:.4s}
+.s1 .qs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.s1 .q{border:1px solid #e6dcda;border-radius:10px;padding:6px 10px;font-size:12px;opacity:.35;transition:.3s;background:#fff}
+.s1 .q.on{opacity:1;border-color:var(--accent);background:var(--soft)}
+.s1 .res{font-size:13px;font-weight:700;height:22px;opacity:0;transition:.3s}
+.s1 .res.on{opacity:1}
+
+/* 2 funnel */
+.s2{display:grid;grid-template-rows:repeat(3,1fr)}
+.s2 .band{display:flex;align-items:center;justify-content:flex-end;padding:0 16px;font-size:12px;font-weight:700;border-top:1px dashed #e6dcda}
+.s2 .band:first-child{border-top:0}
+.s2 .band small{font-weight:500;color:var(--muted);margin-left:8px}
+.s2 .dot{position:absolute;top:0;left:var(--x);animation:drop 6s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes drop{0%{transform:translateY(-30px);opacity:0}10%{opacity:1}45%,85%{transform:translateY(var(--y));opacity:1}100%{transform:translateY(var(--y));opacity:0}}
+
+/* 3 slider */
+.s3{padding:22px 24px;display:grid;gap:14px;align-content:center}
+.s3 .track{position:relative;height:40px}
+.s3 .chip{position:absolute;top:0;transition:left .25s;transform:translateX(-50%)}
+.s3 input{width:100%;accent-color:var(--accent)}
+.s3 .ends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:600}
+.s3 .out{text-align:center;min-height:42px}
+.s3 .out b{display:block;font-size:15px}
+
+/* 4 week strip */
+.s4{padding:12px 14px}
+.s4 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:62px}
+.s4 .days div{height:62px;border-radius:8px;background:#fff;border:1px solid #eadfdc;font-size:10px;color:var(--muted);text-align:center;padding-top:3px}
+.s4 .band{position:absolute;left:14px;right:14px;top:14px;height:50px;border:1px dashed var(--accent);border-radius:12px;background:var(--soft);
+  display:flex;align-items:flex-start;justify-content:flex-start;padding:5px 10px;font-size:11px;color:var(--accent);font-weight:700}
+.s4 .band .chip{position:absolute;top:20px;animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translate(-30px,0)}50%{transform:translate(30px,2px)}}
+.s4 .pin{position:absolute;left:calc(14px + 3 * (100% - 28px)/7 + 2px);top:96px;animation:pin 5s infinite}
+@keyframes pin{0%,10%{transform:translateY(-70px);opacity:0}25%,100%{transform:none;opacity:1}}
+.s4 .cloud{position:absolute;right:14px;bottom:10px;font-size:11px;color:var(--muted);border-radius:999px;border:1px dashed #cdbfbc;padding:4px 10px;background:#fff}
+
+/* 5 focus */
+.s5{display:grid;align-content:center;gap:12px;padding:20px 24px}
+.s5 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.s5 .row .chip{font-size:13px}
+.s5 .row span{font-size:12px;color:var(--muted)}
+.s5 .r1{animation:f1 6s infinite}.s5 .r2{animation:f2 6s infinite}.s5 .r3{animation:f3 6s infinite}
+@keyframes f1{0%,28%{filter:none;opacity:1}34%,100%{filter:blur(.6px);opacity:.55}}
+@keyframes f2{0%,30%{filter:blur(.6px);opacity:.55}36%,62%{filter:none;opacity:1}68%,100%{filter:blur(.6px);opacity:.55}}
+@keyframes f3{0%,64%{filter:blur(.6px);opacity:.55}70%,96%{filter:none;opacity:1}100%{filter:blur(.6px);opacity:.55}}
+
+/* 6 before/after */
+.s6{padding:14px 16px}
+.s6 .sec{height:70px;border-radius:12px;border:1px solid #eadfdc;background:#fff;padding:6px 10px;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.s6 .mv{position:absolute;left:28px;top:36px;transition:transform .7s cubic-bezier(.4,0,.2,1)}
+.s6.moved .mv{transform:translateY(88px)}
+.s6 .date{display:inline-block;margin-left:6px;font-size:10px;color:#fff;background:var(--accent);border-radius:6px;padding:0 6px;opacity:0;transition:.3s}
+.s6.moved .date{opacity:1}
+.s6 .msg{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;font-weight:600}
+
+/* 7 quiz */
+.s7{padding:16px 18px;display:grid;gap:12px;align-content:center;justify-items:center;text-align:center}
+.s7 .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.s7 .btns button{border:1px solid #dacbc8;background:#fff;border-radius:10px;padding:6px 12px;cursor:pointer}
+.s7 .btns button:hover{border-color:var(--accent)}
+.s7 .fb{min-height:36px;font-size:12px;color:var(--muted)}
+.s7 .fb b.ok{color:var(--ok)}.s7 .fb b.no{color:var(--accent)}
+
+/* 8 sentence */
+.s8{padding:20px;display:grid;gap:14px;align-content:center;justify-items:center;text-align:center}
+.s8 p{margin:0;font-size:17px;font-weight:600}
+.s8 select{font-weight:700;color:var(--accent);border:0;border-bottom:2px solid var(--accent);background:transparent;padding:0 2px;cursor:pointer}
+.s8 .dest{border-radius:14px;background:var(--soft);padding:8px 14px;font-size:12px;max-width:34ch;transition:.2s}
+.s8 .dest b{display:block;font-size:14px;color:var(--accent)}
+
+/* 9 sidebar */
+.s9{display:grid;grid-template-columns:150px 1fr}
+.s9 .nav{border-right:1px solid #eadfdc;padding:10px 8px;display:grid;gap:3px;align-content:start;background:#fff}
+.s9 .it{padding:6px 9px;border-radius:8px;font-size:12px;transition:.25s}
+.s9 .it.on{background:var(--soft);font-weight:700;color:var(--accent);box-shadow:0 0 0 3px #feefe5}
+.s9 .bub{margin:auto;max-width:210px;font-size:13px;text-align:left;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #eadfdc;box-shadow:0 8px 20px rgba(0,0,0,.07);transition:.2s}
+.s9 .bub b{display:block;color:var(--accent);margin-bottom:2px}
+
+/* 10 columns */
+.s10{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}
+.s10 .col{border-radius:12px;background:#fff;border:1px solid #eadfdc;padding:10px;font-size:11px;color:var(--muted);opacity:0;animation:rise 7s infinite}
+.s10 .col:nth-child(2){animation-delay:.5s}.s10 .col:nth-child(3){animation-delay:1s}
+.s10 .col h3{margin:0 0 2px;font-size:13px;color:var(--text)}
+.s10 .col .q{font-weight:700;color:var(--accent);margin-bottom:6px;display:block}
+@keyframes rise{0%{opacity:0;transform:translateY(14px)}12%,88%{opacity:1;transform:none}100%{opacity:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Ten ways to explain it</h1>
+  <p class="intro">Same job each time: when someone opens Enhanced, they understand in a few seconds that a task goes on a <b>date</b>, in <b>My week</b> (anytime this week) or in <b>Someday</b>. Background is the sign-in gradient. Everything moves; interactive ones say so.</p>
+
+  <div class="grid">
+
+    <article class="tile"><h2><b>1</b>Two questions</h2><p class="pitch">A task walks through the tree by itself. The one I built, made automatic.</p>
+      <div class="stage s1" id="s1"><span class="chip task"></span>
+        <div class="qs"><span class="q" data-i="1">Needs a specific day?</span><span class="q" data-i="2">Do it this week?</span></div>
+        <div class="res"></div></div>
+      <div class="vs"><span><b>Strength:</b> the logic is explicit, same as your own.</span><span><b>Limit:</b> reads like a flowchart; some people stop reading.</span></div></article>
+
+    <article class="tile"><h2><b>2</b>The funnel</h2><p class="pitch">Tasks fall and stop at the first place that fits. A diagram with no words to read.</p>
+      <div class="stage s2">
+        <div class="band">On a day <small>Today · Upcoming</small></div>
+        <div class="band">My week <small>anytime this week</small></div>
+        <div class="band">Someday <small>no date</small></div>
+        <span class="chip dot" style="--x:8%;--y:20px;--d:0s">Dentist</span>
+        <span class="chip dot" style="--x:8%;--y:84px;--d:.4s">Invoice</span>
+        <span class="chip dot" style="--x:8%;--y:150px;--d:.8s">Learn Rust</span></div>
+      <div class="vs"><span><b>Strength:</b> instantly visual, no reading.</span><span><b>Limit:</b> says where, not why.</span></div></article>
+
+    <article class="tile"><h2><b>3</b>One slider <small style="color:var(--muted);font-weight:500">· interactive</small></h2><p class="pitch">One axis, from “a precise day” to “someday”. Move it, the task moves.</p>
+      <div class="stage s3"><div class="track"><span class="chip" id="s3chip">Send the invoice</span></div>
+        <input id="s3r" type="range" min="0" max="100" value="50" step="1">
+        <div class="ends"><span>A precise day</span><span>This week</span><span>Someday</span></div>
+        <div class="out" id="s3o"></div></div>
+      <div class="vs"><span><b>Strength:</b> My week appears as the middle ground, which is what it is.</span><span><b>Limit:</b> hides that date and week are two different tools.</span></div></article>
+
+    <article class="tile"><h2><b>4</b>The week, drawn</h2><p class="pitch">Seven days. A dated task pins to its day, an anytime task floats above them.</p>
+      <div class="stage s4"><div class="band">Anytime this week<span class="chip" style="left:34%">Send the invoice</span></div>
+        <div class="days"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>
+        <span class="chip pin">Dentist</span><span class="cloud">Someday ☁ Learn Rust</span></div>
+      <div class="vs"><span><b>Strength:</b> “anytime” is felt, not explained.</span><span><b>Limit:</b> Someday is only a corner.</span></div></article>
+
+    <article class="tile"><h2><b>5</b>Focus</h2><p class="pitch">The nearer the task, the sharper. Light moves from one place to the next.</p>
+      <div class="stage s5">
+        <div class="row r1"><span class="chip">Dentist, Thursday 3 pm</span><span>needs you on a day</span></div>
+        <div class="row r2"><span class="chip">Send the invoice</span><span>this week, any day</span></div>
+        <div class="row r3"><span class="chip">Learn Rust</span><span>someday</span></div></div>
+      <div class="vs"><span><b>Strength:</b> calm, matches the “bonus” spirit of Anytime.</span><span><b>Limit:</b> blurred reads as “disabled” if overdone.</span></div></article>
+
+    <article class="tile"><h2><b>6</b>Before / after a date</h2><p class="pitch">Shows the exact trap: add a date to a My week task and it moves to that day.</p>
+      <div class="stage s6" id="s6"><div class="sec">My week · anytime</div><div class="sec">Friday</div>
+        <span class="chip mv">Send the invoice<span class="date">Fri</span></span><div class="msg" id="s6m"></div></div>
+      <div class="vs"><span><b>Strength:</b> prevents the question Ashish asked.</span><span><b>Limit:</b> assumes you already know the three places; better as step two.</span></div></article>
+
+    <article class="tile"><h2><b>7</b>Try it <small style="color:var(--muted);font-weight:500">· interactive</small></h2><p class="pitch">Three tasks, three buttons. You learn by placing them.</p>
+      <div class="stage s7"><span class="chip" id="s7t"></span>
+        <div class="btns"><button data-a="date">On a day</button><button data-a="week">This week</button><button data-a="someday">Someday</button></div>
+        <div class="fb" id="s7f">Where does this one go?</div></div>
+      <div class="vs"><span><b>Strength:</b> active, memorable, 15 seconds.</span><span><b>Limit:</b> slower than reading; needs a skip.</span></div></article>
+
+    <article class="tile"><h2><b>8</b>A sentence <small style="color:var(--muted);font-weight:500">· interactive</small></h2><p class="pitch">“I’ll do it …” and you choose the end. The destination follows.</p>
+      <div class="stage s8"><p>I’ll do “Send the invoice” <select id="s8s"><option value="week">sometime this week</option><option value="date">on a specific day</option><option value="someday">someday</option></select></p>
+        <div class="dest" id="s8d"></div></div>
+      <div class="vs"><span><b>Strength:</b> natural language, almost no UI to learn.</span><span><b>Limit:</b> three outcomes are not on screen at once.</span></div></article>
+
+    <article class="tile"><h2><b>9</b>Guided pointer</h2><p class="pitch">The sidebar itself, with a pointer that lands on each entry and says one line.</p>
+      <div class="stage s9"><div class="nav"><div class="it">Inbox</div><div class="it" data-k="week">My week</div><div class="it" data-k="up">Upcoming</div><div class="it" data-k="some">Someday</div></div>
+        <div class="bub" id="s9b"></div></div>
+      <div class="vs"><span><b>Strength:</b> teaches on the real interface, nothing to translate later.</span><span><b>Limit:</b> says what each is, not how to choose.</span></div></article>
+
+    <article class="tile"><h2><b>10</b>Three columns</h2><p class="pitch">Your first idea: one question per column, appearing in turn.</p>
+      <div class="stage s10">
+        <div class="col"><span class="q">A day?</span><h3>Date</h3>It waits, then shows in Today.</div>
+        <div class="col"><span class="q">This week?</span><h3>My week</h3>Committed, no day yet.</div>
+        <div class="col"><span class="q">Neither?</span><h3>Someday</h3>Parked, never lost.</div></div>
+      <div class="vs"><span><b>Strength:</b> the simplest thing to remember afterwards.</span><span><b>Limit:</b> no link between the columns, so no order of questions.</span></div></article>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var DEST={date:{t:'A date',d:'Waits for its day, then shows in Today.'},week:{t:'My week',d:'Anytime this week. You choose the day when you get there.'},someday:{t:'Someday',d:'No date. Parked, never lost.'}};
+
+  /* 1 */
+  var ex=[{n:'Dentist, Thursday 3 pm',a:'yes',b:null,r:'date'},{n:'Send the invoice',a:'no',b:'yes',r:'week'},{n:'Learn Rust',a:'no',b:'no',r:'someday'}];
+  var s1=$('#s1'),t1=$('.task',s1),q=[].slice.call(s1.querySelectorAll('.q')),res=$('.res',s1),k=0,ph=0;
+  function tick1(){
+    var e=ex[k];
+    if(ph===0){t1.textContent=e.n;q.forEach(function(x){x.classList.remove('on')});res.classList.remove('on');}
+    if(ph===1){q[0].classList.add('on');q[0].textContent='Needs a specific day? '+(e.a==='yes'?'Yes':'No');}
+    if(ph===2){if(e.b){q[1].classList.add('on');q[1].textContent='Do it this week? '+(e.b==='yes'?'Yes':'No');}}
+    if(ph===3){res.textContent='→ '+DEST[e.r].t;res.classList.add('on');}
+    ph++; if(ph>4){ph=0;k=(k+1)%ex.length;q[0].textContent='Needs a specific day?';q[1].textContent='Do it this week?';}
+  }
+  tick1();setInterval(tick1,900);
+
+  /* 3 */
+  var r3=$('#s3r'),c3=$('#s3chip'),o3=$('#s3o');
+  function s3(){
+    var v=+r3.value;c3.style.left=(8+v*.84)+'%';
+    var k=v<28?'date':v<72?'week':'someday';
+    o3.innerHTML='<b>'+DEST[k].t+'</b>'+DEST[k].d;
+  }
+  r3.oninput=s3;s3();
+
+  /* 6 */
+  var s6=$('#s6'),m6=$('#s6m'),on6=false;
+  function s6t(){on6=!on6;s6.classList.toggle('moved',on6);m6.textContent=on6?'A date means “that day”: it leaves anytime.':'No date: it is committed to the week.';}
+  s6t();setInterval(s6t,2800);
+
+  /* 7 */
+  var qs=[{n:'Dentist, Thursday 3 pm',a:'date',w:'It only makes sense on a day.'},{n:'Send the invoice',a:'week',w:'Needs doing soon, but any day will do.'},{n:'Learn Rust',a:'someday',w:'No date, no commitment yet.'}],i7=0,t7=$('#s7t'),f7=$('#s7f');
+  function show7(){t7.textContent=qs[i7].n;f7.textContent='Where does this one go?';}
+  [].forEach.call(document.querySelectorAll('.s7 .btns button'),function(b){
+    b.onclick=function(){
+      var ok=b.dataset.a===qs[i7].a;
+      f7.innerHTML=(ok?'<b class="ok">Yes.</b> ':'<b class="no">Not quite.</b> ')+'It goes to <b>'+DEST[qs[i7].a].t+'</b>. '+qs[i7].w;
+      setTimeout(function(){i7=(i7+1)%qs.length;show7();},2200);
+    };
+  });
+  show7();
+
+  /* 8 */
+  var s8=$('#s8s'),d8=$('#s8d');
+  function s8f(){var d=DEST[s8.value];d8.innerHTML='<b>→ '+d.t+'</b>'+d.d;}
+  s8.onchange=s8f;s8f();
+
+  /* 9 */
+  var steps=[{k:'week',t:'My week',d:'Today, plus what you want done this week. No day needed.'},{k:'up',t:'Upcoming',d:'Tasks with a date, day by day.'},{k:'some',t:'Someday',d:'No date. Parked, never lost.'}],i9=0,its=[].slice.call(document.querySelectorAll('.s9 .it')),b9=$('#s9b');
+  function s9(){var s=steps[i9];its.forEach(function(x){x.classList.toggle('on',x.dataset.k===s.k)});b9.innerHTML='<b>'+s.t+'</b>'+s.d;i9=(i9+1)%steps.length;}
+  s9();setInterval(s9,2600);
+})();
+</script>
+</body>
+</html>

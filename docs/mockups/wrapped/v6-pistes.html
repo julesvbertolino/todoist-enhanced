@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wrapped v6 · pistes</title>
+<style>
+:root{
+  --font:"SF Pro Display","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,monospace;
+  --eo:cubic-bezier(.16,1,.3,1);--es:cubic-bezier(.34,1.45,.64,1);--eio:cubic-bezier(.65,0,.35,1);
+  --page:#f4f4f5;--panel:#fff;--line:#e2e2e5;
+  --surface:#fff;--surface-2:#f4f4f6;--text:#202020;--muted:#666;--faint:#8a8a8a;
+  --track:rgba(32,32,32,.07);--idle:rgba(32,32,32,.14);
+  --accent:#d1453b;--accent-dark:#b03830;--accent-soft:#feefe5;--on-accent:#fff;
+  --p1:#4073ff;--p2:#ff9a14;--p3:#299438;--p4:#a970ff;
+  --f1:#d1453b;--f2:#eb8909;--f3:#246fe0;--f4:rgba(32,32,32,.28);
+}
+[data-theme="dark"]{--page:#0e0e10;--panel:#17171a;--line:#28282c;--surface:#1e1e1e;--surface-2:#28282b;--text:#e6e6e6;--muted:#ababab;--faint:#8c8c8c;
+  --track:rgba(255,255,255,.08);--idle:rgba(255,255,255,.17);--accent-dark:#ff8f85;--accent-soft:#3b2523;--f4:rgba(255,255,255,.3);color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--page);color:var(--text);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased;padding:0 20px 80px}
+h1,h2,h3,h4,p{margin:0}
+.page{max-width:1240px;margin:0 auto}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--page) 88%,transparent);backdrop-filter:blur(12px);padding:14px 0 10px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;border-bottom:1px solid var(--line)}
+header.top strong{font-size:15px}
+header.top nav{display:flex;flex-wrap:wrap;gap:2px}
+header.top nav a{font-size:12.5px;color:var(--muted);text-decoration:none;padding:4px 8px;border-radius:8px}
+header.top nav a:hover{background:var(--line);color:var(--text)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px}
+.seg button{font:inherit;font-size:12.5px;color:var(--muted);background:none;border:0;border-radius:8px;padding:4px 11px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--line);color:var(--text);font-weight:600}
+.seg.xs button{font-size:11.5px;padding:2px 8px}
+.intro{padding:20px 0 4px;color:var(--muted);max-width:900px;font-size:13.5px}
+.intro b{color:var(--text)}
+section.sl{padding:32px 0 8px;scroll-margin-top:64px}
+section.sl>h2{font-size:20px;letter-spacing:-.02em;display:flex;gap:10px;align-items:center}
+.new{font-size:11px;font-weight:700;color:var(--accent-dark);background:var(--accent-soft);padding:2px 8px;border-radius:8px;letter-spacing:0}
+section.sl>p.brief{color:var(--muted);font-size:13px;margin:4px 0 16px;max-width:920px}
+section.sl>p.brief b{color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figcaption{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+figcaption b{font-size:13.5px}
+figcaption .rp{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;padding:2px 9px;cursor:pointer}
+.why{font-size:12px;color:var(--muted);line-height:1.4}
+.why b{color:var(--text);font-weight:600}
+
+/* ===== Mini-stage ===== */
+.st{position:relative;aspect-ratio:16/10;border-radius:16px;overflow:hidden;container-type:inline-size;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.05),0 10px 30px rgba(0,0,0,.07);cursor:pointer;isolation:isolate}
+.st::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 55% at 88% 6%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 70%)}
+.st.wash{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent) 45%,color-mix(in srgb,var(--accent) 80%,#000));color:var(--on-accent);--muted:rgba(255,255,255,.82);--faint:rgba(255,255,255,.6);--track:rgba(255,255,255,.18);--idle:rgba(255,255,255,.35);--accent-dark:#fff}
+.c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6.5cqi 7cqi;gap:1.6cqi}
+.c.l{align-items:flex-start;text-align:left}
+.ttl{font-size:5.2cqi;font-weight:650;letter-spacing:-.025em;line-height:1.14;text-wrap:balance}
+.ttl em{font-style:normal;color:var(--accent-dark)}
+.big{font-size:15cqi;font-weight:760;letter-spacing:-.05em;line-height:.95;font-variant-numeric:tabular-nums;color:var(--accent-dark);white-space:nowrap}
+.mid{font-size:9cqi;font-weight:740;letter-spacing:-.04em;line-height:1.02;color:var(--accent-dark)}
+.sub{font-size:3.2cqi;color:var(--muted);font-weight:500}
+.sub b{color:var(--text)}
+.tiny{font-size:2.3cqi;color:var(--faint)}
+.row{display:flex;gap:2cqi;align-items:center;justify-content:center}
+.ax{font-size:2.1cqi;fill:var(--faint);font-family:var(--font)}
+svg{display:block;overflow:visible}
+
+/* ===== Primitives (jouent quand .st a .on) ===== */
+.mk{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+.mk.i{display:inline-block;vertical-align:bottom}
+.mk>span{display:inline-block;transform:translateY(110%)}
+.on .mk>span{animation:mk 1s var(--eo) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes mk{from{transform:translateY(110%)}to{transform:none}}
+.fi,.fo,.sp,.dot,.focus{opacity:0}
+.on .fi{animation:fi .9s var(--eo) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes fi{from{opacity:0;transform:translateY(2.2cqi)}to{opacity:1;transform:none}}
+.on .fo{animation:fo .7s var(--eo) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes fo{from{opacity:0}to{opacity:1}}
+.on .sp{animation:sp .9s var(--es) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes sp{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:none}}
+.on .dot{animation:dot .55s var(--es) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes dot{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
+.gy{transform:scaleY(0);transform-origin:bottom}.on .gy{animation:gy 1s var(--eo) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes gy{from{transform:scaleY(0)}to{transform:none}}
+.gx{transform:scaleX(0);transform-origin:left}.on .gx{animation:gx 1.1s var(--eo) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes gx{from{transform:scaleX(0)}to{transform:none}}
+.draw{stroke-dasharray:1;stroke-dashoffset:1}.on .draw{animation:draw 1.4s var(--eio) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.on .arc{animation:arc 1.1s var(--eo) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes arc{from{stroke-dasharray:0 999}}
+/* Le « pic » : il pousse avec les autres, puis prend l’accent à --t2 */
+.on .gy.pk{animation:gy 1s var(--eo) both,tb .7s var(--eio) both;animation-delay:calc(var(--t,0)*1ms),calc(var(--t2,0)*1ms)}
+.on .gx.pk{animation:gx 1.1s var(--eo) both,tb .7s var(--eio) both;animation-delay:calc(var(--t,0)*1ms),calc(var(--t2,0)*1ms)}
+@keyframes tb{from{background:var(--idle)}}
+.on .pkl{animation:tl .7s var(--eio) both;animation-delay:calc(var(--t2,0)*1ms)}
+@keyframes tl{from{color:var(--faint)}}
+.on .pkf{animation:pkf .7s var(--eio) both;animation-delay:calc(var(--t2,0)*1ms)}
+@keyframes pkf{from{fill:var(--idle)}}
+/* odomètre droite → gauche */
+.odo{display:inline-block;height:1em;overflow:hidden;vertical-align:top}
+.odo>span{display:flex;flex-direction:column;transform:translateY(calc((var(--to) + 20) * -1em))}
+.odo i{display:block;height:1em;font-style:normal}
+.on .odo>span{animation:odo calc(var(--dur)*1ms) var(--eo) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes odo{from{transform:translateY(0)}}
+/* cartes de tâches */
+.card{position:absolute;left:50%;top:50%;width:var(--w,38cqi);padding:1.6cqi 2.2cqi;border-radius:1.8cqi;background:var(--surface);border:1px solid var(--track);box-shadow:0 .3cqi 1.4cqi rgba(0,0,0,.08);display:flex;gap:1.4cqi;align-items:center;font-size:2.4cqi;font-weight:500;color:var(--text);text-align:left;white-space:nowrap;opacity:0;
+  transform:translate(-50%,-50%) translate(var(--x,0),var(--y,0)) rotate(var(--r,0))}
+.card::before{content:"";width:2.2cqi;height:2.2cqi;border-radius:50%;border:.3cqi solid var(--idle);flex:none;box-sizing:border-box}
+.card.ok::before{background:var(--accent);border-color:var(--accent)}
+.on .card{animation:drop .9s var(--eo) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-50%) translate(var(--x,0),-55cqi) rotate(calc(var(--r,0)*4))}to{opacity:1}}
+[data-tip]{position:relative}
+[data-tip]:hover::after,[data-tip].show::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 1.2cqi);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--text);color:var(--surface);font-size:2.2cqi;font-weight:600;padding:.6cqi 1.4cqi;border-radius:1cqi;z-index:5;pointer-events:none}
+.flag{display:inline-block;width:1em;height:1em;vertical-align:-.12em}
+.legend{display:flex;flex-wrap:wrap;gap:1.2cqi 3cqi}
+.lg{display:inline-flex;gap:1cqi;align-items:center;font-size:2.5cqi;color:var(--muted)}
+.lg b{color:var(--text);font-weight:650}
+.chip{display:inline-flex;align-items:center;gap:.8cqi;padding:.8cqi 2cqi;border-radius:4cqi;background:var(--surface-2);font-weight:600;white-space:nowrap}
+
+/* ===== Déclenchement ===== */
+.trig{display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start}
+@media(max-width:980px){.trig{grid-template-columns:1fr}}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.app{position:relative;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.05),0 10px 30px rgba(0,0,0,.07);display:grid;grid-template-columns:19% 1fr;container-type:inline-size}
+.app.phone{aspect-ratio:390/800;max-width:330px;grid-template-columns:1fr;border-radius:36px;box-shadow:0 0 0 8px #1b1b1d,0 20px 50px rgba(0,0,0,.25);margin:0 auto}
+.side{background:var(--surface-2);padding:2cqi 1.4cqi;display:flex;flex-direction:column;gap:1cqi}
+.phone .side{display:none}
+.side .nv{height:1.1cqi;border-radius:1cqi;background:var(--track)}
+.side .nv.on{background:var(--accent-soft)}
+.main{padding:2.2cqi 2.4cqi;display:flex;flex-direction:column;gap:1.6cqi;min-width:0;min-height:0}
+.phone .main{padding:16cqi 4cqi 4cqi}
+.vh{display:flex;align-items:center;justify-content:space-between}
+.vh b{font-size:2cqi;letter-spacing:-.02em}.phone .vh b{font-size:6cqi}
+.vh i{height:1.4cqi;width:12cqi;border-radius:1cqi;background:var(--track)}
+.sk{display:block;border-radius:.8cqi;background:var(--track)}
+.vbody{flex:1;min-height:0;display:grid;gap:1cqi}
+.tcard{background:var(--surface);border:1px solid var(--track);border-radius:.8cqi;padding:.9cqi;display:flex;flex-direction:column;gap:.6cqi}
+.tcard i{display:block;height:.8cqi;border-radius:1cqi;background:var(--track)}
+.phone .tcard{border-radius:2cqi;padding:2.4cqi;gap:1.6cqi}.phone .tcard i{height:2cqi}
+/* modale : même cadre que les autres « sheet » de l’app */
+.scrim{position:absolute;inset:0;background:rgba(10,10,12,.32);animation:fo .4s var(--eo) both;opacity:0}
+.sheet{position:absolute;left:50%;top:50%;width:min(420px,70%);transform:translate(-50%,-50%);background:var(--surface);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.25);overflow:hidden;font-size:14px;animation:popin .8s var(--eo) both .15s}
+@keyframes popin{from{opacity:0;transform:translate(-50%,-47%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%)}}
+.prev{position:relative;height:150px;background:var(--surface-2);overflow:hidden}
+.prev .pc{position:absolute;background:var(--surface);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.08);padding:10px 12px;display:flex;flex-direction:column;gap:2px;animation:pcard .9s var(--es) both}
+.prev .pc small{font-size:10.5px;color:var(--muted)}
+.prev .pc b{font-size:20px;letter-spacing:-.03em;line-height:1.1}
+.prev .pc.ac{background:var(--accent);color:var(--on-accent)}.prev .pc.ac small{color:rgba(255,255,255,.8)}
+@keyframes pcard{from{opacity:0;transform:translateY(14px) rotate(var(--r,0deg)) scale(.94)}to{opacity:1;transform:rotate(var(--r,0deg))}}
+.sheet .bd{padding:18px 22px 18px;display:flex;flex-direction:column;gap:4px}
+.sheet .ey{font-size:12px;font-weight:600;color:var(--accent-dark)}
+.sheet h3{font-size:19px;letter-spacing:-.02em}
+.sheet p.d{color:var(--muted);font-size:13.5px}
+.sheet .ac{display:flex;gap:8px;margin-top:14px}
+.btn{font:inherit;font-weight:600;font-size:14px;border-radius:10px;padding:9px 14px;cursor:pointer;border:0;background:var(--surface-2);color:var(--text)}
+.btn.pri{background:var(--accent);color:var(--on-accent)}
+.sheet .ac .pri{flex:1}
+.sheet .ft{font-size:12px;color:var(--faint);margin-top:10px}
+.sheet .ft a{color:var(--muted)}
+.phone .sheet{left:0;right:0;top:auto;bottom:0;width:100%;transform:none;border-radius:22px 22px 0 0;animation:sheet .8s var(--eo) both .15s}
+.phone .sheet .ac{flex-direction:column-reverse}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+/* carte en coin : surface + bordure, comme une carte du Dashboard */
+.corner{position:absolute;right:2cqi;bottom:2cqi;width:310px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 36px rgba(0,0,0,.14);padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px;animation:corner .8s var(--eo) both .3s;font-size:13px}
+@keyframes corner{from{opacity:0;transform:translateY(14px)}}
+.corner .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.corner .hd b{font-size:14px;letter-spacing:-.01em;display:block}.corner .hd span{font-size:12px;color:var(--muted)}
+.corner .x{border:0;background:none;color:var(--faint);cursor:pointer;font-size:15px;line-height:1;padding:2px 4px;border-radius:6px}
+.corner .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.corner .mini div{background:var(--surface-2);border-radius:9px;padding:7px 8px;display:flex;flex-direction:column}
+.corner .mini small{font-size:10.5px;color:var(--muted)}.corner .mini b{font-size:15px;letter-spacing:-.02em}
+.corner .ac{display:flex;gap:6px}.corner .ac .btn{font-size:13px;padding:7px 12px}.corner .ac .pri{flex:1}
+.phone .corner{left:3cqi;right:3cqi;bottom:3cqi;width:auto}
+/* bandeau : reprend .survey-banner (polish.css) */
+.banner{position:relative;padding:1.6cqi 1.8cqi;border-radius:1.4cqi;background:color-mix(in srgb,var(--accent) 8%,var(--surface));display:flex;align-items:center;gap:1.6cqi;animation:fi .8s var(--eo) both .2s}
+.banner .t{flex:1;min-width:0}.banner .t b{display:block;font-size:max(13px,1.4cqi)}.banner .t span{font-size:max(12px,1.2cqi);color:var(--muted)}
+.banner .btn{font-size:max(12.5px,1.2cqi);padding:.8cqi 1.6cqi;flex:none}
+.banner .dis{border:0;background:none;color:var(--muted);font:inherit;font-size:max(11px,1.1cqi);cursor:pointer;flex:none}
+.phone .banner{flex-wrap:wrap;padding:4cqi;border-radius:4cqi;gap:3cqi}.phone .banner .t b{font-size:4cqi}.phone .banner .t span{font-size:3.4cqi}.phone .banner .btn{font-size:3.6cqi;padding:2cqi 4cqi}.phone .banner .dis{position:absolute;top:2cqi;right:3cqi;font-size:3.2cqi}
+/* carte Dashboard */
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2cqi;flex:1;min-height:0}
+.phone .dgrid{grid-template-columns:1fr}
+.dcard{border-radius:1.4cqi;background:var(--surface-2);padding:1.6cqi;display:flex;flex-direction:column;gap:.8cqi}
+.phone .dcard{border-radius:4cqi;padding:4cqi;gap:2cqi}
+.dcard.rec{grid-column:span 2;background:var(--surface-2);position:relative;overflow:hidden}
+.phone .dcard.rec{grid-column:auto}
+.dcard.rec .hd{display:flex;justify-content:space-between;align-items:baseline}
+.dcard.rec h5{margin:0;font-size:max(13px,1.4cqi)}.dcard.rec .hd span{font-size:max(11px,1.1cqi);color:var(--muted)}
+.dcard.rec .tl{display:grid;grid-template-columns:repeat(4,1fr);gap:1cqi;flex:1}
+.phone .dcard.rec .tl{grid-template-columns:1fr 1fr}
+.dcard.rec .tl div{background:var(--surface);border-radius:1cqi;padding:1cqi;display:flex;flex-direction:column;justify-content:flex-end}
+.phone .dcard.rec .tl div{border-radius:3cqi;padding:3cqi}
+.dcard.rec .tl small{font-size:max(10px,1cqi);color:var(--muted)}.dcard.rec .tl b{font-size:max(14px,1.8cqi);letter-spacing:-.02em}
+.dcard.rec .tl .a{background:var(--accent);color:var(--on-accent)}.dcard.rec .tl .a small{color:rgba(255,255,255,.8)}
+.dcard.rec .ac{display:flex;gap:1cqi}
+.dcard.rec .btn{font-size:max(12px,1.2cqi);padding:.8cqi 1.6cqi}
+.phone .dcard.rec .btn{font-size:3.6cqi;padding:2cqi 4cqi}
+.settings{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column}
+.settings h4{margin:0 0 6px;font-size:14px}
+.settings .opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.settings .opt div b{display:block;font-size:13.5px;font-weight:600}.settings .opt div span{font-size:12px;color:var(--muted)}
+.sw{width:36px;height:22px;border-radius:11px;background:var(--accent);position:relative;flex:none;border:0;cursor:pointer}
+.sw::after{content:"";position:absolute;top:2px;left:16px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .25s var(--eo)}
+.sw[aria-checked="false"]{background:var(--idle)}.sw[aria-checked="false"]::after{left:2px}
+.rules{margin-top:14px;font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.rules b{color:var(--text)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0ms!important}}
+/* ===== v6 : rouleaux ===== */
+.reel{display:inline-block;overflow:hidden;height:1.3em;line-height:1.3em;vertical-align:top;-webkit-mask:linear-gradient(transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(transparent,#000 8%,#000 92%,transparent)}
+.reel>span{display:flex;flex-direction:column;align-items:center;transform:translateY(calc(var(--n) * -1.3em))}
+.reel.r>span{align-items:flex-end}.reel.l>span{align-items:flex-start}
+.reel>span>span{display:block;height:1.3em;white-space:nowrap}
+.on .reel>span{animation:reel calc(var(--dur,2000)*1ms) var(--ease,cubic-bezier(.45,0,.15,1)) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes reel{from{transform:translateY(0)}}
+.on .fade-out{animation:fo .45s linear reverse both;animation-delay:calc(var(--t,0)*1ms)}
+code{font-family:var(--mono);font-size:.92em}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <strong>Wrapped v6</strong>
+  <nav id="toc"></nav>
+  <span class="seg" id="o-theme"><button data-v="light" aria-pressed="true">Clair</button><button data-v="dark" aria-pressed="false">Sombre</button></span>
+</header>
+<p class="intro">Série v6, construite à partir de tes retours sur la v5 (rappelés en tête de chaque slide). <b>Clic sur un cadre = rejouer.</b> Les boutons à côté des titres testent les cas limites (hausse / stable / baisse, 6 / 15 / 120 tâches par jour, petit total).<br>Règle de mouvement inchangée : <b>tout le graphique apparaît ensemble avec un micro-décalage, puis l’élément gagnant prend l’accent</b> au moment où le titre le nomme. Le déclenchement (en bas) n’a pas changé depuis la v5 : il attend toujours ton choix.</p>
+<div id="slides"></div>
+
+<section class="sl" id="trigger">
+  <h2>Déclenchement</h2>
+  <p class="brief">4 formes. Un récap n’apparaît <b>jamais le même jour que What’s New</b> : si une mise à jour vient d’être annoncée, il attend le lancement suivant. Pas d’image rouge : l’aperçu reprend les vraies tuiles du récap.</p>
+  <div class="ctrls">
+    <span class="seg" id="t-form"><button data-v="modal" aria-pressed="true">Modale</button><button data-v="corner" aria-pressed="false">Carte en coin</button><button data-v="banner" aria-pressed="false">Bandeau en haut</button><button data-v="dash" aria-pressed="false">Dashboard</button></span>
+    <span class="seg" id="t-view"><button data-v="board" aria-pressed="true">Board</button><button data-v="cal" aria-pressed="false">Calendrier</button><button data-v="table" aria-pressed="false">Tableau</button><button data-v="week" aria-pressed="false">Ma semaine</button><button data-v="eis" aria-pressed="false">Eisenhower</button></span>
+    <span class="seg" id="t-per"><button data-v="q" aria-pressed="true">Trimestre</button><button data-v="y" aria-pressed="false">Année</button></span>
+    <span class="seg" id="t-dev"><button data-v="desk" aria-pressed="true">Bureau</button><button data-v="phone" aria-pressed="false">Téléphone</button></span>
+  </div>
+  <div class="trig">
+    <div id="appwrap"></div>
+    <div>
+      <div class="settings">
+        <h4>Réglages › Récaps</h4>
+        <div class="opt"><div><b>Récap du trimestre</b><span>Proposé début janvier, avril, juillet et octobre</span></div><button class="sw" role="switch" aria-checked="true"></button></div>
+        <div class="opt"><div><b>Récap de l’année</b><span>Proposé début janvier, à la place de celui du T4</span></div><button class="sw" role="switch" aria-checked="true"></button></div>
+      </div>
+      <div class="rules" id="rules"></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+/* ===== Données fictives ===== */
+function rnd(i,s){var x=Math.sin(i*12.9898+s*78.233)*43758.5453;return x-Math.floor(x)}
+var TOTAL=11089;
+var W7=[1.08,1.28,1.14,1.02,.90,.42,.28];
+var DAILY=[];for(var i=0;i<92;i++){var w=(i+2)%7;DAILY.push(rnd(i,3)<.065?0:Math.round(120*W7[w]/.874*(.45+1.1*rnd(i,5.5))))}DAILY[58]=214;
+var MA=DAILY.map(function(_,i){var s=0,n=0;for(var j=Math.max(0,i-3);j<=Math.min(91,i+3);j++){s+=DAILY[j];n++}return s/n});
+var WD=[1720,2010,1790,1600,1410,330,228],WDN=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'],WDS=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+var HRS=[0,0,0,0,0,62,186,560,995,1368,1554,1119,622,560,808,933,746,435,311,373,249,124,62,0];
+var MOM=[['Matin','6–12 h',53,6,12],['Midi','12–14 h',11,12,14],['Après-midi','14–18 h',27,14,18],['Soir','18–24 h',9,18,24]];
+var PROJ=[{n:'Refonte du site',v:52,c:'var(--p1)'},{n:'Livraison client',v:20,c:'var(--p2)'},{n:'Perso',v:12,c:'var(--p3)'},{n:'Lectures',v:8,c:'var(--p4)'},{n:'Autres',v:8,c:'var(--idle)'}];
+var PRIO=[{n:'Priorité 1',s:'P1',v:14,c:'var(--f1)'},{n:'Priorité 2',s:'P2',v:24,c:'var(--f2)'},{n:'Priorité 3',s:'P3',v:17,c:'var(--f3)'},{n:'Sans priorité',s:'P4',v:45,c:'var(--f4)'}];
+var TAGS=[{n:'client',v:1840},{n:'maison',v:920},{n:'appel',v:610},{n:'lecture',v:340},{n:'admin',v:290},{n:'courses',v:180}];
+var FAKE=['Répondre au devis','Relire la maquette','Acheter du pain','Appeler le garage','Envoyer la facture','Préparer la réunion','Arroser les plantes','Mettre à jour le site','Réserver le train','Courir 5 km','Trier les mails','Payer le loyer','Finir le chapitre 3','Exporter les photos'];
+var CMP={up:{prev:9397,txt:'C’est <em>+18 % de plus</em> que le trimestre dernier'},eq:{prev:10870,txt:'<em>Autant</em> que le trimestre dernier, à 2 % près'},down:{prev:12894,txt:'<em>14 % de moins</em> que le trimestre dernier. Un trimestre plus calme.'}};
+var CMPS=[['up','Hausse'],['eq','Stable'],['down','Baisse']],VOLS=[['6','6/jour'],['15','15/jour'],['120','120/jour']];
+function nf(n){return new Intl.NumberFormat('fr-FR').format(Math.round(n)).replace(/ /g,' ')}
+function sum(a){return a.reduce(function(x,v){return x+v},0)}
+function flag(c){return '<svg class="flag" viewBox="0 0 16 16"><path d="M3.5 14V2.5M3.5 3h8.6l-2 3 2 3H3.5" fill="'+c+'" stroke="'+c+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>'}
+
+/* ===== Helpers ===== */
+function mk(t,d,c){return '<span class="mk '+(c||'')+'" style="--t:'+d+'"><span>'+t+'</span></span>'}
+function A(cls,t,d,st){return '<div class="'+cls+'" style="--t:'+d+';'+(st||'')+'">'+t+'</div>'}
+function odoR(str,d,base){var ds=str.replace(/\D/g,'').length,o='',k=0;for(var i=0;i<str.length;i++){var ch=str[i];
+  if(/\d/.test(ch)){var fromRight=ds-1-k,col='';for(var r=0;r<30;r++)col+='<i>'+(r%10)+'</i>';o+='<span class="odo" style="--to:'+ch+';--t:'+d+';--dur:'+((base||900)+fromRight*320)+'"><span>'+col+'</span></span>';k++}
+  else o+='<span style="display:inline-block;width:.22em"></span>'}return o}
+function countUp(el){var to=+el.dataset.count,t0=performance.now()+(+el.dataset.t||0),dur=+el.dataset.dur||1500,ease=el.dataset.lin?function(p){return p}:function(p){return 1-Math.pow(1-p,4)};
+  (function f(now){var p=Math.max(0,Math.min(1,(now-t0)/dur));el.textContent=nf(to*ease(p))+(el.dataset.suf||'');if(p<1)requestAnimationFrame(f)})(performance.now())}
+function cnt(to,d,dur,extra){return '<span data-count="'+to+'" data-t="'+d+'" data-dur="'+(dur||1500)+'" '+(extra||'')+'>0</span>'}
+/* barres : toutes ensemble (micro-décalage), le pic prend l’accent à t2 */
+function bars(vals,o){o=o||{};var mx=o.max||Math.max.apply(null,vals),st=o.stag==null?22:o.stag,h=o.h||'30cqi';
+  return '<div style="display:flex;align-items:flex-end;gap:'+(o.gap||'1cqi')+';height:'+h+';width:'+(o.w||'100%')+';position:relative">'+(o.over||'')+vals.map(function(v,i){var pk=i===o.pk;
+    return '<div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:.8cqi;min-width:0"><div class="gy'+(pk?' pk':'')+'"'+(o.tip?' data-tip="'+o.tip(i,v)+'"':'')+(pk&&o.showTip?' data-show="1"':'')+' style="--t:'+((o.d||0)+i*st)+';--t2:'+(o.t2||0)+';width:100%;height:'+Math.max(1.5,v/mx*100)+'%;border-radius:'+(o.r||'.8cqi')+';background:'+(pk?'var(--accent)':(o.col?o.col(i):'var(--idle)'))+'"></div>'
+     +(o.lab?'<span class="'+(pk?'pkl':'')+'" style="--t2:'+(o.t2||0)+';font-size:2.1cqi;height:2.6cqi;line-height:2.6cqi;white-space:nowrap;color:'+(pk?'var(--accent-dark)':'var(--faint)')+';font-weight:'+(pk?700:500)+'">'+(o.lab[i]||'')+'</span>':'')+'</div>'}).join('')+'</div>'}
+function smooth(vals,W,H,mx){mx=mx||Math.max.apply(null,vals);var p=vals.map(function(v,i){return [i/(vals.length-1)*W,H-v/mx*H]}),d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);
+  for(var i=0;i<p.length-1;i++){var cx=((p[i][0]+p[i+1][0])/2).toFixed(1);d+=' C'+cx+' '+p[i][1].toFixed(1)+','+cx+' '+p[i+1][1].toFixed(1)+','+p[i+1][0].toFixed(1)+' '+p[i+1][1].toFixed(1)}return {d:d,p:p}}
+var MONTHS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+var S=[];
+
+/* ===== Helpers v6 ===== */
+var TAGC={client:'var(--accent)',maison:'#299438',appel:'#4073ff',lecture:'#a970ff',admin:'#ff9a14',courses:'var(--idle)'};
+function reel(words,o){o=o||{};return '<span class="reel '+(o.al||'')+'" style="--n:'+(words.length-1)+';--t:'+(o.t||0)+';--dur:'+(o.dur||2000)+';'+(o.st||'')+'"><span>'+words.map(function(w){return '<span>'+w+'</span>'}).join('')+'</span></span>'}
+/* pile de cartes rangée : n cartes si n ≤ 15, sinon 15 (illustration, pas d’unité) */
+function tower(n,o){o=o||{};var max=o.max||15,shown=Math.min(n,max),step=o.step||2.6,gap=o.gap||(shown>10?130:190),d=o.d||300,h=(shown-1)*step,c='';
+  for(var i=0;i<shown;i++)c+='<div class="card ok" style="--t:'+(d+i*gap)+';--w:'+(o.w||30)+'cqi;--y:'+(h/2-i*step+(o.dy||0))+'cqi;--r:'+((rnd(i,2)-.5)*1.4)+'deg;font-size:2cqi">'+FAKE[i%FAKE.length]+'</div>';
+  return {html:c,dur:shown*gap}}
+function rolls(s,win,d){var o='',ds=s.replace(/\D/g,''),L=ds.length,k=0;for(var i=0;i<s.length;i++){var ch=s[i];if(!/\d/.test(ch)){o+='<span style="display:inline-block;width:1.6cqi"></span>';continue}
+  var col='';for(var r=0;r<30;r++)col+='<i>'+(r%10)+'</i>';o+='<span style="display:inline-block;border-radius:1.4cqi;padding:.12em .12em;margin:0 .4cqi;'+win+'"><span class="odo" style="--to:'+ch+';--t:'+(d||400)+';--dur:'+(900+(L-1-k)*320)+'"><span>'+col+'</span></span></span>';k++}return o}
+function phraseTot(n){return n>1000?'Soit <b>une toutes les 7 minutes</b> de vos journées actives':n>=20?'Soit <b>presque deux par semaine</b>':'Soit <b>une petite dizaine</b> en trois mois'}
+var TOTS=[['11089','11 089'],['24','24'],['9','9']];
+function chipD(k,t){var P=CMP[k].prev,df=TOTAL-P;return '<span class="chip fi" style="--t:'+t+';font-size:2.4cqi">'+(df>=0?'+':'−')+nf(Math.abs(df))+' tâches · '+(df>=0?'+':'−')+Math.abs(Math.round(df/P*100))+' %</span>'}
+
+/* ---------- 1 · Ouverture ---------- */
+S.push({id:'s1',t:'1 · Ouverture',brief:'Retours v5 : A et B coupés (le titre final était trop large pour le cadre), C et D non, <b>E : on garde l’animation, sans la frise</b>. Ici, tout part du rouleau de E, sans frise, et chaque titre est dimensionné pour tenir sur une ligne (vérifié jusqu’à « Septembre »).',v:[
+ {n:'Deux rouleaux',why:'Le premier rouleau file de janvier à juillet et ralentit, la flèche se trace, puis le second roule de juillet à septembre. On lit le trimestre se construire.',wash:1,h:function(){
+  return '<div class="c"><div class="mid" style="color:inherit;font-size:8cqi;white-space:nowrap;display:flex;align-items:center;gap:.25em">'+reel(['Janvier','Février','Mars','Avril','Mai','Juin','Juillet'],{al:'r',t:200,dur:2000})
+  +'<svg viewBox="0 0 40 20" style="width:.75em;flex:none"><path d="M2 10h34M28 3l8 7-8 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" class="draw" style="--t:2200"/></svg>'
+  +'<span class="fo" style="--t:2400">'+reel(['juillet','août','septembre'],{al:'l',t:2500,dur:1300})+'</span></div>'+A('fi sub','T3 2026',3900)+'</div>'}},
+ {n:'Rouleau annuel (E sans frise)',why:'La version que tu as aimée, frise retirée : les douze mois défilent en accélérant puis freinent, « 2026 » se pose.',wash:1,h:function(){
+  return '<div class="c"><div class="mid" style="color:inherit;font-size:12cqi">'+reel(MONTHS.concat(['2026']),{t:200,dur:2600,st:'--ease:cubic-bezier(.5,0,.15,1)'})+'</div>'+A('fi sub','Janvier → décembre',2900)+'</div>'}},
+ {n:'Rouleau qui se résout',why:'Même rouleau pour le trimestre : il file depuis janvier, freine sur juillet, août, septembre, puis s’efface et laisse « Juillet → septembre » monter.',wash:1,h:function(){
+  return '<div class="c"><div style="position:relative;height:15cqi;width:100%"><div class="mid fade-out" style="--t:2500;color:inherit;font-size:11cqi;position:absolute;inset:0;display:flex;justify-content:center;align-items:center">'+reel(MONTHS.slice(0,9),{t:200,dur:2300,st:'--ease:cubic-bezier(.45,0,.1,1)'})+'</div>'
+  +'<div class="mid" style="color:inherit;font-size:7.6cqi;position:absolute;inset:0;display:flex;justify-content:center;align-items:center;white-space:nowrap">'+mk('Juillet → septembre',2650)+'</div></div>'+A('fi sub','T3 2026',3000)+'</div>'}},
+ {n:'Ruban horizontal',why:'Les mois défilent de gauche à droite comme un ruban et freinent pour centrer le trimestre, qui s’allume. Le titre arrive dessous.',wash:1,h:function(){
+  var cells='',y2=MONTHS.concat(MONTHS);y2.forEach(function(m,i){var q=i>=18&&i<=20;cells+='<span class="'+(q?'qh':'ql')+'" style="flex:none;width:22cqi;text-align:center">'+m+'</span>'});
+  return '<style>.rib{display:flex;transform:translateX(-379cqi)}.on .rib{animation:rib 2.4s cubic-bezier(.4,0,.1,1) both .2s}@keyframes rib{from{transform:translateX(0)}}.ql{opacity:.35}.on .ql{animation:ql .6s var(--eo) both 2.6s}@keyframes ql{to{opacity:.12}}.qh{opacity:.35}.on .qh{animation:qh .6s var(--eo) both 2.4s}@keyframes qh{to{opacity:1}}</style>'
+  +'<div class="c" style="padding-left:0;padding-right:0;gap:3cqi"><div style="width:100%;overflow:hidden;font-size:4.4cqi;font-weight:650;letter-spacing:-.02em;-webkit-mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)"><div class="rib">'+cells+'</div></div>'
+  +'<div class="mid" style="color:inherit;font-size:7.6cqi;white-space:nowrap">'+mk('Juillet → septembre',2700)+'</div>'+A('fi sub','T3 2026',3000)+'</div>'}},
+ {n:'Trois rouleaux',why:'Trois rouleaux empilés tournent ensemble et s’arrêtent de haut en bas sur juillet, août, septembre, comme une machine à sous qui tombe juste.',wash:1,h:function(){
+  var l=function(a,b,t,d){return '<div>'+reel(MONTHS.slice(a,b),{t:t,dur:d,st:'width:100%'})+'</div>'};
+  return '<div class="c" style="gap:.4cqi"><div class="mid" style="color:inherit;font-size:7.4cqi;width:100%;line-height:1.3">'+l(0,7,200,1500)+l(1,8,200,2000)+l(2,9,200,2500)+'</div>'+A('fi sub','T3 2026',2900,'margin-top:2cqi')+'</div>'}}
+]});
+
+/* ---------- 2 · Total ---------- */
+S.push({id:'s2',t:'2 · Total',brief:'Retours v5 : <b>A cool, B et D très aimés</b>, E pour la phrase. B est décliné avec les chiffres en couleur d’accent (B et C). D devient une illustration : <b>autant de cartes que de tâches jusqu’à 15, puis 15 cartes</b>, sans légende. Si la pile sert ici, elle ne sert pas au rythme quotidien (slide 4).',v:[
+ {n:'Odomètre + phrase',why:'2A (s’arrête de droite à gauche) avec la phrase de 2E en chute, qui rend le chiffre concret.',h:function(){
+  return '<div class="c">'+A('fi ttl','Vous avez terminé',0)+'<div class="big" style="font-size:16cqi">'+odoR('11 089',400)+'</div>'+A('fi ttl','tâches',2200,'color:var(--muted)')+A('fi sub',phraseTot(TOTAL),2700,'margin-top:1.4cqi')+'</div>'}},
+ {n:'Rouleaux, chiffres en accent',why:'Ta question : les chiffres en couleur d’accent, dans des fenêtres teintées d’accent très clair. Le compteur reste un objet, mais il porte la couleur du récap.',h:function(){
+  return '<div class="c">'+A('fi ttl','Vous avez terminé',0)+'<div class="sp" style="--t:100"><div class="big" style="font-size:12cqi">'+rolls('11 089','background:var(--accent-soft);box-shadow:inset 0 .5cqi .8cqi rgba(0,0,0,.06),inset 0 -.5cqi .8cqi rgba(0,0,0,.06)')+'</div></div>'+A('fi ttl','tâches',2200,'color:var(--muted)')+'</div>'}},
+ {n:'Rouleaux pleins en accent',why:'L’inverse : fenêtres pleines en accent, chiffres blancs (ou sombres si l’accent est clair, via --on-accent). Plus affirmé, plus « trophée ».',h:function(){
+  return '<div class="c">'+A('fi ttl','Vous avez terminé',0)+'<div class="sp" style="--t:100"><div class="big" style="font-size:12cqi;color:var(--on-accent)">'+rolls('11 089','background:var(--accent);box-shadow:inset 0 .6cqi 1cqi rgba(0,0,0,.18),inset 0 -.6cqi 1cqi rgba(0,0,0,.18)')+'</div></div>'+A('fi ttl','tâches',2200,'color:var(--muted)')+'</div>'}},
+ {n:'La tour',states:TOTS,why:'2D rangé : les cartes tombent droites et s’empilent. Jusqu’à 15 tâches, une carte par tâche (teste « 9 ») ; au-delà, toujours 15 cartes : c’est une illustration, pas une échelle. Le compteur suit les cartes.',h:function(k){
+  var n=+k,t=tower(n);return '<div style="position:absolute;left:6cqi;top:0;bottom:0;width:36cqi">'+t.html+'</div><div class="c" style="left:46%;padding-left:0;align-items:flex-start;text-align:left">'+A('fi ttl','Vous avez terminé',0)+'<div class="big" style="font-size:11cqi">'+cnt(n,300,t.dur+150,'data-lin="1"')+'</div>'+A('fi ttl',n>1?'tâches':'tâche',300,'color:var(--muted)')+'</div>'}},
+ {n:'La tour + odomètre',states:TOTS,why:'Les deux favoris ensemble : la tour monte à gauche pendant que l’odomètre tourne, puis la phrase de 2E. Le plus riche, peut-être trop pour une seule slide.',h:function(k){
+  var n=+k,t=tower(n,{gap:n>10?140:200});return '<div style="position:absolute;left:6cqi;top:0;bottom:0;width:36cqi">'+t.html+'</div><div class="c" style="left:46%;padding-left:0;align-items:flex-start;text-align:left">'+A('fi ttl','Vous avez terminé',0)+'<div class="big" style="font-size:11cqi">'+odoR(nf(n),400,n>99?900:1400)+'</div>'+A('fi ttl',n>1?'tâches':'tâche',2000,'color:var(--muted)')+A('fi sub',phraseTot(n),2500,'margin-top:1cqi')+'</div>'}}
+]});
+
+/* ---------- 3 · Comparaison ---------- */
+function bal(k,o){o=o||{};var P=CMP[k].prev,d=(TOTAL-P)/P,a=Math.max(-9,Math.min(9,d*48)),dy=(Math.tan(a*Math.PI/180)*70).toFixed(1),mode=o.mode||'blocks';
+  var wt=function(n,x,acc){var b='',m=Math.round(n/1000),i;
+    if(mode==='blocks')for(i=0;i<m;i++)b+='<rect class="dot" style="--t:'+(250+i*60+(acc?300:0))+';transform-origin:'+x+'px 54px" x="'+(x-12+(i%3)*8)+'" y="'+(50-Math.floor(i/3)*5.4)+'" width="7.4" height="4.8" rx="1.2" fill="'+(acc?'var(--accent)':'var(--faint)')+'"/>';
+    if(mode==='cards')for(i=0;i<m;i++){var cx=x-17.6+(i%3)*11.8,cy=50.6-Math.floor(i/3)*5.2;b+='<g class="dot" style="--t:'+(250+i*70+(acc?300:0))+';transform-origin:'+(cx+5.5)+'px '+(cy+2)+'px"><rect x="'+cx+'" y="'+cy+'" width="11" height="4.4" rx="1.1" fill="var(--surface)" stroke="var(--idle)" stroke-width=".5"/><circle cx="'+(cx+2.1)+'" cy="'+(cy+2.2)+'" r="1.1" fill="'+(acc?'var(--accent)':'var(--faint)')+'"/><rect x="'+(cx+4)+'" y="'+(cy+1.7)+'" width="5.4" height="1" rx=".5" fill="var(--idle)"/></g>'}
+    if(mode==='num')b='<text class="fi" style="--t:'+(acc?700:400)+'" x="'+x+'" y="52" text-anchor="middle" font-size="10" font-weight="760" letter-spacing="-.4" fill="'+(acc?'var(--accent-dark)':'var(--muted)')+'">'+nf(n)+'</text>';
+    return b};
+  var lab=function(x,q,n,acc){return '<text x="'+x+'" y="80" text-anchor="middle" class="ax" style="'+(acc?'fill:var(--accent-dark);font-weight:700':'')+'">'+q+'</text>'+(mode==='num'?'':'<text x="'+x+'" y="90" text-anchor="middle" class="ax" style="fill:'+(acc?'var(--accent-dark)':'var(--text)')+';font-weight:'+(acc?700:650)+'">'+nf(n)+'</text>')};
+  return '<style>.bm{transform-origin:100px 30px}.on .bm{animation:tilt 1.8s both 1.4s}.on .pL{animation:pL 1.8s both 1.4s}.on .pR{animation:pR 1.8s both 1.4s}'
+  +'@keyframes tilt{0%{transform:none}40%{transform:rotate(calc(var(--a)*1.3deg))}62%{transform:rotate(calc(var(--a)*.82deg))}82%{transform:rotate(calc(var(--a)*1.06deg))}100%{transform:rotate(calc(var(--a)*1deg))}}'
+  +'@keyframes pL{0%{transform:none}40%{transform:translateY(calc(var(--dy)*-1.3px))}62%{transform:translateY(calc(var(--dy)*-.82px))}82%{transform:translateY(calc(var(--dy)*-1.06px))}100%{transform:translateY(calc(var(--dy)*-1px))}}'
+  +'@keyframes pR{0%{transform:none}40%{transform:translateY(calc(var(--dy)*1.3px))}62%{transform:translateY(calc(var(--dy)*.82px))}82%{transform:translateY(calc(var(--dy)*1.06px))}100%{transform:translateY(calc(var(--dy)*1px))}}</style>'
+  +'<svg viewBox="0 0 200 '+(mode==='num'?86:96)+'" style="width:'+(o.w||'60cqi')+';--a:'+a+';--dy:'+dy+'"><path d="M100 30V'+(mode==='num'?78:92)+'M82 '+(mode==='num'?78:92)+'h36" stroke="var(--idle)" stroke-width="3" stroke-linecap="round"/><g class="bm"><line x1="30" y1="30" x2="170" y2="30" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/></g><circle cx="100" cy="30" r="4" fill="var(--text)"/>'
+  +'<g class="pL"><path d="M30 30L14 56M30 30L46 56" stroke="var(--idle)" stroke-width="1"/><path d="M10 56h40a20 8 0 0 1-40 0z" fill="var(--idle)"/>'+wt(P,30,0)+lab(30,'T2',P,0)+'</g>'
+  +'<g class="pR"><path d="M170 30L154 56M170 30L186 56" stroke="var(--idle)" stroke-width="1"/><path d="M150 56h40a20 8 0 0 1-40 0z" fill="var(--accent-soft)"/>'+wt(TOTAL,170,1)+lab(170,'T3',TOTAL,1)+'</g></svg>'}
+S.push({id:'s3',t:'3 · Comparaison',brief:'Retours v5 : <b>la balance (A) est retenue</b> ; B illisible (pointillés) et ses deux barres doivent avoir des hauteurs différentes ; C, D, E non. Cinq balances, plus une version barres corrigée. Chaque piste a les 3 états <b>hausse, stable, baisse</b>.',v:[
+ {n:'Balance lestée',states:CMPS,why:'La 3A telle que validée : 1 bloc = 1 000 tâches, la balance penche avec un ressort. En stable, elle hésite et revient presque à plat.',h:function(k){
+  return '<div class="c" style="gap:.6cqi">'+A('fi ttl',CMP[k].txt,0)+'<div style="margin-top:2cqi">'+bal(k)+'</div></div>'}},
+ {n:'Balance chiffrée',states:CMPS,why:'Pas de blocs : les deux totaux sont posés sur les plateaux, la balance penche, puis l’écart s’affiche en puce neutre. Plus épuré, se lit sans légende.',h:function(k){
+  return '<div class="c" style="gap:.6cqi">'+A('fi ttl',CMP[k].txt,0)+'<div style="margin-top:2cqi">'+bal(k,{mode:'num',w:'62cqi'})+'</div>'+chipD(k,3000)+'</div>'}},
+ {n:'Balance à droite',states:CMPS,why:'Écran partagé : la phrase et le détail à gauche, la balance à droite, plus grande. Le titre respire et la balance reste l’image principale.',h:function(k){
+  var P=CMP[k].prev;return '<div class="c l" style="flex-direction:row;align-items:center;gap:3cqi"><div style="width:42%;display:flex;flex-direction:column;gap:2cqi">'+A('fi ttl',CMP[k].txt,0,'font-size:3.9cqi')+A('fi sub',nf(P)+' au T2<br><b>'+nf(TOTAL)+' au T3</b>',3000)+'</div><div style="flex:1;display:flex;justify-content:center">'+bal(k,{w:'54cqi'})+'</div></div>'}},
+ {n:'Balance de cartes',states:CMPS,why:'Les poids deviennent de petites cartes de tâches cochées (1 carte = 1 000 tâches), comme la tour du total. Relie visuellement les deux slides.',h:function(k){
+  return '<div class="c" style="gap:.6cqi">'+A('fi ttl',CMP[k].txt,0)+'<div style="margin-top:2cqi">'+bal(k,{mode:'cards'})+'</div></div>'}},
+ {n:'Deux barres corrigées',states:CMPS,why:'La version barres sans ce qui gênait : pas de pointillés, deux barres partant de zéro et proportionnelles (hauteurs différentes), valeur au-dessus, écart en puce.',h:function(k){
+  var P=CMP[k].prev,mx=Math.max(P,TOTAL),b=function(v,q,acc,t){return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:1cqi"><div style="position:relative;height:30cqi;width:100%"><span class="fi" style="--t:'+(t+500)+';position:absolute;left:0;right:0;bottom:calc('+(v/mx*100)+'% + 1cqi);text-align:center;font-size:2.6cqi;font-weight:700;color:'+(acc?'var(--accent-dark)':'var(--muted)')+'">'+nf(v)+'</span><div class="gy" style="--t:'+t+';position:absolute;left:0;right:0;bottom:0;height:'+(v/mx*100)+'%;border-radius:1.4cqi 1.4cqi .4cqi .4cqi;background:'+(acc?'var(--accent)':'var(--idle)')+'"></div></div><span class="tiny" style="'+(acc?'color:var(--accent-dark);font-weight:700':'')+'">'+q+'</span></div>'};
+  return '<div class="c l" style="flex-direction:row;align-items:center;gap:5cqi"><div style="flex:1;display:flex;flex-direction:column;gap:2cqi;align-items:flex-start">'+A('fi ttl',CMP[k].txt,0,'font-size:4.2cqi')+chipD(k,1500)+'</div><div style="display:flex;gap:3cqi;width:30cqi;flex:none;margin-right:2cqi">'+b(P,'T2',0,400)+b(TOTAL,'T3',1,520)+'</div></div>'}}
+]});
+
+/* ---------- 4 · Rythme quotidien ---------- */
+var T4=function(t){return A('fi ttl','Chaque jour, en moyenne',0)};
+S.push({id:'s4',t:'4 · Rythme quotidien',brief:'Retours v5 : A pas rangée, B pas mal, C et D bien mais ne s’adaptaient pas au volume, E non. <b>« Actif X jours sur Y » est retiré</b> (slide à part éventuellement). Toutes les pistes se testent à <b>6, 15 et 120 tâches par jour</b> et changent vraiment de forme selon le volume.',v:[
+ {n:'Pile rangée (comme 2D)',states:VOLS,why:'La pile de la tour : une carte par tâche jusqu’à 15, puis 15 cartes. À n’utiliser que si la tour n’est pas prise en slide 2.',h:function(k){
+  var n=+k,t=tower(n);return '<div style="position:absolute;left:6cqi;top:0;bottom:0;width:36cqi">'+t.html+'</div><div class="c" style="left:46%;padding-left:0;align-items:flex-start;text-align:left">'+T4()+'<div class="big" style="font-size:15cqi">'+cnt(n,300,t.dur+150,'data-lin="1"')+'</div>'+A('fi ttl','tâches',300,'color:var(--muted)')+'</div>'}},
+ {n:'La liste qui se coche',states:VOLS,why:'4B sans la ligne « actif ». À 6, chaque tâche se coche posément ; à 120, la liste défile de plus en plus vite et ne s’arrête que quand le compteur atteint son chiffre.',h:function(k){
+  var n=+k,rows=Math.min(n,40),step=n>15?55:n>6?150:260,l='';for(var i=0;i<rows;i++)l+='<div style="display:flex;gap:1.2cqi;align-items:center;padding:.9cqi 0;border-bottom:1px solid var(--track);font-size:2.2cqi;white-space:nowrap"><span class="ck" style="--t:'+(300+i*step)+';width:2.2cqi;height:2.2cqi;border-radius:50%;border:.3cqi solid var(--idle);flex:none;box-sizing:border-box"></span>'+FAKE[i%FAKE.length]+'</div>';
+  var dur=rows*step,shift=Math.max(0,rows-7)*4.4;
+  return '<style>.on .ck{animation:ck .3s both;animation-delay:calc(var(--t)*1ms)}@keyframes ck{to{background:var(--accent);border-color:var(--accent)}}.on .lst{animation:lst '+dur+'ms cubic-bezier(.5,0,.6,1) both .3s}@keyframes lst{from{transform:none}to{transform:translateY(-'+shift+'cqi)}}</style>'
+  +'<div class="sp" style="--t:0;position:absolute;left:6cqi;top:7cqi;bottom:7cqi;width:38cqi;background:var(--surface);border:1px solid var(--track);border-radius:2cqi;padding:2cqi;overflow:hidden;box-shadow:0 1cqi 3cqi rgba(0,0,0,.06)"><b style="font-size:2.6cqi">Aujourd’hui</b><div style="height:100%;overflow:hidden;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)"><div class="lst">'+l+'</div></div></div>'
+  +'<div class="c" style="left:48%;padding-left:0;align-items:flex-start;text-align:left">'+T4()+'<div class="big" style="font-size:15cqi">'+cnt(n,300,dur,'data-lin="1"')+'</div>'+A('fi ttl','tâches',300,'color:var(--muted)')+'</div>'}},
+ {n:'Tapis calé sur le volume',states:VOLS,why:'4C corrigé : il passe exactement 6 cartes pour 6 tâches, 15 pour 15 ; à 120, 30 cartes défilent vite. La vitesse raconte le volume et le compteur s’arrête avec la dernière carte.',h:function(k){
+  var n=+k,cards=Math.min(n,30),step=6.9,l='';for(var i=0;i<cards;i++)l+='<div class="card ok" style="position:static;opacity:1;transform:none;--w:auto;height:6cqi;margin:0 0 .9cqi;animation:none;box-sizing:border-box">'+FAKE[i%FAKE.length]+'</div>';
+  var dur=n<10?2600:n<30?3000:3200;
+  return '<style>.belt{transform:translateY(-'+((cards-1)*step)+'cqi)}.on .belt{animation:belt '+dur+'ms '+(n<10?'var(--eio)':'cubic-bezier(.3,0,.25,1)')+' both .3s}@keyframes belt{from{transform:translateY(0)}}</style>'
+  +'<div style="position:absolute;left:7cqi;top:0;bottom:0;width:34cqi;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(transparent,#000 30%,#000 70%,transparent)"><div class="belt" style="padding:28.25cqi .4cqi 0">'+l+'</div></div>'
+  +'<div class="c" style="left:46%;padding-left:0;align-items:flex-start;text-align:left">'+T4()+'<div class="big" style="font-size:15cqi">'+cnt(n,300,dur,'data-lin="1"')+'</div>'+A('fi ttl','tâches',300,'color:var(--muted)')+'</div>'}},
+ {n:'Une pile par jour, à l’échelle',states:VOLS,why:'4D adaptée : chaque pile fait au plus 8 blocs, la valeur d’un bloc s’ajuste au volume, et le nombre moyen est écrit au-dessus de chaque jour. Marche de 6 à 120 sans déborder.',h:function(k){
+  var n=+k,mean=sum(W7)/7,days=W7.map(function(w){return n*w/mean}),unit=Math.max(1,Math.ceil(Math.max.apply(null,days)/8)),p='';
+  days.forEach(function(v,i){var c=Math.max(1,Math.round(v/unit)),pk=i===1,s='';for(var j=0;j<c;j++)s+='<i class="dot" style="--t:'+(300+j*120+i*30)+';display:block;width:7cqi;height:2.6cqi;border-radius:.7cqi;background:'+(pk?'var(--accent)':'var(--surface)')+';border:1px solid '+(pk?'var(--accent)':'var(--idle)')+';margin-top:.5cqi"></i>';
+   p+='<div style="display:flex;flex-direction:column;align-items:center;gap:1cqi"><span class="fi tiny" style="--t:1500;font-weight:700;color:'+(pk?'var(--accent-dark)':'var(--muted)')+'">'+Math.round(v)+'</span><div style="display:flex;flex-direction:column-reverse">'+s+'</div><span class="tiny">'+WDS[i]+'</span></div>'});
+  return '<div class="c">'+A('fi ttl','Chaque jour, en moyenne, <em>'+n+' tâches</em>',0)+'<div style="display:flex;gap:2cqi;align-items:flex-end;margin-top:2cqi">'+p+'</div></div>'}},
+ {n:'Une journée en coches',states:VOLS,why:'Nouvelle : une page « journée type » se remplit de coches. 6 = deux rangées de grosses coches, 120 = une grille dense de petites. On sent la densité sans chiffre en légende.',h:function(k){
+  var n=+k,cols=n<=6?3:n<=15?5:12,sz=n<=6?6:n<=15?4.6:2.3,g='';for(var i=0;i<n;i++)g+='<i class="dot" style="--t:'+(300+i*(n>15?14:150))+';display:grid;place-items:center;width:'+sz+'cqi;height:'+sz+'cqi;border-radius:50%;background:var(--accent);color:var(--on-accent);font-style:normal;font-size:'+(sz*.55)+'cqi;font-weight:800">'+(n<=15?'✓':'')+'</i>';
+  var dur=n>15?n*14:n*150;
+  return '<div class="sp" style="--t:0;position:absolute;left:7cqi;top:9cqi;bottom:9cqi;width:36cqi;background:var(--surface);border:1px solid var(--track);border-radius:2cqi;padding:2.4cqi;display:flex;flex-direction:column;gap:2cqi;box-shadow:0 1cqi 3cqi rgba(0,0,0,.06)"><b style="font-size:2.6cqi">Une journée type</b><div style="flex:1;display:grid;grid-template-columns:repeat('+cols+',auto);gap:'+(n>15?.6:1.4)+'cqi;justify-content:center;align-content:center">'+g+'</div></div>'
+  +'<div class="c" style="left:48%;padding-left:0;align-items:flex-start;text-align:left">'+T4()+'<div class="big" style="font-size:15cqi">'+cnt(n,300,dur+100,'data-lin="1"')+'</div>'+A('fi ttl','tâches',300,'color:var(--muted)')+'</div>'}}
+]});
+
+/* ---------- 5 · Plus grosse journée ---------- */
+var MSTART=[0,31,62];
+function dayAxis(){return MSTART.map(function(s,i){return '<span style="position:absolute;left:'+(s/92*100)+'%;top:100%;padding-top:.8cqi" class="tiny">'+['Juillet','Août','Septembre'][i]+'</span>'}).join('')}
+var T5='<div class="ttl" style="font-size:4.4cqi">'+mk('Votre plus grosse journée',0)+'</div><div class="mid" style="font-size:7.4cqi">'+mk('Vendredi 28 août',1400)+'</div>';
+S.push({id:'s5',t:'5 · La plus grosse journée',brief:'Retours v5 : <b>A bien</b>, C (calendrier) pourquoi pas mais à rendre plus clair, B, D, E non (E trop proche de la vue semaine). Deux variantes de A, trois calendriers plus lisibles.',v:[
+ {n:'Barres + repères',why:'5A conservée : axe des mois, ligne de moyenne, tout pousse ensemble puis le 28 août prend l’accent et sa valeur.',h:function(){
+  var mx=230,over='<div class="fo" style="--t:900;position:absolute;left:0;right:0;bottom:'+(120/mx*100)+'%;border-top:.25cqi dashed var(--faint);z-index:1"><span class="tiny" style="position:absolute;right:0;bottom:.4cqi">moyenne 120</span></div>'+dayAxis()
+   +'<span class="fi" style="--t:1600;position:absolute;left:'+(58.5/92*100)+'%;bottom:calc('+(214/mx*100)+'% + 1cqi);translate:-50% 0;font-size:2.2cqi;font-weight:700;color:var(--on-accent);background:var(--accent);padding:.3cqi 1.2cqi;border-radius:2cqi;white-space:nowrap;z-index:2">214</span>';
+  return '<div class="c l">'+T5+'<div style="height:3cqi"></div>'+bars(DAILY,{pk:58,t2:1400,stag:6,d:300,gap:'.3cqi',h:'24cqi',r:'.3cqi',max:mx,over:over})+'</div>'}},
+ {n:'Barres + axe gradué',why:'Même graphique avec un vrai axe à gauche (0, 120, 214) : la moyenne et le record sont deux graduations, on mesure l’écart d’un coup d’œil.',h:function(){
+  var mx=214,ln=function(v,txt,acc){return '<div class="fo" style="--t:'+(acc?1600:900)+';position:absolute;left:-1cqi;right:0;bottom:'+(v/mx*100)+'%;border-top:.25cqi '+(acc?'solid var(--accent)':'dashed var(--faint)')+';z-index:1"><span style="position:absolute;right:calc(100% + 1cqi);bottom:-1.3cqi;font-size:2.1cqi;font-weight:'+(acc?700:500)+';color:'+(acc?'var(--accent-dark)':'var(--faint)')+'">'+txt+'</span></div>'};
+  return '<div class="c l">'+T5+'<div style="height:3cqi"></div><div style="width:100%;padding-left:6cqi">'+bars(DAILY,{pk:58,t2:1400,stag:6,d:300,gap:'.3cqi',h:'22cqi',r:'.3cqi',max:mx,over:ln(120,'120')+ln(214,'214',1)+'<span class="fo tiny" style="--t:900;position:absolute;right:calc(100% + 1cqi);bottom:-1.3cqi">0</span>'+dayAxis()})+'</div></div>'}},
+ {n:'Trois mois, lisible',why:'5C clarifié : initiales des jours en tête de chaque mois, légende « moins → plus », et la case du 28 se soulève avec son chiffre dedans.',h:function(){
+  var m=[['Juillet',2,31],['Août',5,31],['Septembre',1,30]],idx=0,cals=m.map(function(x,mi){var g='LMMJVSD'.split('').map(function(c){return '<span style="font-size:1.7cqi;color:var(--faint);text-align:center">'+c+'</span>'}).join('');for(var i=0;i<x[1];i++)g+='<i></i>';
+   for(var d=1;d<=x[2];d++,idx++){var v=DAILY[idx]||0,pk=mi===1&&d===28,a=Math.round(12+88*Math.pow(v/214,1.3));g+='<span class="'+(pk?'lift':'fo')+'" style="--t:'+(200+idx*8)+';aspect-ratio:1;border-radius:.5cqi;background:'+(v?'color-mix(in srgb,var(--accent) '+a+'%,var(--track))':'var(--track)')+';position:relative;z-index:'+(pk?2:1)+';display:grid;place-items:center;font-size:1.4cqi;font-weight:800;color:transparent">'+(pk?'28':'')+'</span>'}
+   return '<div style="display:flex;flex-direction:column;gap:.8cqi;flex:1"><span style="font-size:2.2cqi;font-weight:650">'+x[0]+'</span><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:.4cqi">'+g+'</div></div>'}).join('');
+  var lg='<div class="fi" style="--t:1200;display:flex;gap:.5cqi;align-items:center;font-size:2cqi;color:var(--faint)">Moins'+[12,40,70,100].map(function(a){return '<i style="width:2cqi;height:2cqi;border-radius:.4cqi;background:color-mix(in srgb,var(--accent) '+a+'%,var(--track))"></i>'}).join('')+'Plus</div>';
+  return '<style>.lift{opacity:0}.on .lift{animation:lift 1.2s var(--es) both 1.5s}@keyframes lift{0%{opacity:1}100%{opacity:1;transform:scale(2);box-shadow:0 0 0 .4cqi var(--surface),0 1cqi 2cqi rgba(0,0,0,.25);background:var(--accent);color:var(--on-accent)}}</style>'
+  +'<div class="c" style="gap:1.4cqi">'+A('fi ttl','Votre plus grosse journée : <em>vendredi 28 août</em>',0,'font-size:4.2cqi')+'<div style="display:flex;gap:3cqi;width:88%">'+cals+'</div><div style="display:flex;justify-content:space-between;align-items:center;width:88%">'+A('fi sub','<b>214 tâches</b>, contre 120 en moyenne',2000,'font-size:2.6cqi')+lg+'</div></div>'}},
+ {n:'Bande de 13 semaines',why:'Le trimestre en une seule bande (une colonne par semaine, une ligne par jour, comme le graphe de contributions de GitHub). Les mois au-dessus, les jours à gauche : on retrouve vite le vendredi du record.',h:function(){
+  var cells='';for(var i=0;i<94;i++){var di=i-2,v=di>=0?DAILY[di]:null,pk=di===58,a=v?Math.round(12+88*Math.pow(v/214,1.3)):0;cells+='<span class="'+(pk?'lift':'fo')+'" style="--t:'+(200+i*9)+';aspect-ratio:1;border-radius:.6cqi;background:'+(v===null?'transparent':v?'color-mix(in srgb,var(--accent) '+a+'%,var(--track))':'var(--track)')+';position:relative;z-index:'+(pk?2:1)+';display:grid;place-items:center;font-size:1.6cqi;font-weight:800;color:transparent">'+(pk?'214':'')+'</span>'}
+  var mo=[[0,'Juillet'],[4,'Août'],[9,'Septembre']].map(function(x){return '<span class="tiny" style="position:absolute;left:'+(x[0]/14*100)+'%">'+x[1]+'</span>'}).join('');
+  return '<style>.lift{opacity:0}.on .lift{animation:lift 1.2s var(--es) both 1.5s}@keyframes lift{0%{opacity:1}100%{opacity:1;transform:scale(2.2);box-shadow:0 0 0 .4cqi var(--surface),0 1cqi 2cqi rgba(0,0,0,.25);background:var(--accent);color:var(--on-accent)}}</style>'
+  +'<div class="c" style="gap:1.2cqi">'+A('fi ttl','Votre plus grosse journée : <em>vendredi 28 août</em>',0,'font-size:4.2cqi')+'<div style="display:grid;grid-template-columns:5cqi 1fr;gap:.4cqi 1cqi;width:70%"><span></span><div style="position:relative;height:2.6cqi">'+mo+'</div>'
+  +'<div style="display:grid;grid-template-rows:repeat(7,1fr);gap:.5cqi;font-size:1.8cqi;color:var(--faint);text-align:right">'+['Lun','','Mer','','Ven','','Dim'].map(function(x){return '<span style="display:flex;align-items:center;justify-content:flex-end">'+x+'</span>'}).join('')+'</div><div style="display:grid;grid-template-rows:repeat(7,auto);grid-template-columns:repeat(14,1fr);grid-auto-flow:column;gap:.5cqi">'+cells+'</div></div>'+A('fi sub','<b>214 tâches</b> ce jour-là, contre 120 en moyenne',2000,'font-size:2.6cqi')+'</div>'}},
+ {n:'Mois en lignes',why:'Trois lignes (une par mois), chaque jour est une barre fine. On compare les mois entre eux, et le 28 août ressort dans la ligne d’août.',h:function(){
+  var rows=[[0,31,'Juillet'],[31,62,'Août'],[62,92,'Septembre']].map(function(r,ri){return '<div style="display:grid;grid-template-columns:13cqi 1fr;align-items:end;gap:1.4cqi"><span class="tiny" style="font-weight:600;color:'+(ri===1?'var(--accent-dark)':'var(--muted)')+';padding-bottom:.2cqi">'+r[2]+'</span>'+bars(DAILY.slice(r[0],r[1]).concat(r[1]-r[0]<31?[0]:[]),{pk:ri===1?27:-1,t2:1400,stag:8,d:300+ri*80,gap:'.35cqi',h:'8cqi',r:'.3cqi',max:214})+'</div>'}).join('');
+  return '<div class="c l">'+T5+'<div style="display:flex;flex-direction:column;gap:1.6cqi;width:100%;margin-top:2.4cqi">'+rows+'</div>'+A('fi tiny','214 tâches le 28 août · 120 en moyenne',2000,'align-self:flex-end')+'</div>'}}
+]});
+
+/* ---------- 6 · Jour de la semaine ---------- */
+var T6='<div class="ttl" style="font-size:5cqi">'+mk('Chaque semaine, votre jour',0)+mk('le plus productif est',150,'i')+'<span class="mk i" style="--t:1500"><span>&nbsp;<em>le mardi</em></span></span></div>';
+function weekBars(o){o=o||{};var mx=Math.max.apply(null,WD);return '<div style="display:flex;align-items:flex-end;gap:'+(o.gap||'2.4cqi')+';height:'+(o.h||'24cqi')+';width:100%">'+WD.map(function(v,i){var pk=i===1,we=i>4;
+  return (o.split&&i===5?'<div style="width:3cqi;flex:none"></div>':'')+'<div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:.8cqi;min-width:0">'
+  +(o.vals?'<span class="fi'+(pk?' pkl':'')+'" style="--t:'+(900+i*40)+';--t2:1500;font-size:2.2cqi;font-weight:'+(pk?750:600)+';color:'+(pk?'var(--accent-dark)':'var(--muted)')+'">'+Math.round(v/13)+'</span>':'')
+  +'<div class="gy'+(pk?' pk':'')+'" style="--t:'+(400+i*40)+';--t2:1500;width:100%;height:'+(v/mx*(o.vals?88:100))+'%;'+(o.pill?'min-height:5.4cqi;':'')+'border-radius:'+(o.r||'1.2cqi')+';background:'+(pk?'var(--accent)':(we&&o.dimWE?'var(--track)':'var(--idle)'))+';display:flex;align-items:flex-end;justify-content:center;padding-bottom:1.2cqi;font-size:2.4cqi;font-weight:700;color:'+(pk?'var(--on-accent)':'var(--muted)')+'">'+(o.pill?WDS[i][0]:'')+'</div>'
+  +(o.pill?'':'<span class="'+(pk?'pkl':'')+'" style="--t2:1500;font-size:2.1cqi;line-height:2.6cqi;color:'+(pk?'var(--accent-dark)':'var(--faint)')+';font-weight:'+(pk?700:500)+'">'+WDS[i]+'</span>')+'</div>'}).join('')+'</div>'}
+S.push({id:'s6',t:'6 · Jour de la semaine',brief:'Retours v5 : <b>A retenu</b>, avec le texte « Chaque semaine, votre jour le plus productif est <em>le mardi</em> » : le jour arrive en dernier, au moment où sa barre se colore. Cinq finitions de A.',v:[
+ {n:'Sept barres',why:'6A avec le nouveau texte, rien d’autre. « le mardi » monte pile quand la barre prend l’accent.',h:function(){
+  return '<div class="c">'+T6+'<div style="width:72%;margin-top:3cqi">'+weekBars()+'</div></div>'}},
+ {n:'Avec les valeurs',why:'Le nombre moyen de tâches par jour de semaine apparaît au-dessus de chaque barre (155 le mardi). Plus précis, un peu plus chargé.',h:function(){
+  return '<div class="c">'+T6+'<div style="width:72%;margin-top:3cqi">'+weekBars({vals:1})+'</div></div>'}},
+ {n:'Pastilles',why:'Barres plus larges et très arrondies, l’initiale du jour dans la barre. Plus graphique, se lit même en petit (mobile, image partagée).',h:function(){
+  return '<div class="c">'+T6+'<div style="width:62%;margin-top:3cqi">'+weekBars({pill:1,r:'3cqi',gap:'1.6cqi',h:'26cqi'})+'</div></div>'}},
+ {n:'Week-end à part',why:'Un espace sépare la semaine du week-end, et samedi-dimanche sont plus pâles. Raconte aussi le rythme travail / repos, sans slide de plus.',h:function(){
+  return '<div class="c">'+T6+'<div style="width:72%;margin-top:3cqi">'+weekBars({split:1,dimWE:1,vals:1})+'</div></div>'}},
+ {n:'Écran partagé',why:'Le titre à gauche, sur trois lignes, le graphique à droite, plus haut. « le mardi » reste le dernier mot.',h:function(){
+  return '<div class="c l" style="flex-direction:row;align-items:center;gap:4cqi"><div class="ttl" style="width:42%;font-size:4.4cqi">'+mk('Chaque semaine,',0)+mk('votre jour le plus',100)+mk('productif est',200)+'<span class="mk" style="--t:1500"><span><em>le mardi</em></span></span></div><div style="flex:1">'+weekBars({h:'34cqi',gap:'1.6cqi'})+'</div></div>'}}
+]});
+
+/* ---------- 7 · Heure ---------- */
+var H6=HRS.slice(6);
+function hourTitle(a,b){return '<div class="ttl">'+mk(a,0,'i')+'<span class="mk i" style="--t:1500"><span>&nbsp;<em>'+b+'</em></span></span></div>'}
+function hb(o){o=o||{};return bars(H6,Object.assign({pk:4,t2:1500,d:400,stag:25,gap:'.7cqi',h:'22cqi',r:'.6cqi',lab:H6.map(function(_,i){return (i+6)%2===0?(i+6===24?'0':i+6)+'h':''}),tip:function(i,v){return i===4&&o.showTip?'10 h – 11 h':(i+6)+' h · '+nf(v)+' tâches'}},o))}
+function showPeak(st){setTimeout(function(){var e=st.querySelector('[data-show]');if(e)e.classList.add('show')},1800)}
+S.push({id:'s7',t:'7 · Heure de pointe',brief:'Retours v5 : <b>A très bien</b> (texte et légende à revoir), C pas mal sans le nombre de tâches, E pourquoi pas. La légende des moments est retirée ; chaque piste essaie <b>un texte différent</b>. Survol d’une barre = heure exacte et nombre.',v:[
+ {n:'« Votre heure de pointe : 10 h »',why:'7A épurée : barres de 6 h à minuit, graduations toutes les 2 h, aucune légende. Le texte le plus court.',h:function(){
+  return '<div class="c">'+hourTitle('Votre heure de pointe :','10 h')+'<div style="width:94%;margin-top:4cqi">'+hb()+'</div></div>'}},
+ {n:'Bulle sans chiffre',why:'7C comme demandé : la bulle « 10 h – 11 h » reste affichée sur le pic, sans nombre de tâches. Texte : « Vous cochez le plus vers 10 h ».',h:function(){
+  return '<div class="c">'+hourTitle('Vous cochez le plus vers','10 h')+'<div style="width:94%;margin-top:7cqi">'+hb({showTip:1})+'</div></div>'},after:showPeak},
+ {n:'Écran partagé, gros chiffre',why:'7E : à gauche « Votre heure de pointe » et « 10 h » en très grand, à droite le graphique. L’heure se lit avant même le graphique.',h:function(){
+  return '<div class="c l" style="flex-direction:row;align-items:center;gap:4cqi"><div style="width:34%;display:flex;flex-direction:column;gap:1cqi">'+A('fi ttl','Votre heure de pointe',0,'font-size:4.4cqi')+'<div class="big" style="font-size:14cqi">'+mk('10 h',1500)+'</div></div><div style="flex:1">'+hb({h:'30cqi',gap:'.5cqi',lab:H6.map(function(_,i){return (i+6)%4===2?(i+6)+'h':''})})+'</div></div>'}},
+ {n:'Moments sous l’axe',why:'Au lieu d’une légende, trois accolades sous l’axe (matin, après-midi, soir) ; « matin » prend l’accent. Texte : « Vous êtes du matin, avec un pic à 10 h ».',h:function(){
+  var br=[['Matin',1],['Après-midi',0],['Soir',0]].map(function(x,i){return '<div class="fi" style="--t:'+(1900+i*120)+';flex:1;display:flex;flex-direction:column;align-items:center;gap:.5cqi"><i style="display:block;width:100%;height:1.2cqi;border:.25cqi solid '+(x[1]?'var(--accent)':'var(--idle)')+';border-top:0;border-radius:0 0 .8cqi .8cqi"></i><span style="font-size:2.2cqi;font-weight:'+(x[1]?700:500)+';color:'+(x[1]?'var(--accent-dark)':'var(--muted)')+'">'+x[0]+'</span></div>'}).join('');
+  return '<div class="c">'+hourTitle('Vous êtes du matin, avec un pic à','10 h')+'<div style="width:94%;margin-top:4cqi">'+hb()+'<div style="display:flex;gap:1.4cqi;margin-top:1cqi">'+br+'</div></div></div>'}},
+ {n:'Écran partagé + bulle',why:'Le titre « Vous êtes du matin » à gauche avec une ligne de contexte, le graphique et sa bulle à droite.',h:function(){
+  return '<div class="c l" style="flex-direction:row;align-items:center;gap:4cqi"><div style="width:34%;display:flex;flex-direction:column;gap:2cqi"><div class="ttl" style="font-size:5cqi">'+mk('Vous êtes',0)+'<span class="mk" style="--t:1500"><span><em>du matin</em></span></span></div>'+A('fi sub','Plus de la moitié de vos tâches avant midi, avec un pic à <b>10 h</b>',2000,'font-size:2.6cqi')+'</div><div style="flex:1;padding-top:6cqi">'+hb({h:'28cqi',gap:'.5cqi',showTip:1,lab:H6.map(function(_,i){return (i+6)%4===2?(i+6)+'h':''})})+'</div></div>'},after:showPeak}
+]});
+
+/* ---------- 8 · Projets ---------- */
+function ring(o){o=o||{};var sw=o.sw||13,r=40,C=2*Math.PI*r,K=o.half?.5:1,rot=o.half?180:-90,off=0,arcs='';
+  PROJ.forEach(function(p,i){var len=p.v/100*C*K-1.5;
+    if(i===0)arcs+='<circle class="arc" style="--t:400" cx="50" cy="50" r="40" fill="none" stroke="var(--idle)" stroke-width="'+sw+'" stroke-dasharray="'+len+' '+C+'" transform="rotate('+rot+' 50 50)"/><circle class="fo" style="--t:1500" cx="50" cy="50" r="40" fill="none" stroke="'+p.c+'" stroke-width="'+sw+'" stroke-dasharray="'+len+' '+C+'" transform="rotate('+rot+' 50 50)"/>';
+    else arcs+='<circle class="arc" style="--t:'+(2300+i*260)+'" cx="50" cy="50" r="40" fill="none" stroke="'+p.c+'" stroke-width="'+sw+'" stroke-dasharray="'+len+' '+C+'" stroke-dashoffset="'+(-off)+'" transform="rotate('+rot+' 50 50)"/>';off+=p.v/100*C*K});
+  return '<svg viewBox="'+(o.half?'0 '+(10-sw/2-1)+' 100 '+(42+sw/2):'0 0 100 100')+'" style="width:'+(o.w||'34cqi')+';flex:none"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--track)" stroke-width="'+sw+'" stroke-dasharray="'+(C*K)+' '+C+'" transform="rotate('+rot+' 50 50)"/>'+arcs+(o.center||'')+'</svg>'}
+var T8='<div class="ttl">'+mk('52 % de vos tâches étaient pour',0,'i')+'<span class="mk i" style="--t:1400"><span>&nbsp;<span style="color:var(--p1)">Refonte du site</span></span></span></div>';
+function legRows(d,bar){var mx=PROJ[1].v;return PROJ.slice(1).map(function(p,i){return '<div class="fi" style="--t:'+(d+i*260)+';display:flex;gap:1.4cqi;align-items:center;font-size:2.5cqi"><i style="width:1.8cqi;height:1.8cqi;border-radius:50%;background:'+p.c+';flex:none"></i><span style="flex:'+(bar?'none':'1')+';'+(bar?'width:17cqi':'')+'">'+p.n+'</span>'+(bar?'<span style="flex:1;height:1.4cqi;border-radius:1cqi;background:var(--track);overflow:hidden"><i style="display:block;height:100%;width:'+(p.v/mx*100)+'%;background:'+p.c+';border-radius:1cqi"></i></span>':'')+'<b style="color:var(--muted);font-weight:600;min-width:6.5cqi;white-space:nowrap;text-align:right">'+p.v+' %</b></div>'}).join('')}
+S.push({id:'s8',t:'8 · Projets',brief:'Retours v5 : <b>A sympa</b>, <b>B pas mal mais le 52 % doit revenir à droite</b>, C bof, D et E non. Même chorégraphie partout : part grise → nom du projet → couleur → les autres parts.',v:[
+ {n:'Anneau (8A)',why:'La version validée.',h:function(){
+  return '<div class="c l">'+T8+'<div style="display:flex;align-items:center;gap:6cqi;width:100%;margin-top:2cqi">'+ring()+'<div style="flex:1;display:flex;flex-direction:column;gap:1.4cqi">'+legRows(2400)+'</div></div></div>'}},
+ {n:'Anneau fin, 52 % à droite',why:'8B corrigé : anneau plus grand et plus fin, centre vide ; à droite, « 52 % » en grand qui compte, puis la phrase et la légende.',h:function(){
+  return '<div class="c l" style="flex-direction:row;align-items:center;gap:6cqi">'+ring({w:'38cqi',sw:9})+'<div style="display:flex;flex-direction:column;gap:1.4cqi;flex:1"><div class="big" style="font-size:11cqi;color:var(--p1)">'+cnt(52,400,1100)+' %</div><div class="ttl" style="font-size:4.2cqi">'+mk('de vos tâches étaient pour',300)+'<span class="mk" style="--t:1400"><span style="color:var(--p1)">Refonte du site</span></span></div><div style="display:flex;flex-direction:column;gap:1cqi;margin-top:1cqi">'+legRows(2400)+'</div></div></div>'}},
+ {n:'Anneau + légende en barres',why:'8A dont la légende devient un petit classement : chaque projet a sa barre, on compare les parts restantes plus facilement qu’avec des chiffres seuls.',h:function(){
+  return '<div class="c l">'+T8+'<div style="display:flex;align-items:center;gap:5cqi;width:100%;margin-top:2cqi">'+ring({w:'30cqi'})+'<div style="flex:1;display:flex;flex-direction:column;gap:1.4cqi">'+legRows(2400,1)+'</div></div></div>'}},
+ {n:'Demi-anneau',why:'Une jauge en demi-cercle, la légende en puces dessous. Plus compact en hauteur, tient bien sur mobile.',h:function(){
+  return '<div class="c" style="gap:1.4cqi">'+T8+ring({half:1,w:'44cqi',sw:11})+'<div class="legend" style="justify-content:center">'+PROJ.slice(1).map(function(p,i){return '<span class="chip fi" style="--t:'+(2400+i*260)+';font-size:2.2cqi"><i style="width:1.5cqi;height:1.5cqi;border-radius:50%;background:'+p.c+'"></i>'+p.n+' · '+p.v+' %</span>'}).join('')+'</div></div>'}},
+ {n:'Étiquettes autour',why:'Plus de légende à part : chaque part a son étiquette posée à côté d’elle, à l’extérieur de l’anneau.',h:function(){
+  var cum=0,labs=PROJ.map(function(p,i){var mid=(cum+p.v/2)/100*2*Math.PI-Math.PI/2;cum+=p.v;var x=50+Math.cos(mid)*70,y=50+Math.sin(mid)*62,right=Math.cos(mid)>=0;
+   return '<div class="fi" style="--t:'+(i===0?1500:2400+i*260)+';position:absolute;left:'+x+'%;top:'+y+'%;translate:'+(right?'0':'-100%')+' -50%;font-size:2.2cqi;line-height:1.2;white-space:nowrap;text-align:'+(right?'left':'right')+'"><b style="color:'+(i===4?'var(--muted)':p.c)+'">'+p.v+' %</b><br><span style="color:var(--muted)">'+p.n+'</span></div>'}).join('');
+  return '<div class="c" style="gap:2cqi">'+T8+'<div style="position:relative;width:24cqi;height:24cqi;margin-top:5cqi">'+ring({w:'24cqi'})+labs+'</div></div>'}}
+]});
+
+/* ---------- 9 · Priorités ---------- */
+var T9='<div class="ttl">'+mk('<em>38 %</em> de vos tâches étaient importantes',0)+'</div>';
+function prioBar(o){o=o||{};return PRIO.map(function(p,i){var t=i<2?600+i*700:2200+(i-2)*400,c=o.mute&&i>1?(i===2?'var(--idle)':'var(--track)'):p.c,cnt2=Math.round(TOTAL*p.v/100);
+  return '<div style="flex:'+p.v+';display:flex;flex-direction:column;gap:1.2cqi;min-width:0">'+(o.top?'<div class="fi" style="--t:'+(t+300)+';font-size:2.2cqi;white-space:nowrap"><span style="font-size:2.6cqi">'+flag(p.c)+'</span> <b>'+p.v+' %</b></div>':'')
+  +'<div class="gx" style="--t:'+t+';height:'+(o.h||8)+'cqi;border-radius:1.4cqi;background:'+c+';display:flex;align-items:center;padding-left:1.4cqi;font-size:2.6cqi;font-weight:750;color:'+(i===3||(o.mute&&i>1)?'var(--text)':'#fff')+'">'+(o.inside?p.v+' %':'')+'</div>'
+  +'<div class="fi" style="--t:'+(t+300)+';font-size:2.2cqi;line-height:1.3;white-space:nowrap">'+(o.top||o.inside?'':'<span style="font-size:2.6cqi">'+flag(p.c)+'</span> <b>'+p.v+' %</b>')+(o.inside?'<span style="font-size:2.6cqi">'+flag(p.c)+'</span> ':'')+'<span style="color:var(--muted)">'+(o.top||o.inside?'':'<br>')+p.n+'</span>'+(o.count?'<div style="color:var(--faint)">'+nf(cnt2)+' tâches</div>':'')+'</div></div>'}).join('')}
+S.push({id:'s9',t:'9 · Priorités',brief:'Retours v5 : <b>A très bien</b>, le reste non. Cinq finitions de la barre segmentée : P1 et P2 se remplissent pendant la phrase, P3 et le reste ensuite.',v:[
+ {n:'Barre + drapeaux (9A)',why:'La version validée.',h:function(){
+  return '<div class="c l">'+T9+'<div style="display:flex;gap:.6cqi;width:100%;margin-top:4cqi">'+prioBar()+'</div></div>'}},
+ {n:'Pourcentages dans la barre',why:'Barre plus épaisse, la part écrite dans chaque segment ; dessous, seulement le drapeau et le nom. Moins de texte à lire en dessous.',h:function(){
+  return '<div class="c l">'+T9+'<div style="display:flex;gap:.6cqi;width:100%;margin-top:4cqi">'+prioBar({inside:1,h:11})+'</div></div>'}},
+ {n:'Accolade « importantes »',why:'Une accolade se trace au-dessus de P1 + P2 avec « 38 % importantes » : le titre est montré dans le graphique.',h:function(){
+  return '<div class="c l">'+T9+'<div style="position:relative;width:100%;margin-top:7cqi"><div class="fi" style="--t:1700;position:absolute;left:0;width:calc(38% + .3cqi);bottom:calc(100% + 1cqi);height:2cqi;border:.3cqi solid var(--accent);border-bottom:0;border-radius:1cqi 1cqi 0 0"><span style="position:absolute;left:50%;bottom:100%;translate:-50% -.6cqi;font-size:2.3cqi;font-weight:700;color:var(--accent-dark);white-space:nowrap">38 % importantes</span></div><div style="display:flex;gap:.6cqi;width:100%">'+prioBar()+'</div></div></div>'}},
+ {n:'Le reste en gris',why:'Seules P1 et P2 gardent leur couleur ; P3 et « sans priorité » restent neutres. Le regard va directement à ce que dit le titre.',h:function(){
+  return '<div class="c l">'+T9+'<div style="display:flex;gap:.6cqi;width:100%;margin-top:4cqi">'+prioBar({mute:1})+'</div></div>'}},
+ {n:'Avec le nombre de tâches',why:'9A avec, sous chaque nom, le nombre réel de tâches (1 552 en P1…). Donne l’échelle, utile pour les petits comptes.',h:function(){
+  return '<div class="c l">'+T9+'<div style="display:flex;gap:.6cqi;width:100%;margin-top:4cqi">'+prioBar({count:1})+'</div></div>'}}
+]});
+
+/* ---------- 10 · Étiquettes ---------- */
+var T10='<div class="ttl">'+mk('Votre étiquette fétiche :',0,'i')+'<span class="mk i" style="--t:1300"><span>&nbsp;<em>@client</em></span></span></div>';
+var TAGT=sum(TAGS.map(function(t){return t.v}));
+S.push({id:'s10',t:'10 · Étiquettes',isNew:1,brief:'Retours v5 : A pas mal, B moui, <b>C non : on doit voir la répartition en taille</b>, D buggé, E bof. Toutes les pistes montrent maintenant la taille relative de chaque étiquette. À masquer sous 3 étiquettes utilisées.',v:[
+ {n:'Puces proportionnelles',why:'10A rendue exacte : la surface de chaque puce est proportionnelle au nombre de tâches (pas seulement la taille du texte). @client prend l’accent.',h:function(){
+  var mx=TAGS[0].v;return '<div class="c">'+T10+'<div style="display:flex;flex-wrap:wrap;gap:1.4cqi;justify-content:center;align-items:center;margin-top:3cqi;max-width:92%">'+TAGS.map(function(t,i){var pk=i===0,s=Math.sqrt(t.v/mx);return '<span class="chip sp" style="--t:'+(400+i*90)+';font-size:'+(1.8+s*3.4)+'cqi;padding:'+(.6+s*1.4)+'cqi '+(1.4+s*2.4)+'cqi;'+(pk?'background:var(--accent);color:var(--on-accent)':'')+'">@'+t.n+' <span style="opacity:.65;font-weight:500">'+nf(t.v)+'</span></span>'}).join('')+'</div></div>'}},
+ {n:'Barres, nom dans la barre',why:'10B resserré : le nom de l’étiquette est écrit dans sa barre, la valeur à droite. Un vrai top 6, net.',h:function(){
+  var mx=TAGS[0].v;return '<div class="c l">'+T10+'<div style="width:100%;display:flex;flex-direction:column;gap:.9cqi;margin-top:2cqi">'+TAGS.map(function(t,i){var pk=i===0;return '<div style="display:grid;grid-template-columns:1fr 9cqi;gap:1.6cqi;align-items:center"><div class="gx'+(pk?' pk':'')+'" style="--t:'+(400+i*40)+';--t2:1300;height:3.6cqi;width:'+Math.max(18,t.v/mx*100)+'%;border-radius:1.2cqi;background:'+(pk?'var(--accent)':'var(--idle)')+';display:flex;align-items:center;padding-left:1.4cqi;font-size:2.2cqi;font-weight:650;color:'+(pk?'var(--on-accent)':'var(--text)')+';white-space:nowrap">@'+t.n+'</div><b style="text-align:right;color:var(--muted);font-weight:600;font-size:2.2cqi">'+nf(t.v)+'</b></div>'}).join('')+'</div></div>'}},
+ {n:'Barre de répartition',why:'Comme les priorités : une barre segmentée, une couleur par étiquette (celle de Todoist), et sous chaque segment son nom et sa part.',h:function(){
+  return '<div class="c l">'+T10+'<div style="display:flex;gap:.5cqi;width:100%;margin-top:4cqi">'+TAGS.map(function(t,i){var pct=Math.round(t.v/TAGT*100);return '<div style="flex:'+t.v+';display:flex;flex-direction:column;gap:1.2cqi;min-width:0"><div class="gx" style="--t:'+(i===0?500:1500+i*160)+';height:8cqi;border-radius:1.4cqi;background:'+TAGC[t.n]+'"></div><div class="fi" style="--t:'+(i===0?900:1700+i*160)+';font-size:2.1cqi;line-height:1.3;white-space:nowrap;overflow:hidden"><b>'+pct+' %</b><br><span style="color:var(--muted)">@'+t.n+'</span></div></div>'}).join('')+'</div></div>'}},
+ {n:'Une étiquette géante (corrigée)',why:'10D réparé : plus de bandeau qui défile (c’était le bug) ; les autres étiquettes se posent dessous, avec une largeur proportionnelle à leur volume.',h:function(){
+  var mx=TAGS[1].v;return '<div class="c">'+A('fi ttl','Votre étiquette fétiche',0)+'<div class="sp chip" style="--t:500;font-size:9cqi;padding:1.4cqi 4cqi;background:var(--accent);color:var(--on-accent);letter-spacing:-.03em">@client</div>'+A('fi sub','<b>1 840 tâches</b> · 44 % des tâches étiquetées',1100)
+  +'<div style="display:flex;gap:1cqi;width:84%;margin-top:3cqi;align-items:stretch">'+TAGS.slice(1).map(function(t,i){return '<div class="fi" style="--t:'+(1500+i*120)+';flex:'+t.v+';min-width:0;background:var(--surface-2);border-radius:1.2cqi;padding:1cqi 1.2cqi;font-size:2cqi;line-height:1.25;white-space:nowrap;overflow:hidden"><b>@'+t.n+'</b><br><span style="color:var(--muted)">'+nf(t.v)+'</span></div>'}).join('')+'</div></div>'}},
+ {n:'Mosaïque proportionnelle',why:'Une mosaïque (treemap) : chaque tuile a la surface de son volume. @client occupe presque la moitié, on voit tout de suite la répartition.',h:function(){
+  var tl=function(t,area,tm){var pk=t.n==='client';return '<div class="sp" style="--t:'+tm+';grid-area:'+area+';border-radius:1.4cqi;background:'+(pk?'var(--accent)':'var(--surface-2)')+';color:'+(pk?'var(--on-accent)':'var(--text)')+';padding:1.2cqi;display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:hidden"><b style="font-size:'+(pk?3.4:2.1)+'cqi;white-space:nowrap">@'+t.n+'</b><span style="font-size:'+(pk?5:2.1)+'cqi;font-weight:'+(pk?800:500)+';letter-spacing:-.02em;'+(pk?'':'color:var(--muted)')+'">'+nf(t.v)+'</span></div>'};
+  return '<div class="c l">'+T10+'<div style="display:grid;grid-template-columns:44fr 34fr 22fr;grid-template-rows:22fr 15fr 8fr 7fr 4fr;grid-template-areas:\'a b b\' \'a c d\' \'a c e\' \'a c e\' \'a c f\';gap:.7cqi;width:100%;height:32cqi;margin-top:2cqi">'+tl(TAGS[0],'a',400)+tl(TAGS[1],'b',1500)+tl(TAGS[2],'c',1650)+tl(TAGS[3],'d',1800)+tl(TAGS[4],'e',1950)+tl(TAGS[5],'f',2100)+'</div></div>'}}
+]});
+
+/* ---------- 11 · Karma ---------- */
+var KLV=[['Intermédiaire',2500],['Professionnel',5000],['Expert',7500],['Maître',10000]];function kp(v){return (v-2500)/7500*100}
+function kbar(o){o=o||{};return '<style>.km{left:'+kp(4210)+'%}.on .km{animation:km 1.8s var(--eio) both .8s}@keyframes km{from{left:'+kp(4210)+'%}to{left:'+kp(6980)+'%}}.on .lvp{animation:lvp .5s var(--eio) both 1.9s}@keyframes lvp{from{color:var(--faint);font-weight:500}}</style>'
+  +'<div style="width:100%;margin-top:6cqi;position:relative"><div style="height:2.4cqi;border-radius:2cqi;background:var(--track);overflow:hidden"><div class="gx" style="--t:800;height:100%;width:'+kp(6980)+'%;border-radius:2cqi;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 45%,var(--surface)),var(--accent))"></div></div>'
+  +'<i style="position:absolute;left:'+kp(4210)+'%;top:-.6cqi;width:.4cqi;height:3.6cqi;background:var(--faint)"></i><span class="tiny" style="position:absolute;left:'+kp(4210)+'%;top:-4.4cqi;translate:-50% 0;white-space:nowrap">1er juillet · 4 210</span>'
+  +'<span class="km" style="position:absolute;top:-.8cqi;translate:-50% 0;width:4cqi;height:4cqi;border-radius:50%;background:var(--surface);border:.8cqi solid var(--accent);box-sizing:border-box"></span>'
+  +KLV.map(function(l,i){return '<i style="position:absolute;left:'+kp(l[1])+'%;top:0;width:.25cqi;height:2.4cqi;background:var(--surface);opacity:'+(i&&i<3?1:0)+'"></i>'}).join('')+'</div>'
+  +'<div style="position:relative;width:100%;height:4cqi;margin-top:1.2cqi">'+KLV.map(function(l,i){var on=i===1&&o.lvl;return '<span class="tiny'+(on?' lvp':'')+'" style="position:absolute;left:'+kp(l[1])+'%;translate:'+(i===0?'0':i===3?'-100%':'-50%')+' 0;white-space:nowrap;'+(on?'color:var(--accent-dark);font-weight:700':'')+'">'+l[0]+(i===1&&!o.lvl?'':'')+'</span>'}).join('')+'</div>'}
+S.push({id:'s11',t:'11 · Karma',isNew:1,brief:'Retours v5 : A super, B pas mal, le texte de C pourquoi pas, D simple et efficace, E autre chose mais pourquoi pas, <b>si l’API le permet</b>. À vérifier : Todoist ne fournit qu’un historique de karma court ; pour un trimestre, il faudra enregistrer le karma au début de chaque période. Niveaux corrigés d’après Todoist (Professionnel à 5 000, Expert à 7 500, Maître à 10 000).',v:[
+ {n:'La barre de karma',why:'11A : la barre de l’app, le repère part du karma du 1er juillet et glisse jusqu’à aujourd’hui, avec les paliers de niveau.',h:function(){
+  return '<div class="c l">'+A('fi ttl','Votre karma a pris <em>+2 770 points</em>',0)+kbar()+'</div>'}},
+ {n:'Courbe de karma',why:'11B avec le palier « Professionnel » en pointillés : on voit la courbe franchir le niveau à la mi-août.',h:function(){
+  var v=[4210,4380,4520,4700,4810,5050,5300,5480,5900,6200,6450,6720,6980],W=240,H=56,lo=3800,hi=7200,sm=smooth(v.map(function(x){return x-lo}),W,H,hi-lo),a=sm.p[0],b=sm.p[12],ly=H-(5000-lo)/(hi-lo)*H;
+  return '<div class="c l">'+A('fi ttl','Votre karma a pris <em>+2 770 points</em>',0)+'<svg viewBox="0 -12 '+W+' '+(H+22)+'" style="width:100%;margin-top:3cqi"><line class="fo" style="--t:300" x1="0" x2="'+W+'" y1="'+ly+'" y2="'+ly+'" stroke="var(--faint)" stroke-dasharray="2 3"/><text class="ax fo" style="--t:300" x="0" y="'+(ly-3)+'">Professionnel · 5 000</text><path d="'+sm.d+'" fill="none" stroke="var(--accent)" stroke-width="2.2" pathLength="1" class="draw" style="--t:400"/><circle class="dot" style="--t:400;transform-origin:'+a[0]+'px '+a[1]+'px" cx="'+a[0]+'" cy="'+a[1]+'" r="3.4" fill="var(--idle)"/><circle class="dot" style="--t:1700;transform-origin:'+b[0]+'px '+b[1]+'px" cx="'+b[0]+'" cy="'+b[1]+'" r="4" fill="var(--accent)"/><text class="ax fi" style="--t:500" x="'+(a[0]+6)+'" y="'+(a[1]+4)+'">4 210</text><text class="ax fi" style="--t:1800;fill:var(--accent-dark);font-weight:700" x="'+b[0]+'" y="'+(b[1]-8)+'" text-anchor="end">6 980</text><text class="ax" x="0" y="'+(H+10)+'">Juillet</text><text class="ax" x="'+W+'" y="'+(H+10)+'" text-anchor="end">Septembre</text></svg></div>'}},
+ {n:'Barre + changement de niveau',why:'La barre de A avec le texte de C : « Vous êtes passé Professionnel ». Le nom du niveau s’allume quand le repère franchit le palier.',h:function(){
+  return '<div class="c l">'+A('fi ttl','Vous êtes passé <em>Professionnel</em> ce trimestre',0)+kbar({lvl:1})+A('fi sub','<b>+2 770 points</b> de karma, de 4 210 à 6 980',2200,'margin-top:1cqi')+'</div>'}},
+ {n:'Le compteur de points',why:'11D : juste le chiffre qui compte, puis le contexte en une ligne.',h:function(){
+  return '<div class="c">'+A('fi ttl','Votre karma a gagné',0)+'<div class="big" style="font-size:17cqi">+'+cnt(2770,300,1600)+'</div>'+A('fi ttl','points',1300,'color:var(--muted)')+A('fi sub','De <b>4 210</b> à <b>6 980</b> · niveau Professionnel',1800)+'</div>'}},
+ {n:'Objectif du jour',why:'11E rangé par mois : une ligne de pastilles par mois, pleine quand l’objectif quotidien Todoist est atteint. Données à vérifier dans l’API (historique des objectifs).',h:function(){
+  var rows=[[0,31,'Juil.'],[31,62,'Août'],[62,92,'Sept.']].map(function(r){var d='';for(var i=r[0];i<r[1];i++){var ok=rnd(i,9)<.62;d+='<i class="dot" style="--t:'+(400+i*14)+';display:block;width:1.9cqi;height:1.9cqi;border-radius:50%;background:'+(ok?'var(--accent)':'var(--track)')+'"></i>'}return '<div style="display:flex;gap:1.4cqi;align-items:center"><span class="tiny" style="width:6cqi">'+r[2]+'</span><div style="display:flex;gap:.45cqi">'+d+'</div></div>'}).join('');
+  return '<div class="c l">'+A('fi ttl','Objectif du jour atteint <em>57 jours</em> sur 92',0)+'<div style="display:flex;flex-direction:column;gap:1.2cqi;margin-top:3cqi">'+rows+'</div></div>'}}
+]});
+
+/* ---------- 12 · La plus vieille tâche ---------- */
+S.push({id:'s12',t:'12 · La plus vieille tâche finie',isNew:1,brief:'Retours v5 : seule <b>A (la plus vieille tâche)</b> est retenue, sous réserve de l’API. À vérifier : l’API des tâches terminées doit renvoyer la date de création de chaque tâche (champ <code>added_at</code>). Cinq mises en scène.',v:[
+ {n:'Ligne de temps (12A)',why:'La version de départ : la carte, un trait de la création à la coche, « elle attendait depuis 214 jours ».',h:function(){
+  return '<div class="c">'+A('fi ttl','Enfin cochée !',0)+'<div class="card ok sp" style="--t:400;position:static;transform:none;--w:auto;font-size:3cqi;padding:2cqi 3cqi">Trier le garage</div><div style="position:relative;width:70%;height:6cqi;margin-top:3cqi"><div class="gx" style="--t:900;position:absolute;left:0;right:0;top:50%;height:.4cqi;background:var(--idle)"></div><span class="dot" style="--t:800;position:absolute;left:0;top:50%;width:2cqi;height:2cqi;margin:-1cqi;border-radius:50%;background:var(--faint)"></span><span class="dot" style="--t:1900;position:absolute;right:0;top:50%;width:2.6cqi;height:2.6cqi;margin:-1.3cqi;border-radius:50%;background:var(--accent)"></span></div><div style="display:flex;justify-content:space-between;width:74%" class="tiny"><span>créée le 2 février</span><span>cochée le 4 septembre</span></div>'+A('fi sub','Elle attendait depuis <b>214 jours</b>',2100)+'</div>'}},
+ {n:'La carte voyage',why:'Une frise des mois de février à septembre ; la carte part de février, glisse jusqu’en septembre, et se coche à l’arrivée.',h:function(){
+  var mo=['Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.'];
+  return '<style>.trv{left:0}.on .trv{animation:trv 2.2s var(--eio) both .6s}@keyframes trv{to{left:100%}}.trv .card::before{transition:none}.on .trv .card::before{animation:ckb .3s both 2.8s}@keyframes ckb{to{background:var(--accent);border-color:var(--accent)}}</style>'
+  +'<div class="c">'+A('fi ttl','Elle attendait depuis <em>214 jours</em>',0)+'<div style="position:relative;width:78%;height:20cqi;margin-top:2cqi"><div class="trv" style="position:absolute;top:5cqi;translate:-50% 0"><div class="card" style="position:static;opacity:1;transform:none;--w:auto;font-size:2.6cqi;animation:none">Trier le garage</div></div>'
+  +'<div style="position:absolute;left:0;right:0;bottom:4cqi;height:.4cqi;background:var(--idle)"></div><div class="gx" style="--t:600;position:absolute;left:0;right:0;bottom:4cqi;height:.4cqi;background:var(--accent);animation-duration:2.2s;animation-timing-function:var(--eio)"></div>'
+  +'<div style="position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between" class="tiny">'+mo.map(function(m){return '<span>'+m+'</span>'}).join('')+'</div></div>'+A('fi sub','Créée le 2 février, cochée le 4 septembre',3000)+'</div>'}},
+ {n:'Éphéméride',why:'Une page d’éphéméride défile du 2 février au 4 septembre pendant que le compteur de jours monte, puis la carte se coche dessous.',h:function(){
+  var ds=['2 févr.','1er mars','1er avr.','1er mai','1er juin','1er juil.','1er août','4 sept.'];
+  return '<div class="c" style="flex-direction:row;gap:6cqi"><div class="sp" style="--t:0;width:26cqi;border-radius:2cqi;background:var(--surface);border:1px solid var(--track);box-shadow:0 1cqi 3cqi rgba(0,0,0,.08);overflow:hidden;text-align:center"><div style="background:var(--accent);color:var(--on-accent);font-size:2.2cqi;font-weight:700;padding:.8cqi">2026</div><div style="padding:2cqi 0;font-size:5cqi;font-weight:760;letter-spacing:-.03em">'+reel(ds,{t:400,dur:2200,st:'width:100%'})+'</div></div>'
+  +'<div style="display:flex;flex-direction:column;gap:1.4cqi;align-items:flex-start;text-align:left">'+A('fi ttl','Elle attendait depuis',0,'font-size:4.4cqi')+'<div class="big" style="font-size:12cqi">'+cnt(214,400,2200)+' jours</div><div class="card ok fi" style="--t:2700;position:static;transform:none;--w:auto;font-size:2.6cqi">Trier le garage</div></div></div>'}},
+ {n:'Le chiffre d’abord',why:'« 214 jours » en très grand, la carte cochée dessous et les deux dates en une ligne. Le plus direct, comme le karma en D.',h:function(){
+  return '<div class="c">'+A('fi ttl','Votre tâche la plus ancienne a attendu',0)+'<div class="big" style="font-size:15cqi">'+cnt(214,300,1400)+' jours</div><div class="card ok sp" style="--t:1500;position:static;transform:none;--w:auto;font-size:2.8cqi;margin-top:1cqi">Trier le garage</div>'+A('fi tiny','Créée le 2 février · cochée le 4 septembre',1900,'margin-top:.6cqi')+'</div>'}},
+ {n:'Le podium des anciennes',why:'Les trois tâches qui ont attendu le plus longtemps, chacune avec une barre de durée. La première prend l’accent. Plus de matière, toujours drôle.',h:function(){
+  var L=[['Trier le garage',214],['Changer la batterie du vélo',160],['Scanner les factures',97]];
+  return '<div class="c l">'+A('fi ttl','Enfin cochées !',0)+'<div style="display:flex;flex-direction:column;gap:1.8cqi;width:100%;margin-top:3cqi">'+L.map(function(x,i){var pk=i===0;return '<div style="display:grid;grid-template-columns:34cqi 1fr 11cqi;gap:2cqi;align-items:center"><div class="card ok fi" style="--t:'+(300+i*150)+';position:static;transform:none;--w:auto;font-size:2.3cqi">'+x[0]+'</div><div class="gx'+(pk?' pk':'')+'" style="--t:'+(600+i*150)+';--t2:1600;height:2.4cqi;width:'+(x[1]/214*100)+'%;border-radius:1.2cqi;background:'+(pk?'var(--accent)':'var(--idle)')+'"></div><b class="fi" style="--t:'+(900+i*150)+';font-size:2.6cqi;text-align:right;color:'+(pk?'var(--accent-dark)':'var(--muted)')+'">'+x[1]+' j</b></div>'}).join('')+'</div></div>'}}
+]});
+
+/* ---------- 13 · Résumé ---------- */
+var GL='background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;--muted:rgba(255,255,255,.75)';
+var WH='background:var(--surface);color:var(--text);--muted:var(--faint);--idle:color-mix(in srgb,var(--text) 16%,transparent);--track:color-mix(in srgb,var(--text) 8%,transparent);--accent-dark:color-mix(in srgb,var(--accent) 78%,var(--text));box-shadow:0 .6cqi 2cqi rgba(0,0,0,.12)';
+function t13(area,t,inner,st){return '<div class="sp" style="--t:'+t+';grid-area:'+area+';border-radius:2cqi;padding:1.6cqi;display:flex;flex-direction:column;justify-content:space-between;gap:.8cqi;min-width:0;min-height:0;overflow:hidden;'+st+'">'+inner+'</div>'}
+function kv(v,l,sz){return '<div style="display:flex;flex-direction:column;gap:.3cqi;min-width:0"><b style="font-size:'+(sz||3.4)+'cqi;letter-spacing:-.035em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+v+'</b><span style="font-size:1.8cqi;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+l+'</span></div>'}
+function mbars(vals,pk,h,c){c=c||{};var mx=Math.max.apply(null,vals);return '<div style="display:flex;align-items:flex-end;gap:.22cqi;height:'+(h||5)+'cqi">'+vals.map(function(v,i){return '<i style="flex:1;height:'+Math.max(5,v/mx*100)+'%;border-radius:.3cqi;background:'+(i===pk?(c.pk||'#fff'):(c.idle||'rgba(255,255,255,.35)'))+'"></i>'}).join('')+'</div>'}
+function spark(vals,col,h){var W=100,H=30,sm=smooth(vals,W,H);return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" style="width:100%;height:'+(h||5)+'cqi"><path d="'+sm.d+' L'+W+' '+H+' L0 '+H+'Z" fill="'+col+'" fill-opacity=".18"/><path d="'+sm.d+'" fill="none" stroke="'+col+'" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>'}
+function mring(cols,w,sw){var C=2*Math.PI*40,off=0;return '<svg viewBox="0 0 100 100" style="width:'+w+';flex:none">'+PROJ.map(function(p,i){var len=p.v/100*C-2,s='<circle cx="50" cy="50" r="40" fill="none" stroke="'+cols[i]+'" stroke-width="'+(sw||14)+'" stroke-dasharray="'+len+' '+C+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 50 50)"/>';off+=p.v/100*C;return s}).join('')+'</svg>'}
+function mprio(cols){return '<div style="display:flex;gap:.3cqi;height:1.6cqi">'+PRIO.map(function(p,i){return '<i style="flex:'+p.v+';border-radius:.5cqi;background:'+cols[i]+'"></i>'}).join('')+'</div>'}
+function m2(P,c1,c2){return '<div style="display:flex;gap:.6cqi;align-items:flex-end;height:5cqi"><i style="width:2.4cqi;height:'+(P/TOTAL*100)+'%;border-radius:.4cqi;background:'+c1+'"></i><i style="width:2.4cqi;height:100%;border-radius:.4cqi;background:'+c2+'"></i></div>'}
+var BRAND=function(sz){return '<span style="font-size:1.8cqi;opacity:.85;font-weight:600">Todoist Enhanced</span><b style="font-size:'+(sz||6.4)+'cqi;letter-spacing:-.045em;line-height:1">Wrapped</b><span style="font-size:2cqi;font-weight:600;opacity:.9">Juillet → septembre 2026</span>'};
+var WI='rgba(255,255,255,.35)',RC=['#fff','rgba(255,255,255,.6)','rgba(255,255,255,.42)','rgba(255,255,255,.28)','rgba(255,255,255,.16)'],PC=['#fff','rgba(255,255,255,.7)','rgba(255,255,255,.4)','rgba(255,255,255,.2)'];
+var GLOW='<div style="position:absolute;inset:0;background:radial-gradient(45% 55% at 15% 0%,rgba(255,255,255,.28),transparent 70%),radial-gradient(40% 50% at 100% 100%,rgba(0,0,0,.22),transparent 70%)"></div>';
+S.push({id:'s13',t:'13 · Résumé à partager',brief:'Retours v5 : <b>fond en couleur d’accent</b>, une structure proche de A (bento net), mais avec de vrais mini-graphiques et un design plus soigné, façon Raycast Wrapped. Chaque tuile = un mini-graphique + un chiffre + une légende, toujours dans le même ordre.',v:[
+ {n:'Bento verre',why:'Fond accent avec un halo de lumière, tuiles en verre dépoli, mini-graphiques en blanc (le pic en blanc plein, le reste translucide). Le centre dit ce qu’on regarde.',wash:1,h:function(){
+  return GLOW+'<div style="position:absolute;inset:3cqi;display:grid;gap:1.2cqi;grid-template-columns:1fr 1.2fr 1fr;grid-template-rows:repeat(3,1fr);grid-template-areas:\'a m b\' \'c m d\' \'e f g\'">'
+  +t13('m',0,BRAND(),'align-items:center;justify-content:center;text-align:center;gap:1.2cqi;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff')
+  +t13('a',250,spark(MA,'#fff',4.4)+kv(nf(TOTAL),'tâches terminées',4),GL)+t13('b',250,m2(9397,WI,'#fff')+kv('+18 %','par rapport au T2',4),GL)
+  +t13('c',330,mbars(WD,1,4.4)+kv('Mardi','jour le plus productif'),GL)+t13('d',330,mbars(H6,4,4.4)+kv('10 h','heure de pointe'),GL)
+  +t13('e',410,mbars(DAILY.filter(function(_,i){return i%2===0}),29,4.4)+kv('28 août','plus grosse journée · 214',3),GL)
+  +t13('f',410,'<div style="display:flex;gap:1.2cqi;align-items:center">'+mring(RC,'6cqi')+kv('52 %','Refonte du site',3.4)+'</div>',GL+';justify-content:center')
+  +t13('g',410,mprio(PC)+kv('38 %','tâches importantes',3.4),GL)+'</div>'}},
+ {n:'Tuiles blanches sur accent',why:'Fond accent plein, tuiles blanches comme des cartes posées dessus, graphiques en accent. Contraste maximal, lisible même en petit sur un téléphone.',wash:1,h:function(){
+  var ac={pk:'var(--accent)',idle:'var(--idle)'},rc=['var(--accent)','color-mix(in srgb,var(--accent) 60%,var(--surface))','color-mix(in srgb,var(--accent) 38%,var(--surface))','color-mix(in srgb,var(--accent) 20%,var(--surface))','var(--track)'];
+  return GLOW+'<div class="fi" style="--t:0;position:absolute;left:3.4cqi;right:3.4cqi;top:3cqi;display:flex;justify-content:space-between;align-items:flex-end;color:#fff"><div><span style="font-size:1.9cqi;opacity:.85;font-weight:600">Todoist Enhanced</span><b style="display:block;font-size:6cqi;letter-spacing:-.045em;line-height:1">Wrapped</b></div><span style="font-size:2.4cqi;font-weight:650">Juillet → septembre 2026</span></div>'
+  +'<div style="position:absolute;inset:15.5cqi 3.4cqi 3.4cqi;display:grid;gap:1.2cqi;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr">'
+  +t13('auto',200,spark(MA,'var(--accent)',4.4)+kv(nf(TOTAL),'tâches terminées',3.8),WH)+t13('auto',260,m2(9397,'var(--idle)','var(--accent)')+kv('+18 %','vs T2',3.8),WH)+t13('auto',320,mbars(WD,1,4.4,ac)+kv('Mardi','jour fort'),WH)+t13('auto',380,mbars(H6,4,4.4,ac)+kv('10 h','pointe'),WH)
+  +t13('auto',440,mbars(DAILY.filter(function(_,i){return i%2===0}),29,4.4,ac)+kv('28 août','record · 214',3),WH)+t13('auto',500,'<div style="display:flex;justify-content:center">'+mring(rc,'7cqi')+'</div>'+kv('52 %','Refonte du site',3),WH)+t13('auto',560,mprio(['var(--f1)','var(--f2)','var(--f3)','var(--track)'])+kv('38 %','importantes',3),WH)+t13('auto',620,'<span class="chip" style="font-size:2cqi;align-self:flex-start;background:var(--accent-soft);color:var(--accent-dark)">@client</span>'+kv('1 840','étiquette fétiche',3),WH)+'</div>'}},
+ {n:'Tuile héros',why:'Comme chez Raycast, une tuile domine : le total, avec la courbe du trimestre en grand. Les autres tuiles sont plus petites autour, la marque en bandeau en bas.',wash:1,h:function(){
+  return GLOW+'<div style="position:absolute;inset:3cqi;display:grid;gap:1.2cqi;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr .9fr;grid-template-areas:\'h h a b\' \'h h c d\' \'e f w w\'">'
+  +t13('h',0,'<div style="display:flex;flex-direction:column;gap:.4cqi"><span style="font-size:2cqi;color:var(--muted)">Tâches terminées</span><b style="font-size:9cqi;letter-spacing:-.05em;line-height:1">'+nf(TOTAL)+'</b><span style="font-size:2cqi;font-weight:650">+18 % par rapport au T2</span></div>'+spark(MA,'#fff',11),GL)
+  +t13('a',300,mbars(WD,1,4)+kv('Mardi','jour fort',3),GL)+t13('b',350,mbars(H6,4,4)+kv('10 h','pointe',3),GL)+t13('c',400,'<div style="display:flex;justify-content:center">'+mring(RC,'6cqi')+'</div>'+kv('52 %','Refonte du site',3),GL)+t13('d',450,mprio(PC)+kv('38 %','importantes',3),GL)
+  +t13('e',500,kv('28 août','plus grosse journée',2.8),GL)+t13('f',550,kv('@client','étiquette fétiche',2.8),GL)
+  +t13('w',600,'<div style="display:flex;justify-content:space-between;align-items:center;gap:1cqi"><div><span style="font-size:1.8cqi;opacity:.85;font-weight:600">Todoist Enhanced</span><b style="display:block;font-size:4.6cqi;letter-spacing:-.045em;line-height:1">Wrapped</b></div><span style="font-size:2cqi;font-weight:650;text-align:right">Juillet → septembre<br>2026</span></div>','background:rgba(0,0,0,.14);color:#fff;justify-content:center')+'</div>'}},
+ {n:'Accent profond',why:'Le plus proche de Raycast : accent assombri vers le bas, halos de lumière, tuiles en verre avec un liseré clair. Reste dans la couleur d’accent, mais plus « soirée ».',wash:1,h:function(){
+  var gl2='background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);color:#fff;--muted:rgba(255,255,255,.7)';
+  return '<div style="position:absolute;inset:0;background:radial-gradient(55% 60% at 50% 42%,color-mix(in srgb,var(--accent) 100%,#fff 10%),transparent 75%),linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 45%,#000))"></div>'
+  +'<div style="position:absolute;inset:3cqi;display:grid;gap:1.2cqi;grid-template-columns:1fr 1.2fr 1fr;grid-template-rows:repeat(3,1fr);grid-template-areas:\'a m b\' \'c m d\' \'e f g\'">'
+  +t13('m',0,'<div style="position:absolute;inset:18%;border-radius:50%;background:radial-gradient(rgba(255,255,255,.35),transparent 70%);filter:blur(2cqi)"></div><div style="position:relative;display:flex;flex-direction:column;gap:1.2cqi;align-items:center">'+BRAND(6.8)+'</div>','position:relative;align-items:center;justify-content:center;text-align:center;color:#fff')
+  +t13('a',250,kv(nf(TOTAL),'tâches terminées',4.2)+spark(MA,'#fff',4),gl2)+t13('b',250,kv('+18 %','vs T2',4.2)+m2(9397,WI,'#fff'),gl2)
+  +t13('c',330,kv('Mardi','jour fort')+mbars(WD,1,4),gl2)+t13('d',330,kv('10 h','heure de pointe')+mbars(H6,4,4),gl2)
+  +t13('e',410,kv('28 août','record · 214',3)+mbars(DAILY.filter(function(_,i){return i%2===0}),29,4),gl2)+t13('f',410,'<div style="display:flex;gap:1.2cqi;align-items:center">'+mring(RC,'6cqi')+kv('52 %','Refonte',3.4)+'</div>',gl2+';justify-content:center')+t13('g',410,kv('38 %','importantes',3.4)+mprio(PC),gl2)+'</div>'}},
+ {n:'Titre + six grandes tuiles',why:'Le titre en haut à gauche, puis six tuiles où le graphique prend toute la place et le chiffre se pose en bas. Moins d’infos, plus d’impact, idéal en image.',wash:1,h:function(){
+  var big=function(area,t,g,v,l){return t13(area,t,'<div style="flex:1;display:flex;align-items:flex-end;min-height:0">'+g+'</div>'+kv(v,l,3.6),GL)};
+  return GLOW+'<div class="fi" style="--t:0;position:absolute;left:3.4cqi;right:3.4cqi;top:2.8cqi;display:flex;justify-content:space-between;align-items:baseline;color:#fff"><b style="font-size:5.4cqi;letter-spacing:-.045em">Wrapped <span style="opacity:.6;font-weight:600">T3 2026</span></b><span style="font-size:1.9cqi;opacity:.85;font-weight:600">Todoist Enhanced</span></div>'
+  +'<div style="position:absolute;inset:11.6cqi 3.4cqi 3.4cqi;display:grid;gap:1.2cqi;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr">'
+  +big('auto',200,'<div style="width:100%">'+spark(MA,'#fff',8)+'</div>',nf(TOTAL),'tâches · +18 % vs T2')+big('auto',280,'<div style="width:100%">'+mbars(WD,1,8)+'</div>','Mardi','jour le plus productif')+big('auto',360,'<div style="width:100%">'+mbars(H6,4,8)+'</div>','10 h','heure de pointe')
+  +big('auto',440,'<div style="width:100%">'+mbars(DAILY,58,8)+'</div>','28 août','plus grosse journée · 214')+big('auto',520,mring(RC,'9cqi',16),'52 %','Refonte du site')+big('auto',600,'<div style="width:100%">'+mprio(PC).replace('height:1.6cqi','height:3cqi')+'</div>','38 %','tâches importantes')+'</div>'}}
+]});
+
+/* ===== Rendu du catalogue ===== */
+var root=document.getElementById('slides'),toc=document.getElementById('toc');
+S.forEach(function(s){
+  toc.insertAdjacentHTML('beforeend','<a href="#'+s.id+'">'+s.t.split(' · ')[0]+(s.isNew?'*':'')+'</a>');
+  var sec=document.createElement('section');sec.className='sl';sec.id=s.id;
+  sec.innerHTML='<h2>'+s.t+(s.isNew?' <span class="new">Nouveau</span>':'')+'</h2><p class="brief">'+s.brief+'</p><div class="grid"></div>';
+  var g=sec.querySelector('.grid');
+  s.v.forEach(function(v,i){var L='ABCDE'[i],f=document.createElement('figure'),state=v.states?v.states[0][0]:null;
+    f.innerHTML='<figcaption><b>'+s.t.split(' · ')[0]+L+' · '+v.n+'</b><span style="display:flex;gap:6px;align-items:center">'+(v.states?'<span class="seg xs">'+v.states.map(function(x,k){return '<button data-v="'+x[0]+'" aria-pressed="'+(k===0)+'">'+x[1]+'</button>'}).join('')+'</span>':'')+'<button class="rp" type="button">Rejouer</button></span></figcaption><div class="st'+(v.wash?' wash':'')+'"></div><p class="why">'+v.why+'</p>';
+    var stg=f.querySelector('.st');g.appendChild(f);
+    var play=function(){stg.classList.remove('on');stg.innerHTML=v.h(state);void stg.offsetWidth;stg.classList.add('on');stg.querySelectorAll('[data-count]').forEach(countUp);if(v.after)v.after(stg)};
+    stg._play=play;f.querySelector('.rp').onclick=play;stg.onclick=function(e){if(!e.target.closest('button'))play()};stg.innerHTML=v.h(state);
+    var sg=f.querySelector('.seg');if(sg)sg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;state=b.dataset.v;sg.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});play()});
+  });
+  root.appendChild(sec);
+});
+toc.insertAdjacentHTML('beforeend','<a href="#trigger">Déclenchement</a>');
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!e.target._done){e.target._done=1;e.target._play()}})},{threshold:.55});
+document.querySelectorAll('.st').forEach(function(s){io.observe(s)});
+
+/* ===== Déclenchement ===== */
+var T={view:'board',form:'modal',per:'q',dev:'desk'};
+function tc(n){var s='';for(var i=0;i<n;i++)s+='<div class="tcard"><i style="width:'+(50+rnd(i,n)*45)+'%"></i><i style="width:30%;opacity:.6"></i></div>';return s}
+function viewBody(v,ph){
+  if(v==='board'){var c=ph?1:4,s='';for(var i=0;i<c;i++)s+='<div style="display:flex;flex-direction:column;gap:1cqi"><i class="sk" style="height:1.2cqi;width:50%"></i>'+tc(ph?5:3+i%2)+'</div>';return '<div class="vbody" style="grid-template-columns:repeat('+c+',1fr)">'+s+'</div>'}
+  if(v==='cal'){var s='';for(var i=0;i<35;i++)s+='<div style="border:1px solid var(--track);border-radius:.6cqi;padding:.5cqi">'+(rnd(i,2)<.4?'<i class="sk" style="height:.9cqi;background:var(--accent-soft)"></i>':'')+'</div>';return '<div class="vbody" style="grid-template-columns:repeat(7,1fr);grid-auto-rows:1fr">'+s+'</div>'}
+  if(v==='table'){var s='<div style="display:grid;grid-template-columns:3fr 1fr 1fr 1fr;gap:1cqi;padding-bottom:.8cqi;border-bottom:1px solid var(--idle)">'+'<i class="sk" style="height:1cqi"></i>'.repeat(4)+'</div>';for(var i=0;i<10;i++)s+='<div style="display:grid;grid-template-columns:3fr 1fr 1fr 1fr;gap:1cqi;padding:.6cqi 0;border-bottom:1px solid var(--track)"><i class="sk" style="height:.9cqi;width:'+(40+rnd(i,4)*50)+'%"></i><i class="sk" style="height:.9cqi"></i><i class="sk" style="height:.9cqi;width:60%"></i><i class="sk" style="height:.9cqi;width:40%"></i></div>';return '<div class="vbody" style="display:flex;flex-direction:column;gap:0;overflow:hidden">'+s+'</div>'}
+  if(v==='week'){var n=ph?1:7,s='';for(var i=0;i<n;i++)s+='<div style="display:flex;flex-direction:column;gap:.8cqi"><i class="sk" style="height:1.1cqi;width:60%;'+(i===0?'background:var(--accent-soft)':'')+'"></i>'+tc(ph?6:2+i%3)+'</div>';return '<div class="vbody" style="grid-template-columns:repeat('+n+',1fr)">'+s+'</div>'}
+  if(v==='dash')return '';
+  var q=['var(--f1)','var(--f2)','var(--f3)','var(--idle)'],s='';q.forEach(function(c){s+='<div style="border-radius:1cqi;background:var(--surface-2);padding:1cqi;display:flex;flex-direction:column;gap:.8cqi;border-top:.3cqi solid '+c+'"><i class="sk" style="height:1cqi;width:40%"></i>'+tc(ph?1:2)+'</div>'});return '<div class="vbody" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr">'+s+'</div>'}
+function renderTrig(){
+  var ph=T.dev==='phone',y=T.per==='y',names={board:'Board',cal:'Calendrier',table:'Tableau',week:'Ma semaine',eis:'Eisenhower'};
+  var title=y?'Votre récap de l’année est prêt':'Votre récap du trimestre est prêt',per=y?'Janvier → décembre 2026':'Juillet → septembre 2026';
+  var prev='<div class="prev"><div class="pc ac" style="--r:-4deg;left:22px;top:26px;width:150px;height:98px;animation-delay:.35s;justify-content:flex-end"><small>Todoist Enhanced</small><b style="font-size:24px">Wrapped</b></div><div class="pc" style="--r:3deg;left:160px;top:18px;width:120px;animation-delay:.5s"><small>Tâches terminées</small><b>11 089</b></div><div class="pc" style="--r:-2deg;left:180px;top:80px;width:104px;animation-delay:.6s"><small>vs T2</small><b>+18 %</b></div><div class="pc" style="--r:4deg;left:292px;top:36px;width:110px;animation-delay:.7s"><small>Jour fort</small><b>Mardi</b></div></div>';
+  var mini='<div class="mini"><div><small>Tâches</small><b>11 089</b></div><div><small>vs T2</small><b>+18 %</b></div><div><small>Jour fort</small><b>Mardi</b></div></div>';
+  var body=viewBody(T.view,ph),head='<div class="vh"><b>'+(T.form==='dash'?'Tableau de bord':names[T.view])+'</b><i></i></div>',over='';
+  if(T.form==='modal')over='<div class="scrim"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pt">'+prev+'<div class="bd"><span class="ey">'+per+'</span><h3 id="pt">'+title+'</h3><p class="d">Vos chiffres marquants en 2 minutes.</p><div class="ac"><button class="btn">Plus tard</button><button class="btn pri">Voir mon récap</button></div><p class="ft">Toujours disponible dans le Tableau de bord · <a href="#trigger">Réglages</a></p></div></div>';
+  if(T.form==='corner')over='<div class="corner" role="status"><div class="hd"><div><b>'+title+'</b><span>'+per+'</span></div><button class="x" aria-label="Fermer">×</button></div>'+mini+'<div class="ac"><button class="btn">Plus tard</button><button class="btn pri">Voir mon récap</button></div></div>';
+  if(T.form==='banner')head+='<div class="banner"><div class="t"><b>'+title+'</b><span>'+per+' · vos chiffres marquants en 2 minutes</span></div><button class="btn pri">Voir mon récap</button><button class="dis">Ne plus afficher ×</button></div>';
+  if(T.form==='dash'){body='<div class="dgrid"><div class="dcard rec"><div class="hd"><h5>Wrapped · '+(y?'2026':'T3 2026')+'</h5><span>'+per+'</span></div><div class="tl"><div class="a"><small>Tâches</small><b>11 089</b></div><div><small>vs T2</small><b>+18 %</b></div><div><small>Jour fort</small><b>Mardi</b></div><div><small>Pointe</small><b>10 h</b></div></div><div class="ac"><button class="btn pri">Revoir le récap</button><button class="btn">Récaps précédents</button></div></div>'
+    +'<div class="dcard"><i class="sk" style="height:1.2cqi;width:50%"></i><i class="sk" style="flex:1"></i></div><div class="dcard"><i class="sk" style="height:1.2cqi;width:40%"></i><i class="sk" style="flex:1"></i></div><div class="dcard"><i class="sk" style="height:1.2cqi;width:60%"></i><i class="sk" style="flex:1"></i></div><div class="dcard"><i class="sk" style="height:1.2cqi;width:50%"></i><i class="sk" style="flex:1"></i></div></div>'}
+  document.getElementById('appwrap').innerHTML='<div class="app'+(ph?' phone':'')+'"><aside class="side"><i class="nv" style="width:70%"></i><i class="nv on"></i><i class="nv"></i><i class="nv" style="width:80%"></i><i class="nv" style="width:60%"></i><i class="nv"></i></aside><div class="main">'+head+body+'</div>'+over+'</div>';
+  var R={modal:'<b>Modale</b> : même cadre que What’s New (feuille centrée, voile). C’est justement le risque : deux modales qui se ressemblent. Ici l’aperçu en tuiles la distingue. Échap ou « Plus tard » la ferment.',
+    corner:'<b>Carte en coin</b> : style d’une carte du Dashboard (surface, bordure fine), 3 chiffres en avant-goût. Ne bloque rien, disparaît à la fermeture.',
+    banner:'<b>Bandeau</b> : reprend exactement le bandeau du questionnaire (même fond, même « Ne plus afficher »). Visible dans toutes les vues, sous le titre. Le plus discret.',
+    dash:'<b>Dashboard</b> : une carte permanente « Wrapped » pour revoir le dernier récap, avec accès aux précédents. Elle ne remplace pas l’annonce : c’est l’endroit où on le retrouve.'};
+  document.getElementById('rules').innerHTML='<p>'+R[T.form]+'</p><p><b>Recommandation</b> : bandeau ou carte en coin pour annoncer, + la carte Dashboard pour revoir. La modale seulement si tu veux un vrai « moment ».</p><p><b>Règles</b> : jamais le même lancement que What’s New · « Plus tard » = revient une fois au lancement suivant · « Ne plus afficher » ou fermé 2 fois = plus d’annonce pour cette période (toujours dans le Dashboard).</p>';
+}
+function seg(id,fn){var el=document.getElementById(id);el.addEventListener('click',function(e){var v=e.target.dataset&&e.target.dataset.v;if(!v)return;el.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===v)});fn(v)})}
+seg('t-view',function(v){T.view=v;renderTrig()});seg('t-form',function(v){T.form=v;renderTrig()});seg('t-per',function(v){T.per=v;renderTrig()});seg('t-dev',function(v){T.dev=v;renderTrig()});
+seg('o-theme',function(v){document.documentElement.dataset.theme=v;document.querySelectorAll('.st').forEach(function(s){s._play()});renderTrig()});
+document.querySelectorAll('.sw').forEach(function(b){b.onclick=function(){b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true')}});
+if(matchMedia('(prefers-color-scheme: dark)').matches)document.querySelector('#o-theme [data-v="dark"]').click();
+renderTrig();
+</script>
+</body>
+</html>

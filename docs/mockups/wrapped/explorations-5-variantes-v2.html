@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wrapped · 5 Approches Narratives & Data-Viz</title>
+<style>
+:root{
+  --font:"SF Pro Display","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --ease:cubic-bezier(.32,.72,0,1);
+  --page:#f4f4f5;--page-text:#202020;--page-muted:#666666;--page-line:#e2e2e5;--page-panel:#ffffff;
+}
+:root[data-theme="dark"]{
+  --page:#0e0e10;--page-text:#e6e6e6;--page-muted:#ababab;--page-line:#28282c;--page-panel:#17171a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--page);color:var(--page-text);
+  font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased;
+  padding:0 max(16px,env(safe-area-inset-right)) 64px max(16px,env(safe-area-inset-left));
+}
+p,h1,h2,h3{margin:0}
+.page{max-width:1120px;margin:0 auto}
+
+/* ---------- Toolbar ---------- */
+.topbar{display:flex;flex-direction:column;gap:12px;padding:18px 0 16px}
+.bar-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-size:13px;color:var(--page-muted)}
+.bar-row strong{color:var(--page-text);font-weight:650;margin-right:2px}
+.bar-row select{
+  font:inherit;color:var(--page-text);background:var(--page-panel);
+  border:1px solid var(--page-line);border-radius:12px;padding:6px 10px;
+}
+.seg{
+  display:inline-flex;flex-wrap:wrap;background:var(--page-panel);
+  border:1px solid var(--page-line);border-radius:12px;padding:3px;gap:2px;
+}
+.seg button{
+  font:inherit;font-size:13px;color:var(--page-muted);background:none;border:0;
+  border-radius:8px;padding:5px 12px;cursor:pointer;
+  transition:background .2s var(--ease),color .2s var(--ease);
+}
+.seg button[aria-pressed="true"]{background:var(--page-line);color:var(--page-text);font-weight:600}
+.seg.designs button[aria-pressed="true"]{background:#d1453b;color:#ffffff}
+.bar-row select:focus-visible,.seg button:focus-visible{outline:2px solid #d1453b;outline-offset:2px}
+.design-meta{font-size:13px;color:var(--page-muted)}
+.design-meta b{color:var(--page-text);font-weight:600}
+
+/* ---------- Stage ---------- */
+.stagewrap{display:flex;justify-content:center}
+.stage{
+  position:relative;overflow:hidden;container-type:inline-size;isolation:isolate;
+  width:100%;aspect-ratio:16/10;border-radius:20px;
+  box-shadow:0 1px 2px rgba(0,0,0,.06),0 14px 40px rgba(0,0,0,.09);
+  --surface:#ffffff;--surface-2:#f5f5f7;--surface-glass:rgba(255,255,255,.74);
+  --text:#202020;--muted:#666666;--hairline:rgba(32,32,32,.09);
+  --track:rgba(32,32,32,.07);--bar-idle:rgba(32,32,32,.16);
+  --accent:#d1453b;--accent-ink:#d1453b;--accent-soft:rgba(209,69,59,.10);
+  --glow-a:rgba(209,69,59,.09);--glow-b:rgba(255,154,20,.05);
+  --gradient:linear-gradient(165deg,#e2756d 0%,#d1453b 42%,#b03a32 100%);
+  background:var(--surface);color:var(--text);font-family:var(--font);
+  user-select:none;-webkit-user-select:none;
+}
+.stage[data-theme="dark"]{
+  --surface:#1e1e1e;--surface-2:#27272a;--surface-glass:rgba(38,38,42,.70);
+  --text:#e6e6e6;--muted:#ababab;--hairline:rgba(255,255,255,.10);
+  --track:rgba(255,255,255,.08);--bar-idle:rgba(255,255,255,.18);
+  --accent:#d1453b;--accent-ink:#ff8f85;--accent-soft:rgba(255,143,133,.14);
+  --glow-a:rgba(209,69,59,.16);--glow-b:rgba(255,154,20,.08);
+}
+.stage.phone{
+  width:390px;max-width:100%;aspect-ratio:390/800;border-radius:44px;
+  box-shadow:0 0 0 10px #1b1b1d,0 0 0 11px #3a3a3c,0 24px 60px rgba(0,0,0,.3);
+}
+.stagewrap.phone{padding:14px 0 10px}
+
+.bg-layer{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.stage[data-design="atmo"] .bg-layer,
+.stage[data-design="atom"] .bg-layer{
+  background:
+    radial-gradient(58% 52% at 85% 10%,var(--glow-a),transparent 68%),
+    radial-gradient(52% 48% at 12% 90%,var(--glow-b),transparent 70%);
+}
+.stage[data-design="dual"] .bg-layer{
+  background:radial-gradient(60% 50% at 50% 0%,var(--glow-a),transparent 70%);
+}
+.stage[data-design="chrono"] .bg-layer{
+  background:radial-gradient(50% 45% at 90% 90%,var(--glow-a),transparent 70%);
+}
+.stage[data-design="giant"] .bg-layer{
+  background:radial-gradient(65% 55% at 50% 50%,var(--glow-a),transparent 72%);
+}
+
+.wash{position:absolute;inset:0;z-index:-1;background:var(--gradient);opacity:0;transition:opacity .55s var(--ease)}
+.stage.onwash .wash{opacity:1}
+.stage.onwash{color:#ffffff}
+
+/* ---------- Chrome ---------- */
+.prog{
+  position:absolute;z-index:4;top:18px;left:50%;transform:translateX(-50%);
+  width:min(620px,calc(100% - 104px));display:flex;gap:4px;
+}
+.phone .prog{top:56px;left:24px;transform:none;width:calc(100% - 88px)}
+.prog i{flex:1;height:3px;border-radius:6px;background:currentColor;opacity:.16;transition:opacity .35s var(--ease)}
+.prog i.done-seg{opacity:.42}
+.prog i.on{opacity:.92}
+
+.close{
+  position:absolute;z-index:5;top:12px;right:16px;width:32px;height:32px;border-radius:50%;
+  border:0;cursor:pointer;display:grid;place-items:center;color:inherit;
+  background:color-mix(in srgb,currentColor 8%,transparent);transition:background .2s var(--ease);
+}
+.close:hover{background:color-mix(in srgb,currentColor 16%,transparent)}
+.phone .close{top:46px;right:18px}
+.close svg{width:13px;height:13px}
+
+.nav{
+  position:absolute;z-index:4;top:50%;width:40px;height:40px;margin-top:-20px;
+  border-radius:50%;border:0;cursor:pointer;color:inherit;
+  background:color-mix(in srgb,currentColor 7%,transparent);
+  display:grid;place-items:center;opacity:0;
+  transition:opacity .25s var(--ease),background .2s var(--ease);
+}
+.nav svg{width:16px;height:16px}
+.stage:hover .nav:not(:disabled){opacity:1}
+.nav:disabled{visibility:hidden}
+.nav.prev{left:max(16px,calc(50% - 410px))}
+.nav.next{right:max(16px,calc(50% - 410px))}
+.phone .nav{display:none}
+.close:focus-visible,.nav:focus-visible,.btn-primary:focus-visible{outline:2px solid currentColor;outline-offset:3px;opacity:1}
+
+.hint{position:absolute;z-index:2;bottom:18px;left:0;right:0;text-align:center;font-size:12px;font-weight:500;opacity:.72;pointer-events:none}
+.phone .hint{bottom:32px}
+
+/* ---------- Slides & Motion ---------- */
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:56px 36px 48px}
+.phone .slide{padding:96px 24px 62px}
+.slide.leaving{animation:out .24s var(--ease) forwards;pointer-events:none}
+@keyframes out{to{opacity:0;transform:translateY(-6px)}}
+
+.r{animation:rise .58s var(--ease) both;animation-delay:calc(var(--d,0) * 1ms)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.grow-y{transform-box:fill-box;transform-origin:50% 100%;animation:growY .62s var(--ease) both}
+@keyframes growY{from{transform:scaleY(0)}}
+.grow-x{transform-origin:left;animation:growX .7s var(--ease) both}
+@keyframes growX{from{transform:scaleX(0)}}
+.fade-in{animation:fadeIn .55s var(--ease) both}
+@keyframes fadeIn{from{opacity:0}}
+
+.col{width:min(580px,100%);display:flex;flex-direction:column;gap:22px}
+.col.center{align-items:center;text-align:center}
+
+.eyebrow{font-size:13px;font-weight:500;letter-spacing:-.01em;color:var(--muted)}
+.onwash .eyebrow{color:rgba(255,255,255,.82)}
+.hero{font-size:clamp(40px,7.5cqi,72px);line-height:1.02;font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+.phone .hero{font-size:44px}
+.lead{font-size:17px;line-height:1.4;font-weight:500;color:var(--muted);text-wrap:balance}
+.onwash .lead{color:rgba(255,255,255,.9)}
+.insight{font-size:clamp(22px,3.4cqi,32px);line-height:1.16;font-weight:650;letter-spacing:-.025em;text-wrap:balance}
+.phone .insight{font-size:24px}
+.insight em{font-style:normal;color:var(--accent-ink)}
+.note{font-size:14px;line-height:1.45;color:var(--muted);text-wrap:pretty}
+.note strong{color:var(--text);font-weight:600}
+
+.bignum{
+  font-size:clamp(64px,13cqi,124px);line-height:.92;font-weight:700;
+  letter-spacing:-.045em;color:var(--accent-ink);font-variant-numeric:tabular-nums;
+}
+.bignum.long{font-size:clamp(52px,10cqi,96px)}
+.phone .bignum{font-size:78px}
+.phone .bignum.long{font-size:58px}
+.unit{font-size:19px;font-weight:600;letter-spacing:-.015em;color:var(--text)}
+
+.btn-primary{
+  font:inherit;font-size:15px;font-weight:600;border:0;border-radius:12px;
+  padding:11px 28px;cursor:pointer;background:#ffffff;color:#b03a32;margin-top:4px;
+  transition:transform .18s var(--ease),background .2s var(--ease);
+}
+.btn-primary:hover{background:#fff5f4}
+.btn-primary:active{transform:scale(.98)}
+.sub{font-size:13px;color:rgba(255,255,255,.78)}
+
+/* ---------- Shared Viz ---------- */
+svg{display:block;width:100%;height:auto;overflow:visible}
+.ax{font:500 11px var(--font);fill:var(--muted);font-variant-numeric:tabular-nums}
+.bar-idle{fill:var(--bar-idle)}
+.bar-peak{fill:var(--accent)}
+.peak-tag rect{fill:var(--accent)}
+.peak-tag text{font:600 11px var(--font);fill:#ffffff;font-variant-numeric:tabular-nums}
+
+/* Glass Card (Atmospheric) */
+.glass-card{
+  width:100%;padding:24px;border-radius:20px;text-align:left;
+  background:var(--surface-glass);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  box-shadow:0 8px 32px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.28);
+  display:flex;flex-direction:column;gap:18px;
+}
+.stage[data-theme="dark"] .glass-card{box-shadow:0 12px 32px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08)}
+.phone .glass-card{padding:18px}
+
+/* Donut Chart (Projects) */
+.donut-wrap{display:flex;align-items:center;gap:28px;width:100%}
+.phone .donut-wrap{flex-direction:column;gap:18px}
+.donut-svg{width:170px;height:170px;flex:none}
+.phone .donut-svg{width:150px;height:150px}
+.donut-leg{flex:1;display:flex;flex-direction:column;gap:10px;width:100%}
+.d-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:14px}
+.d-dot{width:10px;height:10px;border-radius:50%}
+.d-name{font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-val{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* Single Segmented Bar (Priorities) */
+.prio-seg{display:flex;gap:3px;height:18px;width:100%;border-radius:10px;overflow:hidden}
+.prio-seg span{display:block;height:100%;border-radius:4px}
+.prio-leg{display:flex;flex-wrap:wrap;gap:10px 20px;font-size:13px;color:var(--muted)}
+.prio-leg-item{display:inline-flex;align-items:center;gap:7px}
+.prio-leg-item b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+
+/* Balance Scale (Comparison) */
+.balance-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.balance-svg{width:min(340px,100%);height:auto}
+.bal-labels{display:flex;justify-content:space-between;width:min(340px,100%);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bal-labels b{color:var(--text);font-weight:650;display:block;font-size:16px}
+
+/* Dual Split (Direction 2) */
+.dual-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
+.phone .dual-grid{grid-template-columns:1fr;gap:10px}
+.dual-box{background:var(--surface-2);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.dual-box.win{background:var(--accent-soft)}
+.dual-k{font-size:12px;font-weight:600;color:var(--muted)}
+.dual-v{font-size:30px;font-weight:700;letter-spacing:-.03em;color:var(--text);font-variant-numeric:tabular-nums}
+.dual-box.win .dual-v{color:var(--accent-ink)}
+
+/* Weekday Bars */
+.wk-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;align-items:end;width:100%;height:110px}
+.wk-col{display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.wk-bar{width:100%;border-radius:8px 8px 4px 4px;background:var(--bar-idle);transform-origin:bottom;animation:growY .6s var(--ease) both}
+.wk-col.best .wk-bar{background:var(--accent)}
+.wk-lbl{font-size:12px;font-weight:500;color:var(--muted)}
+.wk-col.best .wk-lbl{color:var(--accent-ink);font-weight:650}
+
+.empty-box{max-width:420px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.empty-tag{font-size:12px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);padding:5px 12px;border-radius:12px}
+
+@media (prefers-reduced-motion:reduce){
+  .r,.grow-y,.grow-x,.fade-in,.wk-bar,.slide.leaving{animation:none!important}
+  .wash,.prog i,.close,.nav,.btn-primary{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="topbar">
+    <div class="bar-row">
+      <strong>5 Approches</strong>
+      <span class="seg designs" id="o-design" role="group" aria-label="Approche">
+        <button type="button" data-v="atom" aria-pressed="true">01 Atomisée (1 idée/slide)</button>
+        <button type="button" data-v="atmo" aria-pressed="false">02 Cartes Glass</button>
+        <button type="button" data-v="dual" aria-pressed="false">03 Balance &amp; Dualités</button>
+        <button type="button" data-v="chrono" aria-pressed="false">04 Fil du Temps</button>
+        <button type="button" data-v="giant" aria-pressed="false">05 Chiffres Géants</button>
+      </span>
+    </div>
+    <div class="bar-row">
+      <label>Scénario <select id="scn" aria-label="Scénario"></select></label>
+      <span class="seg" id="o-theme" role="group" aria-label="Thème">
+        <button type="button" data-v="light" aria-pressed="true">Clair</button>
+        <button type="button" data-v="dark" aria-pressed="false">Sombre</button>
+      </span>
+      <span class="seg" id="o-dev" role="group" aria-label="Format">
+        <button type="button" data-v="desk" aria-pressed="true">Bureau</button>
+        <button type="button" data-v="phone" aria-pressed="false">Téléphone</button>
+      </span>
+      <span class="design-meta" id="design-desc"></span>
+    </div>
+  </div>
+
+  <div class="stagewrap" id="wrap">
+    <div class="stage" id="stage" data-design="atom" role="dialog" aria-modal="true" aria-label="Your recap">
+      <div class="bg-layer"></div>
+      <div class="wash"></div>
+      <div class="prog" id="prog" aria-hidden="true"></div>
+      <button class="close" type="button" aria-label="Close" id="close">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg>
+      </button>
+      <button class="nav prev" type="button" aria-label="Previous" id="prev">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>
+      </button>
+      <button class="nav next" type="button" aria-label="Next" id="next">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+var DESIGN_INFO={
+  atom:'<b>01 Atomisée</b> — 1 donnée = 1 slide : Total, Balance vs précédent, Moyenne/jour, Pic, Jour, Heure, Donut Projets, Barre Priorités.',
+  atmo:'<b>02 Cartes Glass</b> — Esthétique verre dépoli (v3) avec Donut Projets, Barre Priorités et Balance intégrés.',
+  dual:'<b>03 Balance &amp; Dualités</b> — Chaque slide confronte deux pôles : Période vs Précédent, Semaine vs Week-end, Matin vs Soir, Top Projet vs Reste.',
+  chrono:'<b>04 Fil du Temps</b> — Récit strictement chronologique : Trimestre/Année → Semaines → Jour record → Semaine type → Heure type.',
+  giant:'<b>05 Chiffres Géants</b> — Typographie monumentale Awwwards : le chiffre ou le graphique occupe tout l’espace, zéro décor.'
+};
+
+var MF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var WD=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+var WS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var PN=['Website relaunch','Client delivery','Personal','Reading list','Admin','Health','Home'];
+var PCOL=['#4073ff','#ff9a14','#299438','#a970ff','#14aaf5','#e05194','#808080'];
+var W7=[1.08,1.28,1.14,1.02,.90,.42,.28];
+var HB=[0,0,0,0,0,1,3,9,16,22,25,18,10,9,13,15,12,7,5,6,4,2,1,0];
+
+function rnd(i,s){var x=Math.sin(i*12.9898+s*78.233)*43758.5453;return x-Math.floor(x);}
+function sum(a){return a.reduce(function(acc,v){return acc+v;},0);}
+function fmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function hourLabel(h){return (h%12===0?12:h%12)+(h<12?' am':' pm');}
+function dayFull(d){return WD[(d.getUTCDay()+6)%7]+', '+MF[d.getUTCMonth()]+' '+d.getUTCDate();}
+
+function gen(o){
+  var K=o.kind==='year'?{y:2026,m:0,n:365}:{y:2026,m:6,n:92};
+  var start=Date.UTC(K.y,K.m,1),dates=[],daily=[];
+  for(var i=0;i<K.n;i++){
+    var d=new Date(start+i*864e5),w=(d.getUTCDay()+6)%7;
+    dates.push(d);
+    daily.push(o.exactTotal!=null?0:Math.max(0,Math.round(o.perDay*W7[w]/.874*(.45+1.1*rnd(i,o.seed)))));
+  }
+  if(o.exactTotal!=null){for(var k=0;k<o.exactTotal;k++)daily[Math.floor(rnd(k+1,o.seed)*K.n)]++;}
+  else{var mx=Math.max.apply(null,daily);daily[o.peak]=Math.max(Math.round(o.perDay*3.1),mx+3);}
+  var total=sum(daily),peakIdx=0;
+  daily.forEach(function(v,idx){if(v>daily[peakIdx])peakIdx=idx;});
+  var active=daily.filter(function(v){return v>0;}).length;
+
+  var weeks=[],cur=0,peakWeek=0;
+  for(var i=0;i<K.n;i++){
+    cur+=daily[i];
+    if((i+1)%7===0||i===K.n-1){weeks.push({total:cur,start:dates[Math.max(0,i-6)]});if(i>=peakIdx&&i-6<=peakIdx)peakWeek=weeks.length-1;cur=0;}
+  }
+  var months={};daily.forEach(function(v,idx){var m=dates[idx].getUTCMonth();months[m]=(months[m]||0)+v;});
+  var bestMonth=+Object.keys(months).sort(function(a,b){return months[b]-months[a];})[0];
+
+  var hours=HB.map(function(v,h){return Math.round(total*(v/178)*(.85+.3*rnd(h,o.seed+5)));});
+  var peakHour=0;hours.forEach(function(v,h){if(v>hours[peakHour])peakHour=h;});
+  var weekdays=W7.map(function(w,idx){return Math.round(total*(w/6.12)*(.9+.2*rnd(idx,o.seed+9)));});
+  var peakDay=0;weekdays.forEach(function(v,idx){if(v>weekdays[peakDay])peakDay=idx;});
+
+  var baseShares=o.shares||[.38,.23,.16,.10,.06,.04,.03];
+  var shares=baseShares.slice(0,o.projects),ss=sum(shares);
+  var projects=shares.map(function(s,idx){return {name:PN[idx],color:PCOL[idx],count:Math.max(1,Math.round(total*s/ss))};});
+  return {
+    name:o.name,kind:o.kind,n:K.n,dates:dates,daily:daily,weeks:weeks,peakIdx:peakIdx,peakWeek:peakWeek,
+    total:total,avg:total/K.n,active:active,bestMonth:bestMonth,hours:hours,peakHour:peakHour,
+    weekdays:weekdays,peakDay:peakDay,projects:projects,prio:o.prio||[.08,.18,.14,.60],
+    prev:o.delta==null?null:Math.round(total/(1+o.delta))
+  };
+}
+
+var SCN=[
+  gen({name:'Trimestre · usage courant (14/jour, +18%)',kind:'quarter',perDay:14,delta:.18,seed:4.1,peak:76,projects:6,prio:[.11,.21,.15,.53]}),
+  gen({name:'Trimestre · premier récap (sans comparaison)',kind:'quarter',perDay:7,delta:null,seed:6.2,peak:40,projects:4,prio:[.04,.06,.05,.85]}),
+  gen({name:'Trimestre · activité en baisse (-14%, neutre)',kind:'quarter',perDay:4,delta:-.14,seed:3.3,peak:22,projects:3,prio:[.09,.16,.12,.63]}),
+  gen({name:'Trimestre · très peu de tâches (allégé, 18)',kind:'quarter',exactTotal:18,delta:null,seed:1.7,peak:12,projects:1,prio:[0,0,0,1]}),
+  gen({name:'Trimestre · sous le seuil (3 tâches, bloqué)',kind:'quarter',exactTotal:3,delta:null,seed:9.1,peak:2,projects:1,prio:[0,0,0,1]}),
+  gen({name:'Trimestre · gros volume (115/jour)',kind:'quarter',perDay:115,delta:.12,seed:5.5,peak:58,projects:7,shares:[.52,.19,.11,.08,.05,.03,.02],prio:[.16,.24,.18,.42]}),
+  gen({name:'Année · usage courant (12/jour, 365 jours)',kind:'year',perDay:12,delta:.22,seed:8.4,peak:257,projects:7,prio:[.10,.19,.16,.55]})
+];
+
+function periodCopy(D){
+  if(D.kind==='year')return {eyebrow:'Your year in review',hero:'2026',prev:'2025',end:'That was 2026.',next:'Your next annual recap arrives in January 2028.'};
+  return {eyebrow:'Q3 2026',hero:'July to September',prev:'last quarter',end:'That was your quarter.',next:'Your next recap arrives on January 1.'};
+}
+function compact(){return stage.classList.contains('phone');}
+
+/* ---------- Visualizations ---------- */
+function donutProjects(D){
+  var P=D.projects,tot=sum(P.map(function(p){return p.count;})),top=P.slice(0,4);
+  var rest=tot-sum(top.map(function(p){return p.count;}));
+  var items=top.slice();
+  if(rest>0)items.push({name:'Other projects',color:'var(--bar-idle)',count:rest});
+  var r=62,cx=85,cy=85,circ=2*Math.PI*r,offset=0,arcs='';
+  items.forEach(function(p,i){
+    var len=(p.count/tot)*circ;
+    arcs+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+p.color+'" stroke-width="22" stroke-dasharray="'+Math.max(0,len-2).toFixed(2)+' '+circ.toFixed(2)+'" stroke-dashoffset="'+(-offset).toFixed(2)+'" transform="rotate(-90 '+cx+' '+cy+')" class="fade-in" style="animation-delay:'+(120+i*70)+'ms"/>';
+    offset+=len;
+  });
+  var leg=items.map(function(p,i){
+    return '<div class="d-row r" style="--d:'+(160+i*60)+'"><span class="d-dot" style="background:'+p.color+'"></span><span class="d-name">'+esc(p.name)+'</span><span class="d-val">'+Math.round(p.count/tot*100)+'%</span></div>';
+  }).join('');
+  return '<div class="donut-wrap"><svg class="donut-svg" viewBox="0 0 170 170" role="img" aria-label="Projects donut chart">'+arcs+'<text x="85" y="82" text-anchor="middle" font-size="22" font-weight="700" fill="var(--text)">'+P.length+'</text><text x="85" y="100" text-anchor="middle" font-size="11" fill="var(--muted)">projects</text></svg><div class="donut-leg">'+leg+'</div></div>';
+}
+
+function prioSegmentedBar(D){
+  var defs=[
+    {lbl:'P1',pct:Math.round(D.prio[0]*100),col:'#d1453b'},
+    {lbl:'P2',pct:Math.round(D.prio[1]*100),col:'#ff9a14'},
+    {lbl:'P3',pct:Math.round(D.prio[2]*100),col:'#4073ff'},
+    {lbl:'None',pct:Math.round(D.prio[3]*100),col:'var(--bar-idle)'}
+  ];
+  var segs=defs.filter(function(d){return d.pct>0;}).map(function(d,i){
+    return '<span class="grow-x" style="flex:'+d.pct+';background:'+d.col+';animation-delay:'+(140+i*70)+'ms"></span>';
+  }).join('');
+  var leg=defs.map(function(d){
+    return '<span class="prio-leg-item"><span class="d-dot" style="background:'+d.col+'"></span>'+d.lbl+' <b>'+d.pct+'%</b></span>';
+  }).join('');
+  return '<div class="prio-seg">'+segs+'</div><div class="prio-leg">'+leg+'</div>';
+}
+
+function balanceChart(D,P){
+  var diff=(D.total-D.prev)/D.prev;
+  var tilt=Math.max(-14,Math.min(14,diff*28));
+  return '<div class="balance-wrap">'
+    +'<svg class="balance-svg" viewBox="0 0 340 120" role="img" aria-label="Comparison balance">'
+      +'<path d="M170 104 L170 36 M142 104 L198 104" stroke="var(--bar-idle)" stroke-width="3" stroke-linecap="round"/>'
+      +'<g transform="rotate('+(-tilt).toFixed(1)+' 170 36)">'
+        +'<line x1="40" y1="36" x2="300" y2="36" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/>'
+        +'<circle cx="40" cy="36" r="10" fill="var(--bar-idle)"/>'
+        +'<circle cx="300" cy="36" r="12" fill="var(--accent)"/>'
+      +'</g>'
+      +'<circle cx="170" cy="36" r="5" fill="var(--text)"/>'
+    +'</svg>'
+    +'<div class="bal-labels"><div>'+P.prev+'<b>'+fmt(D.prev)+'</b></div><div style="text-align:right">This period<b>'+fmt(D.total)+'</b></div></div>'
+    +'</div>';
+}
+
+function weeklyChart(D){
+  var n=D.weeks.length,W=compact()?310:500,H=compact()?92:106,step=W/n,bw=Math.max(2.5,step*(n>20?.68:.54));
+  var mx=Math.max.apply(null,D.weeks.map(function(w){return w.total;}))||1,bars='',stag=Math.min(16,460/n);
+  D.weeks.forEach(function(w,i){
+    var h=Math.max(3,w.total/mx*H),x=i*step+(step-bw)/2,pk=i===D.peakWeek;
+    bars+='<rect class="grow-y '+(pk?'bar-peak':'bar-idle')+'" x="'+x.toFixed(2)+'" y="'+(H-h).toFixed(1)+'" width="'+bw.toFixed(2)+'" height="'+h.toFixed(1)+'" rx="'+Math.min(bw/2,3).toFixed(1)+'" style="animation-delay:'+Math.round(120+i*stag)+'ms"/>';
+  });
+  var px=D.peakWeek*step+step/2,lab=fmt(D.daily[D.peakIdx])+' peak day',lw=lab.length*6.3+16,lx=Math.max(lw/2,Math.min(W-lw/2,px));
+  bars+='<g class="peak-tag fade-in" style="animation-delay:540ms"><rect x="'+(lx-lw/2).toFixed(1)+'" y="-25" width="'+lw.toFixed(1)+'" height="19" rx="9.5"/><text x="'+lx.toFixed(1)+'" y="-12" text-anchor="middle">'+lab+'</text></g>';
+  var ax='',lastM=-1;
+  D.weeks.forEach(function(w,i){var m=w.start.getUTCMonth();if(m!==lastM){lastM=m;ax+='<text class="ax" x="'+(i*step).toFixed(1)+'" y="'+(H+16)+'">'+MS[m]+'</text>';}});
+  return '<svg viewBox="0 -28 '+W+' '+(H+48)+'">'+bars+ax+'</svg>';
+}
+
+function weekdayBars(D){
+  var mx=Math.max.apply(null,D.weekdays)||1;
+  return '<div class="wk-bars">'+D.weekdays.map(function(v,i){
+    var pct=Math.max(12,Math.round(v/mx*100));
+    return '<div class="wk-col'+(i===D.peakDay?' best':'')+'"><div class="wk-bar" style="height:'+pct+'%;animation-delay:'+(140+i*45)+'ms"></div><span class="wk-lbl">'+WS[i]+'</span></div>';
+  }).join('')+'</div>';
+}
+
+function hourlyChart(D){
+  var W=compact()?310:500,H=compact()?88:100,mx=Math.max.apply(null,D.hours)||1;
+  var pts=D.hours.map(function(v,h){return {x:(h/23)*W,y:H-(v/mx)*(H-12)};});
+  var dLine='M '+pts[0].x.toFixed(1)+' '+pts[0].y.toFixed(1);
+  for(var i=0;i<pts.length-1;i++){var cx=(pts[i].x+pts[i+1].x)/2;dLine+=' C '+cx.toFixed(1)+' '+pts[i].y.toFixed(1)+', '+cx.toFixed(1)+' '+pts[i+1].y.toFixed(1)+', '+pts[i+1].x.toFixed(1)+' '+pts[i+1].y.toFixed(1);}
+  var dArea=dLine+' L '+W+' '+H+' L 0 '+H+' Z',pk=pts[D.peakHour];
+  var ax=[0,6,12,18,23].map(function(h,idx){return '<text class="ax" x="'+((h/23)*W).toFixed(1)+'" y="'+(H+16)+'" text-anchor="'+(idx===0?'start':idx===4?'end':'middle')+'">'+(h===23?'12 am':hourLabel(h))+'</text>';}).join('');
+  return '<svg viewBox="0 0 '+W+' '+(H+22)+'"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs><path class="fade-in" d="'+dArea+'" fill="url(#ag)"/><path class="fade-in" d="'+dLine+'" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/><circle cx="'+pk.x.toFixed(1)+'" cy="'+pk.y.toFixed(1)+'" r="4.5" fill="var(--accent)"/>'+ax+'</svg>';
+}
+
+/* ---------- Slide Decks per Design ---------- */
+function getDeck(D,P,design){
+  var open={wash:true,html:'<div class="col center"><p class="eyebrow r">'+P.eyebrow+'</p><h1 class="hero r" style="--d:90">'+P.hero+'</h1><p class="lead r" style="--d:200">A quiet look at how you worked.</p></div>'};
+  var close={wash:true,html:'<div class="col center"><h2 class="hero r" style="font-size:clamp(34px,6cqi,54px)">'+P.end+'</h2><p class="lead r" style="--d:110">'+P.next+'</p><button class="btn-primary r" type="button" id="done" style="--d:220">Back to Dashboard</button><p class="sub r" style="--d:320">Reopen anytime from the Dashboard, or turn off in Settings.</p></div>'};
+  var longCls=D.total>=10000?' long':'';
+  var avg=D.avg<1?null:(D.avg<10?D.avg.toFixed(1):fmt(Math.round(D.avg)));
+  var tot=sum(D.projects.map(function(p){return p.count;}));
+  var topShare=Math.round(D.projects[0].count/tot*100);
+  var p12=Math.round((D.prio[0]+D.prio[1])*100);
+  var hasPrio=D.total>=40&&(D.prio[0]+D.prio[1]+D.prio[2])>=.15;
+
+  if(design==='atom'){
+    var s=[open];
+    s.push({html:'<div class="col center"><p class="eyebrow r">Total</p><div class="bignum'+longCls+' r" data-count="'+D.total+'" style="--d:80">'+fmt(D.total)+'</div><p class="unit r" style="--d:160">'+(D.total===1?'task completed':'tasks completed')+'</p></div>'});
+    if(D.prev!=null){
+      var pct=Math.round((D.total-D.prev)/D.prev*100);
+      s.push({html:'<div class="col center"><p class="eyebrow r">Comparison</p><h2 class="insight r" style="--d:70"><em>'+Math.abs(pct)+'% '+(pct>=0?'more':'fewer')+'</em> than '+P.prev+'.</h2><div class="r" style="--d:150;width:100%">'+balanceChart(D,P)+'</div></div>'});
+    }
+    if(avg)s.push({html:'<div class="col center"><p class="eyebrow r">Daily rhythm</p><div class="bignum r" style="--d:80">'+avg+'</div><p class="unit r" style="--d:160">tasks per day on average</p><p class="note r" style="--d:240">Across <strong>'+D.active+' active days</strong> out of '+D.n+'.</p></div>'});
+    if(D.total>=30&&D.active>=10)s.push({html:'<div class="col"><p class="eyebrow r">Peak</p><h2 class="insight r" style="--d:70">Your biggest day was <em>'+dayFull(D.dates[D.peakIdx])+'</em>.</h2><div class="r" style="--d:150">'+weeklyChart(D)+'</div></div>'});
+    if(D.total>=60)s.push({html:'<div class="col"><p class="eyebrow r">Best day</p><h2 class="insight r" style="--d:70"><em>'+WD[D.peakDay]+'</em> is your strongest day.</h2><div class="r" style="--d:150">'+weekdayBars(D)+'</div></div>'});
+    if(D.total>=60)s.push({html:'<div class="col"><p class="eyebrow r">Best hour</p><h2 class="insight r" style="--d:70">You peak around <em>'+hourLabel(D.peakHour)+'</em>.</h2><div class="r" style="--d:150">'+hourlyChart(D)+'</div></div>'});
+    if(D.projects.length>=2)s.push({html:'<div class="col"><p class="eyebrow r">Projects</p><h2 class="insight r" style="--d:70"><em>'+esc(D.projects[0].name)+'</em> led at '+topShare+'%.</h2><div class="r" style="--d:150">'+donutProjects(D)+'</div></div>'});
+    if(hasPrio)s.push({html:'<div class="col"><p class="eyebrow r">Priorities</p><h2 class="insight r" style="--d:70"><em>'+p12+'%</em> were high priority.</h2><div class="r" style="--d:150">'+prioSegmentedBar(D)+'</div></div>'});
+    s.push(close);
+    return s;
+  }
+
+  if(design==='atmo'){
+    var s=[open];
+    s.push({html:'<div class="col center"><p class="eyebrow r">Volume</p><div class="glass-card r" style="--d:80;align-items:center;text-align:center"><div class="bignum'+longCls+'" data-count="'+D.total+'">'+fmt(D.total)+'</div><p class="unit">'+(D.total===1?'task completed':'tasks completed')+'</p>'+(avg?'<p class="note">About <strong>'+avg+' per day</strong> across '+D.active+' active days.</p>':'')+'</div></div>'});
+    if(D.prev!=null){
+      var pct=Math.round((D.total-D.prev)/D.prev*100);
+      s.push({html:'<div class="col center"><p class="eyebrow r">Comparison</p><h2 class="insight r" style="--d:60"><em>'+Math.abs(pct)+'% '+(pct>=0?'more':'fewer')+'</em> than '+P.prev+'.</h2><div class="glass-card r" style="--d:140">'+balanceChart(D,P)+'</div></div>'});
+    }
+    if(D.total>=30&&D.active>=10)s.push({html:'<div class="col center"><p class="eyebrow r">Pace</p><h2 class="insight r" style="--d:60">Biggest day: <em>'+dayFull(D.dates[D.peakIdx])+'</em>.</h2><div class="glass-card r" style="--d:140">'+weeklyChart(D)+'</div></div>'});
+    if(D.total>=60)s.push({html:'<div class="col center"><p class="eyebrow r">Day &amp; Hour</p><h2 class="insight r" style="--d:60">Strongest on <em>'+WD[D.peakDay]+'</em> around <em>'+hourLabel(D.peakHour)+'</em>.</h2><div class="glass-card r" style="--d:140">'+hourlyChart(D)+'</div></div>'});
+    if(D.projects.length>=2)s.push({html:'<div class="col center"><p class="eyebrow r">Projects</p><h2 class="insight r" style="--d:60"><em>'+esc(D.projects[0].name)+'</em> led at '+topShare+'%.</h2><div class="glass-card r" style="--d:140">'+donutProjects(D)+'</div></div>'});
+    if(hasPrio)s.push({html:'<div class="col center"><p class="eyebrow r">Priorities</p><h2 class="insight r" style="--d:60"><em>'+p12+'%</em> were high priority.</h2><div class="glass-card r" style="--d:140">'+prioSegmentedBar(D)+'</div></div>'});
+    s.push(close);
+    return s;
+  }
+
+  if(design==='dual'){
+    var s=[open];
+    if(D.prev!=null){
+      var pct=Math.round((D.total-D.prev)/D.prev*100);
+      s.push({html:'<div class="col"><p class="eyebrow r">Then vs Now</p><h2 class="insight r" style="--d:70"><em>'+Math.abs(pct)+'% '+(pct>=0?'more':'fewer')+'</em> than '+P.prev+'.</h2><div class="r" style="--d:140">'+balanceChart(D,P)+'</div></div>'});
+    }else{
+      s.push({html:'<div class="col"><p class="eyebrow r">Active vs Rest</p><h2 class="insight r" style="--d:70">You showed up on <em>'+D.active+' days</em>.</h2><div class="dual-grid r" style="--d:140"><div class="dual-box win"><span class="dual-k">Active days</span><span class="dual-v">'+D.active+'</span></div><div class="dual-box"><span class="dual-k">Total completed</span><span class="dual-v">'+fmt(D.total)+'</span></div></div></div>'});
+    }
+    if(D.total>=60){
+      var wkEnd=D.weekdays[5]+D.weekdays[6],wkDay=sum(D.weekdays)-wkEnd,wkPct=Math.round(wkDay/(wkDay+wkEnd)*100);
+      s.push({html:'<div class="col"><p class="eyebrow r">Weekdays vs Weekends</p><h2 class="insight r" style="--d:70"><em>'+wkPct+'%</em> of your work happens on weekdays.</h2><div class="dual-grid r" style="--d:140"><div class="dual-box win"><span class="dual-k">Mon – Fri</span><span class="dual-v">'+wkPct+'%</span></div><div class="dual-box"><span class="dual-k">Sat – Sun</span><span class="dual-v">'+(100-wkPct)+'%</span></div></div></div>'});
+    }
+    if(D.projects.length>=2){
+      s.push({html:'<div class="col"><p class="eyebrow r">Focus vs Breadth</p><h2 class="insight r" style="--d:70"><em>'+esc(D.projects[0].name)+'</em> vs the rest.</h2><div class="r" style="--d:140">'+donutProjects(D)+'</div></div>'});
+    }
+    if(hasPrio){
+      s.push({html:'<div class="col"><p class="eyebrow r">Urgent vs Routine</p><h2 class="insight r" style="--d:70"><em>'+p12+'%</em> high priority, '+(100-p12)+'% routine.</h2><div class="r" style="--d:140">'+prioSegmentedBar(D)+'</div></div>'});
+    }
+    s.push(close);
+    return s;
+  }
+
+  if(design==='chrono'){
+    var s=[open];
+    s.push({html:'<div class="col"><p class="eyebrow r">01 · The whole period</p><h2 class="insight r" style="--d:70"><em>'+fmt(D.total)+'</em> tasks completed.</h2><p class="note r" style="--d:140">'+(avg?'An average of <strong>'+avg+' per day</strong> across '+D.active+' active days.':'Spread across '+D.active+' active days.')+'</p></div>'});
+    if(D.total>=30&&D.active>=10)s.push({html:'<div class="col"><p class="eyebrow r">02 · Week by week</p><h2 class="insight r" style="--d:70">Peak on <em>'+dayFull(D.dates[D.peakIdx])+'</em>.</h2><div class="r" style="--d:140">'+weeklyChart(D)+'</div></div>'});
+    if(D.total>=60)s.push({html:'<div class="col"><p class="eyebrow r">03 · Typical week</p><h2 class="insight r" style="--d:70"><em>'+WD[D.peakDay]+'</em> carries the most weight.</h2><div class="r" style="--d:140">'+weekdayBars(D)+'</div></div>'});
+    if(D.total>=60)s.push({html:'<div class="col"><p class="eyebrow r">04 · Typical day</p><h2 class="insight r" style="--d:70">Energy peaks at <em>'+hourLabel(D.peakHour)+'</em>.</h2><div class="r" style="--d:140">'+hourlyChart(D)+'</div></div>'});
+    if(D.projects.length>=2)s.push({html:'<div class="col"><p class="eyebrow r">05 · Where it went</p><h2 class="insight r" style="--d:70"><em>'+esc(D.projects[0].name)+'</em> led at '+topShare+'%.</h2><div class="r" style="--d:140">'+donutProjects(D)+'</div></div>'});
+    s.push(close);
+    return s;
+  }
+
+  /* 05 · Giant Numbers */
+  var s=[open];
+  s.push({html:'<div class="col center"><div class="bignum'+longCls+' r" data-count="'+D.total+'">'+fmt(D.total)+'</div><p class="unit r" style="--d:120">'+(D.total===1?'task':'tasks')+'</p></div>'});
+  if(avg)s.push({html:'<div class="col center"><div class="bignum r">'+avg+'</div><p class="unit r" style="--d:120">per day</p></div>'});
+  if(D.total>=60)s.push({html:'<div class="col center"><div class="bignum r" style="font-size:clamp(48px,10cqi,88px)">'+WD[D.peakDay]+'</div><p class="unit r" style="--d:120">your strongest day</p></div>'});
+  if(D.total>=60)s.push({html:'<div class="col center"><div class="bignum r">'+hourLabel(D.peakHour)+'</div><p class="unit r" style="--d:120">your peak hour</p></div>'});
+  if(D.projects.length>=2)s.push({html:'<div class="col center"><div class="bignum r">'+topShare+'%</div><p class="unit r" style="--d:120">in '+esc(D.projects[0].name)+'</p></div>'});
+  s.push(close);
+  return s;
+}
+
+/* ---------- Player ---------- */
+var stage=document.getElementById('stage'),progEl=document.getElementById('prog'),scnSel=document.getElementById('scn'),descEl=document.getElementById('design-desc');
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var st={s:0,i:0,design:'atom',raf:0};
+
+SCN.forEach(function(s,k){var o=document.createElement('option');o.value=k;o.textContent=s.name;scnSel.appendChild(o);});
+scnSel.value=st.s;
+
+function countUp(el){
+  var to=+el.dataset.count;if(reduce||to<10)return;
+  var t0=performance.now()+100,dur=850;
+  (function step(t){var p=Math.max(0,Math.min(1,(t-t0)/dur)),e=1-Math.pow(1-p,4);el.textContent=fmt(to*e);if(p<1)st.raf=requestAnimationFrame(step);})(performance.now());
+}
+
+function render(){
+  cancelAnimationFrame(st.raf);
+  stage.dataset.design=st.design;
+  descEl.innerHTML=DESIGN_INFO[st.design];
+  var D=SCN[st.s],P=periodCopy(D);
+  stage.querySelectorAll('.slide').forEach(function(o){o.classList.add('leaving');setTimeout(function(){o.remove();},250);});
+
+  if(D.total<5){
+    stage.classList.remove('onwash');progEl.innerHTML='';
+    document.getElementById('prev').disabled=true;document.getElementById('next').disabled=true;
+    var empty=document.createElement('div');empty.className='slide';
+    empty.innerHTML='<div class="empty-box r"><span class="empty-tag">Under 5 tasks · Recap skipped</span><h2 class="insight">No recap for this period.</h2><p class="note">Only <strong>'+D.total+' tasks</strong> were completed.</p></div>';
+    stage.appendChild(empty);return;
+  }
+
+  var L=getDeck(D,P,st.design);
+  st.i=Math.max(0,Math.min(L.length-1,st.i));
+  var S=L[st.i];
+  stage.classList.toggle('onwash',!!S.wash);
+  progEl.innerHTML=L.map(function(_,k){return '<i class="'+(k<st.i?'done-seg':k===st.i?'on':'')+'"></i>';}).join('');
+
+  var el=document.createElement('div');el.className='slide';el.innerHTML=S.html;
+  if(st.i===0){
+    var h=document.createElement('p');h.className='hint r';h.style.setProperty('--d','650');
+    h.textContent=matchMedia('(hover:hover)').matches&&!compact()?'Press → or click · Keys 1–5 switch approach':'Tap to continue';
+    el.appendChild(h);
+  }
+  stage.appendChild(el);
+  var c=el.querySelector('[data-count]');if(c)countUp(c);
+  var done=el.querySelector('#done');if(done)done.addEventListener('click',function(e){e.stopPropagation();st.i=0;render();});
+  document.getElementById('prev').disabled=st.i===0;
+  document.getElementById('next').disabled=st.i===L.length-1;
+}
+
+function go(d){var D=SCN[st.s];if(D.total<5)return;var L=getDeck(D,periodCopy(D),st.design);var n=Math.max(0,Math.min(L.length-1,st.i+d));if(n!==st.i){st.i=n;render();}}
+stage.addEventListener('click',function(e){if(e.target.closest('button'))return;var r=stage.getBoundingClientRect();go(e.clientX-r.left<r.width*.3?-1:1);});
+document.getElementById('prev').addEventListener('click',function(){go(-1);});
+document.getElementById('next').addEventListener('click',function(){go(1);});
+document.getElementById('close').addEventListener('click',function(){st.i=0;render();});
+
+var DKEYS=['atom','atmo','dual','chrono','giant'];
+document.addEventListener('keydown',function(e){
+  if(e.target.tagName==='SELECT')return;
+  if(e.key==='ArrowRight'){e.preventDefault();go(1);}
+  else if(e.key==='ArrowLeft'){e.preventDefault();go(-1);}
+  else if(e.key==='Escape'){st.i=0;render();}
+  else if(e.key>='1'&&e.key<='5'){document.querySelector('#o-design [data-v="'+DKEYS[+e.key-1]+'"]').click();}
+});
+scnSel.addEventListener('change',function(){st.s=+scnSel.value;st.i=0;render();});
+
+function seg(id,fn){
+  var el=document.getElementById(id);
+  el.addEventListener('click',function(e){
+    var v=e.target.dataset&&e.target.dataset.v;if(!v)return;
+    el.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false');});
+    fn(v);
+  });
+}
+seg('o-design',function(v){st.design=v;st.i=0;render();});
+seg('o-theme',function(v){document.documentElement.dataset.theme=v;stage.dataset.theme=v;render();});
+seg('o-dev',function(v){var p=v==='phone';stage.classList.toggle('phone',p);document.getElementById('wrap').classList.toggle('phone',p);render();});
+if(matchMedia('(prefers-color-scheme: dark)').matches)document.querySelector('#o-theme [data-v="dark"]').click();
+render();
+</script>
+</body>
+</html>

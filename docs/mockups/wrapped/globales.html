@@ -1,0 +1,150 @@
+<title>Wrapped, directions globales</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: page chrome is quiet; each direction is a labelled row of four sample slides (same content, three treatments). */
+:root{
+  --bg:#f6f5f4; --fg:#1d1c1b; --muted:#6b6763; --line:#e1deda; --panel:#ffffff; --accent:#d1453b;
+  --font:"Inter","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141413;--fg:#efede9;--muted:#9b968f;--line:#2b2a28;--panel:#1c1b1a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141413;--fg:#efede9;--muted:#9b968f;--line:#2b2a28;--panel:#1c1b1a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 72px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+header{display:flex;flex-direction:column;gap:12px;max-width:68ch}
+h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.03em;font-weight:650;text-wrap:balance}
+h2{margin:0;font-size:22px;letter-spacing:-.02em;font-weight:650}
+p{margin:0}
+.muted{color:var(--muted)}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.dir{display:flex;flex-direction:column;gap:18px}
+.dir-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 40px}
+.dir-head .tag{grid-column:1/-1}
+.dir-head ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.pick{border-top:1px solid var(--line);padding-top:24px;display:flex;flex-direction:column;gap:10px;max-width:68ch}
+@media (max-width:760px){.dir-head{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Slide base (container-relative sizes so every slide scales as a unit) ---------- */
+.slide{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;container-type:inline-size;
+  display:flex;flex-direction:column;justify-content:space-between;padding:6cqw 7cqw;isolation:isolate;
+  font-family:var(--font);max-width:100%}
+.prog{display:flex;gap:1.2cqw;position:absolute;top:3cqw;left:7cqw;right:7cqw}
+.prog i{flex:1;height:.55cqw;border-radius:1cqw;background:currentColor;opacity:.25}
+.prog i.on{opacity:.95}
+.kick{font-size:3.1cqw;font-weight:600;letter-spacing:.02em;opacity:.85;margin-top:2.5cqw}
+.foot{font-size:2.6cqw;opacity:.6;font-weight:500}
+.body{display:flex;flex-direction:column;gap:1.6cqw}
+.big{font-size:21cqw;line-height:.9;font-weight:650;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.big small{font-size:.38em;letter-spacing:-.02em;font-weight:600;margin-left:.1em}
+.title{font-size:9.5cqw;line-height:1;font-weight:650;letter-spacing:-.04em;text-wrap:balance}
+.cap{font-size:4cqw;line-height:1.25;font-weight:500;max-width:30ch;text-wrap:balance}
+.cmp{display:flex;flex-direction:column;gap:1.2cqw;margin-top:1.5cqw;width:100%}
+.cmp div{display:flex;align-items:center;gap:2cqw;font-size:2.7cqw;font-weight:600}
+.cmp b{display:block;height:2.4cqw;border-radius:1.2cqw;background:currentColor}
+.cmp .prev b{opacity:.35}
+.cmp span{min-width:9cqw;opacity:.8}
+.bars{display:flex;align-items:flex-end;gap:.7cqw;height:15cqw;margin-top:1.5cqw}
+.bars i{flex:1;background:currentColor;opacity:.3;border-radius:.6cqw .6cqw 0 0}
+.bars i.pk{opacity:1}
+.axis{display:flex;justify-content:space-between;font-size:2.2cqw;opacity:.6;margin-top:.6cqw}
+
+/* ---------- A. Aurore: the app's own accent gradient, white type, one figure per slide ---------- */
+.a{background:linear-gradient(140deg,#a92f29 0%,#d1453b 48%,#ee8a62 100%);color:#fff}
+.a::after{content:"";position:absolute;inset:auto -20% -45% 20%;height:90%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,255,255,.28),transparent);z-index:-1}
+.a .body{margin-top:auto;margin-bottom:2cqw}
+
+/* ---------- B. Feuille: the setup window on the gradient, light card, the app's normal UI type ---------- */
+.b{background:linear-gradient(140deg,#b9372f,#d1453b 55%,#e6785a);color:#1f1f1f;padding:5cqw}
+.b .prog{color:#fff;top:2.2cqw;left:5cqw;right:5cqw}
+.b .card{background:#fbfaf9;border-radius:3.2cqw;box-shadow:0 1.5cqw 5cqw rgba(60,0,0,.35);flex:1;margin-top:1.8cqw;
+  padding:4.5cqw 5cqw;display:flex;flex-direction:column;justify-content:space-between}
+.b .kick{margin:0;color:#6b6763;font-size:2.9cqw}
+.b .foot{color:#6b6763;opacity:1}
+.b .big{font-size:17cqw;color:#d1453b}
+.b .title{font-size:8.5cqw}
+.b .cap{color:#4a4743;font-size:3.5cqw}
+.b .cmp b{background:#d1453b}
+.b .bars i{background:#d1453b}
+.b .chip{display:inline-flex;align-self:flex-start;font-size:2.6cqw;font-weight:600;padding:.7cqw 1.8cqw;border-radius:2cqw;background:#f1ece8;color:#4a4743}
+
+/* ---------- D. Page blanche: the setup's full white screen, with faint accent gradients in two corners ---------- */
+.d{background:#fff;color:#1f1f1f}
+.d::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(58% 70% at 100% 0%,rgba(209,69,59,.17),transparent 72%),
+             radial-gradient(52% 60% at 0% 100%,rgba(238,138,98,.2),transparent 72%)}
+.d .kick{color:#6b6763;opacity:1;font-size:2.9cqw}
+.d .big{color:#d1453b}
+.d .title{color:#1f1f1f}
+.d .cap{color:#4a4743}
+.d .cmp b{background:#d1453b}
+.d .bars i{background:#d1453b;opacity:.22}
+.d .bars i.pk{opacity:1}
+.d .foot{color:#6b6763;opacity:1}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Todoist Enhanced · Wrapped</p>
+    <h1>Trois directions globales pour le Wrapped</h1>
+    <p class="muted">Chaque direction montre les mêmes quatre slides: l’ouverture, le nombre de tâches terminées, la balance par rapport à la période précédente et l’heure la plus productive. Les chiffres sont des exemples. Le récap est trimestriel, puis annuel, et peut se déclencher à la main depuis le dashboard.</p>
+  </header>
+
+  <section class="dir" id="a">
+    <div class="dir-head">
+      <div class="tag eyebrow">Direction A</div>
+      <div><h2>Aurore</h2><p class="muted">Le dégradé d’accent de l’app, en plein écran. Un seul chiffre par slide, très grand, du texte blanc. C’est le plus proche du fond coloré que tu peux déjà choisir dans les réglages.</p></div>
+      <ul><li>Fort et lisible en un coup d’œil</li><li>Sobre: aucun cadre, aucun décor</li><li>Limite: le texte blanc reste lisible seulement si le dégradé garde sa fin assez foncée</li></ul>
+    </div>
+    <div class="row" id="row-a"></div>
+  </section>
+
+  <section class="dir" id="b">
+    <div class="dir-head">
+      <div class="tag eyebrow">Direction B</div>
+      <div><h2>Feuille</h2><p class="muted">La fenêtre de configuration, posée sur le dégradé. Une carte claire avec la typographie normale de l’app. Le Wrapped ressemble à un écran de l’app, pas à un autre produit.</p></div>
+      <ul><li>Le plus cohérent avec le setup et les réglages</li><li>Le thème clair ou sombre de la carte peut suivre celui de l’app</li><li>Limite: moins spectaculaire, plus proche d’un rapport que d’un moment</li></ul>
+    </div>
+    <div class="row" id="row-b"></div>
+  </section>
+
+  <section class="dir" id="d">
+    <div class="dir-head">
+      <div class="tag eyebrow">Direction D, nouvelle</div>
+      <div><h2>Page blanche</h2><p class="muted">Le setup en plein écran: fond blanc, texte sombre, et deux dégradés très discrets de la couleur d’accent dans les coins. L’accent ne sert qu’aux chiffres et aux barres.</p></div>
+      <ul><li>Le plus calme et le plus proche du setup</li><li>Peut suivre le thème sombre de l’app avec le même principe (fond sombre, mêmes lueurs)</li><li>Limite: le moins marquant des trois. Les dégradés doivent rester très discrets pour ne pas ressembler à une tache</li></ul>
+    </div>
+    <div class="row" id="row-d"></div>
+  </section>
+
+  <section class="pick">
+    <h2>Pour choisir</h2>
+    <p class="muted">Dis-moi la direction retenue, ou un mélange (par exemple le fond de A avec la carte de B). Ensuite je prépare une page avec cinq propositions visuelles pour chaque slide: ouverture, tâches terminées, balance, projets les plus vus, tags les plus utilisés, jour le plus productif, jour de la semaine, heure la plus productive, et la clôture.</p>
+  </section>
+</div>
+
+<script>
+var HOURS=[0,0,0,0,0,1,3,8,14,19,22,17,9,8,12,13,11,7,5,6,4,2,1,0];
+function bars(){var m=Math.max.apply(null,HOURS);return '<div class="bars">'+HOURS.map(function(v,i){return '<i class="'+(v===m?'pk':'')+'" style="height:'+Math.max(4,v/m*100)+'%"></i>';}).join('')+'</div><div class="axis"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>11 pm</span></div>';}
+var SLIDES=[
+  function(d){return '<p class="kick">Your Q3 2026</p><div class="body"><div class="title">Your third quarter, in numbers.</div><p class="cap">July to September. Here is what you got done.</p></div>';},
+  function(d){return '<p class="kick">Tasks completed</p><div class="body"><div class="big">1,284</div><p class="cap">tasks completed in three months. About 14 a day.</p></div>';},
+  function(d){return '<p class="kick">Compared with Q2</p><div class="body"><div class="big">+18<small>%</small></div><div class="cmp"><div class="prev"><span>Q2</span><b style="width:'+(1088/1284*62)+'%"></b>1,088</div><div><span>Q3</span><b style="width:62%"></b>1,284</div></div></div>';},
+  function(d){return '<p class="kick">Your best hour</p><div class="body"><div class="big">10<small>am</small></div><p class="cap">is when you finish the most. 22 tasks every morning at this hour.</p>'+bars()+'</div>';}
+];
+function slide(dir,i){
+  var inner=SLIDES[i](dir);
+  var prog='<div class="prog">'+[0,1,2,3].map(function(k){return '<i class="'+(k<=i?'on':'')+'"></i>';}).join('')+'</div>';
+  var foot='<p class="foot">Todoist Enhanced</p>';
+  if(dir==='b'){
+    var kick=inner.match(/<p class="kick">.*?<\/p>/)[0], rest=inner.replace(kick,'');
+    return '<div class="slide b" role="img" aria-label="Exemple de slide, direction B">'+prog+'<div class="card">'+kick+rest+foot+'</div></div>';
+  }
+  return '<div class="slide '+dir+'" role="img" aria-label="Exemple de slide, direction '+dir.toUpperCase()+'">'+prog+inner+foot+'</div>';
+}
+['a','b','d'].forEach(function(d){
+  document.getElementById('row-'+d).innerHTML=[0,1,2,3].map(function(i){return slide(d,i);}).join('');
+});
+</script>

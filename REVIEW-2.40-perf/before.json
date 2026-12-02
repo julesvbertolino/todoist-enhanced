@@ -1,0 +1,437 @@
+{
+ "label": "before",
+ "out": {
+  "nav Week highlight x1": {
+   "median": 310,
+   "runs": [
+    310,
+    291,
+    310
+   ]
+  },
+  "nav Week list x1": {
+   "median": 310,
+   "runs": [
+    310,
+    291,
+    310
+   ]
+  },
+  "nav Week longest task x1": {
+   "median": 266,
+   "runs": [
+    266,
+    250,
+    267
+   ]
+  },
+  "nav Month highlight x1": {
+   "median": 182,
+   "runs": [
+    183,
+    170,
+    182
+   ]
+  },
+  "nav Month list x1": {
+   "median": 182,
+   "runs": [
+    183,
+    170,
+    182
+   ]
+  },
+  "nav Month longest task x1": {
+   "median": 124,
+   "runs": [
+    124,
+    122,
+    125
+   ]
+  },
+  "nav Someday highlight x1": {
+   "median": 407,
+   "runs": [
+    407,
+    403,
+    410
+   ]
+  },
+  "nav Someday list x1": {
+   "median": 407,
+   "runs": [
+    407,
+    403,
+    410
+   ]
+  },
+  "nav Someday longest task x1": {
+   "median": 355,
+   "runs": [
+    355,
+    351,
+    357
+   ]
+  },
+  "nav Upcoming highlight x1": {
+   "median": 311,
+   "runs": [
+    314,
+    311,
+    291
+   ]
+  },
+  "nav Upcoming list x1": {
+   "median": 311,
+   "runs": [
+    314,
+    311,
+    291
+   ]
+  },
+  "nav Upcoming longest task x1": {
+   "median": 224,
+   "runs": [
+    224,
+    224,
+    208
+   ]
+  },
+  "nav Inbox highlight x1": {
+   "median": 69,
+   "runs": [
+    67,
+    69,
+    69
+   ]
+  },
+  "nav Inbox list x1": {
+   "median": 69,
+   "runs": [
+    68,
+    69,
+    69
+   ]
+  },
+  "nav Inbox longest task x1": {
+   "median": 0,
+   "runs": [
+    0,
+    0,
+    0
+   ]
+  },
+  "nav Project highlight x1": {
+   "median": 51,
+   "runs": [
+    51,
+    51,
+    56
+   ]
+  },
+  "nav Project list x1": {
+   "median": 51,
+   "runs": [
+    51,
+    51,
+    56
+   ]
+  },
+  "nav Project longest task x1": {
+   "median": 0,
+   "runs": [
+    0,
+    0,
+    0
+   ]
+  },
+  "open 1000-task project x1": {
+   "median": 386,
+   "runs": [
+    407,
+    386,
+    382
+   ]
+  },
+  "open 1000-task project longest task x1": {
+   "median": 306,
+   "runs": [
+    329,
+    306,
+    305
+   ]
+  },
+  "DOM elements in project x1": {
+   "median": 44405,
+   "runs": [
+    44405,
+    44405,
+    44405
+   ]
+  },
+  "overlay q x1": {
+   "median": 216,
+   "runs": [
+    222,
+    216,
+    213
+   ]
+  },
+  "overlay / x1": {
+   "median": 165,
+   "runs": [
+    165,
+    164,
+    166
+   ]
+  },
+  "overlay ? x1": {
+   "median": 199,
+   "runs": [
+    198,
+    216,
+    199
+   ]
+  },
+  "overlay task detail x1": {
+   "median": 208,
+   "runs": [
+    208,
+    198,
+    221
+   ]
+  },
+  "typing per key median x1": {
+   "median": 57,
+   "runs": [
+    57,
+    57,
+    58
+   ]
+  },
+  "typing per key worst x1": {
+   "median": 216,
+   "runs": [
+    216,
+    102,
+    242
+   ]
+  },
+  "nav Week highlight x4": {
+   "median": 1082,
+   "runs": [
+    1170,
+    1082,
+    1078
+   ]
+  },
+  "nav Week list x4": {
+   "median": 1082,
+   "runs": [
+    1170,
+    1082,
+    1078
+   ]
+  },
+  "nav Week longest task x4": {
+   "median": 958,
+   "runs": [
+    948,
+    967,
+    958
+   ]
+  },
+  "nav Month highlight x4": {
+   "median": 642,
+   "runs": [
+    646,
+    634,
+    642
+   ]
+  },
+  "nav Month list x4": {
+   "median": 642,
+   "runs": [
+    647,
+    634,
+    642
+   ]
+  },
+  "nav Month longest task x4": {
+   "median": 463,
+   "runs": [
+    470,
+    463,
+    459
+   ]
+  },
+  "nav Someday highlight x4": {
+   "median": 1512,
+   "runs": [
+    1500,
+    1663,
+    1512
+   ]
+  },
+  "nav Someday list x4": {
+   "median": 1512,
+   "runs": [
+    1500,
+    1663,
+    1512
+   ]
+  },
+  "nav Someday longest task x4": {
+   "median": 1359,
+   "runs": [
+    1344,
+    1359,
+    1359
+   ]
+  },
+  "nav Upcoming highlight x4": {
+   "median": 1133,
+   "runs": [
+    1126,
+    1133,
+    1170
+   ]
+  },
+  "nav Upcoming list x4": {
+   "median": 1133,
+   "runs": [
+    1126,
+    1133,
+    1170
+   ]
+  },
+  "nav Upcoming longest task x4": {
+   "median": 830,
+   "runs": [
+    822,
+    830,
+    843
+   ]
+  },
+  "nav Inbox highlight x4": {
+   "median": 219,
+   "runs": [
+    219,
+    215,
+    220
+   ]
+  },
+  "nav Inbox list x4": {
+   "median": 219,
+   "runs": [
+    219,
+    215,
+    220
+   ]
+  },
+  "nav Inbox longest task x4": {
+   "median": 129,
+   "runs": [
+    127,
+    129,
+    130
+   ]
+  },
+  "nav Project highlight x4": {
+   "median": 126,
+   "runs": [
+    126,
+    126,
+    132
+   ]
+  },
+  "nav Project list x4": {
+   "median": 126,
+   "runs": [
+    126,
+    126,
+    132
+   ]
+  },
+  "nav Project longest task x4": {
+   "median": 90,
+   "runs": [
+    90,
+    90,
+    95
+   ]
+  },
+  "open 1000-task project x4": {
+   "median": 1403,
+   "runs": [
+    1403,
+    1390,
+    1448
+   ]
+  },
+  "open 1000-task project longest task x4": {
+   "median": 1119,
+   "runs": [
+    1119,
+    1103,
+    1154
+   ]
+  },
+  "DOM elements in project x4": {
+   "median": 44405,
+   "runs": [
+    44405,
+    44405,
+    44405
+   ]
+  },
+  "overlay q x4": {
+   "median": 742,
+   "runs": [
+    751,
+    716,
+    742
+   ]
+  },
+  "overlay / x4": {
+   "median": 529,
+   "runs": [
+    519,
+    529,
+    548
+   ]
+  },
+  "overlay ? x4": {
+   "median": 675,
+   "runs": [
+    660,
+    675,
+    705
+   ]
+  },
+  "overlay task detail x4": {
+   "median": 752,
+   "runs": [
+    738,
+    752,
+    841
+   ]
+  },
+  "typing per key median x4": {
+   "median": 178,
+   "runs": [
+    177,
+    178,
+    180
+   ]
+  },
+  "typing per key worst x4": {
+   "median": 357,
+   "runs": [
+    356,
+    357,
+    362
+   ]
+  }
+ }
+}

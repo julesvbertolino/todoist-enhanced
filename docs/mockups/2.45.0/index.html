@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquettes 2.45.0</title>
+<link rel="stylesheet" href="../../../src/styles/app.css">
+<style>
+  body{margin:0;background:var(--subtle);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif}
+  header{position:sticky;top:0;z-index:5;display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 28px;background:var(--surface);border-bottom:1px solid var(--border)}
+  header h1{margin:0;font-size:17px}
+  nav{display:flex;gap:4px;flex-wrap:wrap}
+  nav a,header button{padding:5px 10px;border-radius:999px;color:var(--muted);text-decoration:none;font:inherit;font-size:13px;border:0;background:transparent;cursor:pointer}
+  nav a:hover,header button:hover{background:var(--hover);color:var(--text)}
+  header button[aria-pressed=true]{background:var(--text);color:var(--surface)}
+  .theme{margin-left:auto;display:flex;gap:4px}
+  section.ticket{padding:28px;max-width:1500px;margin:0 auto}
+  section.ticket h2{margin:0 0 4px;font-size:20px}
+  .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px 28px;margin:10px 0 18px;color:var(--muted);font-size:13px}
+  .notes b{color:var(--text)}
+  .notes ul{margin:4px 0 0;padding-left:18px}
+  .flag{color:var(--warn)}
+  .grid{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+  figure{margin:0}
+  figcaption{font-size:12px;color:var(--muted);margin-bottom:6px}
+  figcaption a{color:inherit}
+  .shot{overflow:hidden;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.06);background:var(--surface)}
+  .shot iframe{border:0;transform-origin:0 0;display:block}
+</style>
+</head>
+<body>
+<header>
+  <h1>Maquettes 2.45.0</h1>
+  <nav id="nav"></nav>
+  <div class="theme"><button data-t="light" aria-pressed="true">Clair</button><button data-t="dark" aria-pressed="false">Sombre</button></div>
+</header>
+<main id="main"></main>
+<script>
+const D = [1440, 900, .42], M = [390, 844, .5], SMALL = [1280, 640, .42];
+const TICKETS = [
+ { id: 579, title: 'Validé : sélecteur de date avec calendrier',
+   notes: [
+    ['Ce qui change', 'Plus de « Retour ». Jour actuel rond. Jours du mois voisin plus estompés (texte mélangé au fond à 38 %, marche en sombre), jour choisi en blanc. « Dans la semaine / Dans le mois » (mêmes libellés que la barre latérale, à reprendre aussi dans la Revue).'],
+    ['Deux mises en page', 'Empilée (étroite, plus haute) ou en colonnes (540 px, raccourcis à gauche, mois à droite). Empilée par défaut ; colonnes quand la fenêtre est trop basse pour l’empilée. Téléphone : feuille pleine largeur.'],
+    ['<span class="flag">Ajouts</span>', 'Styles du mois et de la mise en colonnes dans <code>proposed.css</code>.'],
+   ],
+   shots: [['579-stack', D, 'Empilée'], ['579-stack-focus', D, 'Empilée, clavier'], ['579-columns', D, 'Colonnes'], ['579-columns-time', D, 'Colonnes, avec heure'], ['579-small', SMALL, '1280×640 : passe en colonnes'], ['579-mobile', M, 'Téléphone']] },
+ { id: 562, title: 'Jauge de charge : donut 2b à 14 px',
+   notes: [['À la taille des icônes (16 px)', '1b anneau simple · 2b donut, trait moyen · 2c donut, trait un peu plus gras · 3b camembert à 15 px. Les six dessins précédents restent en dessous pour mémoire.']],
+   shots: [['562-ring-final', D, 'Retenu : 2b à 14 px'], ['562-ring-1b', D, '1b'], ['562-ring-2b', D, '2b'], ['562-ring-2c', D, '2c'], ['562-ring-3b', D, '3b'], ...[1, 2, 3, 5].map((i) => [`562-ring-${i}`, D, `Tour 3 : anneau ${i}`])] },
+ { id: 563, title: 'Validé : heure de fin en bulle',
+   notes: [['Ce qui change', 'Rien au repos. Survol du temps estimé : « Fin estimée à 19:00 · 2 à estimer », sur une ligne.']],
+   shots: [['563-hover', D, 'Survol'], ['563-hover-all', D, 'Toutes estimées']] },
+ { id: 581, title: 'Validé : règle en mots', notes: [['Statut', 'Validé (v2).']], shots: [['581-every', D, 'Bulle'], ['581-picker', D, 'Sélecteur']] },
+ { id: 577, title: 'Validé : version A', notes: [['Statut', 'Validé.']], shots: [['577-a', D, 'A'], ['577-mobile', M, 'Téléphone']] },
+ { id: 582, title: 'Validé : menu du compte', notes: [['Statut', 'Validé, « Ouvrir Todoist » retiré.']], shots: [['582-connected', D, 'Connecté'], ['582-mobile', M, 'Téléphone']] },
+];
+let theme = 'light';
+function render() {
+  document.getElementById('nav').innerHTML = TICKETS.map((t) => `<a href="#t${t.id}">#${t.id}</a>`).join('');
+  document.getElementById('main').innerHTML = TICKETS.map((t) => `
+   <section class="ticket" id="t${t.id}">
+     <h2>#${t.id} · ${t.title}</h2>
+     <div class="notes">${t.notes.map(([h, p]) => `<div><b>${h}</b><br>${p}</div>`).join('')}</div>
+     <div class="grid">${t.shots.map(([s, [w, h, k], cap]) => {
+       const url = `frame.html?s=${s}&theme=${theme}`;
+       return `<figure><figcaption>${cap} · <a href="${url}" target="_blank">ouvrir ${w}×${h}</a></figcaption>
+         <div class="shot" style="width:${w * k}px;height:${h * k}px"><iframe loading="lazy" src="${url}" width="${w}" height="${h}" style="transform:scale(${k})"></iframe></div></figure>`;
+     }).join('')}</div>
+   </section>`).join('');
+}
+document.querySelectorAll('.theme button').forEach((b) => b.onclick = () => {
+  theme = b.dataset.t;
+  document.documentElement.dataset.theme = theme;
+  document.querySelectorAll('.theme button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  render();
+});
+render();
+</script>
+</body>
+</html>

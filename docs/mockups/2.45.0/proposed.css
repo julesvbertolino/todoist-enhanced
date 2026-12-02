@@ -1,0 +1,93 @@
+/* ==========================================================================
+   Proposed additions to the design system (release 2.45.0 mockups).
+   Everything else in the mockups uses existing classes and tokens unchanged.
+   Each block names the issue it serves; none ships without approval.
+   ========================================================================== */
+
+/* #562 Load gauge. Built on the existing .karmabar (3px track on --border, full radius).
+   Only adds placement, and a fill colour set inline from the load (neutral → --warn → --late-dark). */
+.summary-time.has-loadbar{position:relative;padding-bottom:5px}
+.summary-time .loadbar{position:absolute;left:0;right:0;bottom:-2px;height:3px}
+.loadbar i{background:var(--faint)}
+.calendar-day-head .loadbar{width:52%;max-width:64px;margin:6px auto 0;height:3px}
+
+/* #577 Variant B only: the "Today" glyph carries today's day number, as Todoist draws it.
+   Variant A needs nothing here. */
+.today-glyph{position:relative;display:inline-grid;place-items:center}
+.today-glyph b{position:absolute;top:8px;left:0;right:0;font-size:8px;font-weight:700;line-height:1;text-align:center}
+
+/* #568 Triage card: the review step, with the decisions laid out as labelled rows. */
+.triage .reviewstep h2{font-size:var(--fs-20, 20px);line-height:1.3}
+.triage-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 0;color:var(--muted);font-size:var(--fs-12)}
+.triage-meta span{display:inline-flex;align-items:center;gap:4px}
+.triage-desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.triage-decisions .reviewname .ttitle{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.triage-decisions .reviewrow{grid-template-columns:minmax(140px,auto) 1fr}
+.triage-decisions .reviewactions{justify-self:end}
+@media (max-width:720px){
+  .triage-decisions .reviewrow{grid-template-columns:1fr;gap:8px}
+  .triage-decisions .reviewactions{justify-self:stretch;flex-wrap:nowrap}
+  .triage-decisions .reviewactions .btn{flex:1;min-width:0}
+}
+
+/* ===== Round 2 (3 Dec) ===== */
+
+/* #579 Date picker, calendar always shown.
+   Round days, smaller cells, past days quieter, today in the accent when not chosen. */
+.datepicker .dateday{height:28px;width:28px;justify-self:center;border-radius:50%;aspect-ratio:auto}
+.datepicker .datepanel-grid{row-gap:0}
+.datepicker .dateday{color:var(--text)}
+.datepicker .dateday.outside{color:color-mix(in srgb,var(--text) 38%,var(--surface))} /* mixed from tokens, works in both themes */
+.datepicker .dateday.chosen{color:var(--on-accent,#fff)}
+.datepicker .dateday.today:not(.chosen){box-shadow:none;color:var(--accent-dark)}
+.datepicker .datepanel-week{font-size:10px;font-weight:500}
+.datepicker .datepicker-options .opt{min-height:30px}
+/* Variant B: choices and month side by side, on wide pointers only */
+.picker-columns .datepicker{width:500px}
+.datepicker-body{display:grid;grid-template-columns:1fr 228px;gap:12px;align-items:start}
+.datepicker-body .datepicker-month{padding-left:12px;border-left:1px solid var(--border)}
+/* Phone: the sheet takes the width it already asks for (left/right var(--s3)). */
+.rowsheet .rowmenu.asSheet.schedulemenu{width:auto}
+.rowsheet .rowmenu.asSheet .datepicker{width:auto}
+.rowsheet .rowmenu.asSheet .dateday{height:40px;width:40px}
+
+/* #562 round 2 variants */
+.summary-time.has-ring{display:inline-flex;align-items:center;gap:5px}
+.loadring .ring-track{stroke:var(--border)}
+.summary-time.as-loadpill{position:relative;overflow:hidden;height:24px;padding:0 10px;border-radius:var(--r-full);background:var(--subtle);text-decoration:none!important}
+.summary-time.as-loadpill>span{position:relative}
+.loadpill-fill{position:absolute;inset:0 auto 0 0}
+.loadsegs{display:inline-flex;gap:2px;margin-left:6px;vertical-align:middle}
+.loadsegs i{display:block;width:8px;height:4px;border-radius:2px;background:var(--border);overflow:hidden}
+.loadsegs b{display:block;height:100%}
+.board .chead-title .loadbar{margin-top:6px;width:72px}
+
+/* #568 round 2 */
+.triage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-top:1px solid var(--border)}
+.triage-progress{display:inline-flex;align-items:center;gap:10px}
+.triage-bar-actions{display:inline-flex;align-items:center;gap:6px}
+.triage-bar .btn .propkey,.triage-bar .btn kbd{margin-left:6px}
+.triage-when{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.triage-when .btn{min-height:26px;padding:0 8px;font-size:var(--fs-12)}
+.composerbox .triage-bar{margin:12px 0 0;padding:12px 0 0}
+.triage-keys{display:flex;gap:14px;margin:10px 0 0;color:var(--faint);font-size:var(--fs-12)}
+.triage-keys span{display:inline-flex;align-items:center;gap:5px}
+.triage-stack{position:relative;display:grid}
+.triage-stack>.composerbox{grid-area:1/1}
+.triage-behind{pointer-events:none}
+.triage-behind.b1{transform:translateY(-10px) scale(.96);opacity:.6;z-index:0}
+.triage-behind.b2{transform:translateY(-20px) scale(.92);opacity:.3;z-index:0}
+.triage-front{position:relative;z-index:1}
+.triage-addline{width:auto;margin:-6px 0 10px}
+.triage-current{background:var(--subtle);border-radius:var(--r-md);padding-bottom:8px}
+.triage-inline{display:grid;gap:8px;padding:4px 12px 0 40px}
+.triage-inline .reviewactions{justify-self:start}
+.triage-inline .triage-bar{padding:8px 0 0}
+.triage-dim{opacity:.45}
+
+.triage-inline .composer-chips{margin:0}
+.triage-behind{background:var(--surface);border-radius:var(--r-lg,16px);box-shadow:var(--sh-md);min-height:60px}
+.triage-front{background:var(--surface);border-radius:var(--r-lg,16px)}
+.triage-stack{margin-top:24px}
+.composerbox .triage-bar{border-top:0;padding:4px 0 0}
+.composerbox .triage-bar-actions .btn.primary{margin-right:2px}

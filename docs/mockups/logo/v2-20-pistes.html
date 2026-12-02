@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo Enhanced · 20 pistes</title>
+<style>
+:root{--font:"SF Pro Display","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--page:#f4f4f5;--panel:#fff;--line:#e4e4e7;--text:#202020;--muted:#666;--red:#d1453b}
+[data-theme=dark]{--page:#0e0e10;--panel:#18181b;--line:#2a2a2e;--text:#e6e6e6;--muted:#a0a0a0;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased;padding:0 24px 80px}
+.page{max-width:1240px;margin:0 auto}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--page) 88%,transparent);backdrop-filter:blur(12px);padding:14px 0 10px;display:flex;gap:16px;align-items:center;border-bottom:1px solid var(--line)}
+header strong{font-size:15px;flex:1}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px}
+.seg button{font:inherit;font-size:12.5px;color:var(--muted);background:none;border:0;border-radius:8px;padding:4px 11px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--line);color:var(--text);font-weight:600}
+.intro{color:var(--muted);max-width:900px;font-size:13.5px;padding:20px 0 8px}.intro b{color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font-size:14px;display:flex;gap:8px;align-items:baseline}.card h3 span{color:var(--muted);font-weight:600;font-size:12px}
+.card p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.hero{display:flex;justify-content:center;padding:6px 0}
+.sizes{display:flex;align-items:flex-end;gap:14px;padding-top:10px;border-top:1px solid var(--line)}
+.sizes .inv{margin-left:auto;display:flex;gap:10px;align-items:flex-end}
+.tab{display:flex;align-items:center;gap:6px;background:var(--page);border-radius:8px 8px 0 0;padding:5px 10px 5px 8px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+svg{display:block}
+.cur{outline:2px dashed var(--line);outline-offset:4px}
+</style>
+</head>
+<body>
+<div class="page">
+<header><strong>Logo Enhanced · 20 pistes</strong><span class="seg" id="th"><button data-v="light" aria-pressed="true">Clair</button><button data-v="dark" aria-pressed="false">Sombre</button></span><span class="seg" id="ac"><button data-v="#d1453b" aria-pressed="true">Rouge</button><button data-v="#2f7d5b" aria-pressed="false">Vert</button><button data-v="#246fe0" aria-pressed="false">Bleu</button><button data-v="#202020" aria-pressed="false">Encre</button></span></header>
+<p class="intro">Vingt marques dessinées sur la même grille que l’icône actuelle (carré de 512, coins de 115, blanc sur l’accent), avec <b>une seule épaisseur de trait</b> par famille et des formes simples, pour tenir à 16 px dans un onglet. Chaque carte montre l’icône en grand, puis à 48, 32 et 16 px, l’onglet du navigateur, et la version inversée. La couleur suit la règle actuelle : <b>la marque ne reprend rien de Todoist</b> (pas de sa coche, pas de son logo). Le sélecteur en haut teste d’autres couleurs d’accent. La n° 0 est l’icône actuelle, pour comparer.</p>
+<div class="grid" id="grid"></div>
+</div>
+<script>
+var W='var(--m)',G='var(--g)';
+function cap(x,y,w,h,o){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+Math.min(w,h)/2+'" fill="'+W+'"'+(o?' opacity="'+o+'"':'')+'/>'}
+function st(d,sw,o){return '<path d="'+d+'" fill="none" stroke="'+W+'" stroke-width="'+(sw||56)+'" stroke-linecap="round" stroke-linejoin="round"'+(o?' opacity="'+o+'"':'')+'/>'}
+var L=[
+ {n:'L’actuelle',w:'Trois capsules : une semaine lue comme la charge qu’elle porte. Bonne idée, mais les gaps et les hauteurs ne sont pas réglés, et la marque est petite dans le carré.',cur:1,s:'<rect x="104" y="234" width="74" height="150" rx="37" fill="'+W+'"/><rect x="219" y="130" width="74" height="254" rx="37" fill="'+W+'"/><rect x="334" y="188" width="74" height="196" rx="37" fill="'+W+'"/>'},
+ {n:'Capsules, réglées',w:'La même idée, redessinée : capsules plus larges, écarts égaux à la moitié d’une capsule, bloc centré optiquement. Garde la continuité avec l’existant.',s:cap(100,226,84,170)+cap(214,116,84,280)+cap(328,176,84,220)},
+ {n:'Semaine cochée',w:'La capsule centrale, plus large, porte une coche découpée dans le fond. Dit « semaine » et « fait » en une forme.',s:cap(96,238,76,158)+cap(196,116,120,280)+cap(340,186,76,210)+'<path d="M224 262l26 26 46-52" fill="none" stroke="'+G+'" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>'},
+ {n:'Sept jours',w:'Sept points : la semaine. Aujourd’hui est plus gros et plein, les autres translucides. Très lisible en petit, un peu générique en grand.',s:[0,1,2,3,4,5,6].map(function(i){var c=i===3;return '<circle cx="'+(88+i*56)+'" cy="256" r="'+(c?34:20)+'" fill="'+W+'"'+(c?'':' opacity=".55"')+'/>'}).join('')},
+ {n:'La coche capsule',w:'Une seule coche, très épaisse, aux bouts ronds. Directe, forte à 16 px. Risque : trop proche de toutes les apps de tâches.',s:st('M152 262l76 76 136-152',64)},
+ {n:'Case cochée',w:'Une case de tâche aux coins de l’app (carré arrondi) avec sa coche : c’est l’objet de base de l’app, dessiné.',s:'<rect x="130" y="130" width="252" height="252" rx="72" fill="none" stroke="'+W+'" stroke-width="40"/>'+st('M196 260l42 42 82-90',40)},
+ {n:'E en capsules',w:'Un E fait d’une colonne et de trois lignes de liste en capsules. Monogramme d’Enhanced et liste de tâches à la fois.',s:cap(120,128,68,256)+cap(120,128,272,68)+cap(120,222,212,68)+cap(120,316,272,68)},
+ {n:'Liste cochée',w:'Trois lignes de liste ; la première est cochée (rond plein), les deux suivantes attendent. Raconte l’usage, reste simple.',s:'<circle cx="150" cy="166" r="32" fill="'+W+'"/><path d="M136 166l10 10 20-22" fill="none" stroke="'+G+'" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>'+cap(206,144,160,44)+'<circle cx="150" cy="256" r="26" fill="none" stroke="'+W+'" stroke-width="12"/>'+cap(206,234,130,44,.75)+'<circle cx="150" cy="346" r="26" fill="none" stroke="'+W+'" stroke-width="12"/>'+cap(206,324,100,44,.75)},
+ {n:'Anneau ouvert',w:'Un anneau presque fermé autour d’une coche : une boucle qui se termine. Évoque la progression (karma, objectif du jour).',s:'<circle cx="256" cy="256" r="136" fill="none" stroke="'+W+'" stroke-width="40" stroke-linecap="round" stroke-dasharray="700 900" transform="rotate(-50 256 256)"/>'+st('M200 258l38 38 78-84',40)},
+ {n:'Semaine-calendrier',w:'Un calendrier dont la page est remplacée par sept barres de hauteurs différentes : la vue semaine de l’app. Riche, mais fragile sous 32 px.',s:'<rect x="112" y="120" width="288" height="272" rx="56" fill="none" stroke="'+W+'" stroke-width="32"/>'+cap(112,120,288,72)+[120,80,150,100,130,60,40].map(function(h,i){return cap(150+i*31,350-h,18,h)}).join('')},
+ {n:'Double chevron',w:'Deux chevrons montants : « en mieux », plus loin. Abstrait et net ; le lien avec les tâches est moins évident.',s:st('M152 300l104-90 104 90',52)+st('M152 400l104-90 104 90',52,.55)},
+ {n:'Calque',w:'Deux carrés arrondis décalés : un calque posé sur un autre. Raconte « une autre façon de lire vos tâches », sans montrer Todoist.',s:'<rect x="96" y="96" width="220" height="220" rx="64" fill="'+W+'" opacity=".45"/><rect x="196" y="196" width="220" height="220" rx="64" fill="'+W+'"/>'+'<path d="M262 306l32 32 62-68" fill="none" stroke="'+G+'" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>'},
+ {n:'Barres montantes',w:'Les capsules montent de gauche à droite : la productivité qui grimpe. Proche de l’actuelle, plus optimiste, mais plus « graphique de stats ».',s:cap(104,252,84,144)+cap(214,184,84,212)+cap(324,116,84,280)},
+ {n:'Plus en capsules',w:'Quatre capsules forment un plus, avec un vide au centre : « enhanced », ajouté par-dessus. Très lisible, un peu froid.',s:cap(222,96,68,132)+cap(222,284,68,132)+cap(96,222,132,68)+cap(284,222,132,68)},
+ {n:'Cadran',w:'Un arc de 270° qui finit sur un point : une jauge, une journée qui se remplit. Se décline bien en animation de chargement.',s:'<circle cx="256" cy="256" r="128" fill="none" stroke="'+W+'" stroke-width="26" opacity=".35"/><circle cx="256" cy="256" r="128" fill="none" stroke="'+W+'" stroke-width="44" stroke-linecap="round" stroke-dasharray="603 1000" transform="rotate(-90 256 256)"/><circle cx="128" cy="256" r="34" fill="'+W+'"/>'},
+ {n:'Pile de cartes',w:'Trois cartes de tâche empilées, celle de devant cochée. Le motif du récap (la tour) devient la marque.',s:'<rect x="104" y="112" width="304" height="112" rx="40" fill="'+W+'" opacity=".38"/><rect x="104" y="182" width="304" height="112" rx="40" fill="'+W+'" opacity=".66"/><rect x="104" y="252" width="304" height="148" rx="46" fill="'+W+'"/><circle cx="178" cy="326" r="30" fill="'+G+'"/>'+cap(230,312,130,28).replace(W,G)},
+ {n:'Crochets',w:'[ ✓ ] : une coche entre crochets, comme une case de liste en Markdown. Clin d’œil développeur, très net.',s:st('M168 132h-40v248h40',40)+st('M344 132h40v248h-40',40)+st('M200 260l40 40 76-84',44)},
+ {n:'e géométrique',w:'Un « e » minuscule dessiné au compas : un anneau ouvert et sa barre. Monogramme doux, se reconnaît vite.',s:'<path d="M146 256H366A114 114 0 1 0 338 336" fill="none" stroke="'+W+'" stroke-width="56" stroke-linecap="round"/>'},
+ {n:'Matrice',w:'Quatre cases, celle d’en haut à gauche pleine : la matrice Eisenhower de l’app, et l’idée de priorité. Très lisible, très carré.',s:'<rect x="112" y="112" width="132" height="132" rx="40" fill="'+W+'"/>'+['268,112','112,268','268,268'].map(function(p){var a=p.split(',');return '<rect x="'+(+a[0]+16)+'" y="'+(+a[1]+16)+'" width="100" height="100" rx="30" fill="none" stroke="'+W+'" stroke-width="32"/>'}).join('')},
+ {n:'Ligne qui se coche',w:'Un trait plat qui finit en coche : une ligne du temps qui arrive à « fait ». Simple, mouvement intégré, très bon en animation.',s:st('M96 286h104l46 50 168-176',52)},
+ {n:'Semaine en coche',w:'Sept capsules dont les sommets dessinent une coche. La semaine de l’icône actuelle, et la tâche terminée, d’un seul coup d’œil.',s:[176,140,108,150,210,270,330].map(function(h,i){return cap(92+i*48,396-h,36,h)}).join('')}
+];
+var g=document.getElementById('grid');
+function ic(svg,size,ground,mark,r){return '<svg viewBox="0 0 512 512" width="'+size+'" height="'+size+'" style="--g:'+ground+';--m:'+mark+'"><rect width="512" height="512" rx="'+(r==null?115:r)+'" fill="'+ground+'"/>'+svg+'</svg>'}
+function render(){var A=document.documentElement.style.getPropertyValue('--red')||'#d1453b';g.innerHTML=L.map(function(l,i){
+  return '<div class="card'+(l.cur?' cur':'')+'"><h3><span>'+i+'</span>'+l.n+'</h3><div class="hero">'+ic(l.s,160,A,'#fff')+'</div><div class="sizes">'+ic(l.s,48,A,'#fff')+ic(l.s,32,A,'#fff')+ic(l.s,16,A,'#fff')+'<span class="tab">'+ic(l.s,16,A,'#fff',90)+'Enhanced</span><span class="inv">'+ic(l.s,40,'#fff',A).replace('<rect width','<rect stroke="'+A+'" stroke-opacity=".18" stroke-width="10" width')+'</span></div><p>'+l.w+'</p></div>'}).join('')}
+render();
+function seg(id,fn){var el=document.getElementById(id);el.onclick=function(e){var v=e.target.dataset.v;if(!v)return;el.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===v)});fn(v)}}
+seg('th',function(v){document.documentElement.dataset.theme=v});
+seg('ac',function(v){document.documentElement.style.setProperty('--red',v);render()});
+if(matchMedia('(prefers-color-scheme: dark)').matches)document.querySelector('#th [data-v=dark]').click();
+</script>
+</body>
+</html>

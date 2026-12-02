@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wrapped, design final</title>
+<style>
+/* ==========================================================================
+   Wrapped, design final (#444)
+
+   One story, six slides at most, one idea per slide. The two ends (opening,
+   closing) sit on the app's accent gradient, which is what makes it a moment;
+   everything in between is the app's own surface with a faint accent glow, in
+   light or dark. Same tokens, same font and same easing as the app.
+   ========================================================================== */
+:root{
+  --font:"SF Pro Display","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;
+  --ease:cubic-bezier(.32,.72,0,1);
+  /* mockup page chrome */
+  --page:#f5f5f5;--page-text:#202020;--page-muted:#666;--page-line:#e6e6e6;--page-panel:#fff;
+}
+:root[data-theme="dark"]{--page:#101012;--page-text:#e6e6e6;--page-muted:#ababab;--page-line:#2d2d2d;--page-panel:#17171a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--page-text);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased;
+  padding:0 max(16px,env(safe-area-inset-right)) 64px max(16px,env(safe-area-inset-left))}
+p,h1,h2{margin:0}
+.page{max-width:1080px;margin:0 auto}
+
+/* ---------- Mockup toolbar (not part of the design) ---------- */
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:18px 0 16px;font-size:13px;color:var(--page-muted)}
+.bar strong{color:var(--page-text);font-weight:600;margin-right:4px}
+.bar select{font:inherit;color:var(--page-text);background:var(--page-panel);border:1px solid var(--page-line);border-radius:8px;padding:5px 8px}
+.seg{display:inline-flex;background:var(--page-panel);border:1px solid var(--page-line);border-radius:9px;padding:2px}
+.seg button{font:inherit;font-size:13px;color:var(--page-muted);background:none;border:0;border-radius:7px;padding:4px 11px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--page-line);color:var(--page-text);font-weight:600}
+.bar select:focus-visible,.seg button:focus-visible{outline:2px solid #d1453b;outline-offset:2px}
+
+/* ---------- The stage: a desktop window or a phone ---------- */
+.stagewrap{display:flex;justify-content:center}
+.stage{position:relative;overflow:hidden;container-type:inline-size;isolation:isolate;
+  width:100%;aspect-ratio:16/10;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.07),0 8px 30px rgba(0,0,0,.06);
+  /* app tokens, light */
+  --surface:#ffffff;--text:#202020;--muted:#666666;--faint:#8a8a8a;--track:rgba(32,32,32,.07);--dot:rgba(32,32,32,.13);
+  --accent:#d1453b;--accent-ink:#d1453b;--glow:rgba(209,69,59,.10);--glow2:rgba(235,137,9,.07);
+  --gradient:linear-gradient(165deg,#e2756d 0%,#d1453b 42%,#b03a32 100%);
+  background:var(--surface);color:var(--text);font-family:var(--font)}
+.stage[data-theme="dark"]{--surface:#1e1e1e;--text:#e6e6e6;--muted:#ababab;--faint:#8c8c8c;--track:rgba(255,255,255,.08);--dot:rgba(255,255,255,.16);
+  --accent-ink:#ff8f85;--glow:rgba(209,69,59,.16);--glow2:rgba(235,137,9,.06)}
+.stage.phone{width:390px;max-width:100%;aspect-ratio:390/800;border-radius:44px;
+  box-shadow:0 0 0 10px #1b1b1d,0 0 0 11px #3a3a3c,0 24px 60px rgba(0,0,0,.25)}
+.stagewrap.phone{padding:14px 0 10px}
+
+/* the soft glow behind the neutral slides */
+.stage::before{content:"";position:absolute;inset:-10%;z-index:-1;pointer-events:none;
+  background:radial-gradient(50% 45% at 85% 0%,var(--glow),transparent 70%),radial-gradient(45% 40% at 10% 100%,var(--glow2),transparent 70%);
+  animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(-1.5%,1%,0)}to{transform:translate3d(1.5%,-1%,0)}}
+
+/* the accent gradient of the opening and closing slides, crossfaded */
+.wash{position:absolute;inset:0;z-index:-1;background:var(--gradient);opacity:0;transition:opacity .6s var(--ease)}
+.stage.onwash .wash{opacity:1}
+.stage.onwash{color:#fff}
+
+/* ---------- Chrome inside the story ---------- */
+.prog{position:absolute;z-index:3;top:16px;left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 96px));display:flex;gap:4px}
+.phone .prog{top:58px;width:calc(100% - 88px);left:24px;transform:none}
+.prog i{flex:1;height:3px;border-radius:3px;background:currentColor;opacity:.16;transition:opacity .4s var(--ease)}
+.prog i.on{opacity:.85}
+.close{position:absolute;z-index:4;top:10px;right:14px;width:32px;height:32px;border-radius:50%;border:0;cursor:pointer;
+  display:grid;place-items:center;color:inherit;background:color-mix(in srgb,currentColor 9%,transparent);transition:background .2s}
+.close:hover{background:color-mix(in srgb,currentColor 15%,transparent)}
+.phone .close{top:48px;right:18px}
+.close svg{width:14px;height:14px}
+.nav{position:absolute;z-index:3;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;border:0;cursor:pointer;color:inherit;
+  background:color-mix(in srgb,currentColor 7%,transparent);display:grid;place-items:center;opacity:0;transition:opacity .25s,background .2s}
+.nav svg{width:16px;height:16px}
+.stage:hover .nav:not(:disabled){opacity:1}
+.nav:disabled{visibility:hidden}
+.nav.prev{left:max(20px,calc(50% - 330px))}.nav.next{right:max(20px,calc(50% - 330px))}
+.phone .nav{display:none}
+.close:focus-visible,.nav:focus-visible,.done:focus-visible{outline:2px solid currentColor;outline-offset:3px;opacity:1}
+.hint{position:absolute;z-index:2;bottom:18px;left:0;right:0;text-align:center;font-size:12px;opacity:.7;pointer-events:none}
+.phone .hint{bottom:34px}
+
+/* ---------- Slides ---------- */
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:56px 24px 48px}
+.phone .slide{padding:96px 24px 70px}
+.slide.leaving{animation:out .28s var(--ease) forwards;pointer-events:none}
+@keyframes out{to{opacity:0;transform:scale(.985)}}
+.col{width:min(520px,100%);display:flex;flex-direction:column;gap:22px}
+.col.center{align-items:center;text-align:center}
+.r{animation:rise .7s var(--ease) both;animation-delay:calc(var(--d,0) * 1ms)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.kick{font-size:15px;font-weight:500;opacity:.82;letter-spacing:-.01em}
+.hero{font-size:clamp(44px,8.6cqi,76px);line-height:1;font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+.phone .hero{font-size:46px}
+.lead{font-size:18px;line-height:1.35;font-weight:500;opacity:.9;text-wrap:balance}
+.ttl{font-size:clamp(24px,3.4cqi,32px);line-height:1.15;font-weight:650;letter-spacing:-.025em;text-wrap:balance}
+.phone .ttl{font-size:25px}
+.ttl em,.lead em{font-style:normal;color:var(--accent-ink)}
+.cap{font-size:15px;line-height:1.45;color:var(--muted);text-wrap:balance}
+.num{font-size:clamp(84px,15cqi,132px);line-height:.9;font-weight:700;letter-spacing:-.05em;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.phone .num{font-size:96px}
+.unit{font-size:20px;font-weight:600;letter-spacing:-.015em;margin-top:-6px}
+.facts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.fact{font-size:14px;font-weight:500;color:var(--text);background:var(--track);border-radius:999px;padding:6px 12px}
+.fact b{font-weight:650;color:var(--accent-ink)}
+
+svg{display:block;width:100%;height:auto;overflow:visible}
+.bar-n{fill:var(--dot)}
+.bar-p{fill:var(--accent)}
+.g{transform-box:fill-box;transform-origin:50% 100%;animation:grow .7s var(--ease) both}
+@keyframes grow{from{transform:scaleY(0)}}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .5s var(--ease) both}
+@keyframes pop{from{transform:scale(0);opacity:0}}
+.ax{font:500 11px var(--font);fill:var(--faint)}
+.pill rect{fill:var(--accent)}.pill text{font:650 11px var(--font);fill:#fff}
+
+.rank{display:flex;flex-direction:column;gap:16px;width:100%}
+.rank .row{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:baseline}
+.rank .n{font-size:16px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank .n::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:9px;vertical-align:1px}
+.rank .v{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rank .t{grid-column:1/-1;height:6px;border-radius:6px;background:var(--track);overflow:hidden}
+.rank .t i{display:block;height:100%;border-radius:6px;background:var(--c);transform-origin:left;animation:growx .9s var(--ease) both}
+@keyframes growx{from{transform:scaleX(0)}}
+
+.done{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:12px;padding:11px 28px;cursor:pointer;background:#fff;color:#b03a32;margin-top:6px}
+.done:hover{background:#fff6f5}
+.sub{font-size:13px;opacity:.75}
+
+@media (prefers-reduced-motion:reduce){
+  .stage::before,.r,.g,.pop,.rank .t i,.slide.leaving{animation:none!important}
+  .wash,.prog i{transition:none}
+}
+
+/* ---------- Decision notes below the stage ---------- */
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 40px;margin-top:40px;color:var(--page-muted)}
+.notes h2{font-size:15px;font-weight:650;color:var(--page-text);margin-bottom:10px;letter-spacing:-.01em}
+.notes ol,.notes ul{margin:0;padding-left:18px;display:grid;gap:7px}
+.notes b{color:var(--page-text);font-weight:600}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="bar">
+    <strong>Wrapped · design final</strong>
+    <label>Scénario <select id="scn" aria-label="Scénario"></select></label>
+    <span class="seg" id="o-theme" role="group" aria-label="Thème"><button type="button" data-v="light" aria-pressed="true">Clair</button><button type="button" data-v="dark" aria-pressed="false">Sombre</button></span>
+    <span class="seg" id="o-dev" role="group" aria-label="Format"><button type="button" data-v="desk" aria-pressed="true">Bureau</button><button type="button" data-v="phone" aria-pressed="false">Téléphone</button></span>
+  </div>
+
+  <div class="stagewrap" id="wrap">
+    <div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Your recap">
+      <div class="wash"></div>
+      <div class="prog" id="prog" aria-hidden="true"></div>
+      <button class="close" type="button" aria-label="Close" id="close"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
+      <button class="nav prev" type="button" aria-label="Previous" id="prev"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button>
+      <button class="nav next" type="button" aria-label="Next" id="next"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg></button>
+    </div>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h2>Les six slides, et quand elles s'affichent</h2>
+      <ol>
+        <li><b>Ouverture</b> : la période, sur le dégradé d'accent. Toujours.</li>
+        <li><b>Tâches terminées</b> : le chiffre, puis une ligne de contexte (moyenne par jour, écart avec la période précédente si elle existe). Toujours.</li>
+        <li><b>Rythme</b> : chaque jour de la période en barres, le jour record en accent. Si au moins 30 tâches réparties sur 10 jours ou plus.</li>
+        <li><b>Moment</b> : jour de la semaine × heure en une seule grille, la case la plus forte en accent. Si au moins 60 tâches.</li>
+        <li><b>Projets</b> : les trois premiers, à leurs couleurs Todoist. Si au moins 2 projets.</li>
+        <li><b>Clôture</b> : sur le dégradé, un seul bouton. Toujours.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>Ce qui sort, et pourquoi</h2>
+      <ul>
+        <li><b>Moyenne par jour</b> : c'est le total divisé par le nombre de jours. Elle devient une ligne sous le total.</li>
+        <li><b>Balance</b> : un dessin pour un seul pourcentage. Ce pourcentage devient une ligne sous le total, sans couleur rouge ni verte.</li>
+        <li><b>Mois par mois</b> : 3 barres, c'est maigre. Le mois le plus chargé devient la légende de la slide Rythme.</li>
+        <li><b>Jour de la semaine et Heures</b> : deux slides pour une seule question (« quand ? »), réunies en une grille.</li>
+        <li><b>Tags</b> : beaucoup de comptes n'en ont pas, et ça répond à la même question que Projets.</li>
+        <li><b>Focus score</b> : un indicateur inventé qui a besoin d'un paragraphe pour s'expliquer.</li>
+        <li><b>Bento final</b> : il reprend tout ce qui vient d'être vu, et son seul but était le partage d'image, qui est hors périmètre.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Interaction</h2>
+      <ul>
+        <li>Avance manuelle : clic ou tap à droite, retour à gauche, flèches du clavier, Échap pour fermer. Pas de lecture automatique, donc pas de bouton pause : chaque graphique se lit à son rythme.</li>
+        <li>Les barres du haut servent d'indicateur de page. Sur bureau, des flèches apparaissent au survol.</li>
+        <li>Une seule animation d'entrée (le texte monte, les barres poussent, le chiffre défile), avec la courbe de l'app. Aucune si « réduire les animations » est activé.</li>
+        <li>Moins de 5 tâches dans la période : pas de récap du tout.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ---------- Example data ---------- */
+var MF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var WD=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+var WS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var PN=['Website relaunch','Personal','Reading list','Admin','Trip planning','Errands','Health'];
+var PCOL=['#4073ff','#ff9a14','#299438','#a970ff','#14aaf5','#e05194','#808080'];
+var W7=[1.1,1.3,1.15,1,.92,.45,.3];
+var HB=[0,0,0,0,0,1,3,8,14,19,22,17,9,8,12,13,11,7,5,6,4,2,1,0];
+function rnd(i,s){var x=Math.sin(i*12.9898+s*78.233)*43758.5453;return x-Math.floor(x);}
+function sum(a){return a.reduce(function(s,v){return s+v;},0);}
+function fmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+function gen(o){
+  var K={month:{y:2026,m:10,n:30},quarter:{y:2026,m:6,n:92},year:{y:2026,m:0,n:365}}[o.kind];
+  var start=Date.UTC(K.y,K.m,1),dates=[],daily=[],i;
+  for(i=0;i<K.n;i++){var d=new Date(start+i*864e5),w=(d.getUTCDay()+6)%7;dates.push(d);
+    daily.push(Math.max(0,Math.round(o.perDay*W7[w]/.886*(.45+1.1*rnd(i,o.seed)))));}
+  var mx=Math.max.apply(null,daily),pk=o.peak;daily[pk]=Math.max(Math.round(o.perDay*3.3),mx+2);
+  var total=sum(daily),months={};
+  daily.forEach(function(v,k){var m=dates[k].getUTCMonth();months[m]=(months[m]||0)+v;});
+  var bm=+Object.keys(months).sort(function(a,b){return months[b]-months[a];})[0];
+  /* weekday x hour grid */
+  var grid=[],cell=[0,0],best=-1;
+  for(var w=0;w<7;w++){grid.push([]);for(var h=0;h<24;h++){var v=total*W7[w]/6.22*HB[h]/162*(.7+.6*rnd(w*24+h,o.seed+3));
+    if(w>=5)v*=h<9?.3:.8;grid[w].push(v);if(v>best){best=v;cell=[w,h];}}}
+  var h2=-1,row=grid[cell[0]];row.forEach(function(v,h){if(Math.abs(h-cell[1])>=3&&(h2<0||v>row[h2]))h2=h;});
+  var shares=[.34,.22,.17,.11,.07,.05,.04].slice(0,o.projects),ss=sum(shares);
+  var projects=shares.map(function(s,k){return [PN[k],Math.max(1,Math.round(total*s/ss))];});
+  return {name:o.name,kind:o.kind,n:K.n,dates:dates,daily:daily,peak:pk,total:total,avg:total/K.n,bestMonth:bm,
+    active:daily.filter(function(v){return v>0;}).length,grid:grid,cell:cell,h2:h2,projects:projects,
+    prev:o.delta==null?null:Math.round(total/(1+o.delta))};
+}
+var SCN=[
+  gen({name:'Mois · novembre, usage courant (9 par jour)',kind:'month',perDay:9,delta:.06,seed:2.1,peak:17,projects:6}),
+  gen({name:'Trimestre · usage courant (14 par jour)',kind:'quarter',perDay:14,delta:.18,seed:4.1,peak:76,projects:7}),
+  gen({name:'Trimestre · premier récap, sans comparaison',kind:'quarter',perDay:6,delta:null,seed:6.2,peak:40,projects:4}),
+  gen({name:'Trimestre · en baisse (3 par jour)',kind:'quarter',perDay:3,delta:-.09,seed:3.3,peak:22,projects:3}),
+  gen({name:'Trimestre · très peu (version allégée)',kind:'quarter',perDay:.3,delta:null,seed:1.7,peak:51,projects:1}),
+  gen({name:'Année · usage courant (11 par jour)',kind:'year',perDay:11,delta:.24,seed:8.4,peak:257,projects:7})
+];
+
+/* ---------- Words ---------- */
+function period(D){
+  if(D.kind==='month')return {kick:'2026',hero:MF[D.dates[0].getUTCMonth()],prev:'October',end:'That was November.',next:'Your next recap arrives on January 1.'};
+  if(D.kind==='quarter')return {kick:'2026',hero:'July to September',prev:'last quarter',end:'That was your quarter.',next:'Your next recap arrives in January.'};
+  return {kick:'Your year',hero:'2026',prev:'2025',end:'That was 2026.',next:'See you next year.'};
+}
+function hour(h){return (h%12===0?12:h%12)+(h<12?' am':' pm');}
+function partOfDay(h){return h<5?'nights':h<12?'mornings':h<18?'afternoons':'evenings';}
+function day(d){return WD[(d.getUTCDay()+6)%7]+', '+MF[d.getUTCMonth()]+' '+d.getUTCDate();}
+
+/* ---------- Charts ---------- */
+function compact(){return stage.classList.contains('phone');}
+function timeline(D){
+  var n=D.n,W=compact()?340:520,H=compact()?110:120,step=W/n,bw=Math.max(.8,step*(n>200?.7:.62)),m=Math.max.apply(null,D.daily)||1,s='',p=D.peak;
+  var stag=Math.min(9,700/n);
+  D.daily.forEach(function(v,i){var h=Math.max(1.5,v/m*H),x=i*step+(step-bw)/2,pk=i===p;
+    s+='<rect class="g '+(pk?'bar-p':'bar-n')+'" x="'+x.toFixed(2)+'" y="'+(H-h).toFixed(1)+'" width="'+bw.toFixed(2)+'" height="'+h.toFixed(1)+'" rx="'+Math.min(bw/2,2.5).toFixed(2)+'" style="animation-delay:'+Math.round(200+i*stag)+'ms"/>';});
+  var px=p*step+step/2,lab=String(D.daily[p]),lw=lab.length*7+14;
+  var lx=Math.max(lw/2,Math.min(W-lw/2,px));
+  s+='<g class="pill pop" style="animation-delay:'+(950)+'ms"><rect x="'+(lx-lw/2)+'" y="-26" width="'+lw+'" height="20" rx="10"/><text x="'+lx+'" y="-12" text-anchor="middle">'+lab+'</text></g>';
+  /* month labels, placed where each month starts */
+  var ax='';
+  if(D.kind==='month'){[0,14,29].forEach(function(i,k){ax+='<text class="ax" x="'+(i*step+step/2)+'" y="'+(H+18)+'" text-anchor="'+(['start','middle','end'][k])+'">'+MF[D.dates[i].getUTCMonth()].slice(0,3)+' '+D.dates[i].getUTCDate()+'</text>';});}
+  else{D.dates.forEach(function(d,i){if(d.getUTCDate()===1){var nm=MF[d.getUTCMonth()];ax+='<text class="ax" x="'+(i*step)+'" y="'+(H+18)+'">'+(D.kind==='year'?nm.slice(0,1):nm)+'</text>';}});}
+  return '<svg viewBox="0 -30 '+W+' '+(H+52)+'" role="img" aria-label="Tasks completed each day, the biggest day highlighted">'+s+ax+'</svg>';
+}
+function punch(D){
+  /* On a phone the grid keeps the waking hours (6 am to midnight), so each dot stays legible. */
+  var c=compact(),h0=c?6:0,nh=24-h0,cs=c?17:19,lx=34,W=lx+nh*cs,H=7*cs,m=0,s='',rmax=cs*.4;
+  D.grid.forEach(function(r){r.forEach(function(v){if(v>m)m=v;});});
+  D.grid.forEach(function(r,w){
+    s+='<text class="ax" x="0" y="'+(w*cs+cs/2+4)+'">'+WS[w]+'</text>';
+    r.forEach(function(v,h){if(h<h0)return;var x=h-h0,rr=Math.max(1.4,1.2+(rmax-1.2)*Math.sqrt(Math.max(0,v)/m)),pk=w===D.cell[0]&&h===D.cell[1];
+      s+='<circle class="pop '+(pk?'bar-p':'bar-n')+'" cx="'+(lx+x*cs+cs/2)+'" cy="'+(w*cs+cs/2)+'" r="'+rr.toFixed(2)+'" style="animation-delay:'+Math.round(200+x*22+w*14)+'ms"/>';});});
+  (c?[6,12,18]:[0,6,12,18]).forEach(function(h){s+='<text class="ax" x="'+(lx+(h-h0)*cs+cs/2)+'" y="'+(H+16)+'" text-anchor="middle">'+hour(h)+'</text>';});
+  return '<svg viewBox="0 0 '+W+' '+(H+22)+'" role="img" aria-label="Tasks completed by weekday and hour">'+s+'</svg>';
+}
+
+/* ---------- Slides ---------- */
+var SLIDES=[
+  {id:'open',wash:true,show:function(){return true;},html:function(D,P){
+    return '<div class="col center"><p class="kick r">'+P.kick+'</p><h1 class="hero r" style="--d:120">'+P.hero+'</h1><p class="lead r" style="--d:260">Here’s what you got done.</p></div>';}},
+  {id:'total',show:function(){return true;},html:function(D,P){
+    var avg=D.avg<1?null:(D.avg<10?D.avg.toFixed(1):Math.round(D.avg)),f=[];
+    if(avg)f.push('<span class="fact">About <b>'+avg+'</b> a day</span>');
+    else f.push('<span class="fact">On <b>'+D.active+'</b> different days</span>');
+    if(D.prev!=null){var p=Math.round((D.total-D.prev)/D.prev*100);
+      f.push('<span class="fact"><b>'+Math.abs(p)+'%</b> '+(p>=0?'more':'fewer')+' than '+P.prev+'</span>');}
+    return '<div class="col center"><div class="num r" data-count="'+D.total+'">'+fmt(D.total)+'</div><p class="unit r" style="--d:120">'+(D.total===1?'task completed':'tasks completed')+'</p><div class="facts r" style="--d:900">'+f.join('')+'</div></div>';}},
+  {id:'rhythm',show:function(D){return D.active>=10&&D.total>=30;},html:function(D){
+    var c=D.kind==='month'?'You got something done on <b style="color:var(--text);font-weight:600">'+D.active+' of '+D.n+'</b> days.':MF[D.bestMonth]+' was your busiest month.';
+    return '<div class="col"><h2 class="ttl r">Your biggest day was <em>'+day(D.dates[D.peak])+'</em>.</h2><div class="r" style="--d:100">'+timeline(D)+'</div><p class="cap r" style="--d:500">'+c+'</p></div>';}},
+  {id:'when',show:function(D){return D.total>=60;},html:function(D){
+    var w=D.cell[0],h=D.cell[1];
+    return '<div class="col"><h2 class="ttl r">You get the most done on <em>'+WD[w]+' '+partOfDay(h)+'</em>.</h2><div class="r" style="--d:100">'+punch(D)+'</div><p class="cap r" style="--d:600">Around '+hour(h)+', and again from '+hour(D.h2)+'.</p></div>';}},
+  {id:'projects',show:function(D){return D.projects.length>=2;},html:function(D){
+    var P=D.projects,t=sum(P.map(function(p){return p[1];})),top=P.slice(0,3),mx=top[0][1];
+    var rows=top.map(function(p,i){return '<div class="row r" style="--d:'+(150+i*120)+';--c:'+PCOL[i]+'"><span class="n">'+esc(p[0])+'</span><span class="v">'+fmt(p[1])+'</span><span class="t"><i style="width:'+(p[1]/mx*100)+'%;animation-delay:'+(250+i*120)+'ms"></i></span></div>';}).join('');
+    var share=Math.round(top[0][1]/t*100);
+    return '<div class="col"><h2 class="ttl r"><em style="color:'+PCOL[0]+'">'+esc(top[0][0])+'</em> took '+(share>=30?'a third':share+'%')+' of it.</h2><div class="rank">'+rows+'</div>'+(P.length>3?'<p class="cap r" style="--d:600">Across '+P.length+' projects.</p>':'')+'</div>';}},
+  {id:'close',wash:true,last:true,show:function(){return true;},html:function(D,P){
+    return '<div class="col center"><h2 class="hero r" style="font-size:clamp(36px,6cqi,56px)">'+P.end+'</h2><p class="lead r" style="--d:140">'+P.next+'</p><button class="done r" type="button" id="done" style="--d:300">Done</button><p class="sub r" style="--d:400">You can open it again from the Dashboard.</p></div>';}}
+];
+
+/* ---------- Player ---------- */
+var stage=document.getElementById('stage'),progEl=document.getElementById('prog'),scnSel=document.getElementById('scn');
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var st={s:1,i:0,raf:0};
+SCN.forEach(function(s,k){var o=document.createElement('option');o.value=k;o.textContent=s.name;scnSel.appendChild(o);});scnSel.value=st.s;
+function list(){var D=SCN[st.s];return SLIDES.filter(function(x){return x.show(D);});}
+function countUp(el){var to=+el.dataset.count;if(reduce||to<10)return;var t0=performance.now()+150,dur=1100;
+  (function f(t){var p=Math.max(0,Math.min(1,(t-t0)/dur)),e=1-Math.pow(1-p,4);el.textContent=fmt(to*e);if(p<1)st.raf=requestAnimationFrame(f);})(performance.now());}
+function render(){
+  cancelAnimationFrame(st.raf);
+  var L=list(),S=L[st.i],D=SCN[st.s],P=period(D);
+  stage.classList.toggle('onwash',!!S.wash);
+  progEl.innerHTML=L.map(function(_,k){return '<i class="'+(k<=st.i?'on':'')+'"></i>';}).join('');
+  stage.querySelectorAll('.slide').forEach(function(o){o.classList.add('leaving');setTimeout(function(){o.remove();},300);});
+  var el=document.createElement('div');el.className='slide';el.innerHTML=S.html(D,P);
+  if(st.i===0){var h=document.createElement('p');h.className='hint r';h.style.setProperty('--d','900');h.textContent=matchMedia('(hover:hover)').matches&&!stage.classList.contains('phone')?'Press → to continue':'Tap to continue';el.appendChild(h);}
+  stage.appendChild(el);
+  var c=el.querySelector('[data-count]');if(c)countUp(c);
+  var done=el.querySelector('#done');if(done)done.addEventListener('click',function(e){e.stopPropagation();st.i=0;render();});
+  document.getElementById('prev').disabled=st.i===0;document.getElementById('next').disabled=st.i===L.length-1;
+}
+function go(d){var L=list(),n=Math.max(0,Math.min(L.length-1,st.i+d));if(n!==st.i){st.i=n;render();}}
+stage.addEventListener('click',function(e){if(e.target.closest('button'))return;var r=stage.getBoundingClientRect();go(e.clientX-r.left<r.width*.3?-1:1);});
+document.getElementById('prev').addEventListener('click',function(){go(-1);});
+document.getElementById('next').addEventListener('click',function(){go(1);});
+document.getElementById('close').addEventListener('click',function(){st.i=0;render();});
+document.addEventListener('keydown',function(e){if(e.target.tagName==='SELECT')return;if(e.key==='ArrowRight'){e.preventDefault();go(1);}else if(e.key==='ArrowLeft'){e.preventDefault();go(-1);}else if(e.key==='Escape'){st.i=0;render();}});
+scnSel.addEventListener('change',function(){st.s=+scnSel.value;st.i=0;render();});
+function seg(id,fn){var el=document.getElementById(id);el.addEventListener('click',function(e){var v=e.target.dataset&&e.target.dataset.v;if(!v)return;
+  el.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false');});fn(v);});}
+seg('o-theme',function(v){document.documentElement.dataset.theme=v;stage.dataset.theme=v;render();});
+seg('o-dev',function(v){var p=v==='phone';stage.classList.toggle('phone',p);document.getElementById('wrap').classList.toggle('phone',p);render();});
+if(matchMedia('(prefers-color-scheme: dark)').matches)document.querySelector('#o-theme [data-v="dark"]').click();
+render();
+</script>
+</body>
+</html>
