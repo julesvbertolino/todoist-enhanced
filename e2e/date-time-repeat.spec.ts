@@ -77,3 +77,16 @@ test('Custom… opens over the picker, and Escape goes back one step at a time',
   await page.keyboard.press('Escape');
   await expect(picker(page).locator('.datepicker-options .opt').first()).toBeVisible();
 });
+
+test('a recurring date describes its rule on hover and in the picker', async ({ demo: page }) => {
+  await openComposerDate(page);
+  const field = picker(page).locator('.datepicker-field input');
+  await field.fill('every! 3 days');
+  await field.press('Enter');
+  await expect(chip(page)).toHaveAttribute('data-tip-label', 'Repeats 3 days after completion');
+  await chip(page).hover();
+  await expect(page.locator('.icontip')).toHaveText('Repeats 3 days after completion');
+  await chip(page).click();
+  await expect(picker(page).locator('.datepicker-field input')).toHaveValue('every! 3 days');
+  await expect(row(page, 'Repeat')).toContainText('Repeats 3 days after completion');
+});

@@ -156,8 +156,8 @@ function SimpleListBody({
        tasks stay in the lists the query draws rather than leaving for Quick. */
     () => current.mode === 'table' || kind === 'filter' || (current.mode === 'board' && current.group !== 'none')
       ? { quick: [], rest: scoped }
-      : pullQuick(scoped, prefs.showQuickGroup, current.sort, childrenOf, order, snapshot),
-    [kind, scoped, current.mode, current.group, current.sort, prefs.showQuickGroup, childrenOf, order, snapshot],
+      : pullQuick(scoped, prefs.showQuickGroup, current.sort, childrenOf, order, snapshot, new Date(), prefs.quickThreshold),
+    [kind, scoped, current.mode, current.group, current.sort, prefs.showQuickGroup, prefs.quickThreshold, childrenOf, order, snapshot],
   );
   /* Under Quick, on Someday only: what has sat there for months (#161). Quick
      has taken its own already, so nothing is listed twice. The group is oldest

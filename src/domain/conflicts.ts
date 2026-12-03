@@ -62,6 +62,7 @@ export function detectConflicts(
   items: Item[],
   childrenOf: (parentId: string) => Item[],
   settings: ConflictSettings = defaultConflictSettings(),
+  quickThreshold = QUICK_THRESHOLD_MINUTES,
 ): Conflict[] {
   const out: Conflict[] = [];
 
@@ -123,7 +124,7 @@ export function detectConflicts(
 
     if (settings.quickTooLong && hasLabel(item, SYSTEM_LABELS.quick)) {
       const est = estimateOf(item);
-      if (est !== null && est > QUICK_THRESHOLD_MINUTES) {
+      if (est !== null && est > quickThreshold) {
         out.push({
           id: `${item.id}:quick-too-long`,
           kind: 'quick-too-long',

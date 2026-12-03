@@ -37,7 +37,7 @@ import {
 } from '@/domain/review';
 import type { TranslationKey } from '@/i18n';
 import { byChildOrder } from '@/domain/orderKey';
-import { plainTitle } from '@/domain/markdown';
+import { plainTitle, renderTitle } from '@/domain/markdown';
 
 /** The destination each action stands for, in the drop table's own terms. */
 const targetFor = (action: ReviewAction): DropTarget => {
@@ -502,7 +502,7 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
         )}
 
         <button className="reviewname" onClick={() => onOpen(item.id)}>
-          <span className="review-title-line"><span className="ttitle">{plainTitle(displayTaskContent(item))}</span><AssigneeBadge id={item.responsible_uid} /></span>
+          <span className="review-title-line"><span className="ttitle" dangerouslySetInnerHTML={{ __html: renderTitle(displayTaskContent(item), { anchors: false }) }} /><AssigneeBadge id={item.responsible_uid} /></span>
           <span className="meta">
             {due && (
               <span className={s.id === 'overdue' ? 'late' : undefined}>

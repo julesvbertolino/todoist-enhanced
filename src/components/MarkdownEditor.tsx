@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
 import { slashQuery, slashRange } from '@/domain/slashCommands';
-import { Overlay } from './overlays/Overlay';
+import { MarkdownLinkDialog } from './MarkdownLinkDialog';
 import { Icon } from './Icon';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -752,12 +752,6 @@ export function MarkdownEditor({
         <button type="button" aria-label={t('editor.checklist')} title={t('editor.checklist')} onMouseDown={(event) => event.preventDefault()} onClick={() => { if (view.current) { toggleLines(view.current, '- [ ] '); view.current.focus(); } }}><Icon name="tasks" /></button>
         <button type="button" className="md-link-button" title={t('editor.linkHint')} onMouseDown={(event) => event.preventDefault()} onClick={openLink}><Icon name="link" /> {t('editor.link')}</button>
       </div>, document.body)}
-    {linkOpen && createPortal(<Overlay open label={t('editor.link')} size="sm" onClose={closeLink} returnFocusTo={() => view.current?.contentDOM ?? null}>
-      <form className="md-link-dialog" onSubmit={(event) => { event.preventDefault(); applyLink(); }}>
-        <label>{t('editor.linkText')}<input aria-label={t('editor.linkText')} value={linkText} onChange={(event) => setLinkText(event.target.value)} /></label>
-        <label>{t('editor.url')}<input data-autofocus type="text" inputMode="url" aria-label={t('editor.url')} placeholder={t('editor.urlPlaceholder')} value={linkUrl} onChange={(event) => setLinkUrl(event.target.value)} /></label>
-        <footer><button type="button" className="btn" onClick={closeLink}>{t('common.cancel')}</button><button type="submit" className="btn primary" disabled={!normalizeLink(linkUrl)}>{t('editor.apply')}</button></footer>
-      </form>
-    </Overlay>, document.body)}
+    {linkOpen && <MarkdownLinkDialog text={linkText} url={linkUrl} onText={setLinkText} onUrl={setLinkUrl} onClose={closeLink} onApply={applyLink} returnFocusTo={() => view.current?.contentDOM ?? null} />}
   </div>;
 }

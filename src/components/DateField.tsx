@@ -1,3 +1,4 @@
+import { repeatDescription } from '@/domain/repeatDescription';
 import { useDismissiblePopover } from '@/hooks/useDismissiblePopover';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -258,8 +259,10 @@ export function DateField({
         className={`fselect-face${chip ? ' chipface' : ''}${chip && tone ? ` tinted tone-${tone}` : ''}${chip && ruleFace ? ' crepeat' : ''}${chip && !value && !ruleFace ? ' unset' : ''}${open ? ' open' : ''}${value || ruleFace ? '' : ' empty'}`}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={ruleFace ? `${label}: ${ruleFace.string}` : label}
+        aria-label={ruleFace ? `${label}: ${repeatDescription(ruleFace.string, locale)}` : label}
         title={ruleFace?.string}
+        data-tip-label={ruleFace ? repeatDescription(ruleFace.string, locale) : undefined}
+        data-tip-above={ruleFace ? 'true' : undefined}
         onClick={() => setOpen((v) => !v)}
       >
         <Icon name={ruleFace ? 'repeat' : icon} size="sm" />

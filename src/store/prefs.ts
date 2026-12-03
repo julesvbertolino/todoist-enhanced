@@ -344,6 +344,7 @@ export interface Preferences {
   dailyCapacity: DailyCapacity;
   weeklyCapacityOverride: number | null;
   showQuickGroup: boolean;
+  quickThreshold: number;
   /** Lists take the whole page, on every page at once (#403). Display's Full width switch writes it. */
   listFullWidth: boolean;
   /** The sound that plays when a task is ticked off, or none (#282). */
@@ -481,6 +482,7 @@ export const defaultPreferences = (locale: Locale): Preferences => ({
   dailyCapacity: defaultCapacity(),
   weeklyCapacityOverride: null,
   showQuickGroup: true,
+  quickThreshold: 5,
   listFullWidth: false,
   completionSoundChoice: DEFAULT_COMPLETION_CHOICE,
   showDustGroup: true,
@@ -566,6 +568,7 @@ export function hydratePreferences(stored: unknown, locale: Locale): Preferences
     dailyCapacity: Array.isArray(s.dailyCapacity) && s.dailyCapacity.length === 7
       ? (s.dailyCapacity as DailyCapacity)
       : base.dailyCapacity,
+    quickThreshold: typeof s.quickThreshold === 'number' && Number.isInteger(s.quickThreshold) && s.quickThreshold >= 1 && s.quickThreshold <= 1440 ? s.quickThreshold : 5,
     conflicts: { ...base.conflicts, ...(s.conflicts ?? {}) },
     // A homepage stored by an older build may name a view that no longer exists.
     homepage: isHomeView(s.homepage) ? s.homepage : base.homepage,

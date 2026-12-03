@@ -65,6 +65,12 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
   let content: ReactNode;
   switch (kind) {
     case null: return null;
+    case 'textFormatting':
+      content = <div className="cv-format-example">
+        <div className="cv-format-toolbar">{(['bold', 'italic', 'strike', 'code', 'link'] as const).map((icon) => <span key={icon}><Icon name={icon} /></span>)}</div>
+        <div className="cv-field">Prepare the <mark>presentation</mark></div>
+        <div className="cv-row"><Icon name="checkbox" size="sm" /><span>Prepare the <strong>presentation</strong></span></div>
+      </div>; break;
     case 'dateCalendar':
       content = <div className="cv-date-context">
         <div className="cv-date-context-page"><strong>Today</strong><small>5 tasks · 2 h 08 estimated</small>{row('Prepare the presentation', 'checkbox', 'Today')}{row('Review the copy', 'checkbox')}</div>

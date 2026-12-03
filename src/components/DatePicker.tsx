@@ -1,3 +1,4 @@
+import { repeatDescription } from '@/domain/repeatDescription';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   addDays, addMonths, addYears, endOfWeek, format, isSameDay, isSameMonth, nextMonday,
@@ -137,7 +138,7 @@ export function DatePicker({
   const selected = parse(value);
   const [month, setMonth] = useState(() => startOfMonth(selected ?? new Date()));
   const [cursor, setCursor] = useState(() => startOfDay(selected ?? new Date()));
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(() => recurrence?.string ?? '');
   const [active, setActive] = useState(-1);
   /* The date choices and month, or a footer panel in their place. */
   const [view, setView] = useState<'choices' | 'time' | 'duration' | 'repeat'>('choices');
@@ -584,7 +585,7 @@ export function DatePicker({
               icon="repeat"
               label={t('date.repeat')}
               /* Without "starting …": Todoist drops it once read, and the day is above. */
-              value={recurrence ? recurrence.string.replace(/\s+(?:starting|à partir du)\s+\S+/i, '') : null}
+              value={recurrence ? repeatDescription(recurrence.string, locale) : null}
               clearLabel={t('date.removeRepeat')}
               onOpen={() => setView('repeat')}
               onClear={onClearRecurrence}

@@ -100,7 +100,7 @@ function WeekBody({
   const dayNav = scope !== 'anytime' && current.mode !== 'calendar' ? <DayPicker offset={offset} onChange={setOffset} /> : null;
 
   const pool = useMemo(() => {
-    const roots = datedRoots(items, snapshot, current.group, { subtasks: current.filters.showSubtasks, layout: current.group === 'none', quick: prefs.showQuickGroup });
+    const roots = datedRoots(items, snapshot, current.group, { subtasks: current.filters.showSubtasks, layout: current.group === 'none', quick: prefs.showQuickGroup, quickThreshold: prefs.quickThreshold });
     const now = new Date();
     const inScope =
       scope === 'today' && day
@@ -116,7 +116,7 @@ function WeekBody({
             ? [...roots.filter((i) => bucketOf(i, day) === 'today'), ...anytimeItems(roots, now)]
             : weekItems(roots, now);
     return inScope;
-  }, [items, snapshot, scope, day, current.group, current.filters.showSubtasks, prefs.showQuickGroup]);
+  }, [items, snapshot, scope, day, current.group, current.filters.showSubtasks, prefs.showQuickGroup, prefs.quickThreshold]);
   const scoped = useMemo(
     () => applyFilters(pool, { ...current.filters, includeScheduled: true }, snapshot, childrenOf)
       .filter((item) => scope !== 'all' || current.filters.includeScheduled || !isToday(item)),
@@ -124,8 +124,8 @@ function WeekBody({
   );
 
   const groups = useMemo(
-    () => groupWeek(scoped, day ?? new Date(), prefs.showQuickGroup),
-    [scoped, prefs.showQuickGroup, day],
+    () => groupWeek(scoped, day ?? new Date(), prefs.showQuickGroup, prefs.quickThreshold),
+    [scoped, prefs.showQuickGroup, prefs.quickThreshold, day],
   );
 
   /* Today is measured against today's hours, not the week's. A day page
