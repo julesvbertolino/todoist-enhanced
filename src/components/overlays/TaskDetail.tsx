@@ -1,3 +1,4 @@
+import { inlineSpans } from '@/domain/inlineMarks';
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
 import { TodoistMark } from '../TodoistMark';
 import { takeCommentsRequest } from '../TaskCommentBadge';
@@ -34,7 +35,7 @@ import {
   deadlineDate, dueDate, formatRelativeDay, formatTime, hasTime, isOverdue, toApiDate, toApiDateTime,
 } from '@/domain/dates';
 import { nextOccurrence, nextOccurrenceLabel } from '@/domain/nextOccurrence';
-import { plainTitle, renderInlineMarkdown, renderTitle, titleLinks } from '@/domain/markdown';
+import { plainTitle, renderInlineMarkdown, renderTitle } from '@/domain/markdown';
 import { parseShorthand, savedRefusals, type TextRange } from '@/domain/shorthand';
 import { dueForDate } from '@/domain/recurrence';
 import { DurationField } from '../DurationField';
@@ -215,7 +216,7 @@ function EditableSubtask({ child, onOpen }: { child: Item; onOpen: (id: string) 
         <span className="subtaskbody">
           <button className="subtasktitle" onClick={() => onOpen(child.id)}>
             <AssigneeBadge id={child.responsible_uid} />
-            <span>{plainTitle(displayTaskContent(child))}</span>
+            <span dangerouslySetInnerHTML={{ __html: renderTitle(displayTaskContent(child), { anchors: false }) }} />
           </button>
           {/* What the parent's list shows under a subtask, so it need not be opened to be read (#281). */}
           {preview && <span className="tdesc" dangerouslySetInnerHTML={{ __html: renderInlineMarkdown(preview) }} />}
@@ -505,7 +506,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
     ? (item.completed_at ?? fromLogbook?.completed_at ?? null)
     : (item.due?.is_recurring ? fromLogbook?.completed_at ?? null : null);
 
-  const links = titleLinks(item.content);
+  const formattedTitle = inlineSpans(item.content).length > 0;
   const priority = toDisplayPriority(item.priority);
   const due = dueDate(item);
   /* No day, but committed to the week or the month: the start date says so, in words. */
@@ -911,7 +912,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
               <div className={editingTitle ? "detail-edit-surface is-editing" : "detail-edit-surface"} onKeyDownCapture={(event) => { if (editingTitle) editSurfaceKeys(event, titleRef.current); }}>
               {/* A title with a link in it reads as it does in the list, "Title (video)",
                   and the Markdown is only shown once it is clicked to be edited. */}
-              {links.length > 0 && !editingTitle && !titleDirty ? (
+              {formattedTitle && !editingTitle && !titleDirty ? (
                 <div
                   className="titleview"
                   role="button"

@@ -215,3 +215,11 @@ describe('a tag whose name holds a slash (#477)', () => {
     expect(readTagged('Call Anne and/or Bob').labels).toEqual([]);
   });
 });
+
+
+it('keeps formatting content as title text rather than interpreting it as task instructions', () => {
+  const parsed = parseShorthand('Read **tomorrow** and `p1`', snapshot, true);
+  expect(parsed.content).toBe('Read **tomorrow** and `p1`');
+  expect(parsed.date).toBeNull();
+  expect(parsed.priority).toBeNull();
+});
