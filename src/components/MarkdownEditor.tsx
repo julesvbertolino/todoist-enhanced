@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import { slashQuery, slashRange } from '@/domain/slashCommands';
 import { Overlay } from './overlays/Overlay';
 import { Icon } from './Icon';
 import { useEffect, useRef, useState } from 'react';
@@ -42,6 +43,7 @@ interface MarkdownEditorProps {
   placeholder: string;
   ariaLabel: string;
   autoFocus?: boolean;
+  focusPoint?: { x: number; y: number } | null;
   /** A link shortcut pressed while the editor was still loading. */
   initialLinkSelection?: { from: number; to: number } | null;
   variant?: EditorVariant;
@@ -148,6 +150,13 @@ function buildDecorations(view: EditorView, labels: Labels, removable: boolean):
     const note: NoteLine = readLine(line.text);
     const active = n >= first && n <= last;
     const classes = ['md-line'];
+    if (!line.text.trim()) {
+      classes.push('md-empty');
+      const previous = n > 1 ? readLine(state.doc.line(n - 1).text) : null;
+      const next = n < state.doc.lines ? readLine(state.doc.line(n + 1).text) : null;
+      if (next?.level) classes.push('md-before-heading');
+      else if (previous?.level) classes.push('md-after-heading');
+    }
     if (note.kind !== 'paragraph') classes.push(`md-${note.kind}`);
     if (note.level) classes.push(`md-h${note.level}`);
     if (note.checked) classes.push('md-done');
@@ -381,7 +390,7 @@ const taskTyping = EditorView.inputHandler.of((view, from, to, text) => {
 const baseKeymap = defaultKeymap.filter((binding) => !/Enter|Escape/.test(`${binding.key ?? ''}${binding.mac ?? ''}`));
 
 export function MarkdownEditor({
-  value, onChange, onCommit, onCancel, commitOnBlur = true, placeholder, ariaLabel, autoFocus = false, variant = 'detail',
+  value, onChange, onCommit, onCancel, commitOnBlur = true, placeholder, ariaLabel, autoFocus = false, focusPoint, variant = 'detail',
   accept, onRefused, removable = false, initialLinkSelection,
 }: MarkdownEditorProps) {
   const { t } = useT();
@@ -408,16 +417,75 @@ export function MarkdownEditor({
     setLinkOpen(true);
   };
   const view = useRef<EditorView | null>(null);
+  const [slash, setSlash] = useState<{ from: number; to: number; query: string; left: number; top: number } | null>(null);
+  const slashRef = useRef<typeof slash>(null);
+  const slashDismissed = useRef<number | null>(null);
+  const slashIndex = useRef(0);
+  const [slashSelectionVersion, redrawSlash] = useState(0);
+  const slashMenu = useRef<HTMLDivElement>(null);
+  const slashCommands = [
+    { key: 'h1', icon: 'heading1', insert: '# ', detail: t('slash.heading') },
+    { key: 'h2', icon: 'heading2', insert: '## ', detail: t('slash.subheading') },
+    { key: 'checklist', icon: 'tasks', insert: '- [ ] ', detail: t('slash.checklist') },
+    { key: 'quote', icon: 'quote', insert: '> ', detail: t('slash.quote') },
+    { key: 'code', icon: 'code', insert: '``', caret: 1, detail: t('slash.code') },
+    { key: 'link', icon: 'link', insert: '', detail: t('slash.link') },
+    { key: 'bullets', icon: 'list', insert: '- ', detail: t('slash.bullets') },
+    { key: 'numbered', icon: 'list-ordered', insert: '1. ', detail: t('slash.numbered') },
+  ] as const;
+  const commandsRef = useRef(slashCommands);
+  commandsRef.current = slashCommands;
+  const matchingSlash = (query: string) => {
+    const label = (command: (typeof slashCommands)[number]) => t(`editor.${command.key}`).toLocaleLowerCase();
+    return commandsRef.current.filter((command) => `${label(command)} ${command.detail.toLocaleLowerCase()}`.includes(query))
+      .sort((a, b) => Number(label(b).split(/\s+/).some((word) => word.startsWith(query))) - Number(label(a).split(/\s+/).some((word) => word.startsWith(query))));
+  };
+  const matchingRef = useRef(matchingSlash);
+  matchingRef.current = matchingSlash;
+  const closeSlash = () => { slashRef.current = null; setSlash(null); };
+  const applySlash = (editor: EditorView, index: number) => {
+    const current = slashRef.current;
+    if (!current) return false;
+    const command = matchingRef.current(current.query)[index];
+    if (!command) return false;
+    closeSlash();
+    const line = editor.state.doc.lineAt(current.from);
+    const span = slashRange(line.text, current.from - line.from, current.to - line.from);
+    const from = line.from + span.from;
+    let to = line.from + span.to;
+    const block = ['h1', 'h2', 'bullets', 'numbered', 'checklist', 'quote'].includes(command.key);
+    // A new block cannot start inside a Markdown span. Close each active span
+    // before the line break; if no text follows the command, consume its old close.
+    const active = block ? inlineSpans(line.text).filter((mark) => mark.kind !== 'link'
+      && mark.open[1] <= span.from && mark.close[0] >= span.to && mark.from < span.from).reverse() : [];
+    const closing = active.map((mark) => line.text.slice(...mark.close)).join('');
+    let reopen = '';
+    if (active.length) {
+      let end = span.to;
+      for (const mark of active) { if (mark.close[0] === end) end = mark.close[1]; else break; }
+      if (end === active[active.length - 1].to) to = line.from + end;
+      else reopen = [...active].reverse().map((mark) => line.text.slice(...mark.open)).join('');
+    }
+    const prefix = block && editor.state.sliceDoc(line.from, from).trim() ? closing + '\n' : '';
+    const caret = 'caret' in command ? command.caret : command.insert.length;
+    editor.dispatch({ changes: { from, to, insert: prefix + command.insert + reopen },
+      selection: { anchor: from + prefix.length + caret }, userEvent: 'input' });
+    editor.focus();
+    if (command.key === 'link') openLink();
+    return true;
+  };
+  const applySlashRef = useRef(applySlash);
+  applySlashRef.current = applySlash;
   // The latest of everything the editor calls back into, so it is built once.
   const live = useRef({ onChange, onCommit, onCancel, commitOnBlur, accept, onRefused, variant });
   live.current = { onChange, onCommit, onCancel, commitOnBlur, accept, onRefused, variant };
   const labels = useRef<Labels>({ tick: t('checklist.tick'), remove: t('checklist.remove') });
   labels.current = { tick: t('checklist.tick'), remove: t('checklist.remove') };
-  const initial = useRef({ value, ariaLabel, placeholder, autoFocus, removable, initialLinkSelection });
+  const initial = useRef({ value, ariaLabel, placeholder, autoFocus, focusPoint, removable, initialLinkSelection });
 
   useEffect(() => {
     let disposing = false;
-    const { value: first, ariaLabel: label, placeholder: hint, autoFocus: focus, removable: del, initialLinkSelection: pendingLink } = initial.current;
+    const { value: first, ariaLabel: label, placeholder: hint, autoFocus: focus, focusPoint: point, removable: del, initialLinkSelection: pendingLink } = initial.current;
 
     const formatting = ViewPlugin.fromClass(class {
       decorations: DecorationSet;
@@ -456,6 +524,10 @@ export function MarkdownEditor({
           return tr;
         }),
         keymap.of([
+          { key: 'Escape', run: () => { if (!slashRef.current) return false; slashDismissed.current = slashRef.current.from; closeSlash(); return true; } },
+          { key: 'ArrowDown', run: () => { const current = slashRef.current; if (!current) return false; const count = matchingRef.current(current.query).length; if (count) slashIndex.current = (slashIndex.current + 1) % count; redrawSlash((n) => n + 1); return true; } },
+          { key: 'ArrowUp', run: () => { const current = slashRef.current; if (!current) return false; const count = matchingRef.current(current.query).length; if (count) slashIndex.current = (slashIndex.current + count - 1) % count; redrawSlash((n) => n + 1); return true; } },
+          { key: 'Enter', run: (editor) => slashRef.current ? (applySlashRef.current(editor, slashIndex.current) || true) : false },
           { key: 'Backspace', run: deleteSelection },
           { key: 'Delete', run: deleteSelection },
           { key: 'Enter', run: enter, shift: plainEnter },
@@ -467,6 +539,26 @@ export function MarkdownEditor({
           ...baseKeymap,
         ]),
         EditorView.updateListener.of((update) => {
+          if (update.docChanged || update.selectionSet || update.focusChanged) {
+            const editor = update.view;
+            const range = editor.state.selection.main;
+            const line = editor.state.doc.lineAt(range.head);
+            const match = range.empty && editor.hasFocus ? slashQuery(line.text, range.head - line.from) : null;
+            const from = match ? line.from + match.from : null;
+            if (from === null || slashDismissed.current === from) {
+              if (from === null) slashDismissed.current = null;
+              if (slashRef.current) closeSlash();
+            } else {
+              if (slashRef.current?.query !== match!.query) slashIndex.current = 0;
+              // Keyboard input can arrive before the positioning measurement completes.
+              slashRef.current = { from, to: range.head, query: match!.query, left: slashRef.current?.left ?? 8, top: slashRef.current?.top ?? 8 };
+              editor.requestMeasure({ read: (v) => range.head <= v.state.doc.length ? v.coordsAtPos(range.head) : null, write: (coords) => {
+                if (!coords || disposing || slashRef.current?.from !== from || slashRef.current?.to !== range.head || slashRef.current?.query !== match!.query) return;
+                const next = { from, to: range.head, query: match!.query, left: Math.max(8, Math.min(coords.left, window.innerWidth - 296)), top: coords.bottom + 6 + Math.min(420, window.innerHeight * .65) > window.innerHeight ? Math.max(8, coords.top - Math.min(420, window.innerHeight * .65) - 6) : coords.bottom + 6 };
+                slashRef.current = next; setSlash(next);
+              } });
+            }
+          }
           if (update.selectionSet || update.focusChanged || update.docChanged) {
             update.view.requestMeasure({ read: (editor) => {
               const range = editor.state.selection.main;
@@ -576,10 +668,11 @@ export function MarkdownEditor({
     const editor = new EditorView({ state, parent: content.current! });
     view.current = editor;
     if (focus) {
-      editor.focus();
+      editor.contentDOM.focus({ preventScroll: true });
+      const position = point ? editor.posAtCoords(point) : null;
       editor.dispatch({ selection: pendingLink
         ? { anchor: Math.min(pendingLink.from, editor.state.doc.length), head: Math.min(pendingLink.to, editor.state.doc.length) }
-        : { anchor: editor.state.doc.length } });
+        : { anchor: position ?? editor.state.doc.length } });
     }
     if (pendingLink) openLink();
     return () => { disposing = true; view.current = null; editor.destroy(); };
@@ -599,6 +692,16 @@ export function MarkdownEditor({
       annotations: [External.of(true), Transaction.addToHistory.of(false)],
     });
   }, [value]);
+
+  useEffect(() => {
+    const menu = slashMenu.current;
+    const selected = menu?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!menu || !selected) return;
+    const box = menu.getBoundingClientRect();
+    const item = selected.getBoundingClientRect();
+    if (item.bottom > box.bottom) menu.scrollTop += item.bottom - box.bottom;
+    else if (item.top < box.top) menu.scrollTop -= box.top - item.top;
+  }, [slashSelectionVersion, slash]);
 
   const closeLink = () => {
     linking.current = false;
@@ -621,6 +724,17 @@ export function MarkdownEditor({
       if (event.target === event.currentTarget || event.target === content.current) { event.preventDefault(); view.current?.focus(); }
     }}>
     <div ref={content} className="md-content" />
+    {slash && createPortal(<div ref={slashMenu} className="md-slash" role="listbox" aria-label={t('slash.title')}
+      style={{ left: slash.left, top: slash.top }}>
+      <div className="md-slash-title">{t('slash.title')}</div>
+      {matchingSlash(slash.query).map((command, index) => <button type="button" key={command.key}
+        role="option" aria-selected={index === slashIndex.current} onMouseDown={(event) => event.preventDefault()}
+        onClick={() => { if (view.current) applySlash(view.current, index); }}>
+        <span className="md-slash-icon"><Icon name={command.icon} /></span>
+        <span><strong>{t(`editor.${command.key}`)}</strong><small>{command.detail}</small></span>
+      </button>)}
+      {matchingSlash(slash.query).length === 0 && <div className="md-slash-empty">{t('slash.empty')}</div>}
+    </div>, document.body)}
     {floating && variant === 'detail' && !linkOpen && createPortal(
       <div ref={toolbar} className="md-toolbar" style={floating} role="toolbar" aria-label={t('editor.formatting')}>
         {([

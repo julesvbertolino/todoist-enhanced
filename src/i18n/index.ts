@@ -1,10 +1,22 @@
 import { en, type TranslationKey } from './en';
-import { fr } from './fr';
 
 export type Locale = 'en' | 'fr';
 export type { TranslationKey };
 
-const dictionaries: Record<Locale, Record<TranslationKey, string>> = { en, fr };
+const dictionaries: Partial<Record<Locale, Record<TranslationKey, string>>> = { en };
+let frenchLoading: Promise<void> | undefined;
+
+/** Load a language before making it active; a failed load can be retried. */
+export function loadLocale(locale: Locale): Promise<void> {
+  if (locale === 'en' || dictionaries.fr) return Promise.resolve();
+  if (!frenchLoading) {
+    frenchLoading = import('./fr').then(({ fr }) => { dictionaries.fr = fr; }).catch((error: unknown) => {
+      frenchLoading = undefined;
+      throw error;
+    });
+  }
+  return frenchLoading;
+}
 
 /** Picks the interface language from the browser the first time the app runs. */
 export function detectLocale(): Locale {

@@ -6,6 +6,7 @@ import { useT } from '@/hooks/useT';
 
 interface MultiSelectProps {
   label: string;
+  changed?: boolean;
   icon?: IconName;
   variant?: 'field' | 'toolbar';
   allLabel?: string;
@@ -29,7 +30,7 @@ interface MultiSelectProps {
 }
 
 /** A compact multi-selection with real keyboard-operable checkboxes. */
-export function MultiSelect({ label, value, options, onChange, allLabel, icon, variant = 'field', face, popupClassName, maxSummaryLabels = 2, include = false, compact = false }: MultiSelectProps) {
+export function MultiSelect({ changed, label, value, options, onChange, allLabel, icon, variant = 'field', face, popupClassName, maxSummaryLabels = 2, include = false, compact = false }: MultiSelectProps) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -69,7 +70,7 @@ export function MultiSelect({ label, value, options, onChange, allLabel, icon, v
     }}>
       <button ref={button} type="button" className="fselect-face" aria-label={`${label}: ${summary}`}
         aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((previous) => !previous)}>
-        {face ?? <>{icon && <Icon name={icon} size="sm" />}<span className="fselect-label">{label}</span><span className="fselect-value">{summary}</span><Icon name="caret" size="sm" /></>}
+        {face ?? <>{icon && <Icon name={icon} size="sm" />}<span className="fselect-label">{label}</span>{changed && <i className="display-changed" aria-hidden="true" />}<span className="fselect-value">{summary}</span><Icon name="caret" size="sm" /></>}
       </button>
       {open && createPortal(<div ref={popup} className={`multiselect-options${compact ? ' compact' : ''}${popupClassName ? ` ${popupClassName}` : ''}`} role="dialog" aria-label={label}
         onMouseDown={(event) => event.stopPropagation()}

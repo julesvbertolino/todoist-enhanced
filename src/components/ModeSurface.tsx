@@ -1,9 +1,11 @@
+import { reorderRelative } from '@/domain/order';
+import { SectionMenu } from './SectionMenu';
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
 import { useBoardSelection } from '@/hooks/useBoardSelection';
 import { type Step } from '@/domain/steps';
 import { TableSurface } from './TableSurface';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useDndMonitor } from '@dnd-kit/core';
+import { useDndMonitor, useDraggable, useDroppable } from '@dnd-kit/core';
 import { SectionName, TaskGroup } from './TaskGroup';
 import { Icon } from './Icon';
 import { DraggableTask } from './dnd/DraggableTask';
@@ -58,6 +60,7 @@ interface ModeSurfaceProps {
     action?: ReactNode;
     /** A column that is a real section can be renamed from its heading. */
     onRename?: (name: string) => void;
+    onDelete?: () => void;
   }>;
   /**
    * Makes a section at the end of the board, from a column of its own after
@@ -226,6 +229,23 @@ function BoardSurface(props: ModeSurfaceProps) {
       dropTarget: props.group === 'step' ? { kind: 'step' as const, step: g.key as Step } : undefined }));
 
   const boardRef = useRef<HTMLDivElement>(null);
+  const [sectionDragPreview, setSectionDragPreview] = useState<{ id: string; x: number; y: number; over: string | null } | null>(null);
+  const sectionIds = columns.filter((column) => column.onRename).map((column) => column.id);
+  const position = sectionDragPreview?.over?.match(/^section-slot:(.+):(before|after)$/);
+  const from = sectionDragPreview ? sectionIds.indexOf(sectionDragPreview.id) : -1;
+  const next = sectionDragPreview && position
+    ? reorderRelative(sectionIds, sectionDragPreview.id, position[1], position[2] as 'before' | 'after') : sectionIds;
+  const to = sectionDragPreview ? next.indexOf(sectionDragPreview.id) : -1;
+  const columnStride = () => (boardRef.current?.querySelector<HTMLElement>('.col')?.offsetWidth ?? page?.width ?? 0)
+    + (boardRef.current ? columnGap(boardRef.current) : 0);
+  const columnShift = (id: string) => {
+    if (!sectionDragPreview || from < 0 || to < 0 || id === sectionDragPreview.id) return 0;
+    const index = sectionIds.indexOf(id);
+    const stride = columnStride();
+    if (from < to && index > from && index <= to) return -stride;
+    if (from > to && index >= to && index < from) return stride;
+    return 0;
+  };
   const selectionBox = useBoardSelection(boardRef);
   const beforeAddScroll = useRef(0);
   const [reach, setReach] = useState({ left: false, right: false });
@@ -301,7 +321,14 @@ function BoardSurface(props: ModeSurfaceProps) {
   const stepRef = useRef(step);
   stepRef.current = step;
   useDndMonitor({
+    onDragStart(event) {
+      if (event.active.data.current?.surface === 'board-section') setSectionDragPreview({ id: String(event.active.id).slice('section:'.length), x: 0, y: 0, over: null });
+    },
+    onDragOver(event) {
+      if (event.active.data.current?.surface === 'board-section') setSectionDragPreview((current) => current ? { ...current, over: event.over ? String(event.over.id) : null } : null);
+    },
     onDragMove(event) {
+      if (event.active.data.current?.surface === 'board-section') setSectionDragPreview((current) => current ? { ...current, x: event.delta.x, y: event.delta.y } : null);
       const board = boardRef.current;
       const start = event.activatorEvent as PointerEvent | null;
       if (!board || !start || typeof start.clientX !== 'number') return;
@@ -323,8 +350,8 @@ function BoardSurface(props: ModeSurfaceProps) {
       };
       edgeTimer.current = window.setTimeout(turn, EDGE_DWELL_MS);
     },
-    onDragEnd: stopTurning,
-    onDragCancel: stopTurning,
+    onDragEnd: () => { stopTurning(); setSectionDragPreview(null); },
+    onDragCancel: () => { stopTurning(); setSectionDragPreview(null); },
   });
   useEffect(() => stopTurning, []);
 
@@ -385,8 +412,12 @@ function BoardSurface(props: ModeSurfaceProps) {
           // An empty column has nothing to measure; "0 %" under it is noise.
           if (column.items.length === 0) parts.length = 0;
           const body = (isOver: boolean) => (
-            <section className={`col${column.accent ? ` accent-${column.accent}` : ''}${isOver ? ` dropping${props.sort !== 'manual' ? ' sorted-drop' : ''}` : ''}`}>
-            <div className="chead">
+            <>
+            {sectionDragPreview?.id === column.id && from >= 0 && to >= 0 && <div className="board-section-placeholder" aria-hidden="true" style={{ transform: `translateX(${(to - from) * columnStride()}px)` }} />}
+            <section className={`col${column.accent ? ` accent-${column.accent}` : ''}${isOver ? ` dropping${props.sort !== 'manual' ? ' sorted-drop' : ''}` : ''}${sectionDragPreview?.id === column.id ? ' section-carrying' : sectionDragPreview && column.onRename ? ' section-shifting' : ''}`}
+              style={sectionDragPreview?.id === column.id ? { transform: `translate(${sectionDragPreview.x}px, ${sectionDragPreview.y}px)` } : column.onRename && sectionDragPreview ? { transform: `translateX(${columnShift(column.id)}px)` } : undefined}>
+            {column.onRename && <BoardSectionSlots id={column.id} />}
+            <BoardSectionHeader id={column.onRename ? column.id : undefined}>
               <div className="chead-title">
                 {column.onRename ? (
                   <SectionName
@@ -405,7 +436,8 @@ function BoardSurface(props: ModeSurfaceProps) {
                 </small>
               </div>
               {column.action}
-            </div>
+              {column.onDelete && column.dropTarget?.kind === 'section' && <BoardSectionMenu id={column.id} name={column.title} projectId={column.dropTarget.projectId} onDelete={column.onDelete} />}
+            </BoardSectionHeader>
             {/* A column is a list its cards take a place in, like a list's
                 group: the place follows the pointer between the cards (#20).
                 Its heading and its "Add task" stay put; the cards between
@@ -445,6 +477,7 @@ function BoardSurface(props: ModeSurfaceProps) {
               </button>
             )}
             </section>
+            </>
           );
 
           return column.dropTarget ? (
@@ -574,4 +607,30 @@ function AddSectionColumn({
       )}
     </div>
   );
+}
+
+function BoardSectionHeader({ id, children }: { id?: string; children: ReactNode }) {
+  const { t } = useT();
+  const drag = useDraggable({ id: `section:${id ?? ''}`, disabled: !id, data: { surface: 'board-section' } });
+  return <div className="chead" ref={drag.setNodeRef} {...(id ? drag.attributes : {})}
+    onKeyDown={(event) => { if (id) drag.listeners?.onKeyDown?.(event); }}
+    onPointerDown={(event) => {
+      if (!id || (event.target as HTMLElement).closest('button,input,textarea,.gnamewrap')) return;
+      drag.listeners?.onPointerDown?.(event);
+    }}
+    aria-label={id ? t('section.move') : undefined}>{children}</div>;
+}
+function BoardSectionSlots({ id }: { id: string }) {
+  const dragging = useStore((s) => s.draggingSectionId);
+  const disabled = !dragging || dragging === id;
+  const before = useDroppable({ id: `section-slot:${id}:before`, disabled });
+  const after = useDroppable({ id: `section-slot:${id}:after`, disabled });
+  return <><span ref={before.setNodeRef} className={`board-section-slot before${before.isOver ? ' over' : ''}`} /><span ref={after.setNodeRef} className={`board-section-slot after${after.isOver ? ' over' : ''}`} /></>;
+}
+
+function BoardSectionMenu({ id, name, projectId, onDelete }: { id: string; name: string; projectId: string; onDelete: () => void }) {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  const anchor = useRef<HTMLButtonElement>(null);
+  return <><button ref={anchor} className="iconbtn sm" aria-label={t('section.actions')} title={t('section.actions')} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((value) => !value)}><Icon name="more" size="sm" /></button>{open && <SectionMenu sectionId={id} name={name} projectId={projectId} anchor={anchor.current} onClose={() => setOpen(false)} onDelete={onDelete} onEdit={() => { const input = document.querySelector<HTMLElement>(`[data-section-name="${CSS.escape(id)}"]`); input?.focus(); input?.click(); }} />}</>;
 }

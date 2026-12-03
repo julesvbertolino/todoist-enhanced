@@ -667,3 +667,26 @@ test('#159 the list can be ordered by duration or by priority', async ({ demo: p
   await panel(page).getByRole('button', { name: 'Priority first' }).click();
   await expect(panel(page).getByRole('button', { name: 'Priority first' })).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('#565 suggested duration and focus action work from the time panel', async ({ demo: page }) => {
+  await go(page, '#/project/client-b');
+  await pill(page).getByRole('button', { name: 'I have time' }).click();
+  await panel(page).getByRole('button', { name: '5 min', exact: true }).click();
+  const suggestion = panel(page).getByRole('button', { name: 'Try 3 h.' });
+  await suggestion.focus();
+  await page.keyboard.press('Enter');
+  const first = panel(page).locator('.timerow').first();
+  await expect(first).toBeVisible();
+  const id = await first.getAttribute('data-task-id');
+  const focus = first.getByRole('button', { name: /^Start a Pomodoro on this task:/ });
+  await first.hover();
+  const rowBox = (await first.boundingBox())!;
+  const buttonBox = (await focus.boundingBox())!;
+  expect(rowBox.x + rowBox.width - buttonBox.x - buttonBox.width).toBeGreaterThanOrEqual(8);
+  const checkBox = (await first.locator('.check').boundingBox())!;
+  expect(checkBox.x - rowBox.x).toBeGreaterThanOrEqual(10);
+  await focus.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('enhanced.pomodoro') || '{}').taskId)).toBe(id);
+  await expect(page.locator('.overlay.open')).toHaveCount(0);
+});

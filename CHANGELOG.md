@@ -42,6 +42,50 @@ translation lives in CHANGELOG.fr.md.
 - Only what a person using the app can see or do. No technical work, no
   intermediate states of the same release.
 
+## 2.45.0
+
+🎨 **See which display settings have been changed.** A coloured dot highlights changed options in Display, so you can find them at a glance.
+
+🎨 **Design refinements.** Settings are easier to read, and a discreet scrollbar helps you navigate a longer sidebar.
+
+## 2.44.0
+
+🆕 **Undo a completed task.** When you tick a task, a "Task completed" message appears with an Undo button, on every screen and on your phone. Complete several at once and you get a single message. A repeating task goes back to the date it had.
+
+## 2.43.0
+
+🎨 **Start a Pomodoro from “I have time”.** Hover over a task in the “I have time” panel and click the timer to start a Pomodoro for that task. When nothing fits, click the suggested duration to see more tasks.
+
+🐛 **Descriptions move less when editing.** Text could change size or wrap onto different lines when you started editing. It now stays more consistent, including on mobile.
+
+🐛 **Links are detected more accurately.** Links with parentheses are recognised in full, and punctuation at the end of a sentence stays outside the link.
+
+🐛 **Design fixes.** The mobile top bar stays in place while scrolling. Keyboard focus is easier to see in the daily review and the description formatting toolbar.
+
+## 2.42.1
+
+🎨 **A faster first visit.** Enhanced loads less code before showing your tasks, especially when you open it on a slower connection.
+
+## 2.42.0
+
+🎨 **Sections are easier to reorder.** In board view, drag a section by its header to move it where you need it. You can see exactly where it will land before letting go.
+
+🎨 **Tag pages got better.** Add a tag to your favourites from its title, or use its menu to edit it, copy its link or delete it.
+
+🎨 **Responding to someone is easier.** Todoist doesn’t support threaded replies, but you can now reply to a collaborator’s comment with their name already mentioned. The edit field also grows to fit longer comments.
+
+🎨 **Add multiple tasks faster.** When you paste a list of tasks and confirm, they appear while synchronisation continues.
+
+🐛 **Descriptions stay steadier while editing.** Headings, paragraphs and lists keep their layout more closely when you edit a description.
+
+🐛 **Sections are clearer in table view.** Section titles align with the task checkboxes, and the chevron lets you collapse or expand a section.
+
+## 2.41.0
+
+🆕 **Better format descriptions with a slash.** Type `/` while editing a task’s description to quickly add a heading, list, checklist and more.
+
+🐛 **Various fixes.** Hovering over a board section title now hints that it can be renamed. Bullet points now appear in task comments. Dates, headings and other details should be easier to read in dark mode.
+
 ## 2.40.0
 
 🎨 **Performance refinements.** The sidebar responds the moment you click, and long lists appear up to twice as fast. On large accounts, typing a task, opening one and opening the search are more responsive.

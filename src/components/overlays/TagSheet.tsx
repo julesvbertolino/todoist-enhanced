@@ -1,3 +1,4 @@
+import { labelRenameError } from '@/domain/renameLabel';
 import { useEffect, useState } from 'react';
 import { Overlay } from './Overlay';
 import { COLOUR_CHOICES } from './ProjectSheet';
@@ -22,7 +23,10 @@ export function TagSheet({ target, onClose }: { target: TagSheetTarget; onClose:
   const createLabel = useStore((s) => s.createLabel);
   const setLabelColour = useStore((s) => s.setLabelColour);
   const setLabelFavourite = useStore((s) => s.setLabelFavourite);
-  const labels = useStore((s) => s.snapshot.labels);
+  const snapshot = useStore((s) => s.snapshot);
+  const labels = snapshot.labels;
+  const weekLabel = useStore((s) => s.prefs.weekLabel);
+  const renameLabel = useStore((s) => s.renameLabel);
   const editing = target?.mode === 'edit' ? labels[target.labelId] : undefined;
 
   const [name, setName] = useState('');
@@ -41,12 +45,14 @@ export function TagSheet({ target, onClose }: { target: TagSheetTarget; onClose:
   /* Todoist tag names carry no spaces; the store makes the same change. */
   const clean = name.trim().replace(/\s+/g, '-');
   const taken = !editing && Object.values(labels).some((l) => !l.is_deleted && l.name.toLowerCase() === clean.toLowerCase());
-  const ready = editing ? true : clean !== '' && !taken;
+  const renameError = editing && clean !== editing.name ? labelRenameError(snapshot, editing.id, clean, weekLabel) : null;
+  const ready = clean !== '' && !taken && !renameError;
 
   async function submit() {
     if (!ready || !target) return;
     onClose();
     if (editing) {
+      if (clean !== editing.name) await renameLabel(editing.id, clean);
       if (color !== editing.color) await setLabelColour(editing.id, color);
       if (favourite !== editing.is_favorite) await setLabelFavourite(editing.id, favourite);
       return;
@@ -73,10 +79,7 @@ export function TagSheet({ target, onClose }: { target: TagSheetTarget; onClose:
             <span className="hash" style={markerStyle(color)}><Icon name="tag" size="sm" /></span>
           </span>
           <div className="pcx-main">
-            {editing ? (
-              <span className="pcx-name">{editing.name}</span>
-            ) : (
-              <input
+            <input
                 className="pcx-name"
                 data-autofocus
                 value={name}
@@ -87,7 +90,7 @@ export function TagSheet({ target, onClose }: { target: TagSheetTarget; onClose:
                 /* Kept from reaching the button focus returns to. */
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void submit(); } }}
               />
-            )}
+            {renameError && <span className="pcx-desc filtererror">{t(`label.rename${renameError === 'empty' ? 'Empty' : renameError === 'reserved' ? 'Reserved' : 'Duplicate'}`)}</span>}
             {taken && <span className="pcx-desc filtererror">{t('labels.taken')}</span>}
           </div>
           <button

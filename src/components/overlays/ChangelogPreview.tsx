@@ -6,6 +6,7 @@ import { COLOUR_CHOICES } from './ProjectSheet';
 import { colorValue } from '@/domain/colors';
 import type { ChangelogVisual } from '@/domain/changelogVisuals';
 import './changelog-preview.css';
+import slashFormatting from '@/assets/changelog-slash.png';
 import uncompletableMenu from '@/assets/changelog-uncompletable.png';
 
 const PAD = 15;
@@ -64,6 +65,23 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
   let content: ReactNode;
   switch (kind) {
     case null: return null;
+    case 'displayChanges':
+      content = <div className="cv-display-real">
+        <div className="cv-display-page"><strong>Today</strong><span>5 tasks · 2 h 08 estimated</span><div className="cv-display-page-lines"><i /><i /><i /></div><div className="cv-display-trigger"><Icon name="sliders" size="sm" /> Display <b>2</b></div></div>
+        <div className="cv-display-pop"><div className="cv-display-head"><b>Display</b><span>Reset all</span></div><div className="cv-display-modes">{(['list', 'board', 'table', 'calendar'] as const).map((mode) => <span className={mode === 'list' ? 'on' : undefined} key={mode}><Icon name={mode} size="sm" />{mode === 'list' ? 'List' : mode === 'board' ? 'Board' : mode === 'table' ? 'Table' : 'Calendar'}</span>)}</div><div className="cv-display-groups"><div><small>Grouping <i /></small><div><Icon name="list" size="sm" /> Project <span>⌄</span></div></div><div><small>Sort</small><div><Icon name="flag" size="sm" /> Priority <span>⌄</span></div></div></div><div className="cv-display-filter-label">Filters</div><div className="cv-display-filter"><Icon name="flag" size="sm" /><i /> P2, P3, P4 <span>⌄</span></div></div>
+      </div>; break;
+    case 'completionUndo': {
+      const box = (priority: 'p1' | 'p2' | 'p3', done = false) => <span className={`cv-check ${priority}${done ? ' on' : ''}`}>{done && <Icon name="check" size="sm" />}</span>;
+      content = <div className="cv-undo">
+        <div className="cv-undo-list">
+          <div className="cv-undo-row">{box('p2')}<span>Send the quote</span><small>Tomorrow</small></div>
+          <div className="cv-undo-row done">{box('p1', true)}<span>{task}</span><small>Today</small></div>
+          <div className="cv-undo-row">{box('p3')}<span>{review}</span><small>Friday</small></div>
+        </div>
+        <div className="cv-undo-toast"><Icon name="check" size="sm" />{say('Task completed')}<b>{say('Undo')}</b></div>
+      </div>; break;
+    }
+    case 'slashFormatting': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={slashFormatting} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
     case 'subtaskActions':
       content = <div className="cv-subtask-actions">
         <div className="cv-subtask-actions-task">

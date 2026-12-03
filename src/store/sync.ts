@@ -15,7 +15,7 @@ import { settleOrphans } from '@/api/repair';
 import * as idb from '@/db/idb';
 import { emptySnapshot, setMonthLabel, setWeekLabel } from '@/domain/types';
 import { readKept } from '@/domain/views';
-import { detectLocale, translate } from '@/i18n';
+import { detectLocale, loadLocale, translate } from '@/i18n';
 import { buildDemoSnapshot } from '@/demo/demoData';
 import { sessionGet, sessionRemove, sessionSet } from '@/lib/sessionStore';
 import { forgetDemoOnboarding } from '@/domain/onboarding';
@@ -409,6 +409,12 @@ export const createSyncSlice: Slice<SyncSlice> = (set, get) => ({
       ]);
 
       const prefs = hydratePreferences(storedPrefs, detectLocale());
+      try {
+        await loadLocale(prefs.locale);
+      } catch {
+        // A missing optional language chunk must not prevent startup.
+        prefs.locale = 'en';
+      }
       /* The rules that read the week tag are pure functions called from
          everywhere; they are told the name once, here, rather than being handed
          preferences they have no other use for. */

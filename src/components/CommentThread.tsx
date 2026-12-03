@@ -2,6 +2,7 @@ import { useDataSnapshot } from '@/hooks/useDataSnapshot';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
+import { useCommentSlash } from './CommentSlash';
 import { useConfirm } from './overlays/Confirm';
 import { useT } from '@/hooks/useT';
 import { useMenuKeys } from '@/hooks/useMenuKeys';
@@ -111,7 +112,7 @@ function Avatar({ picture, name }: { picture: string | null; name: string | unde
   );
 }
 
-function CommentRow({ note, itemId }: { note: Note; itemId: string }) {
+function CommentRow({ note, itemId, onReply }: { note: Note; itemId: string; onReply?: () => void }) {
   const { t, locale } = useT();
   const confirm = useConfirm();
   const toast = useStore((s) => s.toast);
@@ -128,6 +129,8 @@ function CommentRow({ note, itemId }: { note: Note; itemId: string }) {
 
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(note.content);
+  const editField = useRef<HTMLTextAreaElement>(null);
+  const editSlash = useCommentSlash(editField, setDraft);
   const [menu, setMenu] = useState<'more' | 'react' | null>(null);
   const holder = useRef<HTMLDivElement>(null);
   const reactButton = useRef<HTMLButtonElement>(null);
@@ -202,19 +205,23 @@ function CommentRow({ note, itemId }: { note: Note; itemId: string }) {
         {editing ? (
           <div className="comment-edit">
             <textarea
+              ref={editField}
               className="comment-field"
               autoFocus
               rows={2}
               value={draft}
               aria-label={t('comment.edit')}
               onPaste={(event) => pasteLink(event, setDraft)}
-              onChange={(event) => setDraft(event.target.value)}
+              onBlur={() => editSlash.close()}
+              onChange={(event) => { setDraft(event.target.value); editSlash.update(event.currentTarget); }}
               onKeyDown={(event) => {
                 event.stopPropagation();
+                if (editSlash.keydown(event)) return;
                 if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing) { event.preventDefault(); save(); }
-                if (event.key === 'Escape') { event.preventDefault(); event.currentTarget.blur(); }
+                if (event.key === 'Escape') { event.preventDefault(); setEditing(false); }
               }}
             />
+            {editSlash.popup}
             <span className="comment-edit-actions" title={t('comment.sendHint')}>
               <button className="btn sm" onClick={() => setEditing(false)}>{t('common.cancel')}</button>
               <button className="btn sm primary" onClick={save}>{t('common.save')}</button>
@@ -245,6 +252,7 @@ function CommentRow({ note, itemId }: { note: Note; itemId: string }) {
           actions at its right edge. */}
       {!editing && (
         <div className={`comment-actions${menu ? ' open' : ''}`} ref={holder}>
+          {onReply && <button className="comment-reply" aria-label={t('comment.reply')} title={t('comment.reply')} onClick={onReply}>{t('comment.reply')}</button>}
           <button
             ref={reactButton}
             className="iconbtn sm"
@@ -423,6 +431,7 @@ export function CommentThread({ itemId }: { itemId: string }) {
   const [uploading, setUploading] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
+  const commentSlash = useCommentSlash(field, setDraft);
 
   /* A different task is a different conversation. */
   useEffect(() => { setNewestFirst(false); setDraft(''); setAttachments([]); setPicked([]); setNotifyChoice(undefined); setMention(null); }, [itemId]);
@@ -511,7 +520,16 @@ export function CommentThread({ itemId }: { itemId: string }) {
         )}
       </h3>
 
-      {shown.map((note) => <CommentRow key={note.id} note={note} itemId={itemId} />)}
+      {shown.map((note) => {
+        const person = people.find((p) => p.id === note.posted_uid);
+        return <CommentRow key={note.id} note={note} itemId={itemId} onReply={person ? () => {
+          const prefix = `@${person.name} `;
+          setDraft((current) => prefix + current);
+          setPicked((all) => all.some((p) => p.id === person.id) ? all : [...all, person]);
+          pendingCaret.current = prefix.length;
+          field.current?.focus();
+        } : undefined} />;
+      })}
 
       <div className="comment comment-new">
         <Avatar picture={avatarUrl(me)} name={me?.full_name} />
@@ -571,6 +589,7 @@ export function CommentThread({ itemId }: { itemId: string }) {
               aria-label={t('detail.commentPlaceholder')}
               onChange={(event) => {
                 setDraft(event.target.value);
+                commentSlash.update(event.currentTarget);
                 const next = people.length > 0 ? mentionQuery(event.target.value, event.target.selectionStart ?? event.target.value.length) : null;
                 setMention(next);
                 setMentionActive(0);
@@ -578,6 +597,7 @@ export function CommentThread({ itemId }: { itemId: string }) {
               onKeyDown={(event) => {
                 event.stopPropagation();
                 if (event.nativeEvent.isComposing) return;
+                if (commentSlash.keydown(event)) return;
                 if (mention && suggestions.length > 0) {
                   if (event.key === 'ArrowDown') { event.preventDefault(); setMentionActive((i) => (i + 1) % suggestions.length); return; }
                   if (event.key === 'ArrowUp') { event.preventDefault(); setMentionActive((i) => (i - 1 + suggestions.length) % suggestions.length); return; }
@@ -587,9 +607,10 @@ export function CommentThread({ itemId }: { itemId: string }) {
                 if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing) { event.preventDefault(); send(); }
                 if (event.key === 'Escape') { event.preventDefault(); event.currentTarget.blur(); }
               }}
-              onBlur={() => setTimeout(() => setMention(null), 150)}
+              onBlur={() => { commentSlash.close(); setTimeout(() => setMention(null), 150); }}
             />
             </span>
+            {commentSlash.popup}
             <span className="comment-tools">
               <input
                 ref={fileInput} type="file" multiple hidden

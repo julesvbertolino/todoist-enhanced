@@ -1120,7 +1120,7 @@ html.dragging-row .col .taskwrap{transition:margin .16s ease}
 .timescope.seg-slide > button[aria-pressed="true"],.timescope.seg-slide > button[aria-checked="true"]{color:var(--on-accent,#fff)}
 .timesummary{margin:0;border-radius:14px}
 .timelist{display:grid;background:var(--subtle);border-radius:18px;padding:4px 12px}
-.timelist .timerow{margin-inline:0;padding:10px 0}
+.timelist .timerow{margin-inline:0;padding:10px 8px 10px 10px}
 .timehint,.timenothing,.timefoot{margin:0 8px;color:var(--muted);font-size:13px;line-height:1.5}
 .timefoot{text-align:center}
 
@@ -2466,3 +2466,64 @@ html[data-navigation="pointer"] .task:focus-visible::after{content:none}
   .detail-body:has(.detail-edit-surface.is-editing) .detail-side,
   .detail-body:has(.detail-edit-surface.is-editing) .detail-section{transition:none}
 }
+
+/* Readable text on the dark surfaces: fills and icons keep their original tones. */
+:root[data-theme="dark"] .meta .late,
+:root[data-theme="dark"] .icard.late .ikicker,
+:root[data-theme="dark"] .latelist time,
+:root[data-theme="dark"] .filtererror,
+:root[data-theme="dark"] .quickshortcut-problem { color: var(--late-dark); }
+:root[data-theme="dark"] .quadrant.urgent-important .gname { color:#f08a80; }
+:root[data-theme="dark"] .quadrant.not-urgent-important .gname { color:#f0b35a; }
+:root[data-theme="dark"] .quadrant.urgent-not-important .gname { color:#8ab4f0; }
+:root[data-theme="dark"] .addsection-label { color:var(--accent-dark); }
+:root[data-theme="dark"] .sidebar .navitem.tagitem .taglabel { color:var(--muted); }
+:root[data-theme="dark"] .sidebar .navitem.tagitem[aria-current="page"] .taglabel { color:var(--side-icon-sel); }
+
+/* Make editable board section names discoverable (#502). */
+.chead-title .gnamewrap[role="button"]{cursor:text;border-radius:4px;transition:background-color .15s}
+.chead-title .gnamewrap[role="button"]:hover,.chead-title .gnamewrap[role="button"]:focus-visible,.chead-title .gnamearea:focus{background:var(--hover)}
+
+/* The board name has the same inset in read and edit states. */
+.chead-title .gnamewrap[role="button"],.chead-title .gnamearea{padding:3px 6px;margin:-3px -6px;box-sizing:content-box;width:100%;border-radius:5px}
+.chead-title .gnamewrap[role="button"]:hover,.chead-title .gnamearea:focus{background:var(--hover)}
+
+/* Comment editing grows with the text, capped at ten lines. */
+.comment-edit .comment-field{field-sizing:content;line-height:1.4;max-height:calc(10 * 1.4em + 18px);overflow-y:auto}
+.ghead .gmore{opacity:1}
+.task-table .ghead{padding-left:calc(var(--fz-check) + 6px)}
+
+.board .col{position:relative}
+.board-section-grip{border:0;background:none;color:var(--muted);cursor:grab;padding:2px;touch-action:none}
+.board-section-slot{position:absolute;top:0;bottom:0;width:50%;pointer-events:none;z-index:3}
+.board-section-slot.before{left:0}.board-section-slot.after{right:0}
+.board-section-slot.over:after{content:"";position:absolute;top:0;bottom:0;width:3px;background:var(--accent)}
+.board-section-slot.before.over:after{left:0}.board-section-slot.after.over:after{right:0}
+
+.comment-reply{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:4px 6px;border-radius:6px}.comment-reply:hover{background:var(--hover);color:var(--text)}
+
+.board .chead-title{flex:1 1 0;min-width:0}
+
+/* Keep the label star close to the name. */
+.ptitle:has(.label-titlefield){display:flex;align-items:center;gap:2px;min-width:0}
+.ptitle .label-titlefield{field-sizing:content;width:auto;min-width:2ch;max-width:min(55vw,32ch)}
+.task-table .ghead .gtoggle{flex:0 1 auto}
+.task-table .ghead .gmore{margin-left:2px}
+.task-table .ghead .gcaret{left:calc(var(--fz-check) - 25px);margin-left:0;opacity:1;z-index:5}
+.projectmenu.sectionmenu .opt.danger,.projectmenu.sectionmenu .opt.danger .ic{color:var(--late-dark)}
+.board .chead{align-items:flex-start;gap:6px;cursor:grab}
+.board .chead:active{cursor:grabbing}
+.board .chead-title{min-width:0}
+.board .chead-title .gnamewrap[role="button"]{display:-webkit-inline-box;width:auto;max-width:100%;vertical-align:top}
+.board .chead-title .gnamearea{field-sizing:content;width:auto;min-width:2ch;max-width:100%}
+.comment-reply{border-radius:99px}
+
+/* Preview section order while a board column is carried. */
+.board .col.section-carrying{z-index:20;box-shadow:0 12px 30px rgb(0 0 0 / .18);opacity:.97;cursor:grabbing;transition:none;pointer-events:none}
+.board .col.section-shifting{transition:transform .18s ease}
+.board .col.section-shifting .board-section-slot.over::after{display:none}
+@media (prefers-reduced-motion:reduce){.board .col.section-shifting{transition:none}}
+
+.board > div:has(> .board-section-placeholder){position:relative}
+.board-section-placeholder{position:absolute;inset:0;border-radius:20px;pointer-events:none;background:color-mix(in srgb,var(--accent) 8%,var(--frame-card));transition:transform .18s ease}
+@media (prefers-reduced-motion:reduce){.board-section-placeholder{transition:none}}

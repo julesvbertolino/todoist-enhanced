@@ -31,6 +31,7 @@ export interface SelectOption {
 interface SelectProps {
   /** Printed above the control. Omit it when the row already names the setting. */
   label?: string;
+  changed?: boolean;
   value: string;
   options: SelectOption[];
   onChange: (value: string) => void;
@@ -78,7 +79,7 @@ interface SelectProps {
  * chooses, Escape closes, and the list is drawn into the document so no
  * scrolling box can clip it.
  */
-export function Select({
+export function Select({ changed,
   label, value, options, onChange, ariaLabel, placeholder, searchable: searchableProp,
   variant = 'field', unset = false, unsetLabel, chipIcon, tint, matchWidth = false, maxPopupWidth, popupClassName, disabled = false, title, flattenSearch = false,
 }: SelectProps) {
@@ -280,7 +281,7 @@ export function Select({
 
   return (
     <span className={`fselect${chip ? ' inchips' : ''}${compact ? ' as-icon' : ''}${row ? ' as-row' : ''}`}>
-      {label && !chip && !compact && <span className="fselect-label">{label}</span>}
+      {label && !chip && !compact && <span className="fselect-label">{label}{changed && <i className="display-changed" aria-hidden="true" />}</span>}
       <button
         type="button"
         ref={buttonRef}

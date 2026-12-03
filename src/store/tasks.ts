@@ -404,30 +404,42 @@ export const createTasksSlice: Slice<TasksSlice> = (set, get) => ({
        between dates and occasionally remain checked. */
     if (!item.checked && item.due?.is_recurring) {
       const demo = get().demo;
+      const before = takeCompleted(get().snapshot.items, [item]);
       const reset = await planReset(get, [item]);
-      await get().apply([command('item_close', { id }), ...reset.now.map(uncompleteItem)], (snapshot) =>
+      const done = get().apply([command('item_close', { id }), ...reset.now.map(uncompleteItem)], (snapshot) =>
         untick(demo ? advanceDemoRecurrence(snapshot, id) : patchItem(snapshot, id, { checked: true }), reset.now));
-      /* Todoist's answer to the close is the task on its next date, unticked.
-         A task still ticked here is one that answer did not carry. */
-      await settleFromServer(get, id, (current) => current.checked);
-      await finishReset(get, reset);
+      /* Undo waits for all of it, not only for the close: Todoist's answer to
+         the close is the task on its next date, unticked, and a task still
+         ticked here is one that answer did not carry. Undone before that is
+         settled, it would be reopened instead of put back on its date, and the
+         checklist reset could untick subtasks after they were ticked again. */
+      const settled = (async () => {
+        await done;
+        await settleFromServer(get, id, (current) => current.checked);
+        await finishReset(get, reset);
+      })();
+      announceCompletion(get, before, settled);
+      await settled;
       return;
     }
     const checked = !item.checked;
     const cmd = checked ? completeItem(id) : uncompleteItem(id);
     const done = get().apply([cmd], (snapshot) => patchItem(snapshot, id, { checked }));
 
-    /* No toast: ticking something off is the most common act in the app and a
-       message after every one would be a message after everything. It is still
-       the thing people most often wish they could take back, so the step is
-       recorded and Cmd+Z reaches it — recorded at once, not after Todoist has
-       answered, or a quick Cmd+Z undid whatever came before. The way back
-       waits for the way there, so the two can never cross on the network. */
-    get().pushUndo(item.content, async () => {
-      await done;
-      const back = checked ? uncompleteItem(id) : completeItem(id);
-      await get().apply([back], (snapshot) => patchItem(snapshot, id, { checked: !checked }));
-    });
+    /* Ticking a task off is the most common act in the app and the one most
+       often done by mistake, and a phone has no Cmd+Z: so completing says so,
+       with an Undo that shares its step with Cmd+Z. The step is recorded at
+       once, not after Todoist has answered, or a quick Cmd+Z undid whatever
+       came before. The way back waits for the way there, so the two can never
+       cross on the network. Reopening a task stays silent: Cmd+Z only. */
+    if (checked) {
+      announceCompletion(get, takeCompleted(get().snapshot.items, [item]), done);
+    } else {
+      get().pushUndo(item.content, async () => {
+        await done;
+        await get().apply([completeItem(id)], (snapshot) => patchItem(snapshot, id, { checked: true }));
+      });
+    }
     await done;
   },
   async completeTasks(ids) {
@@ -439,6 +451,7 @@ export const createTasksSlice: Slice<TasksSlice> = (set, get) => ({
     const recurring = items.filter((item) => item.due?.is_recurring);
     const plain = items.filter((item) => !item.due?.is_recurring);
     const demo = get().demo;
+    const before = takeCompleted(snapshot.items, items);
     const reset = await planReset(get, recurring);
 
     const done = get().apply(
@@ -452,25 +465,15 @@ export const createTasksSlice: Slice<TasksSlice> = (set, get) => ({
         : patchItem(acc, item.id, { checked: true })), current), reset.now),
     );
 
-    /* One step back for the whole selection. A recurring task has already
-       rolled on to its next date and has nothing to reopen, so the undo puts
-       back the one-off tasks, which is what the toast counts. */
-    const label = translate(get().prefs.locale, 'task.completedMany', { count: items.length });
-    if (plain.length > 0) {
-      get().toast(label, async () => {
-        await done;
-        await get().apply(
-          plain.map((item) => uncompleteItem(item.id)),
-          (current) => plain.reduce((acc, item) => patchItem(acc, item.id, { checked: false }), current),
-        );
-      });
-    } else {
-      get().toast(label);
-    }
-    await done;
-    const stillTicked = recurring.find((item) => get().snapshot.items[item.id]?.checked);
-    if (stillTicked) await settleFromServer(get, stillTicked.id, (current) => current.checked);
-    await finishReset(get, reset);
+    /* One toast and one step back for the whole selection. */
+    const settled = (async () => {
+      await done;
+      const stillTicked = recurring.find((item) => get().snapshot.items[item.id]?.checked);
+      if (stillTicked) await settleFromServer(get, stillTicked.id, (current) => current.checked);
+      await finishReset(get, reset);
+    })();
+    announceCompletion(get, before, settled);
+    await settled;
   },
   async removeTask(id) {
     await get().removeTasks([id]);
@@ -723,6 +726,82 @@ function predictableFirstDay(rule: string): string | null {
   const read = ruleFromString(rule);
   if (!read || read.unit === 'month' || read.unit === 'year') return null;
   return firstDayOfRule(rule);
+}
+
+/**
+ * A task as it stood before it was completed: what taking the completion back
+ * has to restore. A one-off task only needs reopening. A recurring one has
+ * already rolled on to its next date, and Todoist's `item_uncomplete` does not
+ * roll it back, so the date it stood on is kept, and so are the subtasks that
+ * were ticked, which "Reset sub-tasks" may have unticked.
+ */
+interface Completed {
+  id: string;
+  due: Item['due'];
+  recurring: boolean;
+  subtasks: string[];
+}
+
+function takeCompleted(items: Record<string, Item>, taken: Item[]): Completed[] {
+  return taken.map((item) => {
+    const recurring = !!item.due?.is_recurring;
+    return { id: item.id, due: item.due, recurring, subtasks: recurring ? subtasksToReset([item.id], items) : [] };
+  });
+}
+
+/** The due that puts a recurring task back on the day it stood on. */
+function dueToRestore(due: NonNullable<Item['due']>) {
+  return {
+    date: due.date, string: due.string, lang: due.lang ?? 'en', is_recurring: true,
+    ...(due.timezone ? { timezone: due.timezone } : {}),
+  };
+}
+
+/** The toast that is on screen for the last completion, so the next one replaces it. */
+let completionToast: string | null = null;
+
+/**
+ * Says a task, or several, were completed, with an Undo.
+ *
+ * One toast at a time: ticking tasks quickly would otherwise stack a tower of
+ * them. The earlier one only goes away; its step stays on the undo stack, so
+ * Cmd+Z still walks back through them one by one.
+ */
+function announceCompletion(get: () => AppState, completed: Completed[], settled: Promise<unknown>): void {
+  if (completionToast) get().dismissToast(completionToast);
+  const label = translate(get().prefs.locale, 'task.completedMany', { count: completed.length });
+  get().toast(label, async () => {
+    await settled;
+    await reopenCompleted(get, completed);
+  });
+  completionToast = get().toasts[get().toasts.length - 1]?.id ?? null;
+}
+
+async function reopenCompleted(get: () => AppState, completed: Completed[]): Promise<void> {
+  const items = get().snapshot.items;
+  const commands: Command[] = [];
+  const patches: Array<(snapshot: Snapshot) => Snapshot> = [];
+  for (const entry of completed) {
+    const current = items[entry.id];
+    if (!current) continue;
+    if (!entry.recurring || current.checked || !entry.due) {
+      /* A one-off task, or a recurring one that was on its last occurrence and
+         is really complete: reopening is all there is to do. */
+      commands.push(uncompleteItem(entry.id));
+      patches.push((snapshot) => patchItem(snapshot, entry.id, { checked: false }));
+    } else {
+      const due = entry.due;
+      commands.push(updateItem(entry.id, { due: dueToRestore(due) }));
+      patches.push((snapshot) => patchItem(snapshot, entry.id, { due, checked: false }));
+    }
+    for (const id of entry.subtasks) {
+      if (!items[id] || items[id].checked) continue;
+      commands.push(completeItem(id));
+      patches.push((snapshot) => patchItem(snapshot, id, { checked: true }));
+    }
+  }
+  if (commands.length === 0) return;
+  await get().apply(commands, (snapshot) => patches.reduce((acc, patch) => patch(acc), snapshot));
 }
 
 /**

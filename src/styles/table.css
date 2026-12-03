@@ -141,9 +141,9 @@
 
 /* A list keeps a reading width unless Display → Full width asks for the page;
    the page glides between the two. */
-.page{transition:padding-inline .35s cubic-bezier(.2,.8,.2,1)}
+.page.is-changing-width{transition:padding-inline .35s cubic-bezier(.2,.8,.2,1)}
 @media(min-width:900px){.app .page.narrow{padding-inline:max(44px,calc((100% - 960px) / 2))}}
-@media(prefers-reduced-motion:reduce){.page{transition:none}}
+@media(prefers-reduced-motion:reduce){.page.is-changing-width{transition:none}}
 .display-fullwidth{margin:var(--s3) 0}
 .table-column-options .detailschips{margin-bottom:var(--s3)}
 

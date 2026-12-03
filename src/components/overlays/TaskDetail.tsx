@@ -9,7 +9,7 @@ import { useProjectPeople } from '@/hooks/useProjectPeople';
 import { AssigneeBadge } from '../AssigneeBadge';
 import { AssigneeField } from '../AssigneeField';
 import { useCreateTag } from '@/hooks/useCreateTag';
-import { Fragment, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Fragment, Suspense, lazy, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { copyText, isTemporaryId, todoistTaskUrl } from '@/api/links';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { Overlay } from './Overlay';
@@ -40,7 +40,7 @@ import { dueForDate } from '@/domain/recurrence';
 import { DurationField } from '../DurationField';
 import { TaskNameField } from '../TaskNameField';
 import { PlacementField } from '../PlacementField';
-import { CommentThread } from '../CommentThread';
+const CommentThread = lazy(() => import('../CommentThread').then((module) => ({ default: module.CommentThread })));
 import { DateField } from '../DateField';
 import { markerStyle } from '@/domain/colors';
 import { assignees } from '@/domain/sharing';
@@ -364,6 +364,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
   /* A title that holds links is read as the words it shows; clicking it opens the Markdown as written. */
   const [editingTitle, setEditingTitle] = useState(false);
   const [focusDescription, setFocusDescription] = useState(false);
+  const [descriptionClick, setDescriptionClick] = useState<{ x: number; y: number } | null>(null);
   const [subtaskDraft, setSubtaskDraft] = useState('');
   /** Readings of the title turned down while editing it. */
   const [refusals, setRefusals] = useState<TextRange[]>([]);
@@ -659,7 +660,8 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
     if (next !== latest) void updateTask(item.id, { description: next });
   };
   /* Opened on what the task says now: a box ticked since the panel opened is in it. */
-  const startEditingDescription = () => {
+  const startEditingDescription = (point: { x: number; y: number } | null = null) => {
+    setDescriptionClick(point);
     setDescription(useStore.getState().snapshot.items[item.id]?.description ?? item.description);
     setEditingTitle(true);
     setFocusDescription(true);
@@ -984,6 +986,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
                   placeholder={t('detail.descriptionPlaceholder')}
                   ariaLabel={t('detail.description')}
                   autoFocus={focusDescription}
+                  focusPoint={descriptionClick}
                 />
               ) : (
                 /* Not a <button>: the description holds links, and a link
@@ -998,7 +1001,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
                     // A link is followed and a box is ticked; neither opens the editor.
                     if ((e.target as Element).closest('a[href], .checkitem input')) return;
                     e.preventDefault();
-                    startEditingDescription();
+                    startEditingDescription({ x: e.clientX, y: e.clientY });
                   }}
                   onKeyDown={(e) => {
                     if (e.target !== e.currentTarget) return;
@@ -1086,7 +1089,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
           </section>
 
 
-          <CommentThread itemId={item.id} />
+          <Suspense fallback={null}><CommentThread itemId={item.id} /></Suspense>
         </div>
 
         <aside className="detail-side">

@@ -561,8 +561,8 @@
 /* Release 1.21: second review corrections. */
 .descedit.composer{padding:0;min-height:0;margin:0 0 var(--s3)}
 .mdedit.composer{min-height:22px;padding:0;font-size:inherit;line-height:inherit}
-.mdedit.detail{min-height:44px;cursor:text}
-.mdedit.detail .cm-content{min-height:44px}
+.mdedit.detail{min-height:1.5em;cursor:text}
+.mdedit.detail .cm-content{min-height:1.5em}
 .titleline{align-items:center}
 .col .taskwrap .task ~ .task{border-top:0}
 .task[data-depth]{border-bottom:0}
@@ -570,7 +570,6 @@
 .dashboard-bento .card{justify-content:flex-start}
 .reviewrail{flex-wrap:wrap;overflow:visible;row-gap:12px}
 .reviewrail > li{flex:1 1 72px;min-width:64px}
-.reviewrail{overflow:hidden}
 .chipschoice{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:720px){.chipschoice{grid-template-columns:1fr}}
 
@@ -602,9 +601,10 @@
 :root .chipssample[data-chips="classic"] .task .meta > *{background:none;padding:0;border-radius:0;color:var(--muted)}
 :root .chipssample[data-chips="classic"] .task .meta > .at{color:var(--info)}
 :root .chipssample[data-chips="classic"] .task .meta > :is(.proj,.tag){color:var(--marker,var(--muted))}
-.md-toolbar{position:fixed;z-index:120;display:flex;align-items:center;gap:2px;padding:7px;border-radius:9px;background:#262626;color:#fff;box-shadow:var(--sh-lg);max-width:calc(100vw - 16px);overflow-x:auto;transform:translate(-50%,-100%)}
+.md-toolbar{border:1px solid color-mix(in srgb, #fff 20%, transparent);position:fixed;z-index:120;display:flex;align-items:center;gap:2px;padding:7px;border-radius:9px;background:#262626;color:#fff;box-shadow:var(--sh-lg);max-width:calc(100vw - 16px);overflow-x:auto;transform:translate(-50%,-100%)}
 .md-toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;min-width:32px;height:36px;padding:4px 7px;border-radius:5px;font-size:16px;white-space:nowrap}
-.md-toolbar button:hover,.md-toolbar button:focus-visible{background:#484848;outline:1px solid #aaa}
+.md-toolbar button:hover{background:#484848}
+.md-toolbar button:focus-visible{background:#484848;outline:2px solid var(--accent);outline-offset:-2px}
 .md-toolbar .md-link-button{border-left:1px solid #777;border-radius:0;padding-left:12px;margin-left:6px}
 .md-link-dialog{padding:24px;display:grid;gap:18px}
 .md-link-dialog label{display:grid;gap:8px;font-weight:600;font-size:var(--fs-14)}
@@ -646,13 +646,12 @@
 .survey-banner h2{font-size:var(--fs-14);font-weight:650;margin:0 150px 6px 0}.survey-banner>p{font-size:var(--fs-13);color:var(--muted);line-height:1.5;margin:0;max-width:65ch}.survey-dismiss{position:absolute;top:12px;right:14px;display:flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--muted);font-size:var(--fs-11);border-radius:6px;padding:5px;cursor:pointer}.survey-dismiss:hover{background:var(--subtle);color:var(--text)}.survey-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}@media(max-width:600px){.survey-banner{padding:17px}.survey-banner h2{margin-right:0;padding-top:26px}.survey-dismiss{top:8px;right:9px}}
 
 .sidebar .menu .account-feedback-copy small{margin-left:0;align-self:flex-start;white-space:normal}
-.detail-edit-surface.is-editing{border:1px solid var(--border-strong);border-radius:var(--r-md);padding:5px 7px 8px}
 .detail-edit-surface.is-editing .namefield.multiline{margin-left:0}
 .detail-edit-surface.is-editing .namefield.multiline .titlefield,.detail-edit-surface.is-editing .namefield.multiline .titlefield:focus,.detail-edit-surface.is-editing .namefield.multiline .titlefield:hover{border-color:transparent;outline:0}
 .detail-edit-surface.is-editing .descedit.detail,.detail-edit-surface.is-editing .descedit.detail:focus-within{border:0;outline:0;padding:0;margin:2px 0 0;background:transparent}
 
 .sidebar .side-top .menu:has(.account-feedback-copy){width:280px}
-.detail-edit-surface,.detail-edit-surface.is-editing{border:1px solid transparent;border-radius:var(--r-md);padding:0 7px 8px;margin-left:-8px}
+.detail-edit-surface,.detail-edit-surface.is-editing{border:1px solid transparent;border-radius:var(--r-md);padding:5px 7px 8px;margin:-5px 0 0 -8px}
 .detail-edit-surface.is-editing{border-color:var(--border-strong)}
 .detail-edit-surface .namefield.multiline{margin-left:0}
 .detail-edit-surface .namefield.multiline .titlefield,.detail-edit-surface .namefield.multiline .namemirror{padding-left:0;padding-right:0}
@@ -674,7 +673,40 @@
 .detail-side:hover .propkey { opacity:.6; }
 .prop:focus-within .propkey { opacity:1; }
 .dashboard-bento .dashboard-group-label { text-transform:none; letter-spacing:normal; }
-.descedit.composer .description-fallback{display:block;width:100%;min-height:1.5em;padding:0;border:0;resize:none;outline:0;background:transparent;color:var(--text);font:inherit;line-height:1.5}
-.descedit.composer .description-fallback::placeholder{color:var(--faint)}
+.descedit .description-fallback{display:block;width:100%;min-height:1.5em;padding:0;border:0;resize:none;outline:0;background:transparent;color:var(--text);font:inherit;line-height:1.5}
+.descedit .description-fallback::placeholder{color:var(--faint)}
 .subtaskactions .trow-actions { visibility:visible; }
 .subtaskactions .trow-actions > button:not(.row-more), .subtaskactions .trow-actions > .row-assignee { display:none; }
+
+/* Slash formatting menu, shared by both description editors. */
+.md-slash{position:fixed;z-index:150;width:288px;max-width:calc(100vw - 16px);max-height:min(420px,65vh);overflow:auto;padding:6px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;box-shadow:var(--sh-lg)}
+.md-slash-title{padding:7px 9px;color:var(--faint);font-size:11px;font-weight:600}
+.md-slash button{display:flex;align-items:center;gap:10px;width:100%;padding:7px;border:0;border-radius:6px;background:transparent;color:inherit;text-align:left}
+.md-slash button:hover,.md-slash button[aria-selected="true"]{background:var(--hover)}
+.md-slash-icon{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid var(--border);border-radius:6px;color:var(--muted)}
+.md-slash strong,.md-slash small{display:block}.md-slash strong{font-size:13px;font-weight:600}.md-slash small{font-size:11px;color:var(--muted);margin-top:2px}
+.md-slash-empty{padding:8px;color:var(--faint);font-size:11px}
+
+/* Match the rendered description's heading sizes and line heights in task detail. */
+.descedit.detail .md-h1{font-size:var(--fs-16);line-height:1.3;letter-spacing:normal}
+.descedit.detail .md-h2,.descedit.detail .md-h3{font-size:var(--fs-14);line-height:1.3;letter-spacing:normal}
+
+.descedit.detail .cm-line.md-empty:not(:only-child){line-height:.6em}
+
+/* Match the reader's heading margins and list spacing in task descriptions. */
+.descedit.detail .cm-line.md-empty.md-after-heading{line-height:.4em}
+.descedit.detail .cm-line.md-empty.md-before-heading{line-height:1em}
+.descedit.detail .cm-line:is(.md-bullet,.md-number){padding-left:1.35em;text-indent:-1.35em;padding-bottom:.15em}
+.descedit.detail :is(.md-dot,.md-num){width:1.35em;min-width:1.35em}
+
+@media(max-width:720px){.detail-edit-surface .descview,.descedit.detail{font-size:16px}}
+
+/* Keep checklist groups and rules close to the rendered description. */
+.descedit.detail .md-task{padding-left:22px;text-indent:-22px}
+.descedit.detail .md-check{width:22px;height:1.5em}
+.descedit.detail .md-task + .md-task{margin-top:2px}
+.descedit.detail .md-task:not(.md-task + .md-task){margin-top:6px}
+.descedit.detail .md-task:not(:has(+ .md-task)){margin-bottom:6px}
+.descedit.detail .md-rule{margin:14px 0;min-height:1px}
+/* Reserve spaces at line ends the same way as the editor, so the same words wrap. */
+.detail-edit-surface .descview .md p{white-space:break-spaces}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { plainTitle, renderTitle, titleLinks } from './markdown';
+import { findLinks, plainTitle, renderTitle, titleLinks } from './markdown';
 
 describe('task titles with links (#101)', () => {
   it('decodes entities only in link labels without allowing markup', () => {
@@ -124,5 +124,46 @@ describe('links to other apps (deep links)', () => {
   it('keeps a long Spark link whole, with its encoded line breaks', () => {
     const href = 'readdle-spark://bl=QTpqdWxlc3ZhbGVudGluYmVydG9saW5v%0D%0AMDk1Ny4zLmY2MzA4MjlhNTk0NmZiZjYu%3D';
     expect(titleLinks(`Mail ${href}`)).toEqual([{ label: href, href }]);
+  });
+});
+
+
+describe('links followed by punctuation or containing parentheses (#560)', () => {
+  it('keeps balanced parentheses in a labelled link', () => {
+    const url = 'https://en.wikipedia.org/wiki/Function_(mathematics)';
+    expect(titleLinks(`[Function](${url})`)).toEqual([{ label: 'Function', href: url }]);
+    expect(renderTitle(`[Function](${url})`)).toContain(`href="${url}"`);
+  });
+
+  it('leaves sentence punctuation and unbalanced closing parentheses outside bare links', () => {
+    for (const suffix of ['.', ',', ';', ':', '!', '?', '...)']) {
+      const text = `See (https://example.com/doc${suffix}`;
+      expect(findLinks(text)[0]).toMatchObject({ href: 'https://example.com/doc', end: text.indexOf('doc') + 3 });
+      expect(renderTitle(text)).toContain(`>https://example.com/doc</a>${suffix}`);
+    }
+  });
+
+  it('keeps balanced parentheses in bare URLs and bare domains', () => {
+    for (const url of ['https://example.com/a_(b)', 'example.com/a_(b)']) {
+      const [link] = findLinks(`See ${url}.`);
+      expect(link.label).toBe(url);
+      expect(link.href).toBe(url.startsWith('http') ? url : `https://${url}`);
+      expect(renderTitle(`See ${url}.`)).toContain(`${url}</a>.`);
+    }
+  });
+
+  it('does not match part of an unknown longer domain ending', () => {
+    expect(findLinks('see example.company')).toEqual([]);
+  });
+
+  it('preserves escaped ampersands at the end of a rendered URL', () => {
+    expect(renderTitle('see https://example.com/?a=1&')).toContain('href="https://example.com/?a=1&amp;"');
+  });
+
+  it('continues to reject unsafe schemes', () => {
+    for (const url of ['javascript://alert(1)', 'data://x', 'vbscript://x']) {
+      expect(renderTitle(`[x](${url})`)).not.toContain('<a');
+      expect(renderTitle(`See ${url}.`)).not.toContain('<a');
+    }
   });
 });

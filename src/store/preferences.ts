@@ -9,7 +9,7 @@ import { leaseTurn } from '@/db/lease';
 import { mergePreferenceChanges } from '@/lib/mergeChanges';
 import { setMonthLabel, setWeekLabel, type Note, type Snapshot } from '@/domain/types';
 import { defaultSidebarNav } from '@/domain/sidebar';
-import { detectLocale, translate } from '@/i18n';
+import { detectLocale, loadLocale, translate } from '@/i18n';
 import { buildDemoSnapshot } from '@/demo/demoData';
 import { defaultPreferences, hydratePreferences, viewPrefs as readViewPrefs, PREFERENCES_TASK_CONTENT, SETTINGS_COMMENT_MARKER, mergeSynced, readSettingsComment, settingsCommentContent, settingsCommentMatches, syncedPreferences, type Preferences } from './prefs';
 import { schedulePersist } from './helpers';
@@ -245,6 +245,8 @@ export async function fetchSettingsComments(inbox: string): Promise<Note[] | nul
   }
 }
 
+let localeRequest = 0;
+
 export const createPreferencesSlice: Slice<PreferencesSlice> = (set, get) => ({
   walkthrough: false,
   prefs: defaultPreferences(detectLocale()),
@@ -309,11 +311,16 @@ export const createPreferencesSlice: Slice<PreferencesSlice> = (set, get) => ({
     get().setPrefs({ views });
   },
   setLocale(locale) {
-    get().setPrefs({ locale });
-    document.documentElement.lang = locale;
-    // The demo account is written in the interface language, so switching
-    // language rebuilds it rather than leaving half the screen translated.
-    if (get().demo) set({ snapshot: buildDemoSnapshot(locale) });
+    const request = ++localeRequest;
+    void loadLocale(locale).then(() => {
+      if (request !== localeRequest) return;
+      get().setPrefs({ locale });
+      document.documentElement.lang = locale;
+      // The demo account is written in the interface language.
+      if (get().demo) set({ snapshot: buildDemoSnapshot(locale) });
+    }).catch(() => {
+      // Keep the current language if the optional chunk cannot be loaded.
+    });
   },
   /**
    * Writes the settings to their Inbox comment, creating it the first time.

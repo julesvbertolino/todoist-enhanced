@@ -8,6 +8,50 @@ Chaque ligne est marquée :
 - 🎨 Amélioré : ce qui existait et fonctionne ou se présente mieux,
 - 🐛 Corrigé : un bug ou une régression corrigés.
 
+## 2.45.0
+
+🎨 **Repérez les options d’affichage modifiées.** Un point coloré signale les options modifiées dans Affichage pour les retrouver en un coup d’œil.
+
+🎨 **Améliorations de design.** Les réglages sont plus faciles à lire et une barre de défilement discrète facilite la navigation dans une longue barre latérale.
+
+## 2.44.0
+
+🆕 **Annulez une tâche terminée.** Quand vous cochez une tâche, un message « Tâche terminée » apparaît avec un bouton Annuler, sur tous les écrans et sur mobile. Si vous en terminez plusieurs d’un coup, un seul message s’affiche. Une tâche récurrente retrouve la date qu’elle avait.
+
+## 2.43.0
+
+🎨 **Lancez un Pomodoro depuis « J’ai du temps ».** Survolez une tâche dans le panneau « J’ai du temps » et cliquez sur le minuteur pour lancer un Pomodoro. Si aucune tâche ne correspond, cliquez sur la durée suggérée pour voir ce que vous pouvez faire.
+
+🐛 **Les descriptions bougent moins à l’édition.** Le texte pouvait changer de taille ou passer à la ligne différemment lorsque vous commenciez à le modifier. Il reste désormais plus stable, y compris sur mobile.
+
+🐛 **Les liens sont mieux détectés.** Les liens contenant des parenthèses sont reconnus en entier et la ponctuation en fin de phrase reste en dehors du lien.
+
+🐛 **Corrections de design.** La barre supérieure mobile reste en place pendant le défilement. Le focus clavier est plus visible dans la revue quotidienne et la barre de mise en forme des descriptions.
+
+## 2.42.1
+
+🎨 **Un premier accès plus rapide.** Enhanced charge moins de code avant d’afficher vos tâches, notamment lorsque votre connexion est plus lente.
+
+## 2.42.0
+
+🎨 **Réorganisez plus facilement vos sections.** En vue tableau, faites glisser une section par son en-tête pour la déplacer où vous le souhaitez. Vous voyez exactement où elle sera placée avant de la déposer.
+
+🎨 **Les pages d’étiquettes s’améliorent.** Ajoutez une étiquette à vos favoris depuis son titre, ou utilisez son menu pour la modifier, copier son lien ou la supprimer.
+
+🎨 **Répondre à quelqu’un est plus facile.** Todoist ne propose pas de réponses en fil, mais vous pouvez maintenant répondre au commentaire d’un collaborateur en le mentionnant automatiquement. Le champ de modification s’adapte aussi aux commentaires plus longs.
+
+🎨 **Ajoutez plusieurs tâches plus rapidement.** Lorsque vous collez une liste de tâches et confirmez leur création, elles apparaissent pendant que la synchronisation se poursuit.
+
+🐛 **Les descriptions restent plus stables à l’édition.** Les titres, paragraphes et listes conservent plus fidèlement leur disposition lorsque vous modifiez une description.
+
+🐛 **Les sections sont plus lisibles en vue table.** Leurs titres sont alignés avec les cases des tâches et le chevron permet de les replier ou de les déplier.
+
+## 2.41.0
+
+🆕 **Mettez les descriptions en forme avec une barre oblique.** Tapez `/` en modifiant la description d’une tâche pour ajouter rapidement un titre, une liste, une checklist et plus encore.
+
+🐛 **Diverses corrections.** Dans un tableau, le survol du titre d’une section indique qu’il peut être renommé. Les puces s’affichent dans les commentaires des tâches. En mode sombre, les dates, les titres et d’autres détails devraient être plus faciles à lire.
+
 ## 2.40.0
 
 🎨 **Performances affinées.** La barre latérale réagit dès le clic et les longues listes s’affichent jusqu’à deux fois plus vite. Sur les gros comptes, saisir une tâche, en ouvrir une ou lancer la recherche est plus réactif.
