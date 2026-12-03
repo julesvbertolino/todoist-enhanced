@@ -51,16 +51,16 @@ test('a bounded Insights date disables days beyond today', async ({ demo: page }
 });
 
 test('a deadline can be removed from the row menu', async ({ demo: page }) => {
-  const id = await page.evaluate(() => {
-    const store = (window as unknown as { __store: { getState: () => any; setState: (value: any) => void } }).__store; // eslint-disable-line @typescript-eslint/no-explicit-any
-    const state = store.getState();
-    const first = Object.values(state.snapshot.items).find((item: any) => !item.checked && !item.is_deleted) as any; // eslint-disable-line @typescript-eslint/no-explicit-any
-    store.setState({ snapshot: { ...state.snapshot, items: { ...state.snapshot.items, [first.id]: { ...first, deadline: { date: '2026-12-20', lang: 'en' } } } } });
-    return first.id as string;
-  });
-  const task = page.locator(`.screen.active [data-task-id="${id}"]`).first();
+  const task = rows(page).first();
   await task.click({ button: 'right' });
   await page.locator('.rowmenu').getByRole('button', { name: 'Deadline', exact: true }).click();
-  await page.locator('.schedulemenu').getByRole('button', { name: 'No deadline' }).click();
-  await expect.poll(() => page.evaluate((taskId) => (window as unknown as { __store: { getState: () => any } }).__store.getState().snapshot.items[taskId].deadline, id)).toBeNull(); // eslint-disable-line @typescript-eslint/no-explicit-any
+  await page.locator('.schedulemenu').getByRole('button', { name: /Tomorrow/ }).first().click();
+  await task.click({ button: 'right' });
+  await page.locator('.rowmenu').getByRole('button', { name: 'Deadline', exact: true }).click();
+  const clear = page.locator('.schedulemenu').getByRole('button', { name: 'No deadline' });
+  await expect(clear).toBeVisible();
+  await clear.click();
+  await task.click({ button: 'right' });
+  await page.locator('.rowmenu').getByRole('button', { name: 'Deadline', exact: true }).click();
+  await expect(page.locator('.schedulemenu').getByRole('button', { name: 'No deadline' })).toHaveCount(0);
 });
