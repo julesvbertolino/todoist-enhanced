@@ -1871,3 +1871,7 @@ html.desktop-app .macapp,html.desktop-app .macapp-line{display:none}
   .task-date-shortcuts{flex-wrap:wrap}
   .task-date-shortcuts button{flex:1 0 44px}
 }
+.summary-time.has-ring{display:inline-flex;align-items:center;gap:5px}
+.loadring{width:14px;height:14px;flex:none;vertical-align:middle}
+.loadring circle{stroke-width:2.6px}
+.loadring .ring-track{stroke:color-mix(in srgb,currentColor 22%,transparent)}

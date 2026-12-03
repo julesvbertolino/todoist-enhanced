@@ -204,8 +204,8 @@ function ProjectBody({
   const split = useMemo(
     () => current.mode === 'table' || (current.mode === 'board' && current.group !== 'none')
       ? { quick: [], rest: scoped }
-      : pullQuick(scoped, prefs.showQuickGroup, current.sort, childrenOf, 'project', snapshot),
-    [scoped, current.mode, current.group, current.sort, prefs.showQuickGroup, childrenOf, snapshot],
+      : pullQuick(scoped, prefs.showQuickGroup, current.sort, childrenOf, 'project', snapshot, new Date(), prefs.quickThreshold),
+    [scoped, current.mode, current.group, current.sort, prefs.showQuickGroup, prefs.quickThreshold, childrenOf, snapshot],
   );
   const pool = split.rest;
 

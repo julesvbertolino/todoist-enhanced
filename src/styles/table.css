@@ -11,7 +11,7 @@
 .table-head{padding:var(--s3) 12px;color:var(--muted);border-bottom:1px solid var(--border);font-weight:600}
 .table-head button{text-align:left;min-height:34px;width:100%}
 .task-table .task{padding:8px 12px;min-height:48px}
-.task-table .task .tmain{min-width:0;padding-left:calc(var(--depth,0) * 20px)}
+.task-table .task .tmain{min-width:0}
 .table-cell{min-width:0;max-height:90px;overflow:hidden;color:var(--muted)}
 .table-cell .datefield,.table-cell .fselect,.table-cell .estimatefield,.table-cell .multiselect{width:100%;min-width:0}
 .table-cell .datefield-face,.table-cell .fselect-face{border-color:transparent;background:transparent}
@@ -41,6 +41,7 @@
 .table-head>.head-frozen{background:var(--surface)}
 /* What the row's own state paints, repeated on the frozen part (the row itself is see-through). */
 .task-table .task{--frozen-bg:var(--surface)}
+.task-table .task:not(.picked):not([data-table-colored]):hover{--frozen-bg:var(--hover)}
 .task-table .task.picked{--frozen-bg:var(--row-marked)}
 .task-table .task[data-table-colored]:not(.picked){--frozen-bg:color-mix(in srgb,var(--table-row-color) 9%,var(--surface))}
 .task-table .task[data-table-colored]:not(.picked):hover{--frozen-bg:color-mix(in srgb,var(--table-row-color) 15%,var(--surface))}
@@ -65,13 +66,13 @@
 
 .task-table .task,.task-table .task[data-depth]{width:100%;margin-left:0;min-height:42px;padding:4px 12px;border-radius:0;gap:12px}
 .task-table .group,.task-table .group:first-of-type{margin-top:12px}
-.task-table .task .tmain{padding-left:calc(var(--depth,0) * 20px);display:flex;align-items:center;gap:8px}
+.task-table .task .tmain{display:flex;align-items:center;gap:8px}
 .task-table .task .ttitle{-webkit-line-clamp:1}
 .task-table .task::after{left:0;right:0}
 .task-table .fselect-face,.task-table .estfield input{border-color:transparent;box-shadow:none;background:transparent;border-radius:4px}
 .task-table .fselect-face:hover,.task-table .estfield input:hover{background:var(--hover)}
 .task-table .fselect-face:focus-visible,.task-table .estfield input:focus-visible{outline:2px solid var(--accent)}
-.task-table .table-cell{overflow:visible}
+.task-table .table-cell{overflow:visible;max-height:none}
 .task-table .table-description,.task-table .table-project{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .task-table .table-head{padding-top:4px;padding-bottom:4px}
 .task-table .estfield{width:100%}

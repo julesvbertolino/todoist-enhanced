@@ -17,11 +17,11 @@ export const QUICK_THRESHOLD_MINUTES = 5;
  * and is reported as a conflict instead. Without an estimate the tag is all
  * there is to go on.
  */
-export function isQuick(item: Item): boolean {
+export function isQuick(item: Item, threshold = QUICK_THRESHOLD_MINUTES): boolean {
   const est = estimateOf(item);
-  if (est !== null && est > QUICK_THRESHOLD_MINUTES) return false;
+  if (est !== null && est > threshold) return false;
   if (hasLabel(item, SYSTEM_LABELS.quick)) return true;
-  return est !== null && est <= QUICK_THRESHOLD_MINUTES;
+  return est !== null && est <= threshold;
 }
 
 /**
@@ -64,7 +64,7 @@ export interface WeekGroups {
  * in Behind schedule even when they are quick, because lateness is the more
  * urgent fact about them.
  */
-export function groupWeek(items: Item[], now = new Date(), showQuickGroup = true): WeekGroups {
+export function groupWeek(items: Item[], now = new Date(), showQuickGroup = true, threshold = QUICK_THRESHOLD_MINUTES): WeekGroups {
   const groups: WeekGroups = { overdue: [], quick: [], untimed: [], timed: [], anytime: [] };
 
   for (const item of items) {
@@ -72,7 +72,7 @@ export function groupWeek(items: Item[], now = new Date(), showQuickGroup = true
     if (bucket === 'overdue') {
       groups.overdue.push(item);
     } else if (bucket === 'today') {
-      if (showQuickGroup && isQuick(item)) groups.quick.push(item);
+      if (showQuickGroup && isQuick(item, threshold)) groups.quick.push(item);
       else if (hasTime(item.due) && isToday(item, now)) groups.timed.push(item);
       else groups.untimed.push(item);
     } else if (bucket === 'anytime') {
@@ -109,13 +109,13 @@ export interface QuickSplit {
  * late ones in Behind schedule: this is the rule for the pages that have no
  * Behind schedule to leave them in.
  */
-export function splitQuick(items: Item[], now = new Date()): QuickSplit {
+export function splitQuick(items: Item[], now = new Date(), threshold = QUICK_THRESHOLD_MINUTES): QuickSplit {
   const quick: Item[] = [];
   const rest: Item[] = [];
   for (const item of items) {
     const takes = isOpen(item)
       && !item.parent_id
-      && isQuick(item)
+      && isQuick(item, threshold)
       && bucketOf(item, now) !== 'upcoming';
     (takes ? quick : rest).push(item);
   }

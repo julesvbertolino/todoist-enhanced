@@ -65,6 +65,7 @@ export function Issues({ open, onClose, onOpen }: IssuesProps) {
   const { t, locale } = useT();
   const { snapshot, items, childrenOf } = useData();
   const conflictSettings = useStore((s) => s.prefs.conflicts);
+  const quickThreshold = useStore((s) => s.prefs.quickThreshold);
   const updateTask = useStore((s) => s.updateTask);
   const markNotifications = useStore((s) => s.markNotifications);
   const answerInvitation = useStore((s) => s.answerInvitation);
@@ -77,8 +78,8 @@ export function Issues({ open, onClose, onOpen }: IssuesProps) {
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
 
   const conflicts = useMemo(
-    () => detectConflicts(items, childrenOf, conflictSettings).filter((c) => !dismissed.has(c.id)),
-    [items, childrenOf, conflictSettings, dismissed],
+    () => detectConflicts(items, childrenOf, conflictSettings, quickThreshold).filter((c) => !dismissed.has(c.id)),
+    [items, childrenOf, conflictSettings, quickThreshold, dismissed],
   );
 
   const incomplete = useMemo(() => detectIncomplete(rootItems(items)), [items]);

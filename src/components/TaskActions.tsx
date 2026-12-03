@@ -1,3 +1,4 @@
+import { repeatDescription } from '@/domain/repeatDescription';
 import { TodoistMark } from './TodoistMark';
 import { addDays, nextMonday, nextSaturday, startOfDay } from 'date-fns';
 import { confirmUndatedMove } from '@/domain/confirmUndatedMove';
@@ -461,7 +462,7 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
     if (labels.length !== item.labels.length) void updateTask(item.id, { labels });
 
     void setRecurrence(item.id, repeat).then(() => {
-      toast(t('task.repeats', { rule: repeat.string }), () => {
+      toast(repeatDescription(repeat.string, locale), () => {
         void apply([updateItem(item.id, before)], patch(before));
       });
     });

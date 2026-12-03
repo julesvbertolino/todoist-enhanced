@@ -75,6 +75,7 @@ export function SettingsView() {
 
   /* A day that does not read as a duration is refused out loud, and keeps the
      value it had, rather than quietly snapping back. */
+  const [quickError, setQuickError] = useState(false);
   const [capacityError, setCapacityError] = useState<'day' | 'week' | null>(null);
   const setDayCapacity = (index: number, raw: string): boolean => {
     const minutes = parseDurationInput(raw);
@@ -359,6 +360,15 @@ export function SettingsView() {
                 label={t('settings.showQuick')}
               />
             </Row>
+            <Row title={t('settings.quickThreshold')} hint={t('settings.quickThresholdHint')}>
+              <input className="estinput" type="text" inputMode="numeric" key={prefs.quickThreshold} defaultValue={String(prefs.quickThreshold)} aria-label={t('settings.quickThreshold')} aria-invalid={quickError} aria-describedby={quickError ? 'quick-threshold-error' : undefined} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} onBlur={(event) => {
+                const raw = event.target.value.trim();
+                const value = Number(raw);
+                if (!/^\d+$/.test(raw) || !Number.isInteger(value) || value < 1 || value > 1440) { setQuickError(true); event.target.value = String(prefs.quickThreshold); return; }
+                setQuickError(false); setPrefs({ quickThreshold: value });
+              }} />
+            </Row>
+            {quickError && <p id="quick-threshold-error" role="alert">{t('settings.quickThresholdInvalid')}</p>}
             <GroupPreview kind="quick" />
             {/* The tag is a name on the user's own board, not a setting this
                 app invented, so it is typed rather than chosen from a list:

@@ -78,7 +78,7 @@ export function datedRoots(
   items: Item[],
   snapshot: Snapshot,
   group: GroupKey = 'none',
-  options: { subtasks?: boolean; layout?: boolean; quick?: boolean } = {},
+  options: { subtasks?: boolean; layout?: boolean; quick?: boolean; quickThreshold?: number } = {},
 ): Item[] {
   /* "Show subtasks" off puts away the ones nested under a parent and the ones listed alone. */
   if (options.subtasks === false) return rootItems(items);
@@ -88,7 +88,7 @@ export function datedRoots(
      flexible block, or nothing. */
   const dayOf = (item: Item) => bucketOf(item, now) === 'overdue' ? 'overdue' : item.due ? item.due.date.slice(0, 10) : bucketOf(item, now);
   /* The fixed layout of the week page also splits a day into Quick, untimed and timed. */
-  const columnOf = (item: Item) => options.layout ? `${options.quick === true && isQuick(item)}|${hasTime(item.due)}` : '';
+  const columnOf = (item: Item) => options.layout ? `${options.quick === true && isQuick(item, options.quickThreshold)}|${hasTime(item.due)}` : '';
   return items.filter((item) => {
     if (!item.parent_id || !visible.has(item.parent_id)) return true;
     /* No date and no `week` tag: it is on none of these pages, wherever it is drawn. */
@@ -403,9 +403,10 @@ export function pullQuick(
   order: RowOrder,
   snapshot: Snapshot,
   now = new Date(),
+  threshold = 5,
 ): { quick: Item[]; rest: Item[] } {
   if (!enabled) return { quick: [], rest: items };
-  const { quick, rest } = splitQuick(items, now);
+  const { quick, rest } = splitQuick(items, now, threshold);
   return { quick: sortItems(quick, sort, childrenOf, order, snapshot), rest };
 }
 

@@ -7,7 +7,7 @@ const CHAIN_MS = 600;
 const LABELLED_BY_NEIGHBOUR = new Set(['switch', 'checkbox', 'radio', 'tab', 'option']);
 
 /** What a button's tooltip says: its label, or the title the browser would have shown late and plain. */
-const labelOf = (button: HTMLElement): string | null => button.getAttribute('aria-label') ?? button.getAttribute('title') ?? button.dataset.tipTitle ?? null;
+const labelOf = (button: HTMLElement): string | null => button.dataset.tipLabel ?? button.getAttribute('aria-label') ?? button.getAttribute('title') ?? button.dataset.tipTitle ?? null;
 
 /** The icon-only button under a node, when it has a name for a tooltip to say. */
 function iconButtonAt(node: EventTarget | null): HTMLElement | null {
@@ -15,7 +15,7 @@ function iconButtonAt(node: EventTarget | null): HTMLElement | null {
   const button = node.closest<HTMLElement>('button[aria-label], button[title], [role="button"][aria-label]');
   if (!button || button.hasAttribute('data-tooltip')) return null;
   if (LABELLED_BY_NEIGHBOUR.has(button.getAttribute('role') ?? '')) return null;
-  if (button.hasAttribute('disabled') || button.textContent?.trim()) return null;
+  if (button.hasAttribute('disabled') || (button.textContent?.trim() && !button.dataset.tipLabel)) return null;
   return button;
 }
 
@@ -62,7 +62,8 @@ export function IconTooltips() {
       const box = bubble.getBoundingClientRect();
       const left = Math.min(Math.max(8, anchor.left + anchor.width / 2 - box.width / 2), window.innerWidth - box.width - 8);
       const below = anchor.bottom + 6;
-      const top = below + box.height + 8 > window.innerHeight ? anchor.top - box.height - 6 : below;
+      const above = anchor.top - box.height - 6;
+      const top = button.dataset.tipAbove && above >= 8 ? above : below + box.height + 8 > window.innerHeight ? above : below;
       bubble.style.left = `${Math.round(left)}px`;
       bubble.style.top = `${Math.round(top)}px`;
     };

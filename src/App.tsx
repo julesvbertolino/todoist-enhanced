@@ -716,6 +716,7 @@ function AppShell({
   const route = useDeferredValue(liveRoute);
   const { snapshot, items, childrenOf } = useData(route.view === 'project' ? `project:${route.id}` : route.view === 'label' ? `label:${route.id}` : route.view === 'filter' ? `filter:${route.id}` : route.view);
   const conflictSettings = useStore((s) => s.prefs.conflicts);
+  const quickThreshold = useStore((s) => s.prefs.quickThreshold);
   const demo = useStore((s) => s.demo);
   const updateReady = useUpdateReady();
   const phone = usePhone();
@@ -726,8 +727,8 @@ function AppShell({
   const roots = useMemo(() => rootItems(items), [items]);
   const snapshotForBell = useDataSnapshot();
   const conflictCount = useMemo(
-    () => detectConflicts(roots, childrenOf, conflictSettings).length + unreadCount(snapshotForBell),
-    [roots, childrenOf, conflictSettings, snapshotForBell],
+    () => detectConflicts(roots, childrenOf, conflictSettings, quickThreshold).length + unreadCount(snapshotForBell),
+    [roots, childrenOf, conflictSettings, quickThreshold, snapshotForBell],
   );
 
   /** Whatever the page in front is showing, so the dialogs never describe another one. */

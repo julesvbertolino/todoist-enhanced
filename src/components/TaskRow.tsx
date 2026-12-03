@@ -1,3 +1,4 @@
+import { repeatDescription } from '@/domain/repeatDescription';
 import { differenceInCalendarDays } from 'date-fns';
 import { TaskCommentBadge } from './TaskCommentBadge';
 import { tableRowColor } from '@/domain/table';
@@ -345,7 +346,7 @@ function TaskRowView({
         {item.due?.is_recurring && (
           <span
             className={`repeatdot ${late ? 'late' : isToday(item) ? 'today' : 'future'}`}
-            title={item.due.string}
+            title={repeatDescription(item.due.string, locale)}
           >
             <Icon name="repeat" size="sm" />
           </span>

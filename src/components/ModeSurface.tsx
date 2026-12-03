@@ -1,3 +1,4 @@
+import { LoadRing } from './LoadRing';
 import { reorderRelative } from '@/domain/order';
 import { SectionMenu } from './SectionMenu';
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
@@ -432,7 +433,7 @@ function BoardSurface(props: ModeSurfaceProps) {
                   <strong>{column.title}</strong>
                 )}
                 <small className={load.level === 'over' ? 'over' : undefined}>
-                  {[t('metrics.tasks', { count: load.taskCount }), ...parts].join(' · ')}
+                  {column.dropTarget?.kind === 'day' && <LoadRing percentage={load.percentage} />} {[t('metrics.tasks', { count: load.taskCount }), ...parts].join(' · ')}
                 </small>
               </div>
               {column.action}
