@@ -20,12 +20,13 @@ export function useAssigneeOptions(selected: string[] | null) {
 }
 
 /** The assignee choice on its own: the value is null for everyone, else the ids chosen. */
-export function AssigneeSelect({ value, onChange, variant = 'field' }: {
+export function AssigneeSelect({ value, onChange, changed = false, variant = 'field' }: {
+  changed?: boolean;
   value: string[] | null; onChange: (assignees: string[] | null) => void; variant?: 'field' | 'toolbar';
 }) {
   const { t } = useT();
   const options = useAssigneeOptions(value);
-  return <MultiSelect icon="user" variant={variant} label={t('detail.assignee')} value={value}
+  return <MultiSelect changed={changed} icon="user" variant={variant} label={t('detail.assignee')} value={value}
     options={options} onChange={onChange} />;
 }
 

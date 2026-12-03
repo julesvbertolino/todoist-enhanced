@@ -1364,6 +1364,7 @@ export const fr: Record<TranslationKey, string> = {
   'settings.accent.cocoa': 'Cacao',
   'settings.accent.graphite': 'Graphite',
   'settings.accent.custom': 'Personnalisée',
+  'settings.accent.customShort': 'Perso',
   'settings.accent.customHelp': 'Faites glisser dans le carré pour la teinte, sur la barre pour la couleur, ou saisissez un code hexadécimal.',
   'settings.accent.customPick': 'Choisir une couleur',
   'settings.accent.customHex': 'Couleur, en code hexadécimal',

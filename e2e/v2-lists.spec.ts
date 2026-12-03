@@ -21,7 +21,8 @@ test.describe('lists (v2)', () => {
     const panel = await openDisplay(page);
     await panel.getByRole('button', { name: 'Description', exact: true }).click();
     await expect(page.locator('.screen.active .tdesc')).toHaveCount(0);
-    // Global: another page has none either, and Reset all does not bring it back.
+    // A view change makes Reset all available; it still leaves global task details alone.
+    await panel.getByRole('switch', { name: 'Full-width' }).click();
     await panel.getByRole('button', { name: 'Reset all' }).click();
     await go(page, '#/project/site');
     await expect(page.locator('.screen.active .tdesc')).toHaveCount(0);

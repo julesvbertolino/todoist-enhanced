@@ -6,6 +6,6 @@ export function InsightsButton({ onClick }: { onClick: () => void }) {
   const { t } = useT();
   const open = useStore((s) => s.sidePanel === 'insights');
   return <button className="btn insights-control" onClick={onClick} aria-expanded={open} aria-label={t('toolbar.insights')} title={t('toolbar.insights')}>
-    <Icon name="bars" />
+    <Icon name="chart-unframed" style={{ fill: 'currentColor' }} />
   </button>;
 }

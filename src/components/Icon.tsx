@@ -3,6 +3,7 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
   Alert02Icon,
   Analytics01Icon,
+  ChartNoAxesColumnDecreasingIcon,
   ArrowDown01Icon,
   ArrowHorizontalIcon,
   ArrowLeft02Icon,
@@ -87,7 +88,7 @@ import {
 /** Every glyph in the product, named exactly as it was under the old sprite. */
 export type IconName =
   | 'wrap-text' | 'full-width' | 'sun' | 'sofa' | 'calendar-arrow-right' | 'calendar-x' | 'volume' | 'reset'
-  | 'arrow-left' | 'arrow-right' | 'bars' | 'bell' | 'board' | 'calendar'
+  | 'arrow-left' | 'arrow-right' | 'chart-unframed' | 'bars' | 'bell' | 'board' | 'calendar'
   | 'bug' | 'caret' | 'caret-up' | 'check' | 'clock' | 'close' | 'coffee' | 'comment'
   | 'dashboard' | 'deadline' | 'drag' | 'edit' | 'export' | 'external'
   | 'filter' | 'flag' | 'flame' | 'group' | 'inbox' | 'link' | 'list' | 'logout' | 'mail' | 'menu' | 'more'
@@ -139,6 +140,7 @@ const ICONS: Record<IconName, IconSvgElement> = {
   'arrow-left': ArrowLeft02Icon,
   'arrow-right': ArrowRight02Icon,
   bars: Analytics01Icon,
+  'chart-unframed': ChartNoAxesColumnDecreasingIcon,
   bell: Notification01Icon,
   board: KanbanIcon,
   calendar: Calendar04Icon,

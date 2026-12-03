@@ -1362,6 +1362,7 @@ export const en = {
   'settings.accent.cocoa': 'Cocoa',
   'settings.accent.graphite': 'Graphite',
   'settings.accent.custom': 'Custom',
+  'settings.accent.customShort': 'Custom',
   'settings.accent.customHelp': 'Drag in the square for the shade, along the bar for the colour, or type a hex code.',
   'settings.accent.customPick': 'Pick a colour',
   'settings.accent.customHex': 'Colour, as a hex code',

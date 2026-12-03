@@ -3,6 +3,7 @@ import { useSafeDisconnect } from '@/hooks/useSafeDisconnect';
 import { readFolderState, writeFolderState } from '@/domain/folderState';
 import { matrixRoots, matrixSettings } from '@/domain/eisenhower';
 import { SidebarResize } from './SidebarResize';
+import { SidebarScrollbar } from './SidebarScrollbar';
 import { isToday } from '@/domain/dates';
 import { viewPrefs } from '@/store/prefs';
 import { assigneeItems } from '@/domain/assignees';
@@ -85,6 +86,9 @@ export function Sidebar({
      at its end as that area really takes, or the last projects sit under it
      and cannot be reached (#213). */
   const footRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (scrollTimer.current) clearTimeout(scrollTimer.current); }, []);
   useEffect(() => {
     const foot = footRef.current;
     const root = foot?.parentElement;
@@ -613,7 +617,13 @@ export function Sidebar({
         )}
       </div>
 
-      <div className="side-scroll">
+      <SidebarScrollbar scrollRef={scrollRef} />
+      <div ref={scrollRef} className="side-scroll" onScroll={(event) => {
+        const element = event.currentTarget;
+        element.classList.add('is-scrolling');
+        if (scrollTimer.current) clearTimeout(scrollTimer.current);
+        scrollTimer.current = setTimeout(() => element.classList.remove('is-scrolling'), 900);
+      }}>
         {showSearch && (
           <button className="searchbtn" onClick={onSearch}>
             <Icon name="search" />

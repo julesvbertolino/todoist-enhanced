@@ -16,6 +16,8 @@ import {
 import type { Item } from '@/domain/types';
 import { PanelSheet } from '@/components/SheetChrome';
 import { DisplayFields } from './DisplayFields';
+import { calendarPrefs } from '@/domain/calendar';
+import { tableColumns, tableColumnOrder } from '@/domain/table';
 
 interface DisplayMenuProps {
   viewKey: string;
@@ -123,6 +125,15 @@ export function DisplayMenu({
     (!isCalendar && shownGroup !== base.group ? 1 : 0) +
     (current.sort !== base.sort ? 1 : 0);
 
+  // Reset also covers layout choices, even though the badge only counts filters and ordering.
+  const resettable = changed > 0 || current.group !== base.group || current.mode !== base.mode || current.fullWidth === true
+    || current.tableWrap === true || (current.tableColoration ?? 'none') !== 'none'
+    || current.tableDescending === true || Object.keys(current.tableWidths ?? {}).length > 0
+    || JSON.stringify(tableColumns(current)) !== JSON.stringify(tableColumns(base))
+    || JSON.stringify(tableColumnOrder(current)) !== JSON.stringify(tableColumnOrder(base))
+    || JSON.stringify(calendarPrefs(current, viewKey)) !== JSON.stringify(calendarPrefs(base, viewKey))
+    || Object.keys(current.matrix ?? {}).length > 0;
+
   /* The tags this page has: those on its tasks and on their subtasks, plus any
      already chosen, so a filter that no longer matches anything can still be
      turned off. */
@@ -159,16 +170,19 @@ export function DisplayMenu({
         <PanelSheet className="popover displaypanel" label={t('toolbar.display')} onClose={() => setOpen(false)}>
           <div className="panelhead">
             <h5>{t('toolbar.display')}</h5>
-            <button
+            {resettable && <button
               className="resetbtn"
-              onClick={() => setViewPrefs(viewKey, base)}
+              onClick={() => setViewPrefs(viewKey, { ...base, fullWidth: false, calendar: undefined, matrix: undefined,
+                tableColumns: undefined, tableOrder: undefined, tableWidths: undefined, tableWrap: undefined,
+                tableColoration: undefined, tableDescending: undefined })}
             >
               {t('toolbar.resetAll')}
-            </button>
+            </button>}
           </div>
           {scope && <p className="viewscope">{scope}</p>}
 
           <DisplayFields
+            showChanged
             value={{ ...current, group: shownGroup }}
             onChange={(patch) => setViewPrefs(viewKey, patch)}
             viewKey={viewKey}
