@@ -87,7 +87,7 @@ interface DatePickerProps {
   min?: string;
   max?: string;
   /**
-   * Whatever the context adds after the quick choices, before "Pick date":
+   * Whatever the context adds after the quick choices, before the calendar:
    * skip an occurrence, remove the date. Buttons of class `opt`, so they are
    * walked by the keyboard like the choices above them.
    */
@@ -117,12 +117,10 @@ interface DatePickerProps {
  *      with the few days it could mean listed under it;
  *   2. the quick choices, one per line, each saying the day it lands on, then
  *      whatever the context adds (skip an occurrence, no date);
- *   3. "Pick date", which swaps the choices for the month, for a day easier
- *      to point at than to name (#153). The month is not drawn until it is
- *      asked for: most of the time a shortcut is all that was wanted.
+ *   3. the month, shown below the choices with six fixed weeks.
  *
- * The keyboard walks it top to bottom: ↓ from the field to the choices, and
- * Enter on "Pick date" into the month, where the arrows move the day (Home/End
+ * The keyboard walks it top to bottom: ↓ from the field through the choices
+ * into the month, where the arrows move the day (Home/End
  * the week, Page Up/Down the month, ⇧ a year) and Enter or Space picks it.
  * Escape in the month goes back to the choices without changing anything; the
  * next one leaves the picker.
@@ -141,14 +139,13 @@ export function DatePicker({
   const [cursor, setCursor] = useState(() => startOfDay(selected ?? new Date()));
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(-1);
-  /* The choices, or the month, the time or the repeat in their place. */
-  const [view, setView] = useState<'choices' | 'month' | 'time' | 'duration' | 'repeat'>('choices');
-  const pickRef = useRef<HTMLButtonElement>(null);
+  /* The date choices and month, or a footer panel in their place. */
+  const [view, setView] = useState<'choices' | 'time' | 'duration' | 'repeat'>('choices');
   const timeRef = useRef<HTMLButtonElement>(null);
   const repeatRef = useRef<HTMLButtonElement>(null);
   const durationRef = useRef<HTMLButtonElement>(null);
   /* Which foot button takes the focus back once its panel closes. */
-  const returnTo = useRef<'pick' | 'time' | 'duration' | 'repeat'>('pick');
+  const returnTo = useRef<'time' | 'duration' | 'repeat'>('time');
   const fieldRef = useRef<HTMLInputElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -169,13 +166,13 @@ export function DatePicker({
   useLayoutEffect(() => {
     if (focusPick.current && view === 'choices') {
       focusPick.current = false;
-      ({ pick: pickRef, time: timeRef, duration: durationRef, repeat: repeatRef })[returnTo.current].current?.focus();
+      ({ time: timeRef, duration: durationRef, repeat: repeatRef })[returnTo.current].current?.focus();
     }
     if (!focusCursor.current) return;
     const day = gridRef.current?.querySelector<HTMLElement>('[tabindex="0"]');
     if (!day) return;
     focusCursor.current = false;
-    day.focus({ preventScroll: true });
+    day.focus();
   });
 
   const today = startOfDay(new Date());
@@ -248,14 +245,9 @@ export function DatePicker({
     focusCursor.current = true;
   }
   const enterGrid = () => { focusCursor.current = true; setCursor((at) => new Date(at)); };
-  const openMonth = () => { setView('month'); enterGrid(); };
-  /* Back to the choices puts the focus on "Pick a date" as soon as it is
-     drawn, in the same frame: through a timer there was a moment with the
-     focus on nothing, and a second Escape landed on the page behind. */
   const focusPick = useRef(false);
-  const closeMonth = () => { returnTo.current = 'pick'; focusPick.current = true; setView('choices'); };
   const closeSub = () => {
-    returnTo.current = view === 'time' || view === 'duration' || view === 'repeat' ? view : 'pick';
+    if (view === 'time' || view === 'duration' || view === 'repeat') returnTo.current = view;
     focusPick.current = true;
     setView('choices');
   };
@@ -321,7 +313,10 @@ export function DatePicker({
       PageUp: () => (event.shiftKey ? addYears(anchor, -1) : addMonths(anchor, -1)),
       PageDown: () => (event.shiftKey ? addYears(anchor, 1) : addMonths(anchor, 1)),
     };
-    if (step[event.key]) {
+    if (event.key === 'Escape') {
+      event.preventDefault(); event.stopPropagation();
+      (optionButtons().at(-1) ?? fieldRef.current)?.focus();
+    } else if (step[event.key]) {
       event.preventDefault();
       event.stopPropagation();
       moveCursor(step[event.key]());
@@ -345,6 +340,7 @@ export function DatePicker({
     const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
     if (event.key === 'ArrowDown') {
       if (at < buttons.length - 1) buttons[at + 1].focus();
+      else enterGrid();
     } else if (at > 0) buttons[at - 1].focus();
     else fieldRef.current?.focus();
   }
@@ -378,7 +374,7 @@ export function DatePicker({
         }
       }}
     >
-      {(view === 'choices' || view === 'month') && (<>
+      {view === 'choices' && (<>
       <div className="pickersearch datepicker-field">
         <Icon name="calendar" size="sm" />
         <input
@@ -401,7 +397,7 @@ export function DatePicker({
               event.preventDefault();
               const first = optionButtons()[0];
               if (first) first.focus();
-              else if (view === 'month') enterGrid();
+              else enterGrid();
             } else if (event.key === 'Enter') {
               event.preventDefault();
               commitTyped();
@@ -455,83 +451,70 @@ export function DatePicker({
       </>)}
 
       {view === 'choices' && (
-        <div className="datepicker-options" ref={optionsRef} onKeyDown={onOptionsKey}>
-          {choices.map((choice) => (
-            <button
-              key={choice.key}
-              type="button"
-              className="opt"
-              disabled={choice.disabled}
-              onClick={choice.onSelect}
-            >
-              <span><Icon name={choice.icon} size="sm" /> {choice.label}</span>
-              {choice.hint && <small>{choice.hint}</small>}
-            </button>
-          ))}
-          {footer}
-          <button
-            type="button"
-            className="opt"
-            ref={pickRef}
-            aria-expanded={false}
-            onClick={openMonth}
-          >
-            <span><Icon name="calendar" size="sm" /> {t('date.pick')}</span>
-          </button>
-        </div>
-      )}
-
-      {view === 'month' && (
-      <div className="datepicker-month">
-        <button type="button" className="opt datepicker-back" onClick={closeMonth}>
-          <span><Icon name="arrow-left" size="sm" /> {t('date.backToChoices')}</span>
-        </button>
-        <div className="datepanel-head">
-          <button
-            type="button"
-            className="iconbtn"
-            aria-label={t('date.previousMonth')}
-            disabled={floor !== null && startOfMonth(floor) >= month}
-            {...press(() => setMonth((m) => addMonths(m, -1)))}
-          >
-            <Icon name="arrow-left" size="sm" />
-          </button>
-          <strong>
-            {intlDate(locale, { month: 'long', year: 'numeric' }).format(month)}
-          </strong>
-          <button
-            type="button"
-            className="iconbtn"
-            aria-label={t('date.nextMonth')}
-            disabled={ceiling !== null && startOfMonth(ceiling) <= month}
-            {...press(() => setMonth((m) => addMonths(m, 1)))}
-          >
-            <Icon name="arrow-right" size="sm" />
-          </button>
-        </div>
-        <div className="datepanel-week" aria-hidden="true">
-          {weekdays.map((day, at) => <span key={at}>{day}</span>)}
-        </div>
-        <div className="datepanel-grid" ref={gridRef} onKeyDown={onGridKey}>
-          {days.map((day) => {
-            const isChosen = selected !== null && isSameDay(day, selected);
-            return (
+        <div className="datepicker-body">
+          <div className="datepicker-options" ref={optionsRef} onKeyDown={onOptionsKey}>
+            {choices.map((choice) => (
               <button
-                key={day.toISOString()}
+                key={choice.key}
                 type="button"
-                className={`dateday${isSameMonth(day, month) ? '' : ' outside'}${isSameDay(day, new Date()) ? ' today' : ''}${isChosen ? ' chosen' : ''}`}
-                aria-pressed={isChosen}
-                aria-label={formatDayOrName(day, locale, dateFormat)}
-                tabIndex={isSameDay(day, anchor) ? 0 : -1}
-                disabled={outOfRange(day)}
-                onMouseDown={(event) => { event.preventDefault(); pickDay(day); }}
+                className="opt"
+                disabled={choice.disabled}
+                onClick={choice.onSelect}
               >
-                {format(day, 'd')}
+                <span><Icon name={choice.icon} size="sm" /> {choice.label}</span>
+                {choice.hint && <small>{choice.hint}</small>}
               </button>
-            );
-          })}
+            ))}
+            {footer}
+          </div>
+          <div className="datepicker-month">
+            <div className="datepanel-head">
+              <button
+                type="button"
+                className="iconbtn"
+                aria-label={t('date.previousMonth')}
+                disabled={floor !== null && startOfMonth(floor) >= month}
+                {...press(() => setMonth((m) => addMonths(m, -1)))}
+              >
+                <Icon name="arrow-left" size="sm" />
+              </button>
+              <strong>
+                {intlDate(locale, { month: 'long', year: 'numeric' }).format(month)}
+              </strong>
+              <button
+                type="button"
+                className="iconbtn"
+                aria-label={t('date.nextMonth')}
+                disabled={ceiling !== null && startOfMonth(ceiling) <= month}
+                {...press(() => setMonth((m) => addMonths(m, 1)))}
+              >
+                <Icon name="arrow-right" size="sm" />
+              </button>
+            </div>
+            <div className="datepanel-week" aria-hidden="true">
+              {weekdays.map((day, at) => <span key={at}>{day}</span>)}
+            </div>
+            <div className="datepanel-grid" ref={gridRef} onKeyDown={onGridKey}>
+              {days.map((day) => {
+                const isChosen = selected !== null && isSameDay(day, selected);
+                return (
+                  <button
+                    key={day.toISOString()}
+                    type="button"
+                    className={`dateday${isSameMonth(day, month) ? '' : ' outside'}${isSameDay(day, new Date()) ? ' today' : ''}${isChosen ? ' chosen' : ''}`}
+                    aria-pressed={isChosen}
+                    aria-label={formatDayOrName(day, locale, dateFormat)}
+                    tabIndex={isSameDay(day, anchor) ? 0 : -1}
+                    disabled={outOfRange(day)}
+                    onMouseDown={(event) => { event.preventDefault(); pickDay(day); }}
+                  >
+                    {format(day, 'd')}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
-      </div>
       )}
 
       {(view === 'time' || view === 'duration' || view === 'repeat') && (
@@ -571,7 +554,7 @@ export function DatePicker({
       {/* Time, Duration and Repeat, one full-width line each (#202): what
           each adds while it is empty, then its value on the right with a
           cross to take it off. */}
-      {(view === 'choices' || view === 'month') && (showTime || durationShown || showRepeat) && (
+      {view === 'choices' && (showTime || durationShown || showRepeat) && (
         <div className="datepicker-foot">
           {showTime && (
             <FootRow
@@ -727,7 +710,7 @@ function readingText(
  * bar build theirs from this, so the two lists can no longer drift apart.
  */
 export function taskShortcuts(
-  t: (key: 'date.today' | 'date.tomorrow' | 'date.nextWeek' | 'review.to.anytime' | 'review.to.month' | 'review.to.someday') => string,
+  t: (key: 'date.today' | 'date.tomorrow' | 'date.nextWeek' | 'nav.week' | 'nav.month' | 'review.to.someday') => string,
   locale: 'en' | 'fr',
   go: {
     day: (date: Date, label: string) => void;
@@ -744,8 +727,8 @@ export function taskShortcuts(
     { key: 'today', label: t('date.today'), icon: 'calendar', hint: shortDay(today, locale), onSelect: go.today },
     { key: 'tomorrow', label: t('date.tomorrow'), icon: 'arrow-right', hint: shortDay(tomorrow, locale), onSelect: () => go.day(tomorrow, t('date.tomorrow')) },
     { key: 'nextWeek', label: t('date.nextWeek'), icon: 'upcoming', hint: shortDay(monday, locale), onSelect: () => go.day(monday, t('date.nextWeek')) },
-    { key: 'anytime', label: t('review.to.anytime'), icon: 'week', onSelect: go.anytime },
-    { key: 'month', label: t('review.to.month'), icon: 'calendar', onSelect: go.month },
+    { key: 'anytime', label: t('nav.week'), icon: 'week', onSelect: go.anytime },
+    { key: 'month', label: t('nav.month'), icon: 'calendar', onSelect: go.month },
     { key: 'someday', label: t('review.to.someday'), icon: 'someday', onSelect: go.someday },
   ];
 }

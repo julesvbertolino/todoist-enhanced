@@ -109,8 +109,8 @@ function EditableSubtask({ child, onOpen }: { child: Item; onOpen: (id: string) 
   const deadline = deadlineDate(child);
   /* A subtask committed to the week or the month with no day is shown by that, as a row does, not by the tag that carries it. */
   const horizon = child.due ? null : child.labels.some((l) => l.toLowerCase() === weekLabel().toLowerCase())
-    ? 'review.to.anytime' as const
-    : child.labels.some((l) => l.toLowerCase() === monthLabel().toLowerCase()) ? 'review.to.month' as const : null;
+    ? 'nav.week' as const
+    : child.labels.some((l) => l.toLowerCase() === monthLabel().toLowerCase()) ? 'nav.month' as const : null;
   const labels = child.labels.filter((label) => !label.toLowerCase().startsWith(ESTIMATE_PREFIX)
     && !(horizon && [weekLabel().toLowerCase(), monthLabel().toLowerCase()].includes(label.toLowerCase())));
   const preview = fields.description ? checklistPreview(child.description) : '';
@@ -510,7 +510,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
   const due = dueDate(item);
   /* No day, but committed to the week or the month: the start date says so, in words. */
   const hasTag = (name: string) => item.labels.some((l) => l.toLowerCase() === name.toLowerCase());
-  const horizonText = item.due ? null : hasTag(weekLabel()) ? t('review.to.anytime') : hasTag(monthLabel()) ? t('review.to.month') : null;
+  const horizonText = item.due ? null : hasTag(weekLabel()) ? t('nav.week') : hasTag(monthLabel()) ? t('nav.month') : null;
   const moveTo = (target: DropTarget) => {
     const mutation = dropMutation(item, target);
     if (mutation?.update) return updateTask(item.id, mutation.update);

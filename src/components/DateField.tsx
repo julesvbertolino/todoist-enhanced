@@ -231,7 +231,7 @@ export function DateField({
                 className="opt"
                 onClick={() => { onChange(''); close(true); }}
               >
-                <span><Icon name="close" size="sm" /> {t('date.clear')}</span>
+                <span><Icon name="close" size="sm" /> {t(premiumDeadline ? 'date.clearDeadline' : 'date.clear')}</span>
               </button>
             )}
           </>

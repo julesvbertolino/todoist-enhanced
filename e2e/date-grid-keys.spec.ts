@@ -4,13 +4,11 @@ import { test, expect, row, rows } from './demo';
 const focusedDay = (page: import('@playwright/test').Page) =>
   page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? '');
 
-/** ↓ from the typed field through the quick choices to "Pick a date", then Enter: into the month (#153). */
+/** Walk the quick choices into the visible month. */
 async function intoMonth(page: import('@playwright/test').Page) {
-  const pick = page.getByRole('button', { name: 'Pick a date' });
-  for (let at = 0; at < 12 && !(await pick.evaluate((el) => el === document.activeElement)); at += 1) {
+  for (let at = 0; at < 12 && !(await page.locator('.datepanel-grid .dateday:focus').count()); at += 1) {
     await page.keyboard.press('ArrowDown');
   }
-  await page.keyboard.press('Enter');
   await expect(page.locator('.datepanel-grid .dateday:focus')).toBeVisible();
 }
 
@@ -26,7 +24,7 @@ test('#97 the row menu calendar is driven from the keyboard', async ({ demo: pag
   // until it is asked for (#153).
   await expect(menu.locator('.datepicker-field input')).toBeFocused();
   const grid = menu.locator('.datepanel-grid');
-  await expect(grid).toHaveCount(0);
+  await expect(grid).toBeVisible();
   await intoMonth(page);
   await expect(grid.locator('.dateday:focus')).toBeVisible();
   // The arrows were the picker's, not the row's: no task panel.
@@ -50,8 +48,8 @@ test('#97 the row menu calendar is driven from the keyboard', async ({ demo: pag
   // next one closes the menu.
   await page.keyboard.press('Escape');
   await expect(menu).toHaveCount(1);
-  await expect(grid).toHaveCount(0);
-  await expect(menu.getByRole('button', { name: 'Pick a date' })).toBeFocused();
+  await expect(grid).toBeVisible();
+  await expect(menu.locator('.datepicker-options button:not(:disabled)').last()).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(menu).toHaveCount(0);
 });
@@ -83,7 +81,7 @@ test('#97 the composer calendar: Down from the field, arrows, Enter picks', asyn
   expect(await focusedDay(page)).not.toBe(end);
   // Escape goes back to the choices; the next one closes the panel.
   await page.keyboard.press('Escape');
-  await expect(page.locator('.datepanel-grid')).toHaveCount(0);
+  await expect(page.locator('.datepanel-grid')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(face).toBeFocused();
 });

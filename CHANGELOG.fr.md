@@ -8,6 +8,12 @@ Chaque ligne est marquée :
 - 🎨 Amélioré : ce qui existait et fonctionne ou se présente mieux,
 - 🐛 Corrigé : un bug ou une régression corrigés.
 
+## 2.46.0
+
+🆕 **Choisissez une date plus facilement.** Quand vous définissez une date de début ou une échéance, le calendrier apparaît directement sous les choix rapides. Choisissez un jour sans ouvrir un second écran.
+
+🎨 **Planifiez une tâche pour aujourd’hui en un geste.** Le menu d’une tâche propose maintenant un raccourci Aujourd’hui.
+
 ## 2.45.0
 
 🎨 **Repérez les options d’affichage modifiées.** Un point coloré signale les options modifiées dans Affichage pour les retrouver en un coup d’œil.

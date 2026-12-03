@@ -42,6 +42,12 @@ translation lives in CHANGELOG.fr.md.
 - Only what a person using the app can see or do. No technical work, no
   intermediate states of the same release.
 
+## 2.46.0
+
+🆕 **Choose a date more easily.** When setting a start date or deadline, the calendar now appears directly below the quick choices. Pick a day without opening a second screen.
+
+🎨 **Schedule a task for today in one click.** The task menu now includes a Today shortcut.
+
 ## 2.45.0
 
 🎨 **See which display settings have been changed.** A coloured dot highlights changed options in Display, so you can find them at a glance.

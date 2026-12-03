@@ -114,11 +114,7 @@ test('after a priority change, T and V still reach the selection, and the panels
   await expect(date.getByRole('textbox')).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(date.locator('.datepicker-options .opt').first()).toBeFocused();
-  const pick = date.getByRole('button', { name: 'Pick a date' });
-  for (let at = 0; at < 12 && !(await pick.evaluate((el) => el === document.activeElement)); at += 1) {
-    await page.keyboard.press('ArrowDown');
-  }
-  await page.keyboard.press('Enter');
+  for (let i = 0; i < 12 && !(await date.locator('.dateday:focus').count()); i += 1) await page.keyboard.press('ArrowDown');
   await expect(date.locator('.dateday:focus')).toBeVisible();
   // One Escape closes the whole panel, field and all, not just the field.
   await page.keyboard.press('Escape');

@@ -128,16 +128,11 @@ test('#153 the date menu: shortcuts first, Next occurrence with its date, the ca
   const menu = page.locator('.rowmenu.schedulemenu');
   const labels = menu.locator('.datepicker-options .opt > span');
   await expect(labels).toHaveText([
-    /Today/, /Tomorrow/, /Next week/, /Anytime this week/, /Anytime this month/, /Someday/,
-    /Next occurrence/, /Remove the date/, /Pick a date/,
+    /Today/, /Tomorrow/, /Next week/, /Within the week/, /Within the month/, /Someday/,
+    /Next occurrence/, /Remove the date/,
   ]);
-  await expect(menu.locator('.datepanel-grid')).toHaveCount(0);
-
-  // Opening the calendar changes nothing; the way back is Escape or the link.
-  await menu.getByRole('button', { name: 'Pick a date' }).click();
   await expect(menu.locator('.datepanel-grid')).toBeVisible();
-  await menu.getByRole('button', { name: 'Back to the shortcuts' }).click();
-  await expect(menu.locator('.datepanel-grid')).toHaveCount(0);
+
   await expect(row(page, title)).toBeVisible();
 });
 

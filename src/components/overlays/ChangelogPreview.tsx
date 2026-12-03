@@ -65,6 +65,11 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
   let content: ReactNode;
   switch (kind) {
     case null: return null;
+    case 'dateCalendar':
+      content = <div className="cv-date-context">
+        <div className="cv-date-context-page"><strong>Today</strong><small>5 tasks · 2 h 08 estimated</small>{row('Prepare the presentation', 'checkbox', 'Today')}{row('Review the copy', 'checkbox')}</div>
+        <div className="cv-date-context-picker"><div className="cv-field">Type a date…</div>{row('Today', 'calendar', 'Thu 3 Dec')}{row('Tomorrow', 'arrow-right', 'Fri 4 Dec')}<strong>December 2026</strong><div className="cv-date-grid">{Array.from({ length: 42 }, (_, i) => <span key={i} className={i === 3 ? 'on' : ''}>{i === 0 ? 30 : ((i - 1) % 31) + 1}</span>)}</div></div>
+      </div>; break;
     case 'displayChanges':
       content = <div className="cv-display-real">
         <div className="cv-display-page"><strong>Today</strong><span>5 tasks · 2 h 08 estimated</span><div className="cv-display-page-lines"><i /><i /><i /></div><div className="cv-display-trigger"><Icon name="sliders" size="sm" /> Display <b>2</b></div></div>

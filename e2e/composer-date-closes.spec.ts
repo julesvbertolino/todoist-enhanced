@@ -7,6 +7,6 @@ test('a quick date choice in the composer closes the picker, as a deadline does'
   await composer.locator('.datefield button').first().click();
   const picker = page.locator('.datepanel');
   await expect(picker).toBeVisible();
-  await picker.getByRole('button', { name: /^Today/ }).click();
+  await picker.locator('.datepicker-options').getByRole('button', { name: /^Today/ }).click();
   await expect(picker).toHaveCount(0);
 });

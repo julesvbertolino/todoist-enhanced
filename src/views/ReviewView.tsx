@@ -558,7 +558,7 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
                   void sendTo(item.id, targetFor(action), null);
                 }}
               >
-                {t(`review.to.${action}` as TranslationKey)}
+                {t(action === 'anytime' ? 'nav.week' : `review.to.${action}` as TranslationKey)}
               </button>
             ))}
           </span>
