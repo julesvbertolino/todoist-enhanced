@@ -179,8 +179,9 @@ export function BackgroundChoice({
  * honest thing to show: the derived ink is what you will be reading.
  */
 export function AccentChoice({
-  value, custom, onChange, onCustom,
+  value, custom, onChange, onCustom, shortCustomLabel = false,
 }: {
+  shortCustomLabel?: boolean;
   value: Accent;
   custom: string;
   onChange: (next: Accent) => void;
@@ -240,7 +241,7 @@ export function AccentChoice({
         >
           <AccentPreview />
           <span className="accentlabel">
-            {t('settings.accent.custom')}
+            {t(shortCustomLabel ? 'settings.accent.customShort' : 'settings.accent.custom')}
             {value === 'custom' && <Icon name="check" size="sm" />}
           </span>
         </button>

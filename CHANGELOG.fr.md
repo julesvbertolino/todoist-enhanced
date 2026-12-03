@@ -8,6 +8,12 @@ Chaque ligne est marquée :
 - 🎨 Amélioré : ce qui existait et fonctionne ou se présente mieux,
 - 🐛 Corrigé : un bug ou une régression corrigés.
 
+## 2.45.0
+
+🎨 **Repérez les options d’affichage modifiées.** Un point coloré signale les options modifiées dans Affichage pour les retrouver en un coup d’œil.
+
+🎨 **Améliorations de design.** Les réglages sont plus faciles à lire et une barre de défilement discrète facilite la navigation dans une longue barre latérale.
+
 ## 2.44.0
 
 🆕 **Annulez une tâche terminée.** Quand vous cochez une tâche, un message « Tâche terminée » apparaît avec un bouton Annuler, sur tous les écrans et sur mobile. Si vous en terminez plusieurs d’un coup, un seul message s’affiche. Une tâche récurrente retrouve la date qu’elle avait.

@@ -11,6 +11,7 @@ import { useT } from '@/hooks/useT';
 import { useStore } from '@/store/store';
 import { markerStyle } from '@/domain/colors';
 import { calendarPrefs } from '@/domain/calendar';
+import { defaultViewPrefs } from '@/domain/types';
 import type {
   CalendarPrefs, DisplayMode, DisplayPriority, GroupKey, Label, SortKey, ViewPrefs,
 } from '@/domain/types';
@@ -25,7 +26,7 @@ import type { TranslationKey } from '@/i18n';
  * checkboxes, as the assignee one always was.
  */
 export function DisplayFields({
-  value, onChange, viewKey, modes, groups, sorts, tags, completedToggle = false, scheduledLabel, extraFilters,
+  value, onChange, viewKey, modes, groups, sorts, tags, completedToggle = false, scheduledLabel, extraFilters, showChanged = false,
 }: {
   value: ViewPrefs;
   onChange: (patch: Partial<ViewPrefs>) => void;
@@ -40,14 +41,18 @@ export function DisplayFields({
   scheduledLabel?: TranslationKey;
   /** Filters only some pages have, such as the workspace. */
   extraFilters?: ReactNode;
+  showChanged?: boolean;
 }) {
   const { t } = useT();
   const estimateStorage = useStore((s) => s.prefs.estimateStorage);
   const isCalendar = value.mode === 'calendar';
   const calendar = calendarPrefs(value, viewKey);
+  const defaultCalendar = calendarPrefs(defaultViewPrefs(viewKey), viewKey);
   const setCalendar = (patch: Partial<CalendarPrefs>) => onChange({ calendar: { ...calendar, ...patch } });
   const matrix = usePageMatrix(value.matrix, (next) => onChange({ matrix: next }));
   const filters = value.filters;
+  const base = defaultViewPrefs(viewKey);
+  const changed = (a: unknown, b: unknown) => showChanged && JSON.stringify(a) !== JSON.stringify(b);
   const setFilters = (patch: Partial<ViewPrefs['filters']>) => onChange({ filters: { ...filters, ...patch } });
   const shownGroup = groups.includes(value.group) ? value.group : groups[0];
 
@@ -115,7 +120,7 @@ export function DisplayFields({
           <div className="display-toggles">
             {(['futureOccurrences', 'completed'] as const).map((key) => (
               <div className="panelrow" key={key}>
-                <span><Icon name={key === 'completed' ? 'check' : 'repeat'} size="sm" /> {t(key === 'completed' ? 'calendar.completed' : 'calendar.future')}</span>
+                <span><Icon name={key === 'completed' ? 'check' : 'repeat'} size="sm" /> {t(key === 'completed' ? 'calendar.completed' : 'calendar.future')}{showChanged && calendar[key] !== defaultCalendar[key] && <i className="display-changed" aria-hidden="true" />}</span>
                 <button type="button" className="switch" role="switch" aria-checked={calendar[key]}
                   aria-label={t(key === 'completed' ? 'calendar.completed' : 'calendar.future')}
                   onClick={() => setCalendar({ [key]: !calendar[key] })} />
@@ -129,12 +134,12 @@ export function DisplayFields({
       <hr />
       <div className="panelgrid">
         {!isCalendar && value.mode !== 'matrix' && (
-          <Select label={t('toolbar.group')} value={shownGroup} onChange={(option) => onChange({ group: option as GroupKey })}
+          <Select label={t('toolbar.group')} changed={showChanged && shownGroup !== base.group} value={shownGroup} onChange={(option) => onChange({ group: option as GroupKey })}
             options={[...groups].sort((a, b) => GROUP_ORDER.indexOf(a) - GROUP_ORDER.indexOf(b)).map((group) => ({
               value: group, label: t(`group.${group}` as TranslationKey), icon: GROUP_ICON[group],
             }))} />
         )}
-        <Select label={t('toolbar.sortBy')} ariaLabel={t('toolbar.sortBy')} value={value.sort} onChange={(option) => onChange({ sort: option as SortKey })}
+        <Select label={t('toolbar.sortBy')} changed={showChanged && value.sort !== base.sort} ariaLabel={t('toolbar.sortBy')} value={value.sort} onChange={(option) => onChange({ sort: option as SortKey })}
           options={sorts.map((sort) => ({
             value: sort,
             label: sort === 'manual' && !viewKey.startsWith('project:') ? t('sort.manualOrder') : t(`sort.${sort}` as TranslationKey),
@@ -146,19 +151,19 @@ export function DisplayFields({
       <h5>{t('display.filters')}</h5>
       <div className="dfield-stack">
         {extraFilters}
-        <AssigneeSelect value={filters.assignees ?? null} onChange={(assignees) => setFilters({ assignees })} />
+        <AssigneeSelect changed={changed(filters.assignees, base.filters.assignees)} value={filters.assignees ?? null} onChange={(assignees) => setFilters({ assignees })} />
         <MultiSelect
-          icon="flag" maxSummaryLabels={4} label={t('filter.priorities')} allLabel={t('filter.anyPriority')} value={filters.priorities.length > 0 ? filters.priorities.map(String) : null}
+          changed={changed(filters.priorities, base.filters.priorities)} icon="flag" maxSummaryLabels={4} label={t('filter.priorities')} allLabel={t('filter.anyPriority')} value={filters.priorities.length > 0 ? filters.priorities.map(String) : null}
           options={priorityOptions} onChange={(next) => setFilters({ priorities: next ? next.map(Number) as DisplayPriority[] : [] })}
         />
         <MultiSelect
-          icon="clock" label={t('filter.estimated')} allLabel={t('filter.allEstimates')} value={filters.estimated === null ? null : [filters.estimated ? 'yes' : 'no']}
+          changed={changed(filters.estimated, base.filters.estimated)} icon="clock" label={t('filter.estimated')} allLabel={t('filter.allEstimates')} value={filters.estimated === null ? null : [filters.estimated ? 'yes' : 'no']}
           options={[{ value: 'yes', label: t('filter.isEstimated') }, { value: 'no', label: t('filter.isUnestimated') }]}
           onChange={(next) => setFilters({ estimated: next && next.length === 1 ? next[0] === 'yes' : null })}
         />
         {tagOptions.length > 0 && (
           <MultiSelect
-            icon="tag" include label={t('filter.labels')} allLabel={t('filter.anyTag')} value={filters.labels.length > 0 ? filters.labels : null}
+            changed={changed(filters.labels, base.filters.labels)} icon="tag" include label={t('filter.labels')} allLabel={t('filter.anyTag')} value={filters.labels.length > 0 ? filters.labels : null}
             options={tagOptions} onChange={(next) => setFilters({ labels: next ?? [] })}
           />
         )}
@@ -166,19 +171,19 @@ export function DisplayFields({
       <div className="display-toggles">
         {scheduledLabel && (
           <div className="panelrow">
-            <span><Icon name="calendar" size="sm" /> {t(scheduledLabel)}</span>
+            <span><Icon name="calendar" size="sm" /> {t(scheduledLabel)}{changed(filters.includeScheduled, base.filters.includeScheduled) && <i className="display-changed" aria-hidden="true" />}</span>
             <button type="button" className="switch" role="switch" aria-checked={filters.includeScheduled} aria-label={t(scheduledLabel)}
               onClick={() => setFilters({ includeScheduled: !filters.includeScheduled })} />
           </div>
         )}
         <div className="panelrow">
-          <span><Icon name="list" size="sm" /> {t('filter.showSubtasks')}</span>
+          <span><Icon name="list" size="sm" /> {t('filter.showSubtasks')}{changed(filters.showSubtasks, base.filters.showSubtasks) && <i className="display-changed" aria-hidden="true" />}</span>
           <button type="button" className="switch" role="switch" aria-checked={filters.showSubtasks} aria-label={t('filter.showSubtasks')}
             onClick={() => setFilters({ showSubtasks: !filters.showSubtasks })} />
         </div>
         {completedToggle && !isCalendar && (
           <div className="panelrow">
-            <span><Icon name="check" size="sm" /> {t('filter.showCompleted')}</span>
+            <span><Icon name="check" size="sm" /> {t('filter.showCompleted')}{changed(filters.showCompleted, base.filters.showCompleted) && <i className="display-changed" aria-hidden="true" />}</span>
             <button type="button" className="switch" role="switch" aria-checked={filters.showCompleted} aria-label={t('filter.showCompleted')}
               onClick={() => setFilters({ showCompleted: !filters.showCompleted })} />
           </div>

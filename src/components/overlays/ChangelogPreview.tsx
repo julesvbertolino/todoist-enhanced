@@ -65,6 +65,11 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
   let content: ReactNode;
   switch (kind) {
     case null: return null;
+    case 'displayChanges':
+      content = <div className="cv-display-real">
+        <div className="cv-display-page"><strong>Today</strong><span>5 tasks · 2 h 08 estimated</span><div className="cv-display-page-lines"><i /><i /><i /></div><div className="cv-display-trigger"><Icon name="sliders" size="sm" /> Display <b>2</b></div></div>
+        <div className="cv-display-pop"><div className="cv-display-head"><b>Display</b><span>Reset all</span></div><div className="cv-display-modes">{(['list', 'board', 'table', 'calendar'] as const).map((mode) => <span className={mode === 'list' ? 'on' : undefined} key={mode}><Icon name={mode} size="sm" />{mode === 'list' ? 'List' : mode === 'board' ? 'Board' : mode === 'table' ? 'Table' : 'Calendar'}</span>)}</div><div className="cv-display-groups"><div><small>Grouping <i /></small><div><Icon name="list" size="sm" /> Project <span>⌄</span></div></div><div><small>Sort</small><div><Icon name="flag" size="sm" /> Priority <span>⌄</span></div></div></div><div className="cv-display-filter-label">Filters</div><div className="cv-display-filter"><Icon name="flag" size="sm" /><i /> P2, P3, P4 <span>⌄</span></div></div>
+      </div>; break;
     case 'completionUndo': {
       const box = (priority: 'p1' | 'p2' | 'p3', done = false) => <span className={`cv-check ${priority}${done ? ' on' : ''}`}>{done && <Icon name="check" size="sm" />}</span>;
       content = <div className="cv-undo">

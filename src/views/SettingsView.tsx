@@ -295,6 +295,7 @@ export function SettingsView() {
             <WorkspacePreview stage="appearance" />
             <Row title={t('settings.accent')} hint={t('settings.accentHint')} wide>
               <AccentChoice
+                shortCustomLabel
                 value={prefs.accent}
                 custom={prefs.accentCustom}
                 onChange={(value) => setPrefs({ accent: value })}

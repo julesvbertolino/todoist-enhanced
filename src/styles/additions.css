@@ -1824,3 +1824,27 @@ html.desktop-app .macapp,html.desktop-app .macapp-line{display:none}
 .time-focus:hover{background:var(--hover);color:var(--text)}
 .time-focus:focus-visible,.time-suggestion:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (hover:none){.time-focus{opacity:1;min-width:44px;min-height:44px}}
+
+/* Display changes and settings use the existing accent and secondary text. */
+.display-changed{display:inline-block;flex:none;width:7px;height:7px;margin-left:3px;border-radius:var(--r-full);background:var(--accent);vertical-align:middle}
+.setbody .accentcard{min-width:0}
+.setbody .accentcard .accentlabel{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.setbody .accentcard.selected{border:0;box-shadow:none;background:var(--accent)}
+.setbody .accentcard.selected .accentlabel{color:var(--on-accent,#fff)}
+.setbody .accentcard.selected .accentlabel::before{background:var(--on-accent,#fff);box-shadow:none}
+.setbody .setsubhead,.setbody .setsection h2{color:var(--muted)}
+/* Keep the content’s native scrolling; the thin fixed-height indicator is for mouse use. */
+@media (hover:hover) and (pointer:fine){
+  .sidebar .side-scroll{scrollbar-width:none}
+  .sidebar .side-scroll::-webkit-scrollbar{display:none}
+  .side-scroll-track{position:absolute;z-index:4;right:2px;width:12px;overflow:hidden;pointer-events:none}
+  .side-scroll-thumb-position{position:absolute;inset:0 0 auto;display:flex;justify-content:center;align-items:center;pointer-events:auto;cursor:grab}
+  .side-scroll-thumb{height:100%;width:4px;border-radius:var(--r-full);background:var(--muted);opacity:0;pointer-events:none;transform-origin:center;transition:opacity .2s ease,width .16s ease,transform .16s ease}
+  .sidebar:hover .side-scroll-thumb,.sidebar:focus-within .side-scroll-thumb,.sidebar:has(.side-scroll.is-scrolling) .side-scroll-thumb{opacity:.42}
+  .side-scroll-thumb-position:hover .side-scroll-thumb,.side-scroll-thumb-position[data-dragging] .side-scroll-thumb{width:6px;opacity:.65;transform:scaleY(1.009259)}
+  .edge-top .side-scroll-thumb{transform-origin:top}.edge-bottom .side-scroll-thumb{transform-origin:bottom}
+}
+@media (hover:none), (pointer:coarse){.side-scroll-track{display:none}}
+.dfields .panelrow > span > .display-changed{margin-left:-7px}
+
+@media (prefers-reduced-motion:reduce){.side-scroll-thumb{transition:none}}

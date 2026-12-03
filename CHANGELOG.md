@@ -42,6 +42,12 @@ translation lives in CHANGELOG.fr.md.
 - Only what a person using the app can see or do. No technical work, no
   intermediate states of the same release.
 
+## 2.45.0
+
+🎨 **See which display settings have been changed.** A coloured dot highlights changed options in Display, so you can find them at a glance.
+
+🎨 **Design refinements.** Settings are easier to read, and a discreet scrollbar helps you navigate a longer sidebar.
+
 ## 2.44.0
 
 🆕 **Undo a completed task.** When you tick a task, a "Task completed" message appears with an Undo button, on every screen and on your phone. Complete several at once and you get a single message. A repeating task goes back to the date it had.
