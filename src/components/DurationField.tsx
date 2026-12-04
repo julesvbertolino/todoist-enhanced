@@ -83,7 +83,7 @@ export function DurationField({ minutes, placeholder, pendingWrites, compact = f
   useDismissiblePopover(open, buttonRef, panelRef, () => setOpen(false));
 
   const choose = (value: number | null) => {
-    void save(value);
+    if (value !== minutes) void save(value);
     close();
   };
 
@@ -115,7 +115,7 @@ export function DurationField({ minutes, placeholder, pendingWrites, compact = f
           style={{ top: position?.top ?? -9999, left: position?.left ?? -9999, visibility: position ? undefined : 'hidden' }}
         >
           <DurationChooser minutes={minutes} onChoose={choose} onCancel={close} cancelOnBlurTarget=".estchip"
-            onType={(value) => { void save(value); setOpen(false); }} />
+            onType={(value) => { if (value !== minutes) void save(value); setOpen(false); }} />
         </div>,
         document.body,
       )}
@@ -138,16 +138,31 @@ export function DurationChooser({ minutes, onChoose, onType, onCancel, cancelOnB
   autoFocus?: boolean;
 }) {
   const { t, locale } = useT();
+  const touchChoice = useRef(false);
+  const choiceHandlers = (value: number | null) => ({
+    onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
+      touchChoice.current = event.pointerType === 'touch';
+      event.preventDefault();
+    },
+    onPointerUp: (event: React.PointerEvent<HTMLButtonElement>) => {
+      if (event.pointerType === 'touch') onChoose(value);
+    },
+    onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+      // WebKit can suppress the click after pointerdown is prevented; other
+      // engines may still emit it. Keyboard activation has detail zero.
+      if (!touchChoice.current || event.detail === 0) onChoose(value);
+    },
+  });
   return (
     <>
       <div className="estquick">
         {QUICK_ESTIMATES.map((quick) => (
-          <button key={quick} type="button" className={`estchip${minutes === quick ? ' on' : ''}`} onClick={() => onChoose(quick)}>
+          <button key={quick} type="button" className={`estchip${minutes === quick ? ' on' : ''}`} {...choiceHandlers(quick)}>
             {formatDuration(quick, locale)}
           </button>
         ))}
         {minutes !== null && (
-          <button type="button" className="estchip clear" onClick={() => onChoose(null)}>
+          <button type="button" className="estchip clear" {...choiceHandlers(null)}>
             <Icon name="close" size="sm" />
             {t('task.removeEstimate')}
           </button>

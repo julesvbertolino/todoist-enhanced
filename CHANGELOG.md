@@ -42,6 +42,10 @@ translation lives in CHANGELOG.fr.md.
 - Only what a person using the app can see or do. No technical work, no
   intermediate states of the same release.
 
+## 2.45.1
+
+🐛 **Small fixes.** Quick duration choices now save on mobile, calendar lines and controls are easier to use, and Pomodoro stays in sync across tabs. My Week and Insights update when a new day begins, and an unfinished link in a description no longer freezes a view.
+
 ## 2.45.0
 
 🎨 **See which display settings have been changed.** A coloured dot highlights changed options in Display, so you can find them at a glance.
