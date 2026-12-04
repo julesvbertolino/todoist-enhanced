@@ -113,9 +113,33 @@ export function findLinks(text: string): LinkSpan[] {
     found.push({ start, end, href, label });
   };
 
-  for (const m of text.matchAll(/\[([^\]]+)\]\(((?:[^()\s]+|\([^()\s]*\))+)\)/g)) {
-    const href = safeUrl(m[2]);
-    if (href) take(m.index!, m.index! + m[0].length, href, m[1]);
+  // Scan Markdown links without nested quantifiers. An unfinished link with a
+  // long URL made the old expression backtrack exponentially (#590).
+  let search = 0;
+  while (search < text.length) {
+    const start = text.indexOf('[', search);
+    if (start < 0) break;
+    const labelEnd = text.indexOf(']', start + 1);
+    if (labelEnd < 0) break;
+    search = labelEnd + 1;
+    if (labelEnd === start + 1 || text[labelEnd + 1] !== '(') continue;
+    const urlStart = labelEnd + 2;
+    let at = urlStart;
+    let valid = true;
+    while (at < text.length && text[at] !== ')') {
+      if (/\s/.test(text[at])) { valid = false; break; }
+      if (text[at] === '(') {
+        at += 1;
+        while (at < text.length && text[at] !== ')' && text[at] !== '(' && !/\s/.test(text[at])) at += 1;
+        if (text[at] !== ')') { valid = false; break; }
+      }
+      at += 1;
+    }
+    if (!valid || at === urlStart || text[at] !== ')') continue;
+    const href = safeUrl(text.slice(urlStart, at));
+    if (href) take(start, at + 1, href, text.slice(start + 1, labelEnd));
+    // matchAll advances past syntactically valid links, including unsafe ones.
+    search = at + 1;
   }
   for (const m of text.matchAll(/(^|[\s(])([a-z][a-z0-9+.-]+:\/\/[^\s<>"']*)/gi)) {
     // A web address needs a host; an app's `scheme://` alone is how its own app is opened.

@@ -5,6 +5,7 @@ import { Overlay } from './Overlay';
 import { Icon } from '../Icon';
 import { Bars, SplitBar, type BarDatum, type SliceDatum } from '../charts';
 import { useT } from '@/hooks/useT';
+import { useToday } from '@/hooks/useToday';
 import { useData } from '@/hooks/useData';
 import { useCompleted } from '@/hooks/useCompleted';
 import { daysOf } from '@/domain/periods';
@@ -41,7 +42,8 @@ export function InsightsPanel({
      not seven weeks: today and the six days before it, every one of them drawn
      even when nothing was finished on it (#176). Built from calendar days, so
      a clock change inside the window cannot make it six days or eight. */
-  const today = format(new Date(), 'yyyy-MM-dd');
+  const todayDate = useToday();
+  const today = format(todayDate, 'yyyy-MM-dd');
   const window7 = useMemo(() => {
     const now = new Date(`${today}T12:00:00`);
     return { since: startOfDay(addDays(now, -6)), until: endOfDay(now) };
@@ -84,8 +86,11 @@ export function InsightsPanel({
   const thisWeek = useMemo(() => completedSince(completed, weekStart), [completed, weekStart]);
 
   const late = useMemo(
-    () => items.filter((i) => !isUncompletable(i) && isOverdue(i)).sort((a, b) => overdueBy(b) - overdueBy(a)),
-    [items],
+    () => {
+      void todayDate; // Recalculate at midnight while keeping the current time for timed tasks.
+      return items.filter((i) => !isUncompletable(i) && isOverdue(i)).sort((a, b) => overdueBy(b) - overdueBy(a));
+    },
+    [items, todayDate],
   );
 
   const lateMinutes = late.reduce(
