@@ -26,6 +26,10 @@ Chaque ligne est marquée :
 
 🐛 **Un tableau plus lisible.** Les colonnes fixes suivent le survol et les longues cellules ne débordent plus sur les lignes suivantes.
 
+## 2.45.1
+
+🐛 **Petites corrections.** Les durées rapides s’enregistrent sur mobile, les lignes et les commandes du calendrier sont plus faciles à utiliser, et le Pomodoro reste synchronisé entre les onglets. Ma semaine et Insights se mettent à jour au changement de jour, et un lien incomplet dans une description ne bloque plus la vue.
+
 ## 2.45.0
 
 🎨 **Repérez les options d’affichage modifiées.** Un point coloré signale les options modifiées dans Affichage pour les retrouver en un coup d’œil.
