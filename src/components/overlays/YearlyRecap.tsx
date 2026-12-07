@@ -217,13 +217,13 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
     const { total, site, weekdayAverages, elapsedDays } = built.view;
     const locale = fr ? 'fr-FR' : 'en-GB';
     const count = new Intl.NumberFormat(locale).format(total);
-    const perDay = total / Math.max(1, elapsedDays);
-    const perDayText = new Intl.NumberFormat(locale, { maximumFractionDigits: perDay < 10 ? 1 : 0 }).format(perDay);
+    // "Around 3 a day", not 2.9: a figure people would say out loud.
+    const perDayText = new Intl.NumberFormat(locale).format(Math.max(1, Math.round(total / Math.max(1, elapsedDays))));
     const busiest = weekdayAverages.indexOf(Math.max(...weekdayAverages));
     const weekdayName = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(new Date(2024, 0, 1 + busiest));
     const text = fr
-      ? `${year} dans @todoist : ${count} tâches terminées (${perDayText} par jour), et le ${weekdayName} est mon jour le plus chargé\n\nDécouvrez le vôtre sur ${site}`
-      : `${year} in @todoist: ${count} tasks completed (${perDayText} a day), and ${weekdayName} is my busiest day\n\nCheck yours on ${site}`;
+      ? `En ${year}, j’ai accompli ${count} tâches dans @todoist (${perDayText} par jour) et mon jour le plus productif est le ${weekdayName}\n\n${site} (@julesvbertolino)`
+      : `My ${year} in @Todoist was ${count} tasks completed (around ${perDayText} a day) and ${weekdayName} is my busiest day of the week\n\n${site} (@julesvbertolino)`;
     if (window.matchMedia('(pointer: coarse)').matches && typeof navigator.canShare === 'function') {
       try {
         const canvas = await drawShareImage(built.view, fr);
