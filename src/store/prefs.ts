@@ -461,6 +461,10 @@ export interface Preferences {
   workspaceOrder: string[];
   /** Whether a release that brings something new says so once, after the update (#115). */
   whatsNew: boolean;
+  /** Offer the annual recap in January. */
+  yearlyRecap: boolean;
+  /** Last annual recap announcement dismissed or opened. */
+  seenYearlyRecap: number | null;
   /**
    * The last version whose "What's new" was shown or skipped. Null on an
    * account that has not been past one yet.
@@ -527,6 +531,8 @@ export const defaultPreferences = (locale: Locale): Preferences => ({
   setupDone: false,
   workspaceOrder: [],
   whatsNew: true,
+  yearlyRecap: true,
+  seenYearlyRecap: null,
   seenVersion: null,
   hireNoteSeen: false,
 });
@@ -639,6 +645,8 @@ export function hydratePreferences(stored: unknown, locale: Locale): Preferences
       ? s.workspaceOrder.filter((id): id is string => typeof id === 'string')
       : [],
     whatsNew: s.whatsNew !== false,
+    yearlyRecap: s.yearlyRecap !== false,
+    seenYearlyRecap: typeof s.seenYearlyRecap === 'number' && Number.isInteger(s.seenYearlyRecap) && s.seenYearlyRecap >= 2000 && s.seenYearlyRecap <= 9999 ? s.seenYearlyRecap : null,
     seenVersion: typeof s.seenVersion === 'string' && /^\d+\.\d+\.\d+$/.test(s.seenVersion)
       ? s.seenVersion
       : null,

@@ -33,7 +33,7 @@ import { intlDate } from '@/lib/intl';
 /** Where the things this app only reads are changed. */
 const TODOIST_ACCOUNT_URL = 'https://app.todoist.com/app/settings/account?utm_source=todoist_enhanced&utm_medium=referral&utm_campaign=product&utm_content=settings-account';
 
-const SECTIONS = ['account', 'general', 'appearance', 'sidebar', 'lists', 'features', 'conflicts', 'about', 'privacy'] as const;
+const SECTIONS = ['account', 'general', 'appearance', 'sidebar', 'lists', 'features', 'conflicts', 'recaps', 'about', 'privacy'] as const;
 
 /** A date with two digits in the day and a month that is short in both
  *  languages, so every option in the list is the same length. */
@@ -43,7 +43,7 @@ type Section = (typeof SECTIONS)[number];
 /** The glyph beside each entry of the menu. */
 const SECTION_ICON: Record<Section, IconName> = {
   account: 'user', general: 'settings', appearance: 'palette', sidebar: 'sidebar',
-  lists: 'list', features: 'sparkles', conflicts: 'warning', about: 'info', privacy: 'eye',
+  lists: 'list', features: 'sparkles', conflicts: 'warning', recaps: 'sparkles', about: 'info', privacy: 'eye',
 };
 
 /**
@@ -562,6 +562,12 @@ export function SettingsView() {
               it is not one of theirs. The sign-in screen carries that line
               for anyone who has not connected yet; this carries it for
               everyone who has. */}
+          <section className="setsection" id="recaps">
+            <h2>{t('settings.recaps')}</h2>
+            <Row title={locale === 'fr' ? 'Récap annuel' : 'Yearly recap'} hint={locale === 'fr' ? 'Recevoir une annonce en janvier pour découvrir votre année.' : 'Receive an announcement in January to revisit your year.'}>
+              <Switch checked={prefs.yearlyRecap} onChange={() => setPrefs({ yearlyRecap: !prefs.yearlyRecap })} label={locale === 'fr' ? 'Récap annuel' : 'Yearly recap'} />
+            </Row>
+          </section>
           <section className="setsection" id="about">
             <h2>{t('settings.about')}</h2>
             <div className="setrow">
@@ -572,6 +578,7 @@ export function SettingsView() {
             </div>
 
             <MacAppCard />
+
 
             <Row title={t('settings.whatsNew')} hint={t('settings.whatsNewHint')}>
               <Switch checked={prefs.whatsNew} onChange={() => setPrefs({ whatsNew: !prefs.whatsNew })} label={t('settings.whatsNew')} />

@@ -44,6 +44,8 @@ translation lives in CHANGELOG.fr.md.
 
 ## 2.46.0
 
+🆕 **Your year in review.** Rediscover your productivity of the year in a fun way. You can find it as a banner or in the dashboard.
+
 🆕 **Format text in titles and comments.** Select text to make it bold, italic, struck through or code, or add a link. Comments also support quotes.
 
 🆕 **Choose a date more easily.** When setting a start date or deadline, the calendar now appears directly below the quick choices. Pick a day without opening a second screen.

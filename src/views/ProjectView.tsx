@@ -322,6 +322,7 @@ function ProjectBody({
   return (
     <div className={pageClass(current)}>
       <PageHeader
+        recap={Boolean(project.inbox_project)}
         hireNote={!hireInList}
         title={
           <span className="ptitle-row">

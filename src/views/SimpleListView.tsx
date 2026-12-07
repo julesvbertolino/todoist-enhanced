@@ -277,6 +277,7 @@ function SimpleListBody({
   return (
     <div className={pageClass(current)}>
       <PageHeader
+        recap={kind === 'month' || kind === 'someday' || kind === 'inbox'}
         hireNote={!hireInList}
         title={filter ? <FilterTitle filter={filter} /> : kind === 'label' ? <><LabelTitle name={title} /> {label && <FavouriteStar on={label.is_favorite} onToggle={() => void useStore.getState().setLabelFavourite(label.id, !label.is_favorite)} />}</> : title}
         subtitle={filter ? <FilterDescription filter={filter} /> : undefined}

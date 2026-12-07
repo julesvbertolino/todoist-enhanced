@@ -5,8 +5,8 @@ vi.mock('./client', async (importOriginal) => ({
   request: vi.fn(),
 }));
 
-import { request } from './client';
-import { fetchCompleted, windowsOf } from './completed';
+import { ApiError, request } from './client';
+import { fetchCompleted, readSteps, windowsOf } from './completed';
 import type { CompletedItem } from '@/domain/types';
 
 const sent = vi.mocked(request);
@@ -75,7 +75,7 @@ describe('completions of recurring tasks (#331)', () => {
   const until = new Date(2026, 8, 7, 23, 59, 59, 999);
   const entry = (task: string, at: string, recurring: boolean) => ({
     id: `c-${task}-${at}`, task_id: task, user_id: 'u', project_id: 'p', section_id: null, content: task, completed_at: at,
-    item_object: { priority: 4, labels: ['quick'], due: { is_recurring: recurring } },
+    item_object: { priority: 4, labels: ['quick'], added_at: '2025-01-01T10:00:00Z', due: { is_recurring: recurring } },
   });
 
   it('are not asked for unless the page wants them', async () => {
@@ -99,7 +99,7 @@ describe('completions of recurring tasks (#331)', () => {
     const items = await fetchCompleted(since, until, undefined, {}, { recurring: true });
 
     expect(items.map((item) => item.task_id)).toEqual(['plain', 'habit', 'habit', 'habit']);
-    expect(items.find((item) => item.task_id === 'habit')).toMatchObject({ priority: 4, labels: ['quick'] });
+    expect(items.find((item) => item.task_id === 'habit')).toMatchObject({ priority: 4, labels: ['quick'], added_at: '2025-01-01T10:00:00Z' });
   });
 
   it('keep going past a short page and stop on an empty one', async () => {
@@ -123,5 +123,74 @@ describe('completions of recurring tasks (#331)', () => {
     const items = await fetchCompleted(since, until, undefined, {}, { recurring: true });
 
     expect(items).toHaveLength(1);
+  });
+
+  it('reports an unavailable recurring history when a recap requires complete data', async () => {
+    sent.mockImplementation((async (path: string) => {
+      if (path === '/tasks/completed') throw new Error('gone');
+      return { items: [] };
+    }) as never);
+    await expect(fetchCompleted(since, until, undefined, {}, { recurring: true, requireRecurring: true })).rejects.toThrow('gone');
+  });
+
+  it('does not silently drop events when their recurring status is unavailable', async () => {
+    sent.mockImplementation((async (path: string, init: { query: { offset?: number } }) => {
+      if (path === '/tasks/completed/by_completion_date') return { items: [] };
+      if (init.query.offset) return { items: [] };
+      return { items: [{ ...entry('unknown', '2026-09-02T08:00:00.000Z', true), item_object: null }] };
+    }) as never);
+    await expect(fetchCompleted(since, until, undefined, {}, { recurring: true, requireRecurring: true })).rejects.toThrow('missing task details');
+  });
+
+  it('does not repeatedly split a window when the recurring endpoint rejects it', async () => {
+    sent.mockImplementation((async (path: string) => {
+      if (path === '/tasks/completed') throw new ApiError('bad request', 400);
+      return { items: [] };
+    }) as never);
+    await expect(fetchCompleted(since, until, undefined, {}, { recurring: true, requireRecurring: true })).rejects.toThrow('bad request');
+    expect(sent.mock.calls.filter(([path]) => path === '/tasks/completed')).toHaveLength(1);
+  });
+});
+
+describe('the progress of a long reading (#444)', () => {
+  const since = new Date(2026, 0, 1);
+  const until = new Date(2026, 11, 7, 23, 59, 59, 999);
+
+  it('counts a step per window and per endpoint, known before anything is asked', () => {
+    expect(readSteps(since, until, { recurring: true })).toBe(readSteps(since, until) * 2);
+    expect(readSteps(new Date(2026, 0, 1), new Date(2026, 0, 10))).toBe(1);
+    expect(readSteps(since, until)).toBe(windowsOf(since, until, 89).length);
+  });
+
+  it('reports each step once, in order, and never goes past the total', async () => {
+    sent.mockResolvedValue({ items: [] } as never);
+    const seen: Array<[number, number]> = [];
+    await fetchCompleted(since, until, undefined, {}, { recurring: true, onProgress: (done, total) => seen.push([done, total]) });
+
+    const total = readSteps(since, until, { recurring: true });
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.every(([, of]) => of === total)).toBe(true);
+    expect(seen.map(([n]) => n)).toEqual([...seen.map(([n]) => n)].sort((a, b) => a - b));
+    expect(Math.max(...seen.map(([n]) => n))).toBeLessThanOrEqual(total);
+  });
+
+  it('asks for the period and nothing else: a bounded number of requests (AGENTS.md guardrail)', async () => {
+    sent.mockResolvedValue({ items: [] } as never);
+    await fetchCompleted(since, until, undefined, {}, { recurring: true });
+    // One request per step when every page is empty; a year is a handful of windows, not an open-ended scan.
+    expect(sent.mock.calls.length).toBeLessThanOrEqual(readSteps(since, until, { recurring: true }) + 2);
+    for (const [, init] of sent.mock.calls) {
+      const { query } = init as { query?: Record<string, string> };
+      if (query?.since) expect(new Date(query.since).getTime()).toBeGreaterThanOrEqual(since.getTime());
+      if (query?.until) expect(new Date(query.until).getTime()).toBeLessThanOrEqual(until.getTime() + 1);
+    }
+  });
+});
+
+describe('one completion counts once (#444)', () => {
+  it('takes out a repeat on a short period, whatever way the instant is written', async () => {
+    sent.mockResolvedValue({ items: [done('t1', '2026-02-10T10:00:00.000000Z'), done('t1', '2026-02-10T10:00:00Z'), done('t2', '2026-02-10T10:00:00Z')] } as never);
+    const items = await fetchCompleted(new Date(2026, 1, 1), new Date(2026, 1, 28));
+    expect(items.map((item) => item.id).sort()).toEqual(['t1', 't2']);
   });
 });

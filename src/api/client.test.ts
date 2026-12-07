@@ -40,6 +40,19 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe('isolated recap preview', () => {
+  it('blocks mutations before they reach the network while allowing sync reads', async () => {
+    vi.stubEnv('DEV', true);
+    vi.stubEnv('VITE_RECAP_PREVIEW', '1');
+    await expect(request('/sync', { method: 'POST', form: { commands: '[{"type":"item_delete"}]' } })).rejects.toThrow('Writes are disabled');
+    await expect(request('/tasks/1', { method: 'DELETE' })).rejects.toThrow('Writes are disabled');
+    expect(fetchMock).not.toHaveBeenCalled();
+    fetchMock.mockResolvedValue(answer(200, '{"ok":true}'));
+    await expect(request('/sync', { method: 'POST', form: { sync_token: '*' } })).resolves.toEqual({ ok: true });
+  });
 });
 
 describe('a call that starts answering and then stalls (#127)', () => {
