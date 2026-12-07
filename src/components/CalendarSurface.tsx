@@ -422,7 +422,7 @@ export function CalendarSurface({ viewKey, items, onOpen, onAddTaskTo, childrenO
             {sorted.filter((item) => isSameDay(dueDate(item)!, day) && !hasTime(item.due)).map((item) => card(item))}
           </div>)}</div>
           <div className="calendar-scroll" ref={scroll}>
-            <div className="calendar-time-grid" style={{ height: GRID_HEIGHT }}>
+            <div className="calendar-time-grid" style={{ height: GRID_HEIGHT, '--hour-h': `${HOUR_HEIGHT}px` } as React.CSSProperties}>
               <div className="calendar-gutter">
                 {Array.from({ length: 24 }, (_, hour) => <span key={hour} style={{ top: hour * HOUR_HEIGHT }}>{clock(hour * 60)}</span>)}
                 {todayVisible && <strong className="calendar-now-label" style={{ top: nowPosition }}>{clock(minuteOfDay(now))}</strong>}

@@ -503,7 +503,7 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
      wide. */
   const setEstimate = (value: number | null) => {
     setMenu('none');
-    void updateTask(item.id, { estimateMinutes: value });
+    if (value !== (computed ? null : minutes)) void updateTask(item.id, { estimateMinutes: value });
   };
 
   const back = contextPoint !== null || phone ? <button type="button" className="opt task-menu-back" onClick={() => setMenu('more')}><span><Icon name="arrow-left" size="sm" />{t('task.menuBack')}</span></button> : null;

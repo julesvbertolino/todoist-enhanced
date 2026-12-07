@@ -505,3 +505,17 @@ test('day headers expose their capacity gauge', async ({ demo: page }) => {
   await expect(gauges).toHaveCount(7);
   await expect(gauges.first()).toHaveAttribute('aria-label', /^\d+%$/);
 });
+
+test('phone hour grid and undated controls align without overlap', async ({ demo: page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await seed(page); await openCalendar(page);
+  const grid = calendar(page).locator('.calendar-time-grid');
+  await expect(grid).toHaveCSS('--hour-h', '46px');
+  const midnight = grid.locator('.calendar-gutter > span').first();
+  expect(await midnight.evaluate((el) => getComputedStyle(el).transform)).toBe('none');
+  await calendar(page).getByRole('button', { name: /No date:/ }).click();
+  const card = calendar(page).locator('[data-calendar-task="cal-second"]');
+  const body = await card.locator('.calendar-card-body').boundingBox();
+  const button = await card.locator('.calendar-schedule').boundingBox();
+  expect(body && button && body.x + body.width <= button.x).toBeTruthy();
+});

@@ -18,6 +18,7 @@ import { intlDate } from '@/lib/intl';
 import { DashboardGrid, type DashboardCardSpec } from '@/components/DashboardCards';
 import { cutLogbook, LOG_GROUPS, LOG_SORTS, type LogGroup, type LogSort } from '@/domain/logbook';
 import { useT } from '@/hooks/useT';
+import { useToday } from '@/hooks/useToday';
 import { useStore } from '@/store/store';
 import { useData } from '@/hooks/useData';
 import { useCompleted } from '@/hooks/useCompleted';
@@ -67,6 +68,7 @@ function firstBest(values: number[]): number {
 export function InsightsView({ onOpen }: { onOpen?: (id: string) => void }) {
   const { t, locale } = useT();
   const phone = usePhone();
+  const today = useToday();
   const [period, setPeriod] = useState<Period>('week');
   /* Which occurrence of the period: 0 is the one holding today, -1 the one
      before. The arrows move it; picking a preset resets it. */
@@ -89,8 +91,8 @@ export function InsightsView({ onOpen }: { onOpen?: (id: string) => void }) {
   }, [route.view, route.id]);
   const startDay = snapshot.user?.start_day ?? 1;
   const range = useMemo(
-    () => rangeFor(period, offset, custom, startDay),
-    [period, offset, custom, startDay],
+    () => rangeFor(period, offset, custom, startDay, today),
+    [period, offset, custom, startDay, today],
   );
   const { data: completed, previous, loading, error, retry, missingFilterData } = useCompleted(range, true, tab === 'overview' ? 'dashboard' : undefined);
 
