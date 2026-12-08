@@ -1,4 +1,4 @@
-import { differenceInCalendarDays, format } from 'date-fns';
+import { differenceInCalendarDays, format, startOfDay } from 'date-fns';
 import { isCountableCompletion, summariseInsights } from './insights';
 import type { CompletedItem, Snapshot } from './types';
 
@@ -19,10 +19,39 @@ export function shouldAnnounceAnnualRecap(now: Date, enabled: boolean, lastSeen:
   return clearLaunch && enabled && year !== null && (lastSeen === null || lastSeen < year);
 }
 
-/** A recap describes completion events, including each recurring occurrence. */
-export function annualWrapped(items: CompletedItem[], snapshot: Snapshot, year: number, personId?: string, through?: Date) {
+/**
+ * The local day the account was created, from Todoist's `joined_at`, or null
+ * when Todoist does not say. Read with at most milliseconds, as every engine
+ * parses that, whatever precision the API sends.
+ */
+export function accountStart(user: { joined_at?: string | null } | null | undefined): Date | null {
+  const raw = user?.joined_at;
+  if (!raw) return null;
+  const at = new Date(raw.replace(/(\.\d{3})\d+/, '$1'));
+  return Number.isFinite(at.getTime()) ? startOfDay(at) : null;
+}
+
+/** Whether the account already existed on the first day of `year`, so the whole year is history it can have. */
+export function coversYear(joined: Date | null, year: number): boolean {
+  return !joined || joined <= new Date(year, 0, 1);
+}
+
+/** The first day the recap of `year` can hold anything: 1 January, or the day the account was created. */
+export function firstDayOf(year: number, joined: Date | null): Date {
+  return joined && joined.getFullYear() === year ? joined : new Date(year, 0, 1);
+}
+
+/**
+ * A recap describes completion events, including each recurring occurrence.
+ *
+ * The days it averages over start on 1 January, or on the day the account was
+ * created when that is later: a year in which the account existed for three
+ * months is not averaged over twelve.
+ */
+export function annualWrapped(items: CompletedItem[], snapshot: Snapshot, year: number, personId?: string, through?: Date, joined: Date | null = null) {
   const partial = !!through && through.getFullYear() === year;
   const end = partial ? through! : new Date(year + 1, 0, 1);
+  const first = firstDayOf(year, joined);
   const inPeriod = items.filter((item) => {
     const date = new Date(item.completed_at);
     return Number.isFinite(date.getTime()) && date.getFullYear() === year && date <= end && isCountableCompletion(item, snapshot);
@@ -33,7 +62,7 @@ export function annualWrapped(items: CompletedItem[], snapshot: Snapshot, year: 
   const months = Array<number>(12).fill(0);
   const weekdays = Array<number>(7).fill(0);
   const weekdayDays = Array<number>(7).fill(0);
-  for (let d = new Date(year, 0, 1, 12); d.getFullYear() === year && (partial ? d <= new Date(end.getFullYear(), end.getMonth(), end.getDate(), 12) : true); d.setDate(d.getDate() + 1)) weekdayDays[d.getDay()] += 1;
+  for (let d = new Date(first.getFullYear(), first.getMonth(), first.getDate(), 12); d.getFullYear() === year && (partial ? d <= new Date(end.getFullYear(), end.getMonth(), end.getDate(), 12) : true); d.setDate(d.getDate() + 1)) weekdayDays[d.getDay()] += 1;
   let oldest: { task: CompletedItem; days: number } | null = null;
   const waits: Array<{ task: CompletedItem; days: number }> = [];
   for (const task of completed) {
@@ -57,8 +86,8 @@ export function annualWrapped(items: CompletedItem[], snapshot: Snapshot, year: 
       const created = Date.parse(task.added_at);
       return Number.isFinite(created) && created <= Date.parse(task.completed_at);
     }),
-    daysInYear: partial ? differenceInCalendarDays(end, new Date(year, 0, 1)) + 1 : differenceInCalendarDays(new Date(year + 1, 0, 1), new Date(year, 0, 1)),
-    firstDay: format(new Date(year, 0, 1), 'yyyy-MM-dd') };
+    daysInYear: Math.max(1, partial ? differenceInCalendarDays(end, first) + 1 : differenceInCalendarDays(new Date(year + 1, 0, 1), first)),
+    firstDay: format(first, 'yyyy-MM-dd') };
 }
 
 /** The longest run of consecutive days that each hold at least one completion. */
@@ -78,12 +107,14 @@ export function longestActiveRun(dates: string[]): { count: number; start: strin
 
 /**
  * Days of the year on which the completions reached `goal`, with one entry
- * per elapsed day. It applies today's goal to every day: Todoist does not
+ * per elapsed day from `first` (1 January when a year is given, or the day the
+ * account was created). It applies today's goal to every day: Todoist does not
  * keep how the goal changed through the year.
  */
-export function goalDays(dayCounts: Map<string, number>, goal: number, year: number, elapsed: number): { reached: number; days: boolean[] } {
+export function goalDays(dayCounts: Map<string, number>, goal: number, first: number | Date, elapsed: number): { reached: number; days: boolean[] } {
+  const start = typeof first === 'number' ? new Date(first, 0, 1) : first;
   const days: boolean[] = [];
-  for (let i = 0; i < elapsed; i += 1) days.push((dayCounts.get(format(new Date(year, 0, 1 + i), 'yyyy-MM-dd')) ?? 0) >= goal);
+  for (let i = 0; i < elapsed; i += 1) days.push((dayCounts.get(format(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), 'yyyy-MM-dd')) ?? 0) >= goal);
   return { reached: days.filter(Boolean).length, days };
 }
 

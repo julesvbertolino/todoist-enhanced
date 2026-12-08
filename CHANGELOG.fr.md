@@ -14,6 +14,10 @@ Chaque ligne est marquée :
 
 🐛 **Le sélecteur de jour reste dans Ma semaine.** Un jour sans tâche à placer, le bouton pour changer de jour reste visible : vous pouvez toujours revenir à aujourd’hui.
 
+## 2.46.1
+
+🐛 **Une année en revue plus juste.** Si vous avez rejoint Todoist cette année, moyennes et jours d’objectif partent de votre inscription, et la comparaison avec l’an dernier n’apparaît que sur une année complète. Votre plus longue série d’objectif ne compte que l’année, et l’image à partager décrit bien votre moyenne.
+
 ## 2.46.0
 
 🆕 **Votre année en revue.** Redécouvrez votre productivité de l’année de façon ludique. Vous la retrouvez dans une bannière ou dans le tableau de bord.

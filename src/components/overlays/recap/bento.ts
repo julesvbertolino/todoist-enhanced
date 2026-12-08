@@ -86,7 +86,8 @@ export function bentoModel(v: RecapView, env: Pick<StoryEnv, 'fr'>): BentoCard[]
       visual: { kind: 'bars', values: v.months, peak: monthPk, axis: monthLetters, spread: true },
     },
     {
-      area: 's', title: L('Average a day', 'Moyenne par jour'), value: nf(perDay, perDay < 10 ? 1 : 0), sub: `${L('tasks, over', 'tâches, sur')} ${nf(v.activeDays)} ${L('active days', 'jours actifs')}`,
+      area: 's', title: L('Average a day', 'Moyenne par jour'), value: nf(perDay, perDay < 10 ? 1 : 0), // The average is over every day of the period, the active ones among them.
+      sub: fr ? `sur ${nf(v.elapsedDays)} ${pl(v.elapsedDays, 'jour', 'jours')}, dont ${nf(v.activeDays)} ${pl(v.activeDays, 'actif', 'actifs')}` : `over ${nf(v.elapsedDays)} ${pl(v.elapsedDays, 'day', 'days')}, ${nf(v.activeDays)} active`,
       visual: { kind: 'none' },
     },
     s ? {

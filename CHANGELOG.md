@@ -48,6 +48,10 @@ translation lives in CHANGELOG.fr.md.
 
 🐛 **The day picker stays in My Week.** On a day with no tasks to place, the button to go to another day stays visible, so you can always get back to today.
 
+## 2.46.1
+
+🐛 **A more accurate year in review.** If you joined Todoist this year, averages and goal days now count from the day you joined, and the comparison with last year only appears when you used Todoist all year. Your longest goal streak counts only this year's days, and the share image describes your daily average correctly.
+
 ## 2.46.0
 
 🆕 **Your year in review.** Rediscover your productivity of the year in a fun way. You can find it as a banner or in the dashboard.
