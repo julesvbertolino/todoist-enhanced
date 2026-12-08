@@ -11,7 +11,7 @@ export function SurveyBanner() {
   const settingsChecked = useStore((s) => s.settingsChecked);
   const setPrefs = useStore((s) => s.setPrefs);
   const { locale } = useT();
-  // One announcement at a time: the recap, in January, goes first.
+  // One announcement at a time: the recap, in December and January, goes first.
   const recapShows = useRecapBannerVisible();
   if (recapShows || demo || !connected || !settingsChecked || !prefs.setupDone || prefs.surveyDismissed || prefs.surveyVisitDays.length < 3) return null;
   const fr = locale === 'fr';

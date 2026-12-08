@@ -1,6 +1,8 @@
 import { test, expect, go } from './demo';
 
 test('opens the yearly story, navigates, exports an image, and can be reopened', async ({ demo: page }) => {
+  // Outside 7 December to 7 January the dashboard keeps its plain button.
+  await page.clock.setFixedTime(new Date('2027-03-15T12:00:00Z'));
   await go(page, '#/insights');
   await page.locator('.screen.active').getByRole('button', { name: 'Yearly recap' }).click();
   const story = page.getByRole('dialog', { name: 'Yearly recap' });
@@ -117,6 +119,8 @@ test('January announcement reads no history until opened and stays dismissed', a
 });
 
 test('story navigation remains reachable on a phone', async ({ demo: page }) => {
+  // Outside 7 December to 7 January the dashboard keeps its plain button.
+  await page.clock.setFixedTime(new Date('2027-03-15T12:00:00Z'));
   await page.setViewportSize({ width: 390, height: 844 });
   await go(page, '#/insights');
   await page.locator('.screen.active').getByRole('button', { name: 'Yearly recap' }).click();

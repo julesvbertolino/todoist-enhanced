@@ -1,10 +1,11 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import { useStore } from '@/store/store';
+import { recapAnnouncementYear } from '@/domain/wrapped';
 
 /** A local preview recaps the year in progress and keeps every preference on this device. */
 export const recapPreview = (): boolean => import.meta.env.DEV && import.meta.env.VITE_RECAP_PREVIEW === '1';
 /** The year the recap is about: the one just ended, or the current one in a preview. */
-export const recapYear = (now = new Date()): number => now.getFullYear() - (recapPreview() ? 0 : 1);
+export const recapYear = (now = new Date()): number => recapPreview() ? now.getFullYear() : recapAnnouncementYear(now) ?? now.getFullYear() - 1;
 
 /* "Later" and, in a preview, "seen" last for this visit only; they are never written to the account. */
 const local = { later: false, seen: false };

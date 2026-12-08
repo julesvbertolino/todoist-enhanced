@@ -564,7 +564,7 @@ export function SettingsView() {
               everyone who has. */}
           <section className="setsection" id="recaps">
             <h2>{t('settings.recaps')}</h2>
-            <Row title={locale === 'fr' ? 'Récap annuel' : 'Yearly recap'} hint={locale === 'fr' ? 'Recevoir une annonce en janvier pour découvrir votre année.' : 'Receive an announcement in January to revisit your year.'}>
+            <Row title={locale === 'fr' ? 'Récap annuel' : 'Yearly recap'} hint={locale === 'fr' ? 'Recevoir une annonce en décembre pour découvrir votre année.' : 'Receive an announcement in December to revisit your year.'}>
               <Switch checked={prefs.yearlyRecap} onChange={() => setPrefs({ yearlyRecap: !prefs.yearlyRecap })} label={locale === 'fr' ? 'Récap annuel' : 'Yearly recap'} />
             </Row>
           </section>
