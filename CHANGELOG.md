@@ -42,6 +42,10 @@ translation lives in CHANGELOG.fr.md.
 - Only what a person using the app can see or do. No technical work, no
   intermediate states of the same release.
 
+## 2.46.1
+
+🐛 **A more accurate year in review.** The comparison with last year covers the same dates in both years and says which. Deleted tasks, tasks that no longer repeat and archived projects count. Your goal streak keeps its full length, goal days skip ignored days, and if you joined this year, averages start that day.
+
 ## 2.46.0
 
 🆕 **Your year in review.** Rediscover your productivity of the year in a fun way. You can find it as a banner or in the dashboard.

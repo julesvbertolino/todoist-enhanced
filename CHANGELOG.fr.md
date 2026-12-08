@@ -8,6 +8,10 @@ Chaque ligne est marquée :
 - 🎨 Amélioré : ce qui existait et fonctionne ou se présente mieux,
 - 🐛 Corrigé : un bug ou une régression corrigés.
 
+## 2.46.1
+
+🐛 **Une année en revue plus juste.** La comparaison avec l’an dernier porte sur les mêmes dates, précisées. Tâches supprimées, tâches qui ne se répètent plus et projets archivés comptent. Votre série d’objectif garde toute sa durée, les jours exclus de l’objectif sont ignorés et, pour un compte créé cette année, les moyennes partent de sa création.
+
 ## 2.46.0
 
 🆕 **Votre année en revue.** Redécouvrez votre productivité de l’année de façon ludique. Vous la retrouvez dans une bannière ou dans le tableau de bord.

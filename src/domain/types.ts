@@ -252,6 +252,8 @@ export interface TodoistUser {
   avatar_big?: string | null;
   karma?: number | null;
   karma_trend?: string | null;
+  /** When the account was created, from the sync user (UTC, sometimes with microseconds). */
+  joined_at?: string | null;
 }
 
 /** A completed task as returned by the completed-tasks endpoints. */
@@ -262,6 +264,12 @@ export interface CompletedItem {
   completed_by_uid?: string | null;
   /** Whether this is an occurrence of a recurring task. */
   is_recurring?: boolean;
+  /**
+   * Listed only by Todoist's older history: an occurrence of a task that is no
+   * longer recurring, or of a task deleted since. Its task details are today's,
+   * or missing, so its creation date says nothing of this occurrence.
+   */
+  history_only?: boolean;
   responsible_uid?: string | null;
   id: string;
   task_id?: string;

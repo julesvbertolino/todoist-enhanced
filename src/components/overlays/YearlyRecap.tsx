@@ -5,8 +5,9 @@ import { request } from '@/api/client';
 import { buildDemoCompleted } from '@/demo/demoData';
 import { firstName } from '@/domain/karma';
 import { avatarUrl } from '@/domain/colors';
-import { sameDateIn } from '@/domain/wrapped';
-import type { CompletedItem } from '@/domain/types';
+import { accountStart, comparisonStart, sameDateIn } from '@/domain/wrapped';
+import { fetchWorkspaceArchive } from '@/api/workspaces';
+import type { CompletedItem, Project } from '@/domain/types';
 import type { TranslationKey } from '@/i18n';
 import { useStore } from '@/store/store';
 import { useT } from '@/hooks/useT';
@@ -15,11 +16,11 @@ import { Icon } from '../Icon';
 import { Overlay } from './Overlay';
 import { RecapStage } from './recap/RecapStage';
 import { buildStory } from './recap/story';
-import { buildRecapView, type Productivity } from './recap/view';
+import { buildRecapView, roughPerDay, type Productivity } from './recap/view';
 import { canvasBlob, drawShareImage } from './recap/exportImage';
 import { currentAccent, inkOn } from './recap/ink';
 
-type History = { current: CompletedItem[]; previous: CompletedItem[] | null; productivity: Productivity | null };
+type History = { current: CompletedItem[]; previous: CompletedItem[] | null; productivity: Productivity | null; archivedProjects: Record<string, Project> | null };
 /** Todoist's upper bound is exclusive: the next midnight covers the entire year. */
 const bounds = (year: number) => [new Date(year, 0, 1), new Date(year + 1, 0, 1)] as const;
 
@@ -73,6 +74,9 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
   const phone = usePhone();
   const [now] = useState(() => new Date());
   const partial = year === now.getFullYear();
+  /* Where the comparison starts in the year before: 1 January, or the day the account was created then. Null: nothing fair to compare with, and nothing is read for it. */
+  const compareFrom = comparisonStart(year, accountStart(snapshot.user), partial ? now : null);
+  const compareKey = compareFrom?.getTime() ?? null;
   const [history, setHistory] = useState<History | null>(null);
   const [error, setError] = useState(false);
   /** Why the year before could not be read, so the missing comparison is explained and not silent. */
@@ -103,12 +107,14 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
     setError(false); setPreviousError(null); setHistory(null); setReading(true); setReadShare(0); setChecked(0); setSlide(0);
     const [since, end] = bounds(year);
     const until = partial ? now : end;
-    const [previousSince, previousEnd] = bounds(year - 1);
+    const previousEnd = bounds(year - 1)[1];
+    // Only the dates the comparison uses: from the day the account was created, when that was in the year before.
+    const previousSince = compareKey === null ? previousEnd : new Date(compareKey);
     const previousUntil = partial ? sameDateIn(year - 1, now) : previousEnd;
     const options = { recurring: true, requireRecurring: true } as const;
     // The size of the whole reading is known up front: both periods, window by window.
     const stepsNow = demo ? 0 : readSteps(since, until, options);
-    const stepsBefore = demo ? 0 : readSteps(previousSince, previousUntil, options);
+    const stepsBefore = demo || compareKey === null ? 0 : readSteps(previousSince, previousUntil, options);
     const total = Math.max(1, stepsNow + stepsBefore);
     let doneNow = 0;
     let doneBefore = 0;
@@ -123,14 +129,24 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
       }
       return fetchCompleted(from, to, signal, {}, { ...options, onProgress: (done) => { if (which === 'now') doneNow = done; else doneBefore = done; share(); } });
     };
+    /* A project archived since is not in the snapshot. Its name is read once,
+       only when a completion of the year is in a project the snapshot does
+       not have, and its absence only costs the name, never the recap. */
+    const archivedNames = async (items: CompletedItem[]): Promise<Record<string, Project> | null> => {
+      const known = useStore.getState().snapshot.projects;
+      if (demo || items.every((item) => known[item.project_id])) return null;
+      const archived = await fetchWorkspaceArchive('personal', signal).catch(() => null);
+      return archived ? Object.fromEntries(archived.map((project) => [project.id, project])) : null;
+    };
     const stats = demo ? Promise.resolve(null) : request<Productivity>('/tasks/completed/stats', { signal }).catch(() => null);
     void (async () => {
       try {
         const current = await read(since, until, year, 'now');
         if (signal.aborted) return;
+        const archivedProjects = archivedNames(current);
         let previous: CompletedItem[] | null = null;
         let previousFailure: string | null = null;
-        if (current.length) {
+        if (current.length && compareKey !== null) {
           try { previous = await read(previousSince, previousUntil, year - 1, 'before'); } catch (cause) { if (signal.aborted) return; /* The comparison is optional, but its absence is told. */ previousFailure = cause instanceof Error ? cause.message : String(cause); setPreviousError(previousFailure); }
         }
         doneNow = stepsNow; doneBefore = stepsBefore; share();
@@ -144,7 +160,8 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
         await pause(140, signal); if (signal.aborted) return; setChecked(5);
         await pause(350, signal);
         if (signal.aborted) return;
-        const done = { current, previous, productivity };
+        const done = { current, previous, productivity, archivedProjects: await archivedProjects };
+        if (signal.aborted) return;
         // A failed comparison is not kept: opening the recap again tries it again.
         if (previousFailure === null) keepRecap(cacheKey, { history: done, previousError: null });
         setHistory(done);
@@ -153,11 +170,11 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
       }
     })();
     return () => controller.abort();
-  }, [year, partial, now, demo, accountId, attempt]);
+  }, [year, partial, now, demo, accountId, attempt, compareKey]);
 
   const built = useMemo(() => history ? buildRecapView({
     current: history.current, previous: history.previous, snapshot, personId: demo ? undefined : accountId, year,
-    through: partial ? now : null, productivity: history.productivity,
+    through: partial ? now : null, productivity: history.productivity, archivedProjects: history.archivedProjects,
     rankName: (key) => t(`karma.${key}` as TranslationKey),
     user: { first: firstName(snapshot.user?.full_name), avatar: avatarUrl(snapshot.user) },
     site: SITE_URL.replace('https://', ''),
@@ -218,7 +235,7 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
     const locale = fr ? 'fr-FR' : 'en-GB';
     const count = new Intl.NumberFormat(locale).format(total);
     // "Around 3 a day", not 2.9: a figure people would say out loud.
-    const perDayText = new Intl.NumberFormat(locale).format(Math.max(1, Math.round(total / Math.max(1, elapsedDays))));
+    const perDayText = roughPerDay(total, elapsedDays, locale);
     const busiest = weekdayAverages.indexOf(Math.max(...weekdayAverages));
     const weekdayName = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(new Date(2024, 0, 1 + busiest));
     const text = fr
@@ -272,7 +289,7 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
         </div>
         <p className="yearly-sr-only" role="status" aria-live="polite">{current.summary}</p>
         {(built?.excluded ?? 0) > 0 && <p className="yearly-recap-notice" role="status">{fr ? `${built!.excluded} ${built!.excluded > 1 ? 'tâches ont été exclues' : 'tâche a été exclue'} : Todoist ne précise pas qui les a terminées.` : `${built!.excluded} ${built!.excluded === 1 ? 'task was' : 'tasks were'} excluded because Todoist did not identify who completed them.`}</p>}
-        {previousError && <p className="yearly-recap-notice" role="status">{fr ? `La comparaison avec ${year - 1} n’a pas pu être chargée (${previousError}).` : `The comparison with ${year - 1} could not be loaded (${previousError}).`}</p>}
+        {previousError && <p className="yearly-recap-notice" role="status" title={previousError}>{fr ? `La comparaison avec ${year - 1} n’a pas pu être chargée. Rouvrez le récap pour réessayer.` : `The comparison with ${year - 1} could not be loaded. Open the recap again to retry.`}</p>}
         {slide > 0 && <button className="yearly-arrow yearly-arrow-prev" aria-label={label('Previous', 'Précédent')} onClick={previous}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>}
         {!last && <button className="yearly-arrow yearly-arrow-next" aria-label={label('Next', 'Suivant')} onClick={next}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5" /></svg></button>}
         {last && <footer ref={footerRef} className="yearly-recap-nav">

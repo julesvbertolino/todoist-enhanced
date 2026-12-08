@@ -22,7 +22,7 @@ describe('the recap built from what was read (#444)', () => {
     expect(view.partial).toBe(true);
     expect(view.elapsedDays).toBe(166);
     expect(view.total).toBe(60);
-    expect(view.previous).toBe(40);
+    expect(view.comparison?.before).toBe(40);
     expect(view.weekdayAverages).toHaveLength(7);
   });
 
@@ -42,7 +42,7 @@ describe('the recap built from what was read (#444)', () => {
 
   it('leaves the comparison out rather than inventing one', () => {
     const { view } = buildRecapView(args(spread(2026, 50), null, null));
-    expect(view.previous).toBeNull();
+    expect(view.comparison).toBeNull();
     expect(buildStory(view, { fr: false, portrait: false }).some((slide) => slide.id === 'comparison')).toBe(false);
   });
 
@@ -50,7 +50,7 @@ describe('the recap built from what was read (#444)', () => {
     const noOwner = { ...done(999, 2026, 3, 2), completed_by_uid: undefined } as unknown as CompletedItem;
     const { view, excluded } = buildRecapView(args([...spread(2026, 50), noOwner], spread(2025, 40), null));
     expect(excluded).toBe(1);
-    expect(view.previous).toBe(40);
+    expect(view.comparison?.before).toBe(40);
   });
 
   it('says an identical year is identical, never "within 1 %"', () => {
