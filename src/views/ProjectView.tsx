@@ -471,7 +471,7 @@ function ProjectBody({
       ) : current.mode === 'matrix' ? (
         <MatrixSurface items={scoped} childrenOf={childrenOf} sort={current.sort} showSubtasks={current.filters.showSubtasks} matrix={current.matrix} onOpen={onOpen} />
       ) : current.mode === 'timeline' ? (
-        <LazyTimeline key={viewKey} viewKey={viewKey} items={pool0} childrenOf={childrenOf} onOpen={onOpen} groupBy="section" />
+        <LazyTimeline key={viewKey} viewKey={viewKey} items={pool0} childrenOf={childrenOf} onOpen={onOpen} groupBy="section" onAddTaskTo={onAddTaskTo} />
       ) : current.mode === 'calendar' ? (
         <LazyCalendar key={viewKey} viewKey={viewKey} items={pool0} onOpen={onOpen} onAddTaskTo={onAddTaskTo} />
       ) : current.mode === 'board' ? (

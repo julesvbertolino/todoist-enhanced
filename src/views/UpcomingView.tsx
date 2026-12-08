@@ -215,7 +215,7 @@ function UpcomingBody({ onOpen, onInsights, onUnestimated, onAddTaskTo }: Upcomi
 
 
       {current.mode === 'timeline' ? (
-        <LazyTimeline viewKey="upcoming" items={items} childrenOf={childrenOf} onOpen={onOpen} groupBy="project" />
+        <LazyTimeline viewKey="upcoming" items={items} childrenOf={childrenOf} onOpen={onOpen} groupBy="project" onAddTaskTo={onAddTaskTo} />
       ) : current.mode === 'calendar' ? (
         <LazyCalendar viewKey="upcoming" items={items} onOpen={onOpen} onAddTaskTo={onAddTaskTo} />
       ) : current.mode === 'table' ? (

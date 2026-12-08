@@ -259,7 +259,7 @@ function WeekBody({
       {current.mode === 'list' && scoped.length === 0 && !hireNoteOpen ? (
         <EmptyState view={scope === 'today' ? 'today' : 'week'} onAdd={() => onAddTaskTo(placementFor(scope === 'today' ? here : { kind: 'anytime' }))} />
       ) : current.mode === 'timeline' ? (
-        <LazyTimeline key={viewKey} viewKey={viewKey} items={items} childrenOf={childrenOf} onOpen={onOpen} groupBy="project" />
+        <LazyTimeline key={viewKey} viewKey={viewKey} items={items} childrenOf={childrenOf} onOpen={onOpen} groupBy="project" onAddTaskTo={onAddTaskTo} />
       ) : current.mode === 'calendar' ? (
         <LazyCalendar key={viewKey} viewKey={viewKey} items={items} onOpen={onOpen} onAddTaskTo={onAddTaskTo} />
       ) : current.mode === 'list' && current.group === 'none' ? (

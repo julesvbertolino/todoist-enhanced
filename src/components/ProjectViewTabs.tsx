@@ -122,6 +122,7 @@ export function ProjectViewTabs({ api }: { api: ProjectViewsApi }) {
 
   return (
     <div className="vtabs">
+      <div className="vtabs-bar">
       <div className="vtabs-row">
         <div role="tablist" aria-label={t('views.label')} className="vtabs-list">
           {fit.shown.map((tab) => pill(tab, api.tabs.indexOf(tab)))}
@@ -145,6 +146,9 @@ export function ProjectViewTabs({ api }: { api: ProjectViewsApi }) {
         <div className="vtabs-measure" aria-hidden="true" ref={fit.measure}>
           {api.tabs.map((tab) => pill(tab, 0, true))}
         </div>
+      </div>
+      {/* A layout's own controls (the Timeline's scale and days) come here, on the views' line. */}
+      <div className="vtabs-tools" id="vtabs-tools" />
       </div>
 
       {more && (
