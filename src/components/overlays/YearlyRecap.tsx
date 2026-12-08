@@ -5,7 +5,7 @@ import { request } from '@/api/client';
 import { buildDemoCompleted } from '@/demo/demoData';
 import { firstName } from '@/domain/karma';
 import { avatarUrl } from '@/domain/colors';
-import { sameDateIn } from '@/domain/wrapped';
+import { accountStart, coversYear, sameDateIn } from '@/domain/wrapped';
 import type { CompletedItem } from '@/domain/types';
 import type { TranslationKey } from '@/i18n';
 import { useStore } from '@/store/store';
@@ -15,7 +15,7 @@ import { Icon } from '../Icon';
 import { Overlay } from './Overlay';
 import { RecapStage } from './recap/RecapStage';
 import { buildStory } from './recap/story';
-import { buildRecapView, type Productivity } from './recap/view';
+import { buildRecapView, roughPerDay, type Productivity } from './recap/view';
 import { canvasBlob, drawShareImage } from './recap/exportImage';
 import { currentAccent, inkOn } from './recap/ink';
 
@@ -70,6 +70,8 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
   const demo = useStore((s) => s.demo);
   const snapshot = useStore((s) => s.snapshot);
   const accountId = snapshot.user?.id;
+  /* Whether the account existed through the whole year before: if not, there is nothing fair to compare with, and nothing is read for it. */
+  const comparable = coversYear(accountStart(snapshot.user), year - 1);
   const phone = usePhone();
   const [now] = useState(() => new Date());
   const partial = year === now.getFullYear();
@@ -108,7 +110,7 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
     const options = { recurring: true, requireRecurring: true } as const;
     // The size of the whole reading is known up front: both periods, window by window.
     const stepsNow = demo ? 0 : readSteps(since, until, options);
-    const stepsBefore = demo ? 0 : readSteps(previousSince, previousUntil, options);
+    const stepsBefore = demo || !comparable ? 0 : readSteps(previousSince, previousUntil, options);
     const total = Math.max(1, stepsNow + stepsBefore);
     let doneNow = 0;
     let doneBefore = 0;
@@ -130,7 +132,7 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
         if (signal.aborted) return;
         let previous: CompletedItem[] | null = null;
         let previousFailure: string | null = null;
-        if (current.length) {
+        if (current.length && comparable) {
           try { previous = await read(previousSince, previousUntil, year - 1, 'before'); } catch (cause) { if (signal.aborted) return; /* The comparison is optional, but its absence is told. */ previousFailure = cause instanceof Error ? cause.message : String(cause); setPreviousError(previousFailure); }
         }
         doneNow = stepsNow; doneBefore = stepsBefore; share();
@@ -153,7 +155,7 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
       }
     })();
     return () => controller.abort();
-  }, [year, partial, now, demo, accountId, attempt]);
+  }, [year, partial, now, demo, accountId, attempt, comparable]);
 
   const built = useMemo(() => history ? buildRecapView({
     current: history.current, previous: history.previous, snapshot, personId: demo ? undefined : accountId, year,
@@ -218,7 +220,7 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
     const locale = fr ? 'fr-FR' : 'en-GB';
     const count = new Intl.NumberFormat(locale).format(total);
     // "Around 3 a day", not 2.9: a figure people would say out loud.
-    const perDayText = new Intl.NumberFormat(locale).format(Math.max(1, Math.round(total / Math.max(1, elapsedDays))));
+    const perDayText = roughPerDay(total, elapsedDays, locale);
     const busiest = weekdayAverages.indexOf(Math.max(...weekdayAverages));
     const weekdayName = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(new Date(2024, 0, 1 + busiest));
     const text = fr

@@ -252,6 +252,8 @@ export interface TodoistUser {
   avatar_big?: string | null;
   karma?: number | null;
   karma_trend?: string | null;
+  /** When the account was created, from the sync user (UTC, sometimes with microseconds). */
+  joined_at?: string | null;
 }
 
 /** A completed task as returned by the completed-tasks endpoints. */
