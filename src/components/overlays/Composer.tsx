@@ -204,8 +204,8 @@ export function Composer({
   const sameTag = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
   /* No day, but a horizon picked: the date chip says so in words. */
   const horizonText = date || recurrence ? null
-    : allTagsHas(labels, weekLabel()) ? t('review.to.anytime')
-    : allTagsHas(labels, monthLabel()) ? t('review.to.month') : null;
+    : allTagsHas(labels, weekLabel()) ? t('nav.week')
+    : allTagsHas(labels, monthLabel()) ? t('nav.month') : null;
   const allTags = parsed.labels.reduce(
     (tags, read) => (tags.some((tag) => sameTag(tag, read)) ? tags : [...tags, read]),
     labels,

@@ -499,6 +499,13 @@ test('every changelog entry has a title, old big features have a picture in the 
   expect((await example.boundingBox())!.width).toBeGreaterThan(250);
 });
 
+test('day headers expose their capacity gauge', async ({ demo: page }) => {
+  await seed(page); await openCalendar(page);
+  const gauges = calendar(page).locator('.calendar-day-head .loadring');
+  await expect(gauges).toHaveCount(7);
+  await expect(gauges.first()).toHaveAttribute('aria-label', /^\d+%$/);
+});
+
 test('phone hour grid and undated controls align without overlap', async ({ demo: page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await seed(page); await openCalendar(page);

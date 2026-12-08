@@ -46,13 +46,13 @@ test('closing setup and choosing estimate storage completes setup, including off
      not race the worker's installation. */
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'This week', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Within the week', exact: true })).toBeVisible();
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
   const beforeOffline = syncRequests;
   await context.setOffline(true);
   try {
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'This week', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Within the week', exact: true })).toBeVisible();
     await expect(setup).not.toBeVisible();
   } finally { await context.setOffline(false); }
   await expect.poll(() => syncRequests).toBeGreaterThan(beforeOffline);

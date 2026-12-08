@@ -42,6 +42,26 @@ translation lives in CHANGELOG.fr.md.
 - Only what a person using the app can see or do. No technical work, no
   intermediate states of the same release.
 
+## 2.46.0
+
+🆕 **Your year in review.** Rediscover your productivity of the year in a fun way. You can find it as a banner or in the dashboard.
+
+🆕 **Format text in titles and comments.** Select text to make it bold, italic, struck through or code, or add a link. Comments also support quotes.
+
+🆕 **Choose a date more easily.** When setting a start date or deadline, the calendar now appears directly below the quick choices. Pick a day without opening a second screen.
+
+🆕 **Choose what counts as a quick task.** Set a maximum duration in Settings to make the group fit the way you work.
+
+🎨 **Find your pages more easily.** The account menu now gives you access to Logbook, Dashboard and Review, even when they are hidden from the sidebar.
+
+🎨 **Understand repeating tasks.** The date explains when a task repeats, including when its next date depends on when you complete it.
+
+🎨 **See how much room you have.** An indicator next to your estimated time and on calendar days shows your workload against your capacity.
+
+🎨 **Schedule a task for today in one click.** The task menu now includes a Today shortcut.
+
+🐛 **A clearer table.** Frozen columns follow the row hover, and long cells no longer spill into the next row.
+
 ## 2.45.1
 
 🐛 **Small fixes.** Quick duration choices now save on mobile, calendar lines and controls are easier to use, and Pomodoro stays in sync across tabs. My Week and Insights update when a new day begins, and an unfinished link in a description no longer freezes a view.

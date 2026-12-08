@@ -1,3 +1,4 @@
+import { repeatDescription } from '@/domain/repeatDescription';
 import { differenceInCalendarDays } from 'date-fns';
 import { TaskCommentBadge } from './TaskCommentBadge';
 import { tableRowColor } from '@/domain/table';
@@ -301,8 +302,8 @@ function TaskRowView({
   /* A task committed to the week or the month with no day is shown by that, as a
      date would be, not by the tag that carries it. */
   const horizon = item.due ? null : item.labels.some((l) => l.toLowerCase() === weekLabel().toLowerCase())
-    ? 'review.to.anytime' as const
-    : item.labels.some((l) => l.toLowerCase() === monthLabel().toLowerCase()) ? 'review.to.month' as const : null;
+    ? 'nav.week' as const
+    : item.labels.some((l) => l.toLowerCase() === monthLabel().toLowerCase()) ? 'nav.month' as const : null;
   const visibleLabels = item.labels.filter((l) => !l.toLowerCase().startsWith('est-')
     && !(horizon && [weekLabel().toLowerCase(), monthLabel().toLowerCase()].includes(l.toLowerCase())));
 
@@ -345,7 +346,7 @@ function TaskRowView({
         {item.due?.is_recurring && (
           <span
             className={`repeatdot ${late ? 'late' : isToday(item) ? 'today' : 'future'}`}
-            title={item.due.string}
+            title={repeatDescription(item.due.string, locale)}
           >
             <Icon name="repeat" size="sm" />
           </span>

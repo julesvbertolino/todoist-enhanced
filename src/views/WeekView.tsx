@@ -103,7 +103,7 @@ function WeekBody({
 
   const pool = useMemo(() => {
     void today; // Re-evaluate the current time when the local day changes.
-    const roots = datedRoots(items, snapshot, current.group, { subtasks: current.filters.showSubtasks, layout: current.group === 'none', quick: prefs.showQuickGroup });
+    const roots = datedRoots(items, snapshot, current.group, { subtasks: current.filters.showSubtasks, layout: current.group === 'none', quick: prefs.showQuickGroup, quickThreshold: prefs.quickThreshold });
     const now = new Date();
     const inScope =
       scope === 'today' && day
@@ -119,7 +119,7 @@ function WeekBody({
             ? [...roots.filter((i) => bucketOf(i, day) === 'today'), ...anytimeItems(roots, now)]
             : weekItems(roots, now);
     return inScope;
-  }, [items, snapshot, scope, day, current.group, current.filters.showSubtasks, prefs.showQuickGroup, today]);
+  }, [items, snapshot, scope, day, current.group, current.filters.showSubtasks, prefs.showQuickGroup, prefs.quickThreshold, today]);
   const scoped = useMemo(
     () => applyFilters(pool, { ...current.filters, includeScheduled: true }, snapshot, childrenOf)
       .filter((item) => scope !== 'all' || current.filters.includeScheduled || !isToday(item, today)),
@@ -129,9 +129,9 @@ function WeekBody({
   const groups = useMemo(
     () => {
       void today; // Refresh today’s groups at midnight without losing time-of-day precision.
-      return groupWeek(scoped, day ?? new Date(), prefs.showQuickGroup);
+      return groupWeek(scoped, day ?? new Date(), prefs.showQuickGroup, prefs.quickThreshold);
     },
-    [scoped, prefs.showQuickGroup, day, today],
+    [scoped, prefs.showQuickGroup, prefs.quickThreshold, day, today],
   );
 
   /* Today is measured against today's hours, not the week's. A day page
@@ -229,6 +229,7 @@ function WeekBody({
   return (
     <div className={pageClass(current)}>
       <PageHeader
+        recap
         hireNote={current.mode === 'board'}
         title={scope === 'today' && dayNav ? <>{title}{dayNav}</> : title}
         actions={

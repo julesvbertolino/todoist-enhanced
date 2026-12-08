@@ -8,6 +8,7 @@ import type { ChangelogVisual } from '@/domain/changelogVisuals';
 import './changelog-preview.css';
 import slashFormatting from '@/assets/changelog-slash.png';
 import uncompletableMenu from '@/assets/changelog-uncompletable.png';
+import yearInReview from '@/assets/changelog-year-in-review.png';
 
 const PAD = 15;
 
@@ -65,6 +66,17 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
   let content: ReactNode;
   switch (kind) {
     case null: return null;
+    case 'textFormatting':
+      content = <div className="cv-format-example">
+        <div className="cv-format-toolbar">{(['bold', 'italic', 'strike', 'code', 'link'] as const).map((icon) => <span key={icon}><Icon name={icon} /></span>)}</div>
+        <div className="cv-field">Prepare the <mark>presentation</mark></div>
+        <div className="cv-row"><Icon name="checkbox" size="sm" /><span>Prepare the <strong>presentation</strong></span></div>
+      </div>; break;
+    case 'dateCalendar':
+      content = <div className="cv-date-context">
+        <div className="cv-date-context-page"><strong>Today</strong><small>5 tasks · 2 h 08 estimated</small>{row('Prepare the presentation', 'checkbox', 'Today')}{row('Review the copy', 'checkbox')}</div>
+        <div className="cv-date-context-picker"><div className="cv-field">Type a date…</div>{row('Today', 'calendar', 'Thu 3 Dec')}{row('Tomorrow', 'arrow-right', 'Fri 4 Dec')}<strong>December 2026</strong><div className="cv-date-grid">{Array.from({ length: 42 }, (_, i) => <span key={i} className={i === 3 ? 'on' : ''}>{i === 0 ? 30 : ((i - 1) % 31) + 1}</span>)}</div></div>
+      </div>; break;
     case 'displayChanges':
       content = <div className="cv-display-real">
         <div className="cv-display-page"><strong>Today</strong><span>5 tasks · 2 h 08 estimated</span><div className="cv-display-page-lines"><i /><i /><i /></div><div className="cv-display-trigger"><Icon name="sliders" size="sm" /> Display <b>2</b></div></div>
@@ -81,6 +93,7 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
         <div className="cv-undo-toast"><Icon name="check" size="sm" />{say('Task completed')}<b>{say('Undo')}</b></div>
       </div>; break;
     }
+    case 'yearInReview': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={yearInReview} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
     case 'slashFormatting': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={slashFormatting} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
     case 'subtaskActions':
       content = <div className="cv-subtask-actions">

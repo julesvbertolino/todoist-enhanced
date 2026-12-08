@@ -344,6 +344,7 @@ export interface Preferences {
   dailyCapacity: DailyCapacity;
   weeklyCapacityOverride: number | null;
   showQuickGroup: boolean;
+  quickThreshold: number;
   /** Lists take the whole page, on every page at once (#403). Display's Full width switch writes it. */
   listFullWidth: boolean;
   /** The sound that plays when a task is ticked off, or none (#282). */
@@ -460,6 +461,10 @@ export interface Preferences {
   workspaceOrder: string[];
   /** Whether a release that brings something new says so once, after the update (#115). */
   whatsNew: boolean;
+  /** Offer the annual recap from 7 December to 7 January. */
+  yearlyRecap: boolean;
+  /** Last annual recap announcement dismissed or opened. */
+  seenYearlyRecap: number | null;
   /**
    * The last version whose "What's new" was shown or skipped. Null on an
    * account that has not been past one yet.
@@ -481,6 +486,7 @@ export const defaultPreferences = (locale: Locale): Preferences => ({
   dailyCapacity: defaultCapacity(),
   weeklyCapacityOverride: null,
   showQuickGroup: true,
+  quickThreshold: 5,
   listFullWidth: false,
   completionSoundChoice: DEFAULT_COMPLETION_CHOICE,
   showDustGroup: true,
@@ -525,6 +531,8 @@ export const defaultPreferences = (locale: Locale): Preferences => ({
   setupDone: false,
   workspaceOrder: [],
   whatsNew: true,
+  yearlyRecap: true,
+  seenYearlyRecap: null,
   seenVersion: null,
   hireNoteSeen: false,
 });
@@ -566,6 +574,7 @@ export function hydratePreferences(stored: unknown, locale: Locale): Preferences
     dailyCapacity: Array.isArray(s.dailyCapacity) && s.dailyCapacity.length === 7
       ? (s.dailyCapacity as DailyCapacity)
       : base.dailyCapacity,
+    quickThreshold: typeof s.quickThreshold === 'number' && Number.isInteger(s.quickThreshold) && s.quickThreshold >= 1 && s.quickThreshold <= 1440 ? s.quickThreshold : 5,
     conflicts: { ...base.conflicts, ...(s.conflicts ?? {}) },
     // A homepage stored by an older build may name a view that no longer exists.
     homepage: isHomeView(s.homepage) ? s.homepage : base.homepage,
@@ -636,6 +645,8 @@ export function hydratePreferences(stored: unknown, locale: Locale): Preferences
       ? s.workspaceOrder.filter((id): id is string => typeof id === 'string')
       : [],
     whatsNew: s.whatsNew !== false,
+    yearlyRecap: s.yearlyRecap !== false,
+    seenYearlyRecap: typeof s.seenYearlyRecap === 'number' && Number.isInteger(s.seenYearlyRecap) && s.seenYearlyRecap >= 2000 && s.seenYearlyRecap <= 9999 ? s.seenYearlyRecap : null,
     seenVersion: typeof s.seenVersion === 'string' && /^\d+\.\d+\.\d+$/.test(s.seenVersion)
       ? s.seenVersion
       : null,

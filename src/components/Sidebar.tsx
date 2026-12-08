@@ -1,3 +1,4 @@
+import { useMenuKeys } from '@/hooks/useMenuKeys';
 import { isUncompletable } from '@/domain/types';
 import { useSafeDisconnect } from '@/hooks/useSafeDisconnect';
 import { readFolderState, writeFolderState } from '@/domain/folderState';
@@ -13,7 +14,6 @@ import { FilterMark } from './FilterMark';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon, type IconName } from './Icon';
-import { TodoistMark } from './TodoistMark';
 import { WorkspaceAvatar } from './WorkspaceFilter';
 import { useT } from '@/hooks/useT';
 import { useData } from '@/hooks/useData';
@@ -33,7 +33,7 @@ import { applyUpdate, useUpdateCard, useUpdateReady } from '@/lib/appUpdate';
 import { UpdateCard } from './UpdateCard';
 import { Droppable } from './dnd/Droppable';
 import { ProjectDropRow, ProjectRowSortable } from './dnd/ProjectRowSortable';
-import { coffeeUrl, FEEDBACK_URL } from '@/app-info';
+import { coffeeUrl, FEEDBACK_URL, VERSION } from '@/app-info';
 import { ProjectMenu } from './ProjectMenu';
 import { FolderMenu } from './FolderMenu';
 import { DraggableTag } from './dnd/DraggableTag';
@@ -117,6 +117,8 @@ export function Sidebar({
   const draggingProjectId = useStore((s) => s.draggingProjectId);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const profileRef = useRef<HTMLButtonElement>(null);
+  const menuKeys = useMenuKeys(menuOpen, () => { setMenuOpen(false); profileRef.current?.focus(); });
   const folderOwner = demo ? null : snapshot.user?.id;
   const [folderState, setFolderState] = useState<{ owner: string | null; values: Record<string, boolean> }>({ owner: null, values: {} });
   const openFolders = folderState.owner === folderOwner ? folderState.values : {};
@@ -186,7 +188,7 @@ export function Sidebar({
       /* The page lists its tasks under its own grouping and "Show subtasks"
          (#409): the count reads them from the same place. Upcoming never groups. */
       const dated = (group: GroupKey, layout: boolean) =>
-        datedRoots(openItems(scoped), scoped, group, { subtasks: filters.showSubtasks, layout, quick: prefs.showQuickGroup });
+        datedRoots(openItems(scoped), scoped, group, { subtasks: filters.showSubtasks, layout, quick: prefs.showQuickGroup, quickThreshold: prefs.quickThreshold });
       const list = key === 'upcoming' ? dated('none', false) : ['today', 'week'].includes(key) ? dated(viewPrefs(prefs, key).group, viewPrefs(prefs, key).group === 'none') : key === 'inbox' ? openItems(scoped) : rootItems(openItems(scoped));
       return applyFilters(list, ['today', 'week', 'upcoming'].includes(key) ? { ...filters, includeScheduled: true } : filters, snapshot, makeChildrenOf(childIndex(scoped))).filter((item) => !isUncompletable(item));
     };
@@ -326,8 +328,8 @@ export function Sidebar({
         return navItem('inbox', 'inbox', 'nav.inbox', counts.inbox,
           inboxId ? { kind: 'project', projectId: inboxId } : undefined);
       case 'today': return navItem('today', 'calendar', 'nav.today', counts.today, { kind: 'today' });
-      case 'week': return navItem('week', 'week', 'nav.sideWeek', counts.week, { kind: 'anytime' });
-      case 'month': return navItem('month', 'calendar', 'nav.sideMonth', counts.month, { kind: 'month' });
+      case 'week': return navItem('week', 'week', 'nav.week', counts.week, { kind: 'anytime' });
+      case 'month': return navItem('month', 'calendar', 'nav.month', counts.month, { kind: 'month' });
       case 'upcoming': return navItem('upcoming', 'upcoming', 'nav.upcoming', 0);
       case 'someday': return navItem('someday', 'someday', 'nav.someday', counts.someday, { kind: 'someday' });
       case 'review': return navItem('review', 'check', 'nav.review', 0);
@@ -529,6 +531,7 @@ export function Sidebar({
     >
       <div className="side-top" ref={menuRef}>
         <button
+          ref={profileRef}
           className="profile"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((v) => !v)}
@@ -583,32 +586,29 @@ export function Sidebar({
         )}
 
         {menuOpen && (
-          <div className="menu" style={{ display: 'block' }}>
+          <div ref={menuKeys} className="menu" style={{ display: 'block' }}>
             <button onClick={() => { setMenuOpen(false); navigate('settings'); }}>
               <Icon name="settings" />
               {t('nav.settings')}
             </button>
+            <button onClick={() => { setMenuOpen(false); navigate('insights', 'logbook'); }}><Icon name="tasks" />{t('insights.logbook')}</button>
+            <button onClick={() => { setMenuOpen(false); navigate('insights'); }}><Icon name="trend" />{t('nav.dashboard')}</button>
+            <button onClick={() => { setMenuOpen(false); navigate('review'); }}><Icon name="check" />{t('nav.review')}</button>
+            <hr />
             <button onClick={() => { setMenuOpen(false); window.dispatchEvent(new Event('enhanced:changelog')); }}>
               <Icon name="sparkles" />
               {t('nav.whatsNew')}
+              <small>{VERSION}</small>
             </button>
             <button onClick={() => { setMenuOpen(false); window.open(FEEDBACK_URL, '_blank', 'noopener,noreferrer'); }}>
               <Icon name="bug" />
-              <span className="account-feedback-copy"><span>{t('nav.feedbackQuick')}</span><small>{t('nav.feedbackQuickHint')}</small></span>
+              <span className="account-feedback-copy"><span>{t('nav.feedbackQuick')}</span></span>
             </button>
-            <button onClick={() => { setMenuOpen(false); window.open('https://forms.fillout.com/t/vZmMCfDMcuus', '_blank', 'noopener,noreferrer'); }}>
-              <Icon name="tasks" />
-              <span className="account-feedback-copy"><span>{t('nav.survey')}</span><small>{t('nav.surveyHint')}</small></span>
-            </button>
-            <button onClick={() => window.open(coffeeUrl('account-menu'), '_blank', 'noopener,noreferrer')}>
+            <button onClick={() => { setMenuOpen(false); window.open(coffeeUrl('account-menu'), '_blank', 'noopener,noreferrer'); }}>
               <Icon name="coffee" />
               {t('nav.coffee')}
             </button>
             <hr />
-            <button onClick={() => window.open('https://app.todoist.com/?utm_source=todoist_enhanced&utm_medium=referral&utm_campaign=product&utm_content=account-menu', '_blank', 'noopener')}>
-              <TodoistMark className="ic ic-sm menu-mark" />
-              {t('nav.openTodoist')}
-            </button>
             <button className="danger" onClick={() => { setMenuOpen(false); void disconnect(); }}>
               <Icon name="logout" />
               {demo ? t('demo.exit') : t('nav.signOut')}

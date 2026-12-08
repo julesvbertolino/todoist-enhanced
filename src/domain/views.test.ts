@@ -99,6 +99,15 @@ describe('splitQuick', () => {
   });
 });
 
+describe('custom quick threshold', () => {
+  it('changes grouping in both directions while retaining quick-tag conflict semantics', () => {
+    const tasks = [item({ id: 'short', labels: ['est-3'] }), item({ id: 'long', labels: ['quick', 'est-10'] })];
+    expect(ids(splitQuick(tasks, NOW, 2).quick)).toEqual([]);
+    expect(ids(splitQuick(tasks, NOW, 10).quick)).toEqual(['short', 'long']);
+    expect(ids(groupWeek([item({ id: 'today', labels: ['est-10'], due: due('2026-10-07') })], NOW, true, 10).quick)).toEqual(['today']);
+  });
+});
+
 describe('groupWeek', () => {
   /* My week keeps its own rules: the late ones stay in Behind schedule. */
   it('keeps a late quick task in Behind schedule and takes only today for Quick', () => {

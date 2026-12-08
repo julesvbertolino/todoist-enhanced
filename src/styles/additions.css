@@ -1848,3 +1848,30 @@ html.desktop-app .macapp,html.desktop-app .macapp-line{display:none}
 .dfields .panelrow > span > .display-changed{margin-left:-7px}
 
 @media (prefers-reduced-motion:reduce){.side-scroll-thumb{transition:none}}
+
+/* The date choices and the month share one picker. */
+.datepicker-month{border-top:1px solid var(--border);margin-top:4px;padding-top:6px}
+.datepicker .dateday{height:28px;width:28px;justify-self:center;border-radius:var(--r-full);color:var(--text)}
+.datepicker .dateday.outside{color:color-mix(in srgb,var(--text) 38%,var(--surface))}
+.datepicker .dateday.chosen{color:var(--on-accent,#fff)}
+.datepicker .dateday.today:not(.chosen){box-shadow:none;color:var(--accent-dark)}
+@media (max-height:700px) and (min-width:700px){
+  .popover:has(>.datepicker),.bulkpop:has(.datepicker){width:min(540px,calc(100vw - 16px));max-width:calc(100vw - 16px)}
+  .datepicker-body{display:grid;grid-template-columns:1fr 228px;gap:12px;align-items:start}
+  .datepicker-month{border-top:0;border-left:1px solid var(--border);margin-top:0;padding:0 0 0 12px}
+}
+.rowsheet .rowmenu.asSheet.schedulemenu{left:0;right:0;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px)}
+.rowsheet .rowmenu.asSheet .dateday{height:40px;width:40px}
+.datepanel:has(.datepicker){max-height:calc(100dvh - 16px);overflow-y:auto}
+.bulkpop:has(.datepicker){max-height:calc(100dvh - 100px);overflow-y:auto}
+@media (max-height:700px) and (min-width:700px){
+  .datepanel:has(.datepicker){width:min(540px,calc(100vw - 16px)) !important}
+}
+@media (max-width:350px) and (pointer:coarse){
+  .task-date-shortcuts{flex-wrap:wrap}
+  .task-date-shortcuts button{flex:1 0 44px}
+}
+.summary-time.has-ring{display:inline-flex;align-items:center;gap:5px}
+.loadring{width:14px;height:14px;flex:none;vertical-align:middle}
+.loadring circle{stroke-width:2.6px}
+.loadring .ring-track{stroke:color-mix(in srgb,currentColor 22%,transparent)}

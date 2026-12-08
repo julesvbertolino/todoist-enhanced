@@ -1,3 +1,4 @@
+import { inlineSpans } from '@/domain/inlineMarks';
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
 import { TodoistMark } from '../TodoistMark';
 import { takeCommentsRequest } from '../TaskCommentBadge';
@@ -34,7 +35,7 @@ import {
   deadlineDate, dueDate, formatRelativeDay, formatTime, hasTime, isOverdue, toApiDate, toApiDateTime,
 } from '@/domain/dates';
 import { nextOccurrence, nextOccurrenceLabel } from '@/domain/nextOccurrence';
-import { plainTitle, renderInlineMarkdown, renderTitle, titleLinks } from '@/domain/markdown';
+import { plainTitle, renderInlineMarkdown, renderTitle } from '@/domain/markdown';
 import { parseShorthand, savedRefusals, type TextRange } from '@/domain/shorthand';
 import { dueForDate } from '@/domain/recurrence';
 import { DurationField } from '../DurationField';
@@ -109,8 +110,8 @@ function EditableSubtask({ child, onOpen }: { child: Item; onOpen: (id: string) 
   const deadline = deadlineDate(child);
   /* A subtask committed to the week or the month with no day is shown by that, as a row does, not by the tag that carries it. */
   const horizon = child.due ? null : child.labels.some((l) => l.toLowerCase() === weekLabel().toLowerCase())
-    ? 'review.to.anytime' as const
-    : child.labels.some((l) => l.toLowerCase() === monthLabel().toLowerCase()) ? 'review.to.month' as const : null;
+    ? 'nav.week' as const
+    : child.labels.some((l) => l.toLowerCase() === monthLabel().toLowerCase()) ? 'nav.month' as const : null;
   const labels = child.labels.filter((label) => !label.toLowerCase().startsWith(ESTIMATE_PREFIX)
     && !(horizon && [weekLabel().toLowerCase(), monthLabel().toLowerCase()].includes(label.toLowerCase())));
   const preview = fields.description ? checklistPreview(child.description) : '';
@@ -215,7 +216,7 @@ function EditableSubtask({ child, onOpen }: { child: Item; onOpen: (id: string) 
         <span className="subtaskbody">
           <button className="subtasktitle" onClick={() => onOpen(child.id)}>
             <AssigneeBadge id={child.responsible_uid} />
-            <span>{plainTitle(displayTaskContent(child))}</span>
+            <span dangerouslySetInnerHTML={{ __html: renderTitle(displayTaskContent(child), { anchors: false }) }} />
           </button>
           {/* What the parent's list shows under a subtask, so it need not be opened to be read (#281). */}
           {preview && <span className="tdesc" dangerouslySetInnerHTML={{ __html: renderInlineMarkdown(preview) }} />}
@@ -505,12 +506,12 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
     ? (item.completed_at ?? fromLogbook?.completed_at ?? null)
     : (item.due?.is_recurring ? fromLogbook?.completed_at ?? null : null);
 
-  const links = titleLinks(item.content);
+  const formattedTitle = inlineSpans(item.content).length > 0;
   const priority = toDisplayPriority(item.priority);
   const due = dueDate(item);
   /* No day, but committed to the week or the month: the start date says so, in words. */
   const hasTag = (name: string) => item.labels.some((l) => l.toLowerCase() === name.toLowerCase());
-  const horizonText = item.due ? null : hasTag(weekLabel()) ? t('review.to.anytime') : hasTag(monthLabel()) ? t('review.to.month') : null;
+  const horizonText = item.due ? null : hasTag(weekLabel()) ? t('nav.week') : hasTag(monthLabel()) ? t('nav.month') : null;
   const moveTo = (target: DropTarget) => {
     const mutation = dropMutation(item, target);
     if (mutation?.update) return updateTask(item.id, mutation.update);
@@ -911,7 +912,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
               <div className={editingTitle ? "detail-edit-surface is-editing" : "detail-edit-surface"} onKeyDownCapture={(event) => { if (editingTitle) editSurfaceKeys(event, titleRef.current); }}>
               {/* A title with a link in it reads as it does in the list, "Title (video)",
                   and the Markdown is only shown once it is clicked to be edited. */}
-              {links.length > 0 && !editingTitle && !titleDirty ? (
+              {formattedTitle && !editingTitle && !titleDirty ? (
                 <div
                   className="titleview"
                   role="button"

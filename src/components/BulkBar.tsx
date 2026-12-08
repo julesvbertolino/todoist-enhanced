@@ -119,6 +119,7 @@ function BulkMenu({
      */
     const onEscape = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
+      if ((e.target as HTMLElement | null)?.closest('.datepanel-grid')) return;
       /* Caught here, this is the only handler this key reaches: capturing on
          `document` fires before the event can travel down to the field and
          back up, so nothing downstream is left to also act on it (the

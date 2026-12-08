@@ -19,6 +19,9 @@ import type { Slice, PreferencesSlice } from './types';
 
 export const PREFS_KEY = 'preferences';
 
+/** Local recap testing must not mark an unreleased version as seen on the account. */
+const localRecapPreview = import.meta.env.DEV && import.meta.env.VITE_RECAP_PREVIEW === '1';
+
 export let preferencesWriteTimer: number | null = null;
 
 export let creatingPreferencesTask = false;
@@ -69,6 +72,7 @@ let writeAgain = false;
 let journalWrites: Promise<void> = Promise.resolve();
 
 function journalPreferenceChange(get: () => AppState, before: Preferences, after: Preferences): void {
+  if (localRecapPreview) return;
   const owner = get().snapshot.user?.id;
   if (!get().connected || get().demo || !owner) return;
   journalWrites = journalWrites.catch(() => undefined).then(() => idb.appendPreferenceChange(owner, before, after));
@@ -86,6 +90,7 @@ export function prefsDirtySince(): number | null {
 }
 
 function markPrefsDirty(base?: Preferences) {
+  if (localRecapPreview) return;
   dirtyGeneration += 1;
   if (dirtySince !== null) return;
   dirtySince = Date.now();
@@ -115,7 +120,7 @@ export function cancelPreferencesWrite() {
 }
 
 export function schedulePreferencesWrite(get: () => AppState) {
-  if (!get().connected || get().demo) return;
+  if (localRecapPreview || !get().connected || get().demo) return;
   markPrefsDirty();
   if (preferencesWriteTimer) window.clearTimeout(preferencesWriteTimer);
   preferencesWriteTimer = window.setTimeout(() => {
@@ -333,7 +338,7 @@ export const createPreferencesSlice: Slice<PreferencesSlice> = (set, get) => ({
    * 1.12 gets the comment and loses the task.
    */
   async ensurePreferencesTask(localChange = false) {
-    if (!get().connected || get().demo || tourSnapshotBackup) return;
+    if (localRecapPreview || !get().connected || get().demo || tourSnapshotBackup) return;
     localChange ||= dirtySince !== null;
     /* Already writing: a change made here since would be lost if this call
        simply stopped, and the next sync would read the old settings back. */

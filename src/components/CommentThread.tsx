@@ -1,3 +1,4 @@
+import { useInputFormatting } from './InputFormatting';
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -130,6 +131,7 @@ function CommentRow({ note, itemId, onReply }: { note: Note; itemId: string; onR
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(note.content);
   const editField = useRef<HTMLTextAreaElement>(null);
+  const formatting = useInputFormatting(editField, draft, setDraft, true);
   const editSlash = useCommentSlash(editField, setDraft);
   const [menu, setMenu] = useState<'more' | 'react' | null>(null);
   const holder = useRef<HTMLDivElement>(null);
@@ -204,6 +206,7 @@ function CommentRow({ note, itemId, onReply }: { note: Note; itemId: string; onR
 
         {editing ? (
           <div className="comment-edit">
+            {formatting.toolbar}
             <textarea
               ref={editField}
               className="comment-field"
@@ -216,6 +219,7 @@ function CommentRow({ note, itemId, onReply }: { note: Note; itemId: string; onR
               onChange={(event) => { setDraft(event.target.value); editSlash.update(event.currentTarget); }}
               onKeyDown={(event) => {
                 event.stopPropagation();
+                if (formatting.keydown(event)) return;
                 if (editSlash.keydown(event)) return;
                 if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing) { event.preventDefault(); save(); }
                 if (event.key === 'Escape') { event.preventDefault(); setEditing(false); }
@@ -431,6 +435,7 @@ export function CommentThread({ itemId }: { itemId: string }) {
   const [uploading, setUploading] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
+  const formatting = useInputFormatting(field, draft, setDraft, true);
   const commentSlash = useCommentSlash(field, setDraft);
 
   /* A different task is a different conversation. */
@@ -578,6 +583,7 @@ export function CommentThread({ itemId }: { itemId: string }) {
                 {'\u200b'}
               </span>
             )}
+            {formatting.toolbar}
             <textarea
               ref={field}
               onScroll={(event) => { if (mirror.current) mirror.current.scrollTop = event.currentTarget.scrollTop; }}
@@ -597,6 +603,7 @@ export function CommentThread({ itemId }: { itemId: string }) {
               onKeyDown={(event) => {
                 event.stopPropagation();
                 if (event.nativeEvent.isComposing) return;
+                if (formatting.keydown(event)) return;
                 if (commentSlash.keydown(event)) return;
                 if (mention && suggestions.length > 0) {
                   if (event.key === 'ArrowDown') { event.preventDefault(); setMentionActive((i) => (i + 1) % suggestions.length); return; }

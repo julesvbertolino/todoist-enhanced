@@ -204,8 +204,8 @@ function ProjectBody({
   const split = useMemo(
     () => current.mode === 'table' || (current.mode === 'board' && current.group !== 'none')
       ? { quick: [], rest: scoped }
-      : pullQuick(scoped, prefs.showQuickGroup, current.sort, childrenOf, 'project', snapshot),
-    [scoped, current.mode, current.group, current.sort, prefs.showQuickGroup, childrenOf, snapshot],
+      : pullQuick(scoped, prefs.showQuickGroup, current.sort, childrenOf, 'project', snapshot, new Date(), prefs.quickThreshold),
+    [scoped, current.mode, current.group, current.sort, prefs.showQuickGroup, prefs.quickThreshold, childrenOf, snapshot],
   );
   const pool = split.rest;
 
@@ -322,6 +322,7 @@ function ProjectBody({
   return (
     <div className={pageClass(current)}>
       <PageHeader
+        recap={Boolean(project.inbox_project)}
         hireNote={!hireInList}
         title={
           <span className="ptitle-row">
