@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+// These two only make sense in a build made with VITE_RECAP_PREVIEW=1 (the isolated preview that blocks every write, dev server only: PLAYWRIGHT_DEV=1).
+// The normal build writes settings, as it should, so the usual CI run skips them.
+test.skip(process.env.VITE_RECAP_PREVIEW !== '1', 'needs a build made with VITE_RECAP_PREVIEW=1');
+
 test('isolated recap preview never writes account preferences', async ({ page }) => {
   const user = { id: 'preview-account', full_name: 'Preview User', inbox_project_id: 'inbox', is_premium: true, karma: 1000 };
   const marker = 'Enhanced for Todoist · settings (edited by the app, please leave as is)';
@@ -56,7 +60,7 @@ test('opening the recap in the isolated preview reads only the year and the year
     await route.fulfill({ json: { results: [], items: [], next_cursor: null } });
   });
   await page.goto('/#/insights');
-  await page.locator('.screen.active').getByRole('button', { name: 'Yearly recap' }).click();
+  await page.locator('.screen.active').getByRole('button', { name: 'See it' }).click();
   const story = page.getByRole('dialog', { name: 'Yearly recap' });
   await expect(story.getByRole('heading', { name: 'No completed tasks found' })).toBeVisible({ timeout: 15_000 });
   const year = new Date().getFullYear();
