@@ -133,13 +133,64 @@ describe('completions of recurring tasks (#331)', () => {
     await expect(fetchCompleted(since, until, undefined, {}, { recurring: true, requireRecurring: true })).rejects.toThrow('gone');
   });
 
-  it('does not silently drop events when their recurring status is unavailable', async () => {
+  it('fails when Todoist sends no task details at all, rather than guess what is recurring', async () => {
     sent.mockImplementation((async (path: string, init: { query: { offset?: number } }) => {
       if (path === '/tasks/completed/by_completion_date') return { items: [] };
       if (init.query.offset) return { items: [] };
-      return { items: [{ ...entry('unknown', '2026-09-02T08:00:00.000Z', true), item_object: null }] };
+      return { items: [{ ...entry('a', '2026-09-02T08:00:00.000Z', true), item_object: undefined }, { ...entry('b', '2026-09-03T08:00:00.000Z', true), item_object: undefined }] };
     }) as never);
     await expect(fetchCompleted(since, until, undefined, {}, { recurring: true, requireRecurring: true })).rejects.toThrow('missing task details');
+  });
+
+  const twoEndpoints = (plain: CompletedItem[], entries: unknown[]) => sent.mockImplementation((async (path: string, init: { query: { offset?: number; since: string; until: string } }) => {
+    const inside = (at: string) => at >= init.query.since && at < init.query.until;
+    if (path === '/tasks/completed/by_completion_date') return { items: plain.filter((item) => inside(item.completed_at)) };
+    if (init.query.offset) return { items: [] };
+    return { items: (entries as Array<{ completed_at: string }>).filter((item) => inside(item.completed_at)) };
+  }) as never);
+  const recap = { recurring: true, requireRecurring: true } as const;
+
+  it('counts a completion of a deleted task once, instead of failing the whole recap', async () => {
+    twoEndpoints([], [
+      entry('habit', '2026-09-02T08:00:00.000Z', true),
+      { ...entry('deleted', '2026-09-03T08:00:00.000Z', true), item_object: null },
+    ]);
+    const items = await fetchCompleted(since, until, undefined, {}, recap);
+    expect(items.map((item) => item.task_id).sort()).toEqual(['deleted', 'habit']);
+    expect(items.find((item) => item.task_id === 'deleted')).toMatchObject({ history_only: true, completed_by_uid: 'u', project_id: 'p' });
+  });
+
+  it('does not count a deleted task twice when the newer endpoint lists it too', async () => {
+    twoEndpoints([done('deleted', '2026-09-03T08:00:00.000Z')], [{ ...entry('deleted', '2026-09-03T08:00:00.000Z', false), item_object: null }]);
+    expect(await fetchCompleted(since, until, undefined, {}, recap)).toHaveLength(1);
+  });
+
+  it('counts the past occurrences of a task that is no longer recurring', async () => {
+    twoEndpoints([], [
+      entry('was-daily', '2026-09-02T08:00:00.000Z', false),
+      entry('was-daily', '2026-09-03T08:00:00.000Z', false),
+      entry('was-daily', '2026-09-04T08:00:00.000Z', false),
+    ]);
+    const items = await fetchCompleted(since, until, undefined, {}, recap);
+    expect(items).toHaveLength(3);
+    expect(items.every((item) => item.history_only)).toBe(true);
+  });
+
+  it('counts a one-off task completed, reopened and completed again once, as Todoist does', async () => {
+    twoEndpoints([done('once', '2026-09-05T08:00:00.000Z')], [entry('once', '2026-09-02T08:00:00.000Z', false), entry('once', '2026-09-05T08:00:00.000Z', false)]);
+    expect(await fetchCompleted(since, until, undefined, {}, recap)).toHaveLength(1);
+  });
+
+  it('counts it once too when the two completions fall in different windows of a long period', async () => {
+    const yearStart = new Date(2026, 0, 1);
+    const yearEnd = new Date(2027, 0, 1);
+    twoEndpoints([done('once', '2026-11-05T08:00:00.000Z')], [entry('once', '2026-02-02T08:00:00.000Z', false), entry('once', '2026-11-05T08:00:00.000Z', false)]);
+    expect(await fetchCompleted(yearStart, yearEnd, undefined, {}, recap)).toHaveLength(1);
+  });
+
+  it('leaves Insights as it was: only recurring occurrences are added there', async () => {
+    twoEndpoints([], [entry('was-daily', '2026-09-02T08:00:00.000Z', false), { ...entry('deleted', '2026-09-03T08:00:00.000Z', true), item_object: null }]);
+    expect(await fetchCompleted(since, until, undefined, {}, { recurring: true })).toHaveLength(0);
   });
 
   it('does not repeatedly split a window when the recurring endpoint rejects it', async () => {

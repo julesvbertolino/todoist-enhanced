@@ -50,7 +50,7 @@ translation lives in CHANGELOG.fr.md.
 
 ## 2.46.1
 
-🐛 **A more accurate year in review.** If you joined Todoist this year, averages and goal days now count from the day you joined, and the comparison with last year only appears when you used Todoist all year. Your longest goal streak counts only this year's days, and the share image describes your daily average correctly.
+🐛 **A more accurate year in review.** The comparison with last year now covers the same dates in both years, from the day you joined if that was last year, and says which dates. Every completion counts, including those of a task you deleted or that no longer repeats, and an archived project keeps its place among your projects. Your goal streak keeps its full length, goal days skip the days your goal ignores, and if you joined this year, averages count from the day you joined.
 
 ## 2.46.0
 

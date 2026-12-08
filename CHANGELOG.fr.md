@@ -16,7 +16,7 @@ Chaque ligne est marquée :
 
 ## 2.46.1
 
-🐛 **Une année en revue plus juste.** Si vous avez rejoint Todoist cette année, moyennes et jours d’objectif partent de votre inscription, et la comparaison avec l’an dernier n’apparaît que sur une année complète. Votre plus longue série d’objectif ne compte que l’année, et l’image à partager décrit bien votre moyenne.
+🐛 **Une année en revue plus juste.** La comparaison avec l’an dernier porte sur les mêmes dates des deux années, à partir de votre inscription si elle date de l’an dernier, et précise lesquelles. Chaque tâche terminée compte, y compris celles d’une tâche supprimée ou qui ne se répète plus, et un projet archivé garde sa place parmi vos projets. Votre série d’objectif garde toute sa durée, les jours d’objectif ignorent les jours exclus de votre objectif, et si vous avez rejoint Todoist cette année, les moyennes partent de votre inscription.
 
 ## 2.46.0
 
