@@ -12,7 +12,7 @@ Chaque ligne est marquée :
 
 🎨 **Amélioration des performances.** Mes projets ne recharge plus ses chiffres à chaque synchronisation : la page consomme moins de données, même ouverte longtemps. Ouvrir une section depuis un lien n’occupe plus la page si la disposition n’a pas de sections.
 
-🐛 **Le sélecteur de jour reste dans Ma semaine.** Un jour sans tâche à placer, les flèches restent visibles : vous pouvez toujours revenir à aujourd’hui.
+🐛 **Le sélecteur de jour reste dans Ma semaine.** Un jour sans tâche à placer, le bouton pour changer de jour reste visible : vous pouvez toujours revenir à aujourd’hui.
 
 ## 2.46.0
 
