@@ -18,6 +18,7 @@ import { intlDate } from '@/lib/intl';
 import { DashboardGrid, type DashboardCardSpec } from '@/components/DashboardCards';
 import { cutLogbook, LOG_GROUPS, LOG_SORTS, type LogGroup, type LogSort } from '@/domain/logbook';
 import { useT } from '@/hooks/useT';
+import { useToday } from '@/hooks/useToday';
 import { useStore } from '@/store/store';
 import { useData } from '@/hooks/useData';
 import { useCompleted } from '@/hooks/useCompleted';
@@ -39,6 +40,7 @@ import type { TranslationKey } from '@/i18n';
 import { byChildOrder } from '@/domain/orderKey';
 import { plainTitle } from '@/domain/markdown';
 import { PanelSheet } from '@/components/SheetChrome';
+import { YearlyRecapLine, useRecapLineVisible } from '@/components/YearlyRecapBanner';
 
 type Tab = 'overview' | 'logbook';
 
@@ -67,6 +69,7 @@ function firstBest(values: number[]): number {
 export function InsightsView({ onOpen }: { onOpen?: (id: string) => void }) {
   const { t, locale } = useT();
   const phone = usePhone();
+  const today = useToday();
   const [period, setPeriod] = useState<Period>('week');
   /* Which occurrence of the period: 0 is the one holding today, -1 the one
      before. The arrows move it; picking a preset resets it. */
@@ -89,8 +92,8 @@ export function InsightsView({ onOpen }: { onOpen?: (id: string) => void }) {
   }, [route.view, route.id]);
   const startDay = snapshot.user?.start_day ?? 1;
   const range = useMemo(
-    () => rangeFor(period, offset, custom, startDay),
-    [period, offset, custom, startDay],
+    () => rangeFor(period, offset, custom, startDay, today),
+    [period, offset, custom, startDay, today],
   );
   const { data: completed, previous, loading, error, retry, missingFilterData } = useCompleted(range, true, tab === 'overview' ? 'dashboard' : undefined);
 
@@ -444,6 +447,7 @@ export function InsightsView({ onOpen }: { onOpen?: (id: string) => void }) {
     }
   };
 
+  const recapLine = useRecapLineVisible();
   return (
     <div className={`page wide${tab === 'overview' ? ' dashboard-page' : ''}`}>
       <div className="phead">
@@ -453,6 +457,9 @@ export function InsightsView({ onOpen }: { onOpen?: (id: string) => void }) {
         </div>
         <div className="pactions">
           {tab === 'overview' && <>
+            {!recapLine && <button className="btn" onClick={() => window.dispatchEvent(new Event('enhanced:yearly-recap'))}>
+              {locale === 'fr' ? 'Récap annuel' : 'Yearly recap'}
+            </button>}
             <button className={`btn dash-layout-edit${editing ? ' is-editing' : ''}`}
               aria-label={t(editing ? 'dashboard.doneEditing' : 'dashboard.editLayout')}
               aria-pressed={editing} onClick={() => setEditing((on) => !on)}>
@@ -471,6 +478,7 @@ export function InsightsView({ onOpen }: { onOpen?: (id: string) => void }) {
       </div>
       <HireNote />
       <SurveyBanner />
+      {tab === 'overview' && <YearlyRecapLine />}
       {tab === 'overview' && missingFilterData > 0 && <p role="status" className="displayhelp">{t('dashboard.incompleteFilterHistory', { count: missingFilterData })}</p>}
       {tab === 'overview' && editing && <div className="dashboard-layout-tools">
         <button className="btn" disabled={isDefaultDashboardOrder(order)} onClick={resetLayout}>{t('dashboard.resetLayout')}</button>

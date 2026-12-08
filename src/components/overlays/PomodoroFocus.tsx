@@ -94,8 +94,8 @@ function TaskPanel({ item }: { item: Item }) {
   /* The day it is planned for, said as a person would; or the horizon it is committed to. */
   const has = (name: string) => item.labels.some((l) => l.toLowerCase() === name.toLowerCase());
   const when = due ? formatRelativeDay(due, locale)
-    : has(weekLabel()) ? t('review.to.anytime')
-    : has(monthLabel()) ? t('review.to.month') : null;
+    : has(weekLabel()) ? t('nav.week')
+    : has(monthLabel()) ? t('nav.month') : null;
   const priority = toDisplayPriority(item.priority);
   const stored = displayTaskContent(item);
   // Leaving focus mode must not discard an edit that is still open.

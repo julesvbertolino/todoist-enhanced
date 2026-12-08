@@ -167,3 +167,11 @@ describe('links followed by punctuation or containing parentheses (#560)', () =>
     }
   });
 });
+
+describe('unfinished Markdown links (#590)', () => {
+  it('handles a long unfinished URL without blocking and finds the following valid link', () => {
+    const unfinished = `[broken](https://example.com/${'a'.repeat(12_000)} `;
+    const links = findLinks(`${unfinished}[ok](https://example.com/doc_(one))`);
+    expect(links.at(-1)).toEqual({ start: unfinished.length, end: unfinished.length + '[ok](https://example.com/doc_(one))'.length, href: 'https://example.com/doc_(one)', label: 'ok' });
+  });
+});

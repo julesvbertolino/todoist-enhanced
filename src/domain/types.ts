@@ -256,6 +256,12 @@ export interface TodoistUser {
 
 /** A completed task as returned by the completed-tasks endpoints. */
 export interface CompletedItem {
+  /** Creation time, when supplied by Todoist's completion history. */
+  added_at?: string | null;
+  /** Person who completed this occurrence, when Todoist supplies it. */
+  completed_by_uid?: string | null;
+  /** Whether this is an occurrence of a recurring task. */
+  is_recurring?: boolean;
   responsible_uid?: string | null;
   id: string;
   task_id?: string;

@@ -68,6 +68,8 @@ import { useUpdateReady } from './lib/appUpdate';
 import { usePhone } from './hooks/usePhone';
 import { UpdateCard } from './components/UpdateCard';
 import { MacUpdateCard } from './components/MacUpdateCard';
+import { YearlyRecapEntry } from './components/YearlyRecapEntry';
+import { setRecapAnnounce } from './components/yearlyRecapState';
 
 export function App() {
   useLabelRenames();
@@ -109,6 +111,8 @@ export function App() {
   const seenVersion = useStore((s) => s.prefs.seenVersion);
   const setPrefs = useStore((s) => s.setPrefs);
   const [whatsNew, setWhatsNew] = useState<WhatsNewScope | null>(null);
+  const announcedWhatsNew = useRef(false);
+  if (whatsNew !== null) announcedWhatsNew.current = true;
   /** The account's own settings have been read at least once since loading. */
   const storage = useStore((s) => s.prefs.estimateStorage);
   const onboarded = useStore((s) => s.prefs.onboarded);
@@ -421,6 +425,7 @@ export function App() {
     );
   }
 
+  const recapAnnounce = ready && connected && !demo && settled && setupDone && Boolean(seenVersion && compareVersions(seenVersion, VERSION) >= 0) && !announcedWhatsNew.current && !tourOpen && !walkthroughOpen && !whatsNew && !storageOpen && pomodoroAsked && !askPomodoro;
   return (
     <>
       <IconTooltips />
@@ -428,6 +433,7 @@ export function App() {
         <DragProvider>
           <AppShell
             route={route}
+            recapAnnounce={recapAnnounce}
             openTaskId={openTaskId}
             setOpenTaskId={setOpenTaskId}
             composerOpen={composerOpen}
@@ -461,6 +467,7 @@ export function App() {
       <ShareSheet projectId={shareProject} onClose={() => setShareProject(null)} />
       <PomodoroFocus />
       <MacUpdateCard enabled={!QUICK_ADD && ready && (connected || demo) && !tourOpen && !walkthroughOpen && !whatsNew} />
+      {!QUICK_ADD && ready && (connected || demo) && <YearlyRecapEntry />}
       <PomodoroAsk open={askPomodoro && !pomodoroAsked} onClose={() => setAskPomodoro(false)} />
       {walkthroughOpen && <Suspense fallback={null}>
         <Walkthrough
@@ -569,6 +576,8 @@ interface ShellProps {
   openSearch: (seed: string) => void;
   shortcutsOpen: boolean;
   setShortcutsOpen: (open: boolean) => void;
+  /** The yearly recap may be announced: nothing else is asking for attention. */
+  recapAnnounce: boolean;
   issuesOpen: boolean;
   setIssuesOpen: (open: boolean) => void;
   insightsOpen: boolean;
@@ -702,7 +711,7 @@ function paintBrowserChrome(): void {
 const TIME_PAGES = new Set<Route['view']>(['week', 'today', 'project', 'label', 'inbox', 'month', 'someday']);
 
 function AppShell({
-  route: liveRoute, openTaskId, setOpenTaskId, composerOpen, setComposerOpen,
+  route: liveRoute, recapAnnounce, openTaskId, setOpenTaskId, composerOpen, setComposerOpen,
   searchOpen, setSearchOpen, searchSeed, openSearch, shortcutsOpen, setShortcutsOpen,
   issuesOpen, setIssuesOpen,
   insightsOpen, setInsightsOpen, projectSheet, setProjectSheet,
@@ -714,8 +723,10 @@ function AppShell({
      behind it, and a second click starts over rather than waiting (#514).
      Everything that describes the page on screen follows the page. */
   const route = useDeferredValue(liveRoute);
+  useEffect(() => { setRecapAnnounce(recapAnnounce); }, [recapAnnounce]);
   const { snapshot, items, childrenOf } = useData(route.view === 'project' ? `project:${route.id}` : route.view === 'label' ? `label:${route.id}` : route.view === 'filter' ? `filter:${route.id}` : route.view);
   const conflictSettings = useStore((s) => s.prefs.conflicts);
+  const quickThreshold = useStore((s) => s.prefs.quickThreshold);
   const demo = useStore((s) => s.demo);
   const updateReady = useUpdateReady();
   const phone = usePhone();
@@ -726,8 +737,8 @@ function AppShell({
   const roots = useMemo(() => rootItems(items), [items]);
   const snapshotForBell = useDataSnapshot();
   const conflictCount = useMemo(
-    () => detectConflicts(roots, childrenOf, conflictSettings).length + unreadCount(snapshotForBell),
-    [roots, childrenOf, conflictSettings, snapshotForBell],
+    () => detectConflicts(roots, childrenOf, conflictSettings, quickThreshold).length + unreadCount(snapshotForBell),
+    [roots, childrenOf, conflictSettings, quickThreshold, snapshotForBell],
   );
 
   /** Whatever the page in front is showing, so the dialogs never describe another one. */

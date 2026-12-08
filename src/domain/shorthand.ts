@@ -1,3 +1,4 @@
+import { inlineSpans } from './inlineMarks';
 import { readClockRange } from './clockRange';
 import { readNaturalDate } from './nlp';
 import type { DateFormat } from './dates';
@@ -128,11 +129,12 @@ export function parseShorthand(
    * and every reader below leaves that ground alone.
    */
   const linkRanges: TextRange[] = findLinks(raw).map(({ start, end }) => ({ start, end }));
+  const formattedRanges: TextRange[] = inlineSpans(raw).filter((span) => span.kind !== 'link').map(({ from, to }) => ({ start: from, end: to }));
   const inLink = (start: number, length: number) =>
     linkRanges.some((r) => start < r.end && start + length > r.start);
   /** Ground a reading of prose or syntax must not take: turned down, or part of a link. */
   const isOff = (start: number, length: number) =>
-    isRefused(start, length) || inLink(start, length);
+    isRefused(start, length) || inLink(start, length) || formattedRanges.some((r) => start < r.end && start + length > r.start);
 
   let projectId: string | null = null;
   let sectionId: string | null = null;
@@ -275,7 +277,7 @@ export function parseShorthand(
    */
   let recurrence: Shorthand['recurrence'] = null;
   if (naturalDates) {
-    let text = mask(raw, [...ranges, ...refused, ...linkRanges]);
+    let text = mask(raw, [...ranges, ...refused, ...linkRanges, ...formattedRanges]);
     let last: { at: number; length: number; reading: ReturnType<typeof readRecurrence> } | null = null;
     for (let guard = 0; guard < 8; guard += 1) {
       const repeat = readRecurrence(text);
@@ -293,7 +295,7 @@ export function parseShorthand(
     }
   }
 
-  const timeRange = naturalDates ? readClockRange(mask(raw, [...ranges.filter((range) => range.kind !== 'duration'), ...refused, ...linkRanges])) : null;
+  const timeRange = naturalDates ? readClockRange(mask(raw, [...ranges.filter((range) => range.kind !== 'duration'), ...refused, ...linkRanges, ...formattedRanges])) : null;
   if (timeRange) {
     minutes = timeRange.minutes;
     claim(timeRange.index, timeRange.length, 'date');
@@ -303,7 +305,7 @@ export function parseShorthand(
     /* The date is read from what the explicit syntax has not already claimed,
        blanked out rather than removed so every index still points at the same
        character of the original string. */
-    let text = mask(raw, [...ranges, ...refused, ...linkRanges]);
+    let text = mask(raw, [...ranges, ...refused, ...linkRanges, ...formattedRanges]);
     let last: { at: number; length: number; date: string } | null = null;
     for (let guard = 0; guard < 8; guard += 1) {
       const reading = readNaturalDate(text, new Date(), { dateFormat, bareTime: guard === 0, locale });
@@ -325,7 +327,7 @@ export function parseShorthand(
   }
 
   // Small standalone h-values are durations; explicit clock readings have already claimed their range.
-  const durationText = mask(raw, [...ranges, ...refused, ...linkRanges]);
+  const durationText = mask(raw, [...ranges, ...refused, ...linkRanges, ...formattedRanges]);
   for (const match of durationText.matchAll(/(?<![\p{L}\p{N}_])([1-6]\s*h(?:\s*[0-5]\d)?)(?![\p{L}\p{N}_])/giu)) {
     if (/(?:at|à|a)\s*$/.test(durationText.slice(0, match.index))) continue;
     const value = parseDurationInput(match[1]);

@@ -1,3 +1,5 @@
+import { LoadRing } from './LoadRing';
+import { summariseLoad } from '@/domain/load';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { addDays, addMonths, differenceInCalendarDays, isSameDay } from 'date-fns';
 import { Icon } from './Icon';
@@ -414,13 +416,13 @@ export function CalendarSurface({ viewKey, items, onOpen, onAddTaskTo, childrenO
           })}</div>
         </> : <>
           <div className="calendar-day-head"><div />{days.map((day) => <div key={toApiDate(day)} className={isSameDay(day, now) ? 'is-today' : ''}>
-            {intlDate(locale, { weekday: 'short' }).format(day)} <time dateTime={toApiDate(day)}>{day.getDate()}</time>
+            {intlDate(locale, { weekday: 'short' }).format(day)} <time dateTime={toApiDate(day)}>{day.getDate()}</time> <LoadRing percentage={summariseLoad(sorted.filter((item) => !item.checked && dueDate(item) && isSameDay(dueDate(item)!, day)), childrenOf, prefs.dailyCapacity[day.getDay()]).percentage} />
           </div>)}</div>
           <div className="calendar-all-day"><div>{small ? t('calendar.allDayShort') : t('calendar.allDay')}</div>{days.map((day) => <div key={toApiDate(day)} {...cellProps(day, 'all-day')}>
             {sorted.filter((item) => isSameDay(dueDate(item)!, day) && !hasTime(item.due)).map((item) => card(item))}
           </div>)}</div>
           <div className="calendar-scroll" ref={scroll}>
-            <div className="calendar-time-grid" style={{ height: GRID_HEIGHT }}>
+            <div className="calendar-time-grid" style={{ height: GRID_HEIGHT, '--hour-h': `${HOUR_HEIGHT}px` } as React.CSSProperties}>
               <div className="calendar-gutter">
                 {Array.from({ length: 24 }, (_, hour) => <span key={hour} style={{ top: hour * HOUR_HEIGHT }}>{clock(hour * 60)}</span>)}
                 {todayVisible && <strong className="calendar-now-label" style={{ top: nowPosition }}>{clock(minuteOfDay(now))}</strong>}

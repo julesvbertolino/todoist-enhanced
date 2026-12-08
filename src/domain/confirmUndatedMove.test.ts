@@ -25,6 +25,6 @@ describe('moving a series to an undated destination (#332)', () => {
     const selection = [...Array.from({ length: 12 }, () => ({ due: null } as Item)), repeating];
     expect(await confirmUndatedMove(selection, { kind: 'month' }, 'en')).toBe(false);
     expect(ask).toHaveBeenCalledTimes(1);
-    expect(ask.mock.calls[0]?.[0]?.body).toContain('This month'); clean();
+    expect(ask.mock.calls[0]?.[0]?.body).toContain('Within the month'); clean();
   });
 });

@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import { Icon } from './Icon';
+import { LoadRing } from './LoadRing';
 import { useT } from '@/hooks/useT';
 import { HireNote } from './HireNote';
 import { SurveyBanner } from './SurveyBanner';
+import { YearlyRecapBanner } from './YearlyRecapBanner';
 import { formatDuration } from '@/domain/estimates';
 import { loadTone, type LoadSummary } from '@/domain/load';
 
@@ -32,6 +34,8 @@ interface PageHeaderProps {
   time?: TimePillProps;
   /** Where the page does not put the note for Todoist's people itself, it goes under the header. */
   hireNote?: boolean;
+  /** The main pages carry the yearly recap announcement, under their title, from 7 December to 7 January. */
+  recap?: boolean;
 }
 
 /**
@@ -41,7 +45,7 @@ interface PageHeaderProps {
  * which the caller decides by passing it or not (#173).
  */
 export function PageHeader({
-  title, subtitle, actions, load, onOpenUnestimated, time, hireNote = true, hideMetrics = false,
+  title, subtitle, actions, load, onOpenUnestimated, time, hireNote = true, hideMetrics = false, recap = false,
 }: PageHeaderProps) {
   const { t, locale } = useT();
 
@@ -81,13 +85,14 @@ export function PageHeader({
                 count. Its colour says how full the capacity is, and the same
                 facts are in words for whoever cannot see the colour. */}
             <button
-              className={`metric summary-time ${loadTone(load.percentage)}`}
+              className={`metric summary-time ${load.percentage !== null ? 'has-ring' : ''} ${loadTone(load.percentage)}`}
               disabled={!onOpenUnestimated || load.unestimatedCount === 0}
               onClick={() => onOpenUnestimated?.()}
               aria-label={durationLabel}
               title={durationLabel}
               data-tour="metrics"
             >
+              <LoadRing percentage={load.percentage} />
               <span>{load.estimatedMinutes > 0
                 ? <><b>{formatDuration(load.estimatedMinutes, locale)}</b> {t('metrics.estimatedWord')}</>
                 : t('metrics.noEstimates')}</span>
@@ -125,6 +130,7 @@ export function PageHeader({
           </>
         )}
       </div>}
+      {recap && <YearlyRecapBanner />}
       {hireNote && <HireNote />}
       <SurveyBanner />
     </>

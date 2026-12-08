@@ -44,8 +44,10 @@ const SECURITY_HEADERS = {
  * instead. Left unset, the file is exactly the official site's, as before.
  */
 const OFFICIAL_URL = 'https://todoistenhanced.julesbertolino.fr/';
+const STAGING_URL = 'https://staging-todoist-enhanced.jlsbt.workers.dev/';
 const PUBLIC_URL = (() => {
-  const url = (process.env.PUBLIC_URL ?? '').trim() || OFFICIAL_URL;
+  const staging = process.env.WORKERS_CI === '1' && process.env.WORKERS_CI_BRANCH === 'staging';
+  const url = (process.env.PUBLIC_URL ?? '').trim() || (staging ? STAGING_URL : OFFICIAL_URL);
   return url.endsWith('/') ? url : `${url}/`;
 })();
 /** The dev server Todoist also accepts, so signing in works in development. */

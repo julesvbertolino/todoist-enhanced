@@ -211,3 +211,12 @@ test('table: a narrow Tags column shows one whole tag and a count that includes 
   const [chip, box] = [(await cell.locator('.tag').first().boundingBox())!, (await cell.boundingBox())!];
   expect(chip.x + chip.width).toBeLessThanOrEqual(box.x + box.width + 1);
 });
+
+test('table hover paints frozen cells and cells may grow beyond 90px', async ({ demo: page }) => {
+  await openTable(page);
+  const task = page.locator('.screen.active .task-table .task[data-task-id]:not([data-table-colored]):not(.picked)').first();
+  await task.hover();
+  const colors = await task.evaluate((el) => ({ frozen: getComputedStyle(el).getPropertyValue('--frozen-bg').trim(), hover: getComputedStyle(el).getPropertyValue('--hover').trim() }));
+  expect(colors.frozen).toBe(colors.hover);
+  await expect(task.locator('.table-cell').first()).toHaveCSS('max-height', 'none');
+});

@@ -57,6 +57,11 @@ describe('dueForDate', () => {
     expect(dueForDate(rule, '2026-09-30')).toEqual({ ...rule, date: '2026-09-30' });
   });
 
+  it('keeps both the rule and time when moving a recurring task to another day', () => {
+    const rule = { date: '2026-09-21T09:15:00', timezone: null, string: 'every monday at 9:15', lang: 'en', is_recurring: true };
+    expect(dueForDate(rule, '2026-09-30')).toEqual({ ...rule, date: '2026-09-30T09:15:00' });
+  });
+
   it('writes a plain date for a task that does not repeat', () => {
     expect(dueForDate(null, '2026-09-30')).toEqual({
       date: '2026-09-30', timezone: null, string: '2026-09-30', lang: 'en', is_recurring: false,

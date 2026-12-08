@@ -1,3 +1,4 @@
+import { repeatDescription } from '@/domain/repeatDescription';
 import { TodoistMark } from './TodoistMark';
 import { addDays, nextMonday, nextSaturday, startOfDay } from 'date-fns';
 import { confirmUndatedMove } from '@/domain/confirmUndatedMove';
@@ -461,7 +462,7 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
     if (labels.length !== item.labels.length) void updateTask(item.id, { labels });
 
     void setRecurrence(item.id, repeat).then(() => {
-      toast(t('task.repeats', { rule: repeat.string }), () => {
+      toast(repeatDescription(repeat.string, locale), () => {
         void apply([updateItem(item.id, before)], patch(before));
       });
     });
@@ -502,7 +503,7 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
      wide. */
   const setEstimate = (value: number | null) => {
     setMenu('none');
-    void updateTask(item.id, { estimateMinutes: value });
+    if (value !== (computed ? null : minutes)) void updateTask(item.id, { estimateMinutes: value });
   };
 
   const back = contextPoint !== null || phone ? <button type="button" className="opt task-menu-back" onClick={() => setMenu('more')}><span><Icon name="arrow-left" size="sm" />{t('task.menuBack')}</span></button> : null;
@@ -532,7 +533,7 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
       </div>}
       {menu === 'deadline' && <div className={`popover rowmenu schedulemenu${phone ? ' asSheet' : placement.className}`} role="menu" ref={placement.ref}>
         {back}
-        {deadlineLocked ? <div className="deadline-pro-notice"><p>{t('deadline.proRequired')} <a href="https://www.todoist.com/pricing?utm_source=todoist_enhanced&amp;utm_medium=referral&amp;utm_campaign=product&amp;utm_content=task-deadline" target="_blank" rel="noopener noreferrer">{t('deadline.learnMore')}</a></p></div> : <DatePicker value={item.deadline?.date ?? ''} label={t('detail.deadline')} onEscape={() => setMenu('none')} onPick={(date) => {
+        {deadlineLocked ? <div className="deadline-pro-notice"><p>{t('deadline.proRequired')} <a href="https://www.todoist.com/pricing?utm_source=todoist_enhanced&amp;utm_medium=referral&amp;utm_campaign=product&amp;utm_content=task-deadline" target="_blank" rel="noopener noreferrer">{t('deadline.learnMore')}</a></p></div> : <DatePicker value={item.deadline?.date ?? ''} label={t('detail.deadline')} onEscape={() => setMenu('none')} footer={item.deadline ? <button type="button" className="opt" onClick={() => { setMenu('none'); void updateTask(item.id, { deadline: null }); }}><span><Icon name="close" size="sm" /> {t('date.clearDeadline')}</span></button> : undefined} onPick={(date) => {
           setMenu('none'); void updateTask(item.id, { deadline: date ? { date: date.slice(0, 10), lang: locale } : null });
         }} />}
       </div>}
@@ -685,6 +686,7 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
               <>
                 <div className="task-quick-label">{t('task.schedule')}</div>
                 <div className="task-date-shortcuts" role="group" aria-label={t('task.schedule')}>
+                  <button type="button" data-tooltip={t('date.today')} aria-label={t('date.today')} onClick={() => commitDate(toApiDate(new Date()))}><Icon name="calendar" /></button>
                   <button type="button" data-tooltip={t('date.tomorrow')} aria-label={t('date.tomorrow')} onClick={() => commitDate(toApiDate(addDays(new Date(), 1)))}><Icon name="sun" /></button>
                   <button type="button" data-tooltip={t('date.thisWeekend')} aria-label={t('date.thisWeekend')} onClick={() => commitDate(toApiDate(nextSaturday(new Date())))}><Icon name="sofa" /></button>
                   <button type="button" data-tooltip={t('date.nextWeek')} aria-label={t('date.nextWeek')} onClick={() => commitDate(toApiDate(nextMonday(new Date())))}><Icon name="calendar-arrow-right" /></button>
@@ -695,7 +697,7 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
                     commitDate(toApiDate(next < tomorrow ? tomorrow : next));
                   }}><Icon name="reset" /></button>
                   <button type="button" data-tooltip={t('task.removeDate')} aria-label={t('task.removeDate')} disabled={!item.due} onClick={() => void schedule(null)}><Icon name="calendar-x" /></button>
-                  <button type="button" data-tooltip={t('date.pick')} aria-label={t('date.pick')} onClick={() => setMenu('schedule')}><Icon name="calendar" /></button>
+                  <button type="button" data-tooltip={t('date.pick')} aria-label={t('date.pick')} onClick={() => setMenu('schedule')}><Icon name="more" /></button>
                 </div>
                 <hr />
                 <button className="opt" onClick={() => setMenu('deadline')}>

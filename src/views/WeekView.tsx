@@ -5,7 +5,8 @@ import { pageClass } from '@/domain/pageLayout';
 import { InsightsButton } from '@/components/InsightsButton';
 import { HireNote } from '@/components/HireNote';
 import { useEffect, useMemo, useState } from 'react';
-import { addDays, startOfDay } from 'date-fns';
+import { addDays } from 'date-fns';
+import { useToday } from '@/hooks/useToday';
 import { DayPicker, dayTitle } from '@/components/DayNav';
 import { PageHeader } from '@/components/PageHeader';
 import { SubtasksProvider } from '@/components/TaskRow';
@@ -79,6 +80,7 @@ function WeekBody({
   onOpen, onInsights, onUnestimated, onAddTaskTo, scope = 'all',
 }: WeekViewProps) {
   const { t, locale } = useT();
+  const today = useToday();
   const timePill = useTimePill();
   const { snapshot, items, childrenOf } = useData(scope === 'today' ? 'today' : 'week');
   const prefs = useStore((s) => s.prefs);
@@ -93,14 +95,15 @@ function WeekBody({
      list of what is planned that day: nothing is "behind schedule" on it. */
   const [offset, setOffset] = useState(0);
   useEffect(() => setOffset(0), [scope]);
-  const day = useMemo(() => (scope !== 'anytime' && offset !== 0 ? addDays(startOfDay(new Date()), offset) : null), [scope, offset]);
+  const day = useMemo(() => (scope !== 'anytime' && offset !== 0 ? addDays(today, offset) : null), [scope, offset, today]);
   const here: DropTarget = day ? { kind: 'day', date: day } : { kind: 'today' };
   const title = scope === 'today' ? dayTitle(day ? offset : 0, locale, t) : t('nav.week');
   /* The chevron sits after the title of Today, and after the Today group of This week. */
   const dayNav = scope !== 'anytime' && current.mode !== 'calendar' ? <DayPicker offset={offset} onChange={setOffset} /> : null;
 
   const pool = useMemo(() => {
-    const roots = datedRoots(items, snapshot, current.group, { subtasks: current.filters.showSubtasks, layout: current.group === 'none', quick: prefs.showQuickGroup });
+    void today; // Re-evaluate the current time when the local day changes.
+    const roots = datedRoots(items, snapshot, current.group, { subtasks: current.filters.showSubtasks, layout: current.group === 'none', quick: prefs.showQuickGroup, quickThreshold: prefs.quickThreshold });
     const now = new Date();
     const inScope =
       scope === 'today' && day
@@ -116,22 +119,25 @@ function WeekBody({
             ? [...roots.filter((i) => bucketOf(i, day) === 'today'), ...anytimeItems(roots, now)]
             : weekItems(roots, now);
     return inScope;
-  }, [items, snapshot, scope, day, current.group, current.filters.showSubtasks, prefs.showQuickGroup]);
+  }, [items, snapshot, scope, day, current.group, current.filters.showSubtasks, prefs.showQuickGroup, prefs.quickThreshold, today]);
   const scoped = useMemo(
     () => applyFilters(pool, { ...current.filters, includeScheduled: true }, snapshot, childrenOf)
-      .filter((item) => scope !== 'all' || current.filters.includeScheduled || !isToday(item)),
-    [pool, current.filters, snapshot, childrenOf, scope],
+      .filter((item) => scope !== 'all' || current.filters.includeScheduled || !isToday(item, today)),
+    [pool, current.filters, snapshot, childrenOf, scope, today],
   );
 
   const groups = useMemo(
-    () => groupWeek(scoped, day ?? new Date(), prefs.showQuickGroup),
-    [scoped, prefs.showQuickGroup, day],
+    () => {
+      void today; // Refresh today’s groups at midnight without losing time-of-day precision.
+      return groupWeek(scoped, day ?? new Date(), prefs.showQuickGroup, prefs.quickThreshold);
+    },
+    [scoped, prefs.showQuickGroup, prefs.quickThreshold, day, today],
   );
 
   /* Today is measured against today's hours, not the week's. A day page
      showing "12 % of capacity" would be describing a week it does not draw. */
   const capacity = scope === 'today'
-    ? prefs.dailyCapacity[(day ?? new Date()).getDay()]
+    ? prefs.dailyCapacity[(day ?? today).getDay()]
     : weeklyCapacity(prefs.dailyCapacity, prefs.weeklyCapacityOverride);
   const load = useMemo(
     () => summariseLoad(scoped, childrenOf, capacity),
@@ -223,6 +229,7 @@ function WeekBody({
   return (
     <div className={pageClass(current)}>
       <PageHeader
+        recap
         hireNote={current.mode === 'board'}
         title={scope === 'today' && dayNav ? <>{title}{dayNav}</> : title}
         actions={

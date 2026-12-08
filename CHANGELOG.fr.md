@@ -8,6 +8,30 @@ Chaque ligne est marquée :
 - 🎨 Amélioré : ce qui existait et fonctionne ou se présente mieux,
 - 🐛 Corrigé : un bug ou une régression corrigés.
 
+## 2.46.0
+
+🆕 **Votre année en revue.** Redécouvrez votre productivité de l’année de façon ludique. Vous la retrouvez dans une bannière ou dans le tableau de bord.
+
+🆕 **Mettez du texte en forme dans les titres et les commentaires.** Sélectionnez un passage pour ajouter du gras, de l’italique, du texte barré, du code ou un lien ; les commentaires proposent aussi les citations.
+
+🆕 **Choisissez une date plus facilement.** Quand vous définissez une date de début ou une échéance, le calendrier apparaît directement sous les choix rapides. Choisissez un jour sans ouvrir un second écran.
+
+🆕 **Choisissez ce qu’est une tâche rapide.** Réglez la durée maximale dans les paramètres pour adapter le groupe à votre façon de travailler.
+
+🎨 **Retrouvez plus facilement vos pages.** Le menu du compte donne maintenant accès au Journal, au Tableau de bord et à la Revue, même si vous les avez masqués dans la barre latérale.
+
+🎨 **Comprenez vos tâches récurrentes.** La date explique quand une tâche se répète, y compris lorsque le prochain jour dépend de sa validation.
+
+🎨 **Visualisez votre charge.** Un indicateur près du temps estimé et sur les jours du calendrier montre la place disponible par rapport à votre capacité.
+
+🎨 **Planifiez une tâche pour aujourd’hui en un geste.** Le menu d’une tâche propose maintenant un raccourci Aujourd’hui.
+
+🐛 **Un tableau plus lisible.** Les colonnes fixes suivent le survol et les longues cellules ne débordent plus sur les lignes suivantes.
+
+## 2.45.1
+
+🐛 **Petites corrections.** Les durées rapides s’enregistrent sur mobile, les lignes et les commandes du calendrier sont plus faciles à utiliser, et le Pomodoro reste synchronisé entre les onglets. Ma semaine et Insights se mettent à jour au changement de jour, et un lien incomplet dans une description ne bloque plus la vue.
+
 ## 2.45.0
 
 🎨 **Repérez les options d’affichage modifiées.** Un point coloré signale les options modifiées dans Affichage pour les retrouver en un coup d’œil.
