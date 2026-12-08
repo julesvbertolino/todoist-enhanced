@@ -2,6 +2,11 @@ import type { TranslationKey } from './en';
 
 export const fr: Record<TranslationKey, string> = {
   "toolbar.calendar": "Calendrier",
+  "toolbar.timeline": "Timeline",
+  "timeline.scale": "Échelle",
+  "timeline.weeks": "Semaines",
+  "timeline.month": "Mois",
+  "timeline.quarter": "Trimestre",
   "calendar.presentation": "Présentation",
   "calendar.3-days": "3 jours",
   "calendar.week": "Semaine",

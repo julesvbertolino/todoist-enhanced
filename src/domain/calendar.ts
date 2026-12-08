@@ -14,6 +14,7 @@ export function calendarPrefs(view: ViewPrefs, viewKey: string): CalendarPrefs {
       : viewKey.startsWith('project:') || viewKey === 'inbox' ? 'priority' : 'project',
     /* Upcoming lists dated tasks only, so its No date panel starts from everywhere. */
     undatedSource: typeof saved?.undatedSource === 'string' && saved.undatedSource ? saved.undatedSource : viewKey === 'upcoming' ? 'all' : 'view',
+    ...(saved?.timelineScale ? { timelineScale: saved.timelineScale } : {}),
   };
 }
 

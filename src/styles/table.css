@@ -88,6 +88,9 @@
 :is(.displaypanel,.dfields) .display-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 :is(.displaypanel,.dfields) .display-modes button{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;min-height:64px;padding:8px 3px}
 :is(.displaypanel,.dfields) .display-modes button small{font-size:var(--fs-11);white-space:nowrap}
+/* Six modes sit on two rows of three, each icon still above its name. */
+:is(.displaypanel,.dfields) .display-modes.is-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;grid-auto-columns:auto}
+:is(.displaypanel,.dfields) .display-modes.is-grid button{gap:4px;min-height:50px;padding:6px 3px}
 .table-priority-mark{display:inline-flex;color:var(--priority-color)}
 .table-priority-mark.p1{--priority-color:var(--p1)}.table-priority-mark.p2{--priority-color:var(--p2)}
 .table-priority-mark.p3{--priority-color:var(--p3)}.table-priority-mark.p4{--priority-color:var(--p4)}
