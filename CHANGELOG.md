@@ -44,7 +44,7 @@ translation lives in CHANGELOG.fr.md.
 
 ## 2.46.1
 
-🐛 **A more accurate year in review.** The comparison with last year now covers the same dates in both years, from the day you joined if that was last year, and says which dates. Every completion counts, including those of a task you deleted or that no longer repeats, and an archived project keeps its place among your projects. Your goal streak keeps its full length, goal days skip the days your goal ignores, and if you joined this year, averages count from the day you joined.
+🐛 **A more accurate year in review.** The comparison with last year covers the same dates in both years and says which. Deleted tasks, tasks that no longer repeat and archived projects count. Your goal streak keeps its full length, goal days skip ignored days, and if you joined this year, averages start that day.
 
 ## 2.46.0
 
