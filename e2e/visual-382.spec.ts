@@ -101,7 +101,7 @@ const shot = async (page: Page, name: string) => {
   await page.mouse.move(0, 0);
   await page.waitForTimeout(250);
   await dumpStyles(page, name);
-  await expect(page).toHaveScreenshot(`${name}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixels: 0 });
+  await expect.soft(page).toHaveScreenshot(`${name}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixels: 0 });
 };
 
 /** Opens Display on the page in front and picks a layout. */
@@ -143,6 +143,15 @@ const SCENES: Array<[string, (page: Page) => Promise<void>]> = [
     await go(page, '#/inbox');
     await page.keyboard.press('q');
     await expect(page.getByRole('dialog', { name: 'Add task', exact: true })).toBeVisible();
+  }],
+  ['description-editor', async (page) => {
+    await go(page, '#/inbox');
+    await rows(page).first().locator('.ttitle').click();
+    const dialog = page.getByRole('dialog', { name: 'Task' });
+    await dialog.locator('.descview').first().click();
+    await expect(dialog.locator('.cm-content').first()).toBeVisible();
+    await page.keyboard.press('ControlOrMeta+End');
+    await page.keyboard.type(' **bold**');
   }],
   ['pomodoro', async (page) => {
     await go(page, '#/inbox');

@@ -62,7 +62,7 @@
 .table-cell.tone-today .fselect-face{color:var(--date-today)}
 .table-cell.tone-tomorrow .fselect-face{color:var(--date-tomorrow)}
 .table-cell.tone-week .fselect-face{color:var(--date-week)}
-.task-table .task .drag{left:0;top:0;width:12px;height:100%;display:flex;align-items:center;transform:none}
+.task-table .task .drag{top:0;height:100%;display:flex;align-items:center;transform:none}
 
 .task-table .task,.task-table .task[data-depth]{width:100%;margin-left:0;min-height:42px;padding:4px 12px;border-radius:0;gap:12px}
 .task-table .group,.task-table .group:first-of-type{margin-top:12px}
