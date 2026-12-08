@@ -1,4 +1,6 @@
 import { test as base, expect, type Page } from '@playwright/test';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { go, rows } from './demo';
 
 /*
@@ -12,6 +14,10 @@ import { go, rows } from './demo';
  *
  *   VISUAL=1 npx playwright test e2e/visual-382.spec.ts --update-snapshots   (before)
  *   VISUAL=1 npx playwright test e2e/visual-382.spec.ts                      (after)
+ *
+ * A capture only sees what is drawn. With STYLE_DUMP=<folder>, each scene
+ * also writes the computed style of every element, hidden ones included, so
+ * two runs can be compared property by property (scripts/compare-styles.mjs).
  */
 base.skip(process.env.VISUAL !== '1', 'Visual references: run with VISUAL=1 on one machine, before and after a CSS change');
 
@@ -43,9 +49,58 @@ const paint = (page: Page, theme: Theme) => page.evaluate((value) => {
   else delete root.dataset.dark;
 }, theme);
 
+/** The properties compared between two runs: everything that draws or places a box. */
+const PROPERTIES = [
+  'display', 'position', 'top', 'right', 'bottom', 'left', 'z-index', 'float', 'box-sizing',
+  'width', 'height', 'min-width', 'min-height', 'max-width', 'max-height',
+  'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
+  'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+  'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
+  'border-top-style', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
+  'border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius',
+  'outline-style', 'outline-width', 'outline-color', 'outline-offset',
+  'color', 'background-color', 'background-image', 'box-shadow', 'opacity', 'visibility', 'filter', 'backdrop-filter',
+  'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-align',
+  'text-decoration-line', 'text-transform', 'white-space', 'text-overflow', 'overflow-x', 'overflow-y',
+  'flex-direction', 'flex-wrap', 'flex-grow', 'flex-shrink', 'flex-basis', 'justify-content', 'align-items', 'align-self',
+  'gap', 'row-gap', 'column-gap', 'grid-template-columns', 'grid-template-rows', 'grid-column-start', 'grid-column-end', 'order',
+  'transform', 'transition-property', 'transition-duration', 'animation-name', 'cursor', 'pointer-events',
+  'fill', 'stroke', 'caret-color', 'accent-color', 'content', 'list-style-type', 'vertical-align', 'mix-blend-mode',
+];
+
+const dumpStyles = async (page: Page, name: string) => {
+  const folder = process.env.STYLE_DUMP;
+  if (!folder) return;
+  const styles = await page.evaluate((properties) => {
+    // A sheet still sliding in would read differently from one run to the next.
+    for (const animation of document.getAnimations()) { try { animation.finish(); } catch { animation.cancel(); } }
+    const out: Record<string, string> = {};
+    const path = (node: Element): string => {
+      const parts: string[] = [];
+      for (let at: Element | null = node; at && at !== document.documentElement; at = at.parentElement) {
+        const index = at.parentElement ? Array.prototype.indexOf.call(at.parentElement.children, at) : 0;
+        parts.unshift(`${at.tagName.toLowerCase()}${at.classList.length ? `.${Array.from(at.classList).join('.')}` : ''}:${index}`);
+      }
+      return parts.join('>');
+    };
+    for (const node of [document.documentElement, ...Array.from(document.querySelectorAll('body *'))]) {
+      if (node.closest('script, style, link, meta')) continue;
+      for (const pseudo of [null, '::before', '::after']) {
+        const style = getComputedStyle(node, pseudo);
+        if (pseudo && (style.content === 'none' || style.content === 'normal')) continue;
+        out[path(node) + (pseudo ?? '')] = properties.map((name) => style.getPropertyValue(name)).join('|');
+      }
+    }
+    return out;
+  }, PROPERTIES);
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, `${name}.json`), JSON.stringify({ properties: PROPERTIES, styles }));
+};
+
 const shot = async (page: Page, name: string) => {
   await page.mouse.move(0, 0);
   await page.waitForTimeout(250);
+  await dumpStyles(page, name);
   await expect(page).toHaveScreenshot(`${name}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixels: 0 });
 };
 
