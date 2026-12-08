@@ -178,7 +178,7 @@
   :root .whatsnew-foot .whatsnew-end{display:flex;flex:1 1 100%;gap:10px;margin:0}
   :root .whatsnew-foot .whatsnew-end .btn{flex:1;height:48px;border-radius:var(--r-full);font-size:15px;font-weight:700;white-space:nowrap}
   :root .whatsnew-foot .btn.soft{flex:1 1 100%;height:44px;border-radius:var(--r-full)}
-  :root .whatsnew-foot .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  :root .whatsnew-foot .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
   .coffee-long{display:none}.coffee-short{display:inline}
 
   /* ---- Task details: a sheet, laid out as Todoist's own phone app lays it out (#294) ----
