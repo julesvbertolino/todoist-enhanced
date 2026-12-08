@@ -1,4 +1,4 @@
-import { bars, block, counter, esc, flag, mk, odometer, reveal, reel, shares } from './markup';
+import { bars, block, counter, esc, flag, mk, odometer, reveal, reel, shares, streakTitle } from './markup';
 import { inkOn } from './ink';
 import { bentoHtml } from './bento';
 
@@ -17,8 +17,13 @@ export interface RecapView {
   /** Today's date, for a year in progress. */
   through: Date | null;
   total: number;
-  /** The previous year over the same dates, when there is something to compare. */
-  previous: number | null;
+  /**
+   * This year and the year before over the same dates, when there is something
+   * fair to compare: from `since` (this year's date; null for 1 January, when
+   * the account existed all of the year before) to the end of the year, or to
+   * today's date in a year in progress.
+   */
+  comparison: { now: number; before: number; since: string | null } | null;
   elapsedDays: number;
   dayCounts: Map<string, number>;
   bestDay: { date: string; count: number } | null;
@@ -33,7 +38,8 @@ export interface RecapView {
   focus: number | null;
   labels: Array<{ label: string; count: number; color: string }>;
   karma: { name: string; points: number; progress: number; from: number; to: number | null; nextName: string | null; remaining: number | null } | null;
-  streak: { count: number; start: string; end: string; kind: 'goal' | 'active' } | null;
+  /** `which` tells which of Todoist's goal streaks it is: its longest ever, the current one or the one before. */
+  streak: { count: number; start: string; end: string; kind: 'goal' | 'active'; which?: 'max' | 'current' | 'last' } | null;
   goal: { perDay: number; reached: number; days: boolean[] } | null;
   oldest: Array<{ title: string; days: number; added: string; done: string }>;
   /** Real task titles, for the scenery behind the numbers. */
@@ -46,6 +52,20 @@ export interface RecapView {
 }
 
 export interface StoryEnv { fr: boolean; portrait: boolean }
+
+/**
+ * What this year is compared with, in words that name the stretch when it is
+ * not the whole year before: "than from 15 September to 8 December 2025".
+ */
+export function comparedThan(v: Pick<RecapView, 'year' | 'partial' | 'through' | 'comparison'>, L: (en: string, fr: string) => string, intl: string): string {
+  const since = v.comparison?.since;
+  if (!since) return v.partial ? L(`than at this point in ${v.year - 1}`, `qu’à la même date en ${v.year - 1}`) : L('than last year', 'que l’an dernier');
+  const day = (month: number, date: number, year?: number) => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'long', ...(year ? { year: 'numeric' } : {}) }).format(new Date(year ?? 2001, month, date));
+  const from = day(Number(since.slice(5, 7)) - 1, Number(since.slice(8, 10)));
+  const end = v.partial && v.through ? v.through : new Date(v.year, 11, 31);
+  const to = day(end.getMonth(), end.getDate(), v.year - 1);
+  return L(`than from ${from} to ${to}`, `que du ${from} au ${to}`);
+}
 
 export interface StorySlide {
   id: string;
@@ -110,14 +130,14 @@ export function buildStory(v: RecapView, env: StoryEnv): StorySlide[] {
   });
 
   /* ---------- Comparison: a balance of task cards ---------- */
-  if (v.previous && v.previous > 0) {
-    const P = v.previous;
-    const T = v.total;
+  if (v.comparison) {
+    const P = v.comparison.before;
+    const T = v.comparison.now;
     const delta = (T - P) / P;
     const rounded = Math.round(Math.abs(delta) * 100);
     const times = T / P;
     const timesText = new Intl.NumberFormat(intl, { maximumFractionDigits: times < 10 ? 1 : 0 }).format(times);
-    const than = v.partial ? L(`than at this point in ${v.year - 1}`, `qu’à la même date en ${v.year - 1}`) : L('than last year', 'que l’an dernier');
+    const than = comparedThan(v, L, intl);
     const text = T === P
       ? L(`<em>Exactly the same</em> ${than}`, `<em>Exactement autant</em> ${than}`)
       : Math.abs(delta) < .03
@@ -162,7 +182,7 @@ export function buildStory(v: RecapView, env: StoryEnv): StorySlide[] {
       + `<g class="pR"><path d="M170 30L154 56M170 30L186 56" stroke="var(--idle)" stroke-width="1"/><path d="M150 56h40a20 8 0 0 1-40 0z" fill="var(--accent-soft)"/>${weights(mR, 170, true, rightStart, step)}${label(170, String(v.year), T, true, tEnd - 200)}</g></svg>`;
     slides.push({
       id: 'comparison',
-      summary: `${v.year}: ${nf(T)}, ${v.partial ? L('same dates', 'même période') : ''} ${v.year - 1}: ${nf(P)}.`,
+      summary: `${v.comparison.since || v.partial ? L('Over the same dates', 'Sur la même période') + ', ' : ''}${v.year}: ${nf(T)}, ${v.year - 1}: ${nf(P)}.`,
       html: `<div class="c" style="gap:.6cqi"><div class="ttl" style="margin-bottom:1cqi">${reveal(text, tEnd - 100)}</div><div style="margin-top:2cqi">${balance}</div></div>`,
     });
   }
@@ -413,7 +433,7 @@ export function buildStory(v: RecapView, env: StoryEnv): StorySlide[] {
       const range = sameMonth
         ? (fr ? `du ${startDate.getDate()} au ${dayLabel(s.end)}` : `${startDate.getDate()}–${dayLabel(s.end)}`)
         : (fr ? `du ${dayLabel(s.start, startDate.getFullYear() !== parseDay(s.end).getFullYear())} au ${dayLabel(s.end, true)}` : `${dayLabel(s.start, true)} – ${dayLabel(s.end, true)}`);
-      cards.push(cardHtml(1300, s.kind === 'goal' ? L('Longest goal streak', 'Plus longue série d’objectif') : L('Longest streak of active days', 'Plus longue série de jours actifs'), daysOf(s.count), range, vis));
+      cards.push(cardHtml(1300, streakTitle(s, L, true), daysOf(s.count), range, vis));
     }
     if (v.goal && v.goal.days.length) {
       const g = v.goal;
@@ -425,7 +445,7 @@ export function buildStory(v: RecapView, env: StoryEnv): StorySlide[] {
     if (cards.length) {
       slides.push({
         id: 'karma',
-        summary: `${L('Your karma and consistency', 'Votre karma et votre régularité')}${k ? `: ${k.name}, ${nf(k.points)} ${pl(k.points, L('point', 'point'), L('points', 'points'))}` : ''}${v.streak ? `. ${L('Longest streak', 'Plus longue série')}: ${daysOf(v.streak.count)}` : ''}${v.goal ? `. ${L('Goal reached', 'Objectif atteint')}: ${daysOf(v.goal.reached)}` : ''}.`,
+        summary: `${L('Your karma and consistency', 'Votre karma et votre régularité')}${k ? `: ${k.name}, ${nf(k.points)} ${pl(k.points, L('point', 'point'), L('points', 'points'))}` : ''}${v.streak ? `. ${streakTitle(v.streak, L, false)}: ${daysOf(v.streak.count)}` : ''}${v.goal ? `. ${L('Goal reached', 'Objectif atteint')}: ${daysOf(v.goal.reached)}` : ''}.`,
         html: `<div class="c l" style="gap:2cqi;padding:4.5cqi 7cqi"><div class="ttl" style="font-size:4.2cqi">${reveal(L('Your karma and consistency', 'Votre karma et votre régularité'), 100)}</div><div style="display:grid;grid-template-columns:${cards.length === 1 || portrait ? '1fr' : '1fr 1fr'};gap:1.6cqi;width:100%">${cards.join('')}</div></div>`,
       });
     }

@@ -42,19 +42,21 @@ describe('an account that joined during the year', () => {
     for (const average of view.weekdayAverages) expect(average).toBeCloseTo(1, 5);
   });
 
-  it('does not compare with a year the account only partly covered', () => {
+  it('compares with a year the account only partly covered over the dates it covered, never the whole year', () => {
     const late2025 = snap({ joined_at: '2025-09-15T09:00:00.000000Z' });
     const now = Array.from({ length: 300 }, (_, i) => done(i, 2026, i % 12, 1 + (i % 25)));
     const before = Array.from({ length: 60 }, (_, i) => done(1000 + i, 2025, 9 + (i % 3), 1 + (i % 25)));
     const { view } = buildRecapView(args(now, before, null, late2025));
-    expect(view.previous).toBeNull();
+    // 2025 from 15 September only: 2026 is compared from 15 September too, not from January.
+    expect(view.comparison?.since).toBe('2026-09-15');
+    expect(view.comparison?.now).toBe(now.filter((item) => new Date(item.completed_at) >= new Date(2026, 8, 15)).length);
   });
 
   it('still compares when the account existed for the whole of the year before', () => {
     const old = snap({ joined_at: '2019-03-02T09:00:00.000000Z' });
     const now = Array.from({ length: 30 }, (_, i) => done(i, 2026, i % 12, 3));
     const before = Array.from({ length: 20 }, (_, i) => done(100 + i, 2025, i % 12, 3));
-    expect(buildRecapView(args(now, before, null, old)).view.previous).toBe(20);
+    expect(buildRecapView(args(now, before, null, old)).view.comparison).toEqual({ now: 30, before: 20, since: null });
   });
 });
 
@@ -83,18 +85,19 @@ describe('the share of important tasks', () => {
 });
 
 describe('the longest goal streak', () => {
-  it('counts only the days of the recap year', () => {
+  // Jules' rule (8 Dec. 2026): the streak running or ending in the year, with its whole length.
+  it('keeps its whole length when it began in the year before', () => {
     const productivity = { goals: { daily_goal: 1, max_daily_streak: { count: 61, start: '2025-12-01', end: '2026-01-30' } } };
     const items = Array.from({ length: 40 }, (_, i) => done(i, 2026, 0, 1 + (i % 30)));
     const { view } = buildRecapView({ ...args(items, null, null), productivity });
-    expect(view.streak).toMatchObject({ kind: 'goal', count: 30, start: '2026-01-01', end: '2026-01-30' });
+    expect(view.streak).toMatchObject({ kind: 'goal', count: 61, start: '2025-12-01', end: '2026-01-30' });
   });
 
-  it('stops on 31 December when the streak went on into the next year', () => {
+  it('keeps it when it went on into the next year', () => {
     const productivity = { goals: { daily_goal: 1, max_daily_streak: { count: 16, start: '2026-12-20', end: '2027-01-04' } } };
     const items = Array.from({ length: 40 }, (_, i) => done(i, 2026, 11, 1 + (i % 28)));
     const { view } = buildRecapView({ ...args(items, null, null), productivity });
-    expect(view.streak).toMatchObject({ kind: 'goal', count: 12, start: '2026-12-20', end: '2026-12-31' });
+    expect(view.streak).toMatchObject({ kind: 'goal', count: 16, start: '2026-12-20', end: '2027-01-04' });
   });
 
   it('keeps a streak that lies within the year as Todoist gives it', () => {
@@ -102,6 +105,13 @@ describe('the longest goal streak', () => {
     const items = Array.from({ length: 40 }, (_, i) => done(i, 2026, 2, 1 + (i % 28)));
     const { view } = buildRecapView({ ...args(items, null, null), productivity });
     expect(view.streak).toMatchObject({ kind: 'goal', count: 12, start: '2026-03-01', end: '2026-03-12' });
+  });
+
+  it('leaves out a streak that ended before the year', () => {
+    const productivity = { goals: { daily_goal: 1, max_daily_streak: { count: 12, start: '2025-03-01', end: '2025-03-12' } } };
+    const items = Array.from({ length: 40 }, (_, i) => done(i, 2026, 2, 1 + (i % 28)));
+    const { view } = buildRecapView({ ...args(items, null, null), productivity });
+    expect(view.streak?.kind).toBe('active');
   });
 });
 

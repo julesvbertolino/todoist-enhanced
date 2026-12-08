@@ -1,14 +1,24 @@
-import { differenceInCalendarDays, format } from 'date-fns';
-import { accountStart, annualWrapped, coversYear, goalDays, sameDateIn } from '@/domain/wrapped';
+import { format } from 'date-fns';
+import { accountStart, annualWrapped, comparisonStart, goalDays, sameDateIn } from '@/domain/wrapped';
 import { shares } from './markup';
 import { karmaStanding } from '@/domain/karma';
 import { plainTitle } from '@/domain/markdown';
 import { colorValue } from '@/domain/colors';
-import type { CompletedItem, Snapshot } from '@/domain/types';
+import { toDisplayPriority, type CompletedItem, type Project, type Snapshot } from '@/domain/types';
 import type { RecapView } from './story';
 
+/** A streak as Todoist's productivity stats give it; `count` leaves out the days the goal ignores. */
+export interface RawStreak { count?: number; start?: string | null; end?: string | null }
+
 export interface Productivity {
-  goals?: { daily_goal?: number; max_daily_streak?: { count?: number; start?: string; end?: string } };
+  goals?: {
+    daily_goal?: number;
+    /** Weekdays left out of the daily goal, 0 (Sunday) to 6. */
+    ignore_days?: number[];
+    max_daily_streak?: RawStreak;
+    current_daily_streak?: RawStreak;
+    last_daily_streak?: RawStreak;
+  };
 }
 
 export interface ViewArgs {
@@ -21,6 +31,8 @@ export interface ViewArgs {
   /** Today, when the year is not over. */
   through: Date | null;
   productivity: Productivity | null;
+  /** Projects archived since, read only when a completion is in a project the snapshot does not have. */
+  archivedProjects?: Record<string, Pick<Project, 'id' | 'name' | 'color'>> | null;
   rankName: (key: string) => string;
   user: { first: string; avatar: string | null };
   site: string;
@@ -53,20 +65,34 @@ export function roughPerDay(total: number, days: number, locale: string): string
 }
 
 /**
- * Todoist's longest goal streak is the longest of the account's whole life.
- * The recap tells its part inside the year (and before today, in a year in
- * progress), so a run that began in December of the year before is not
- * counted as this year's.
+ * The goal streak the recap tells: the longest of the streaks Todoist reports
+ * (its longest ever, its current one and the one before) that was running at
+ * some point of the year, with its true length and dates, even when it began
+ * years before. Todoist does not list the other streaks of the year, so when
+ * its longest ever is from an earlier year, the card says which one it shows.
  */
-function streakWithin(streak: { count: number; start: string; end: string }, year: number, through: Date | null) {
+export function goalStreakOf(goals: Productivity['goals'] | undefined, year: number, through: Date | null): { count: number; start: string; end: string; which: 'max' | 'current' | 'last' } | null {
   const first = `${year}-01-01`;
   const last = through && through.getFullYear() === year ? format(through, 'yyyy-MM-dd') : `${year}-12-31`;
-  if (streak.start >= first && streak.end <= last) return streak;
-  const start = streak.start < first ? first : streak.start;
-  const end = streak.end > last ? last : streak.end;
-  const count = differenceInCalendarDays(new Date(`${end}T12:00:00`), new Date(`${start}T12:00:00`)) + 1;
-  return { count: Math.min(count, streak.count), start, end };
+  const candidates = (['max', 'current', 'last'] as const).map((which) => {
+    const raw = goals?.[`${which}_daily_streak`];
+    /* Only the date matters; a timestamp from the API must not break the slides. */
+    const start = raw?.start?.slice(0, 10);
+    const end = raw?.end?.slice(0, 10);
+    return typeof raw?.count === 'number' && raw.count > 1 && start && end && /^\d{4}-\d{2}-\d{2}$/.test(start) && /^\d{4}-\d{2}-\d{2}$/.test(end) && start <= end
+      ? { count: raw.count, start, end, which } : null;
+  }).filter((streak): streak is NonNullable<typeof streak> => !!streak && streak.end >= first && streak.start <= last);
+  // The longest; on a tie the longest ever first, so the card can say "longest".
+  return candidates.reduce<(typeof candidates)[number] | null>((best, streak) => !best || streak.count > best.count ? streak : best, null);
 }
+
+/**
+ * At most one completion in a hundred without a detail (a task deleted since)
+ * moves no share drawn by more than a point: the share is then told over the
+ * completions that have it. Beyond that, the chart is left out.
+ */
+const mostlyKnown = (items: CompletedItem[], known: (item: CompletedItem) => boolean) =>
+  items.filter((item) => !known(item)).length <= items.length / 100;
 
 /**
  * Everything the slides say, from what was read.
@@ -76,26 +102,33 @@ function streakWithin(streak: { count: number; start: string; end: string }, yea
  */
 export function buildRecapView(a: ViewArgs): { view: RecapView; excluded: number } {
   const joined = accountStart(a.snapshot.user);
-  const recap = annualWrapped(a.current, a.snapshot, a.year, a.personId, a.through ?? undefined, joined);
-  /* A year the account only partly covered is not compared with: "three times
-     as many as last year" would only say when the account was created. */
-  const before = a.previous && coversYear(joined, a.year - 1)
+  /* A project archived since keeps its name and its place in the ranking; a live project wins over an archived copy. */
+  const snapshot = a.archivedProjects ? { ...a.snapshot, projects: { ...(a.archivedProjects as Snapshot['projects']), ...a.snapshot.projects } } : a.snapshot;
+  const recap = annualWrapped(a.current, snapshot, a.year, a.personId, a.through ?? undefined, joined);
+  /* Both years over the same dates: from 1 January, or from the day the
+     account was created when that was during the year before, to the end of
+     the year or today's date. Both drop the same kind of task (no known
+     completer), so the two figures stay like for like. */
+  const compareFrom = comparisonStart(a.year, joined, a.through);
+  const before = a.previous && compareFrom
     ? annualWrapped(a.previous, a.snapshot, a.year - 1, a.personId, a.through ? sameDateIn(a.year - 1, a.through) : undefined)
     : null;
-  // Both years drop the same kind of task (no known completer), so the two figures stay like for like.
-  const comparable = before && before.summary.completedCount > 0;
-  const priorities = recap.completed.every((task) => task.priority !== undefined)
-    ? [recap.summary.priorities.p1, recap.summary.priorities.p2, recap.summary.priorities.p3, recap.summary.priorities.p4]
+  const nowFrom = compareFrom ? sameDateIn(a.year, compareFrom).getTime() : 0;
+  const comparison = before && compareFrom ? {
+    now: recap.completed.filter((task) => Date.parse(task.completed_at) >= nowFrom).length,
+    before: before.completed.filter((task) => Date.parse(task.completed_at) >= compareFrom.getTime()).length,
+    since: compareFrom.getMonth() === 0 && compareFrom.getDate() === 1 ? null : format(sameDateIn(a.year, compareFrom), 'yyyy-MM-dd'),
+  } : null;
+  /* Over the completions whose priority is known: a deleted task's is not, and counting it as P4 would make one up. */
+  const priorities = mostlyKnown(recap.completed, (task) => task.priority !== undefined)
+    ? recap.completed.reduce((counts, task) => {
+      if (task.priority !== undefined) counts[toDisplayPriority(task.priority) - 1] += 1;
+      return counts;
+    }, [0, 0, 0, 0])
     : null;
-  const labelled = recap.completed.every((task) => Array.isArray(task.labels));
+  const labelled = mostlyKnown(recap.completed, (task) => Array.isArray(task.labels));
   const standing = karmaStanding(a.snapshot.user?.karma);
-  const rawStreak = a.productivity?.goals?.max_daily_streak;
-  /* Only the date matters; a timestamp from the API must not break the slides. */
-  const rawGoalStreak = rawStreak ? { ...rawStreak, start: rawStreak.start?.slice(0, 10), end: rawStreak.end?.slice(0, 10) } : undefined;
-  const overlaps = !!rawGoalStreak && typeof rawGoalStreak.count === 'number' && rawGoalStreak.count > 1 && !!rawGoalStreak.start && !!rawGoalStreak.end
-    && rawGoalStreak.end >= `${a.year}-01-01` && rawGoalStreak.start <= `${a.year}-12-31`;
-  const goalStreak = overlaps ? streakWithin(rawGoalStreak as { count: number; start: string; end: string }, a.year, a.through) : undefined;
-  const reachesYear = !!goalStreak && goalStreak.count > 1;
+  const goalStreak = goalStreakOf(a.productivity?.goals, a.year, a.through);
   const dailyGoal = a.productivity?.goals?.daily_goal;
   const weekdaySundayFirst = recap.weekdayAverages;
   const day = (iso: string) => format(new Date(iso), 'yyyy-MM-dd');
@@ -104,14 +137,14 @@ export function buildRecapView(a: ViewArgs): { view: RecapView; excluded: number
     partial: !!a.through && a.through.getFullYear() === a.year,
     through: a.through,
     total: recap.summary.completedCount,
-    previous: comparable ? before.summary.completedCount : null,
+    comparison: comparison && comparison.before > 0 && comparison.now > 0 ? comparison : null,
     elapsedDays: recap.daysInYear,
     dayCounts: recap.dayCounts,
     bestDay: recap.bestDay,
     weekdayAverages: [...weekdaySundayFirst.slice(1), weekdaySundayFirst[0]],
     months: recap.months,
     byHour: recap.summary.byHour,
-    projects: recap.summary.byProject.map((p) => ({ name: p.name, count: p.count, color: colorValue(a.snapshot.projects[p.projectId]?.color) })),
+    projects: recap.summary.byProject.map((p) => ({ name: p.name, count: p.count, color: colorValue(snapshot.projects[p.projectId]?.color) })),
     priorities,
     /* The same rounding as the P1 to P4 shares drawn with it, so the headline
        is always the sum of the first two (33 % above "P2 · 34 %" otherwise). */
@@ -122,11 +155,11 @@ export function buildRecapView(a: ViewArgs): { view: RecapView; excluded: number
       from: standing.rank.from, to: standing.rank.to,
       nextName: standing.next ? a.rankName(standing.next.key) : null, remaining: standing.remaining,
     } : null,
-    streak: reachesYear && goalStreak
-      ? { count: goalStreak.count!, start: goalStreak.start!, end: goalStreak.end!, kind: 'goal' }
+    streak: goalStreak
+      ? { ...goalStreak, kind: 'goal' }
       : recap.activeRun && recap.activeRun.count > 1 ? { ...recap.activeRun, kind: 'active' } : null,
     goal: typeof dailyGoal === 'number' && dailyGoal > 0
-      ? { perDay: dailyGoal, ...goalDays(recap.dayCounts, dailyGoal, new Date(`${recap.firstDay}T12:00:00`), recap.daysInYear) }
+      ? { perDay: dailyGoal, ...goalDays(recap.dayCounts, dailyGoal, new Date(`${recap.firstDay}T12:00:00`), recap.daysInYear, a.productivity?.goals?.ignore_days ?? []) }
       : null,
     oldest: recap.hasCompleteCreationDates
       ? recap.oldestThree.map(({ task, days }) => ({ title: plainTitle(task.content), days, added: day(task.added_at!), done: day(task.completed_at) }))
