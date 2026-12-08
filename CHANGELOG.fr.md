@@ -10,7 +10,9 @@ Chaque ligne est marquée :
 
 ## 2.47.0
 
-🎨 **Amélioration des performances.** Mes projets ne recharge plus ses chiffres à chaque synchronisation : la page consomme moins de données, même ouverte longtemps. Dans Ma semaine, le sélecteur de jour reste visible les jours sans tâche. Ouvrir une section depuis un lien n’occupe plus la page si la disposition n’a pas de sections.
+🎨 **Amélioration des performances.** Mes projets ne recharge plus ses chiffres à chaque synchronisation : la page consomme moins de données, même ouverte longtemps. Ouvrir une section depuis un lien n’occupe plus la page si la disposition n’a pas de sections.
+
+🐛 **Le sélecteur de jour reste dans Ma semaine.** Un jour sans tâche à placer, les flèches restent visibles : vous pouvez toujours revenir à aujourd’hui.
 
 ## 2.46.0
 
