@@ -166,6 +166,11 @@ const sleep = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, 
  * wrong and trying again cannot fix it.
  */
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  if (import.meta.env.DEV && import.meta.env.VITE_RECAP_PREVIEW === '1') {
+    const method = options.method ?? 'GET';
+    const syncRead = path === '/sync' && method === 'POST' && !options.form?.commands && !options.json && !options.upload;
+    if (method !== 'GET' && !syncRead) throw new Error('Writes are disabled in the local recap preview');
+  }
   const session = sessionSignal();
   const controller = new AbortController();
   const forward = () => controller.abort();

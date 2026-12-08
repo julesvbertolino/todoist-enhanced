@@ -10,6 +10,8 @@ Chaque ligne est marquée :
 
 ## 2.46.0
 
+🆕 **Votre année en revue.** Redécouvrez votre productivité de l’année de façon ludique. Vous la retrouvez dans une bannière ou dans le tableau de bord.
+
 🆕 **Mettez du texte en forme dans les titres et les commentaires.** Sélectionnez un passage pour ajouter du gras, de l’italique, du texte barré, du code ou un lien ; les commentaires proposent aussi les citations.
 
 🆕 **Choisissez une date plus facilement.** Quand vous définissez une date de début ou une échéance, le calendrier apparaît directement sous les choix rapides. Choisissez un jour sans ouvrir un second écran.

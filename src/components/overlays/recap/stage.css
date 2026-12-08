@@ -1,0 +1,124 @@
+/*
+ * The recap stage, as approved in the mockup (docs/mockups/wrapped).
+ *
+ * It lives in a shadow root so that its short class names (.c, .card, .big…)
+ * cannot meet the app's own, and so the app's styles cannot reach in. Colours
+ * come from the app's tokens, which cross the boundary.
+ *
+ * Everything is sized in cqi, one hundredth of the stage's width: the slides
+ * are drawn once and scale with the window.
+ */
+:host{
+  display:block;position:absolute;inset:0;
+  --eo:cubic-bezier(.16,1,.3,1);--es:cubic-bezier(.34,1.45,.64,1);--eio:cubic-bezier(.65,0,.35,1);
+  --surface-2:color-mix(in srgb,var(--text) 5%,var(--surface));
+  --track:color-mix(in srgb,var(--text) 7%,transparent);
+  --idle:color-mix(in srgb,var(--text) 15%,transparent);
+  --p1:#4073ff;--p2:#ff9a14;--p3:#299438;--p4:#a970ff;
+  --f1:#d1453b;--f2:#eb8909;--f3:#246fe0;--f4:color-mix(in srgb,var(--text) 28%,transparent);
+  font-family:inherit;color:var(--text);
+}
+*{box-sizing:border-box}
+h1,h2,h3,h4,p{margin:0}
+.st{position:absolute;inset:0;container-type:inline-size;color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased;overflow:visible}
+.st.wash{color:var(--on-accent);--muted:rgba(255,255,255,.82);--faint:rgba(255,255,255,.6);--track:rgba(255,255,255,.18);--idle:rgba(255,255,255,.35);--accent-dark:#fff}
+.st.wash.dark-ink{--muted:rgba(0,0,0,.62);--faint:rgba(0,0,0,.45);--track:rgba(0,0,0,.12);--idle:rgba(0,0,0,.22);--accent-dark:#202020}
+.c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6.5cqi 7cqi;gap:1.6cqi}
+.c.l{align-items:flex-start;text-align:left}
+.ttl{font-size:5.2cqi;font-weight:650;letter-spacing:-.025em;line-height:1.14;text-wrap:balance}
+.ttl em{font-style:normal;color:var(--accent-dark)}
+.big{font-size:15cqi;font-weight:760;letter-spacing:-.05em;line-height:.95;font-variant-numeric:tabular-nums;color:var(--accent-dark);white-space:nowrap}
+.mid{font-size:9cqi;font-weight:740;letter-spacing:-.04em;line-height:1.02;color:var(--accent-dark)}
+.sub{font-size:3.2cqi;color:var(--muted);font-weight:500}
+.sub b{color:var(--text)}
+.tiny{font-size:2.3cqi;color:var(--faint)}
+.ax{font-size:2.1cqi;fill:var(--faint)}
+svg{display:block;overflow:visible}
+b{font-weight:700}
+
+/* Primitives: they play once the stage has .on */
+.mk{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+.mk.i{display:inline-block;vertical-align:bottom}
+.mk>span{display:inline-block;transform:translateY(110%)}
+.on .mk>span{animation:mk 1.25s var(--eo) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes mk{from{transform:translateY(110%)}to{transform:none}}
+.fi,.fo,.sp,.dot,.focus{opacity:0}
+.on .fi{animation:fi 1.1s var(--eo) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes fi{from{opacity:0;transform:translateY(2.2cqi)}to{opacity:1;transform:none}}
+.on .fo{animation:fo .7s var(--eo) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes fo{from{opacity:0}to{opacity:1}}
+.on .sp{animation:sp .9s var(--es) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes sp{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:none}}
+.on .dot{animation:dot .55s var(--es) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes dot{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
+.gy{transform:scaleY(0);transform-origin:bottom}.on .gy{animation:gy 1s var(--eo) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes gy{from{transform:scaleY(0)}to{transform:none}}
+.gx{transform:scaleX(0);transform-origin:left}.on .gx{animation:gx 1.1s var(--eo) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes gx{from{transform:scaleX(0)}to{transform:none}}
+.draw{stroke-dasharray:1;stroke-dashoffset:1}.on .draw{animation:draw 1.4s var(--eio) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.on .arc{animation:arc calc(var(--d,1100)*1ms) cubic-bezier(.45,0,.25,1) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes arc{from{stroke-dasharray:0 999}}
+/* The leader grows with the others, then takes the accent at --t2 */
+.on .gy.pk{animation:gy 1s var(--eo) both,tb .7s var(--eio) both;animation-delay:calc(var(--t,0)*1ms),calc(var(--t2,0)*1ms)}
+.on .gx.pk{animation:gx 1.1s var(--eo) both,tb .7s var(--eio) both;animation-delay:calc(var(--t,0)*1ms),calc(var(--t2,0)*1ms)}
+@keyframes tb{from{background:var(--idle)}}
+.on .pkl{animation:tl .7s var(--eio) both;animation-delay:calc(var(--t2,0)*1ms)}
+@keyframes tl{from{color:var(--faint)}}
+/* Odometer, settling from right to left */
+.odo{display:inline-block;height:1em;overflow:hidden;vertical-align:top;padding:0 .05em;margin:0 -.025em}
+/* The edges fade while the digits roll, and the figure is plain once it stops. */
+.on .odo{animation:odm calc(var(--dur)*1ms) linear both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes odm{0%,99%{-webkit-mask:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(transparent,#000 22%,#000 78%,transparent)}100%{-webkit-mask:none;mask:none}}
+.odo>span{display:flex;flex-direction:column;transform:translateY(calc((var(--to) + 20) * -1em))}
+.odo i{display:block;height:1em;font-style:normal;text-align:center}
+.on .odo>span{animation:odo calc(var(--dur)*1ms) var(--eo) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes odo{from{transform:translateY(0);filter:blur(2.5px)}35%{filter:blur(1.5px)}85%{filter:blur(.3px)}to{filter:none}}
+/* A calendar cell that fills with colour */
+.pt{background:var(--track)}.on .pt{animation:pt .6s var(--eo) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes pt{from{background:var(--track)}to{background:var(--c)}}
+/* The selector that visits the strongest days before settling on the busiest */
+.on .pt.cd{animation:pt .6s var(--eo) both calc(var(--t)*1ms),cd .52s ease both calc(var(--tc)*1ms)}
+@keyframes cd{0%{box-shadow:none}25%,70%{box-shadow:0 0 0 .3cqi var(--surface),0 0 0 .6cqi var(--accent)}100%{box-shadow:none}}
+/* A task card */
+.card{position:absolute;left:50%;top:50%;width:var(--w,38cqi);padding:1.6cqi 2.2cqi;border-radius:1.8cqi;background:var(--surface);border:1px solid var(--track);box-shadow:0 .3cqi 1.4cqi rgba(0,0,0,.08);display:flex;gap:1.4cqi;align-items:center;font-size:2.4cqi;font-weight:500;color:var(--text);text-align:left;white-space:nowrap;opacity:0}
+.card::before{content:"";width:2.2cqi;height:2.2cqi;border-radius:50%;border:.3cqi solid var(--idle);flex:none;box-sizing:border-box}
+.card.ok::before{background:var(--accent);border-color:var(--accent)}
+[data-tip]{position:relative}
+.flag{display:inline-block;width:1em;height:1em;vertical-align:-.12em}
+.chip{display:inline-flex;align-items:center;gap:.8cqi;padding:.8cqi 2cqi;border-radius:4cqi;background:var(--surface-2);font-weight:600;white-space:nowrap}
+.reel{display:inline-block;overflow:hidden;height:1.3em;line-height:1.3em;vertical-align:top;-webkit-mask:linear-gradient(transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(transparent,#000 8%,#000 92%,transparent)}
+.reel>span{display:flex;flex-direction:column;align-items:center;transform:translateY(calc(var(--n) * -1.3em))}
+.reel.r>span{align-items:flex-end}.reel.l>span{align-items:flex-start}
+.reel>span>span{display:block;height:1.3em;white-space:nowrap}
+.on .reel>span{animation:reel calc(var(--dur,2000)*1ms) var(--ease,cubic-bezier(.45,0,.15,1)) both;animation-delay:calc(var(--t,0)*1ms)}
+@keyframes reel{from{transform:translateY(0)}}
+.on .fade-out{animation:fo .45s linear reverse both;animation-delay:calc(var(--t,0)*1ms)}
+
+/* A task row with its checkbox */
+.ack{width:2.2cqi;height:2.2cqi;border-radius:.7cqi;border:.25cqi solid var(--c);flex:none;box-sizing:border-box;display:grid;place-items:center;margin-top:.2cqi}
+.ack::after{content:"";width:.5cqi;height:1cqi;border:solid #fff;border-width:0 .25cqi .25cqi 0;transform:rotate(45deg) translate(-.1cqi,-.1cqi);opacity:0}
+.ack.done,.on .ack.tick{background:var(--c)}
+.ack.done::after{opacity:1}
+.on .ack.tick{animation:ackf .28s var(--eo) both;animation-delay:calc(var(--t)*1ms)}
+.on .ack.tick::after{animation:ackm .2s both;animation-delay:calc(var(--t)*1ms + 120ms)}
+@keyframes ackf{from{background:transparent}}
+@keyframes ackm{to{opacity:1}}
+@keyframes atd{to{color:var(--faint);text-decoration:line-through}}
+.fold8{max-height:6.6cqi;padding-bottom:1cqi;overflow:hidden}
+.on .fold8{animation:fold8 .32s var(--eio) both;animation-delay:calc(var(--t)*1ms + 230ms)}
+@keyframes fold8{to{max-height:0;padding-bottom:0;opacity:0}}
+.on .at2{animation:atd .25s both;animation-delay:calc(var(--t)*1ms + 100ms)}
+.spin11{animation:spin11 .9s linear infinite}
+@keyframes spin11{to{transform:rotate(360deg)}}
+.on .rg11{animation:rg11 1.2s var(--eo) both;animation-delay:calc(var(--t)*1ms)}
+@keyframes rg11{from{stroke-dasharray:0 1000}}
+/* The busiest day: the record cell appears, takes the accent and names itself */
+.rec5{opacity:0}
+.on .rec5{animation:fo .4s both calc(var(--tr)*1ms),rec5 .7s var(--es) both calc(var(--tr)*1ms + 700ms)}
+@keyframes rec5{to{background:var(--accent);box-shadow:0 0 0 .3cqi var(--surface),0 0 0 .6cqi var(--accent)}}
+.bub5{position:absolute;left:50%;bottom:calc(100% + 1cqi);translate:-50% 0;white-space:nowrap;font-size:1.7cqi;background:var(--text);color:var(--surface);padding:.4cqi 1.2cqi;border-radius:1.2cqi;opacity:0;z-index:3}
+.on .bub5{animation:fi .6s var(--eo) both calc(var(--tr)*1ms + 1000ms)}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0ms!important}}
+[data-tip]:hover::after,[data-tip].show::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 1.2cqi);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--text);color:var(--surface);font-size:2.2cqi;font-weight:600;padding:.6cqi 1.4cqi;border-radius:1cqi;z-index:5;pointer-events:none}

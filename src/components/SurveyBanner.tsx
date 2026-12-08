@@ -1,6 +1,7 @@
 import { useStore } from '@/store/store';
 import { useT } from '@/hooks/useT';
 import { Icon } from './Icon';
+import { useRecapBannerVisible } from './YearlyRecapBanner';
 
 /** A voluntary, one-time survey, dismissed in account settings. */
 export function SurveyBanner() {
@@ -10,7 +11,9 @@ export function SurveyBanner() {
   const settingsChecked = useStore((s) => s.settingsChecked);
   const setPrefs = useStore((s) => s.setPrefs);
   const { locale } = useT();
-  if (demo || !connected || !settingsChecked || !prefs.setupDone || prefs.surveyDismissed || prefs.surveyVisitDays.length < 3) return null;
+  // One announcement at a time: the recap, in January, goes first.
+  const recapShows = useRecapBannerVisible();
+  if (recapShows || demo || !connected || !settingsChecked || !prefs.setupDone || prefs.surveyDismissed || prefs.surveyVisitDays.length < 3) return null;
   const fr = locale === 'fr';
   return <section className="survey-banner" aria-label={fr ? 'Enquête sur Enhanced' : 'Enhanced survey'}>
     <button type="button" className="survey-dismiss" onClick={() => setPrefs({ surveyDismissed: true })}>{fr ? 'Ne plus afficher' : 'Never show me again'} <Icon name="close" size="sm" /></button>

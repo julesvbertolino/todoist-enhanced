@@ -4,6 +4,7 @@ import { LoadRing } from './LoadRing';
 import { useT } from '@/hooks/useT';
 import { HireNote } from './HireNote';
 import { SurveyBanner } from './SurveyBanner';
+import { YearlyRecapBanner } from './YearlyRecapBanner';
 import { formatDuration } from '@/domain/estimates';
 import { loadTone, type LoadSummary } from '@/domain/load';
 
@@ -33,6 +34,8 @@ interface PageHeaderProps {
   time?: TimePillProps;
   /** Where the page does not put the note for Todoist's people itself, it goes under the header. */
   hireNote?: boolean;
+  /** The main pages carry the yearly recap announcement, under their title, in January. */
+  recap?: boolean;
 }
 
 /**
@@ -42,7 +45,7 @@ interface PageHeaderProps {
  * which the caller decides by passing it or not (#173).
  */
 export function PageHeader({
-  title, subtitle, actions, load, onOpenUnestimated, time, hireNote = true, hideMetrics = false,
+  title, subtitle, actions, load, onOpenUnestimated, time, hireNote = true, hideMetrics = false, recap = false,
 }: PageHeaderProps) {
   const { t, locale } = useT();
 
@@ -127,6 +130,7 @@ export function PageHeader({
           </>
         )}
       </div>}
+      {recap && <YearlyRecapBanner />}
       {hireNote && <HireNote />}
       <SurveyBanner />
     </>

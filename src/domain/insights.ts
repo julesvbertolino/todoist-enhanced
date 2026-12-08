@@ -43,23 +43,15 @@ export interface InsightsSummary {
 }
 
 /**
- * Focus score: the share of completed work that went to what mattered.
- *
- * Each completed task is weighted by its priority, P1 counting four times what
- * P4 counts. The score is that weighted total against the total if every task
- * had been a P1, so a week spent entirely on P1 reads 100 and one spent
- * entirely on P4 reads 25. It answers whether effort went to priorities or to
- * busy work, which is the question Rewind set out to answer.
+ * Focus score: the share of completed tasks that were P1 or P2, as a plain
+ * percentage. No weighting: 50 means half of what was done was high priority,
+ * and the priority breakdown shows what the rest was.
  */
 export function focusScore(items: Array<{ priority?: number }>): number {
   if (items.length === 0) return 0;
-  const weights = items.map((item) => {
-    // Todoist stores 4 as P1, and that is already the weight we want.
-    const stored = item.priority ?? 1;
-    return Math.min(4, Math.max(1, stored));
-  });
-  const total = weights.reduce((a, b) => a + b, 0);
-  return Math.round((total / (weights.length * 4)) * 100);
+  // Todoist stores 4 as P1 and 3 as P2.
+  const important = items.filter((item) => (item.priority ?? 1) >= 3).length;
+  return Math.round((important / items.length) * 100);
 }
 
 function countPriorities(items: Array<{ priority?: number }>): PriorityBreakdown {

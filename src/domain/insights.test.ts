@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { completedSince, completedTaskCount, completionBuckets, projectProgress, summariseInsights } from './insights';
+import { completedSince, completedTaskCount, completionBuckets, focusScore, projectProgress, summariseInsights } from './insights';
 import { rangeFor } from './periods';
 import { emptySnapshot, type CompletedItem } from './types';
 
@@ -97,5 +97,15 @@ describe('uncompletable tasks in statistics', () => {
       emptySnapshot(),
     );
     expect(summary).toMatchObject({ completedCount: 1, completedMinutes: 20, activeCount: 1, progressPercentage: 50 });
+  });
+});
+
+describe('focus score', () => {
+  it('is the plain share of tasks in priority 1 or 2, with no weighting', () => {
+    // Todoist stores P1 as 4, P2 as 3, P3 as 2 and no priority as 1.
+    expect(focusScore([{ priority: 4 }, { priority: 3 }, { priority: 2 }, { priority: 1 }])).toBe(50);
+    expect(focusScore([{ priority: 4 }, { priority: 4 }])).toBe(100);
+    expect(focusScore([{ priority: 1 }, {}])).toBe(0);
+    expect(focusScore([])).toBe(0);
   });
 });
