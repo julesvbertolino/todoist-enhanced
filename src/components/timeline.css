@@ -1,0 +1,122 @@
+/* Timeline display mode: the calendar's frame and cards, laid along days. */
+.timeline .tl-scales{margin-right:8px}
+.tl-body{height:auto;min-height:360px}
+.tl-scroll{flex:1;min-width:0;overflow:auto;position:relative;overscroll-behavior:contain}
+.tl-canvas{position:relative;padding-bottom:18px;min-height:100%}
+
+/* Days: weekends tinted and a line at each Monday, drawn as one background. */
+.tl-grid{position:absolute;top:0;bottom:0;pointer-events:none;
+  background-image:linear-gradient(90deg,var(--border) 1px,transparent 1px),linear-gradient(90deg,transparent calc(var(--tl-day) * 5),var(--subtle) calc(var(--tl-day) * 5));
+  background-size:calc(var(--tl-day) * 7) 100%}
+.timeline.is-quarter .tl-grid{background-image:linear-gradient(90deg,var(--border) 1px,transparent 1px)}
+.tl-today{position:absolute;top:34px;bottom:0;width:2px;margin-left:-1px;background:var(--accent);z-index:1}
+.timeline:not(.is-weeks) .tl-today{top:60px}
+.tl-today::before{content:'';position:absolute;top:-4px;left:-3px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.tl-drop{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 14%,transparent);border-inline:1px dashed var(--accent)}
+
+/* Header: months, then days, pinned to the top. */
+.tl-head{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:var(--tl-name) 1fr;grid-template-rows:26px 34px;background:var(--surface);border-bottom:1px solid var(--border)}
+.tl-head.no-months{grid-template-rows:34px}
+.tl-corner{grid-row:1/-1;position:sticky;left:0;z-index:2;background:var(--surface);border-right:1px solid var(--border)}
+.tl-months,.tl-days{position:relative;grid-column:2}
+.tl-months span{position:absolute;top:7px;padding-left:8px;font-size:12px;font-weight:600;color:var(--text);text-transform:capitalize;white-space:nowrap}
+.tl-days span{position:absolute;top:0;height:34px;display:flex;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;text-transform:capitalize}
+.timeline.is-quarter .tl-days span{justify-content:flex-start;padding-left:6px;text-transform:none}
+.tl-days span.is-weekend{color:var(--faint)}
+.tl-days span.is-today{color:var(--accent-dark)}
+.tl-days time{display:inline-flex;min-width:22px;height:22px;align-items:center;justify-content:center;border-radius:50%;color:var(--text);font-size:12px}
+.tl-days time.is-today{background:var(--accent);color:var(--on-accent,#fff)}
+
+/* Groups and rows. */
+.tl-group{position:relative}
+.tl-ghead{position:sticky;left:0;display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;padding:18px 16px 6px;z-index:2}
+.tl-ghead .gname{font-size:14px;font-weight:700}
+.tl-ghead .gstats{display:inline-flex;gap:6px;padding:2px 9px;border-radius:var(--r-full);background:var(--hover);font-size:12px;color:var(--muted);white-space:nowrap}
+.tl-ghead .gstats>*+*::before{content:'·';margin-right:6px}
+.tl-row{display:grid;grid-template-columns:var(--tl-name) 1fr;height:38px;position:relative}
+.tl-row:hover,.tl-row:hover .tl-name{background:var(--row-hover)}
+.tl-row.is-picked,.tl-row.is-picked .tl-name{background:var(--picked)}
+.tl-name{position:sticky;left:0;z-index:4;display:flex;align-items:center;gap:8px;min-width:0;height:100%;box-sizing:border-box;padding:0 12px 0 calc(8px + var(--tl-depth,0) * 20px);border-right:1px solid var(--border);background:var(--surface)}
+.tl-caret{flex:none;width:20px;height:20px;min-width:20px;padding:0;display:inline-grid;place-items:center;color:var(--faint)}
+.tl-caret .ic{transition:transform .15s}
+.tl-caret[aria-expanded="false"] .ic{transform:rotate(-90deg)}
+.tl-name .check{margin:0;flex:none}
+.tl-title{flex:1;min-width:0;padding:0;border:0;background:transparent;color:var(--text);font:inherit;font-size:13px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tl-row.is-sub .tl-title{font-size:12.5px;color:var(--muted)}
+.tl-title.is-done{color:var(--muted);text-decoration:line-through}
+.tl-name small{flex:none;font-size:11px;color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tl-name small.is-late{color:var(--late)}
+.tl-project{font-weight:700;flex:none}
+.tl-lane{position:relative;min-width:0}
+
+/* Bars. */
+.tl-bar{position:absolute;top:6px;height:26px;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:0 8px;overflow:hidden;z-index:1;box-shadow:inset 3px 0 0 var(--event-color)}
+.tl-hit{position:absolute;inset:0;z-index:0;width:100%;padding:0;border:0;border-radius:inherit;background:transparent;cursor:grab;touch-action:none}
+.tl-hit:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tl-bar>:not(.tl-hit):not(.tl-stretch):not(.tl-progress){position:relative;z-index:1;pointer-events:none}
+.tl-bar>.check{position:relative;z-index:1;pointer-events:auto}
+.tl-progress{position:absolute;left:0;top:0;bottom:0;width:var(--tl-progress);background:color-mix(in srgb,var(--event-color) 22%,transparent);pointer-events:none}
+.tl-label{min-width:0;flex:1;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:2px}
+.tl-meta{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+.tl-repeat{color:var(--muted);flex:none}
+.tl-cap{margin-left:auto;display:inline-flex;color:var(--deadline)}
+.tl-label~.tl-cap,.tl-meta~.tl-cap{margin-left:0}
+.tl-stretch{position:absolute;right:0;top:0;bottom:0;width:9px;z-index:2;cursor:ew-resize;touch-action:none}
+.tl-stretch::after{content:'';position:absolute;right:2px;top:6px;bottom:6px;width:3px;border-radius:3px;background:var(--event-color);opacity:0;transition:opacity .15s}
+.tl-bar:hover .tl-stretch::after,.tl-bar.is-dragging .tl-stretch::after{opacity:.85}
+.tl-bar:hover{box-shadow:inset 3px 0 0 var(--event-color),var(--sh-sm)}
+.tl-bar.is-day{padding:0;justify-content:center;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--event-color) 55%,transparent)}
+.tl-bar.is-day .tl-repeat{display:none}
+.tl-bar.is-late{background:var(--late-wash);box-shadow:inset 3px 0 0 var(--late),inset 0 0 0 1px color-mix(in srgb,var(--late) 45%,transparent)}
+.tl-bar.is-picked{box-shadow:inset 0 0 0 2px var(--accent)}
+.tl-bar.is-dragging{z-index:5;box-shadow:inset 3px 0 0 var(--event-color),var(--sh-md);transform:translateY(-1px)}
+.tl-bar.is-dragging .tl-hit{cursor:grabbing}
+.tl-bar.is-thin{top:12px;height:14px;padding:0;border-radius:4px;background:color-mix(in srgb,var(--event-color) 45%,var(--surface));box-shadow:none}
+.tl-bar.is-completed{opacity:.5}
+.tl-bar.is-completed .tl-label{text-decoration:line-through}
+.tl-marker{position:absolute;top:8px;width:22px;height:22px;display:inline-grid;place-items:center;padding:0;border:0;border-radius:6px;background:color-mix(in srgb,var(--deadline) 14%,var(--surface));color:var(--deadline);cursor:grab;touch-action:none;z-index:1}
+.tl-marker.is-late{background:var(--late-wash);color:var(--late)}
+.tl-marker.is-completed{opacity:.5}
+.tl-marker:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tl-after{position:absolute;top:11px;font-size:11px;color:var(--muted);white-space:nowrap;pointer-events:none}
+.tl-after.is-late{color:var(--late);font-weight:600}
+.tl-ghost{position:absolute;top:6px;height:26px;border:1.5px dashed var(--border-strong);border-radius:7px;box-sizing:border-box;pointer-events:none}
+.tl-forecast{position:absolute;top:9px;height:20px;display:inline-grid;place-items:center;border-radius:6px;border:1px dashed color-mix(in srgb,var(--event-color) 60%,transparent);color:var(--muted);opacity:.7;pointer-events:none;box-sizing:border-box}
+.timeline.is-quarter .tl-forecast{top:12px;height:14px}
+.timeline.is-quarter .tl-forecast .ic{display:none}
+.tl-inherit{position:absolute;top:18px;height:0;border-top:2px dashed color-mix(in srgb,var(--event-color) 55%,transparent);pointer-events:none}
+.tl-body.is-dragging .tl-hit,.tl-body.is-dragging .tl-marker{cursor:grabbing}
+.tl-body.is-dragging{-webkit-user-select:none;user-select:none}
+.calendar-undated-card.is-dragging{opacity:.5}
+
+.tl-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:48px 24px;text-align:center;color:var(--muted)}
+.tl-empty h3{margin:6px 0 0;font-size:16px;color:var(--text)}
+.tl-empty p{margin:0;max-width:360px;font-size:13px;line-height:1.5}
+
+/* A phone: each name gets a full line of its own, the bar sits under it.
+   The name line stays put while the days scroll sideways. */
+.timeline.is-phone .tl-step{display:none}
+.timeline.is-phone .calendar-navigation{flex-wrap:wrap;gap:6px}
+.timeline.is-phone .calendar-toolbar{align-items:flex-start;flex-direction:column}
+.timeline.is-phone .tl-body{min-height:0;max-height:none}
+.timeline.is-phone .tl-scroll{overflow-x:auto;overflow-y:visible}
+.timeline.is-phone .tl-head{position:relative}
+.timeline.is-phone .tl-corner{display:none}
+.timeline.is-phone .tl-ghead{padding:16px 12px 4px;max-width:var(--tl-view);box-sizing:border-box}
+.timeline.is-phone .tl-ghead .gname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.timeline.is-phone .tl-row{display:block;height:auto;padding-bottom:4px}
+.timeline.is-phone .tl-row:hover{background:transparent}
+.timeline.is-phone .tl-row:hover .tl-name{background:var(--surface)}
+.timeline.is-phone .tl-name{width:var(--tl-view);height:auto;min-height:36px;padding:6px 12px 2px calc(10px + var(--tl-depth,0) * 16px);border:0;background:var(--surface);align-items:flex-start}
+.timeline.is-phone .tl-name .check{margin-top:3px}
+.timeline.is-phone .tl-title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:14px;line-height:1.35}
+.timeline.is-phone .tl-row.is-sub .tl-title{font-size:13px}
+.timeline.is-phone .tl-name small{margin-top:2px;font-size:12px}
+.timeline.is-phone .tl-lane{height:28px}
+.timeline.is-phone .tl-bar,.timeline.is-phone .tl-ghost{top:2px;height:24px}
+.timeline.is-phone .tl-bar.is-thin{top:7px;height:12px}
+.timeline.is-phone .tl-marker{top:3px}
+.timeline.is-phone .tl-forecast{top:4px}
+.timeline.is-phone .tl-after{top:7px}
+.timeline.is-phone .tl-inherit{top:13px}
+.timeline.is-phone .tl-hit{cursor:pointer}
