@@ -461,7 +461,7 @@ export interface Preferences {
   workspaceOrder: string[];
   /** Whether a release that brings something new says so once, after the update (#115). */
   whatsNew: boolean;
-  /** Offer the annual recap in January. */
+  /** Offer the annual recap from 7 December to 7 January. */
   yearlyRecap: boolean;
   /** Last annual recap announcement dismissed or opened. */
   seenYearlyRecap: number | null;

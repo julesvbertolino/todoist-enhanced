@@ -2,9 +2,21 @@ import { differenceInCalendarDays, format } from 'date-fns';
 import { isCountableCompletion, summariseInsights } from './insights';
 import type { CompletedItem, Snapshot } from './types';
 
-/** Only the most recently finished year is announced, in January. */
+/**
+ * The year to announce, from 7 December to 7 January: the year that is ending
+ * in December (told "so far"), the one that just ended in the first week of
+ * January. Outside that window there is nothing to announce.
+ */
+export function recapAnnouncementYear(now: Date): number | null {
+  if (now.getMonth() === 11 && now.getDate() >= 7) return now.getFullYear();
+  if (now.getMonth() === 0 && now.getDate() <= 7) return now.getFullYear() - 1;
+  return null;
+}
+
+/** The recap is announced once per year, on a clear launch, inside the window. */
 export function shouldAnnounceAnnualRecap(now: Date, enabled: boolean, lastSeen: number | null, clearLaunch: boolean): boolean {
-  return clearLaunch && enabled && now.getMonth() === 0 && (lastSeen === null || lastSeen < now.getFullYear() - 1);
+  const year = recapAnnouncementYear(now);
+  return clearLaunch && enabled && year !== null && (lastSeen === null || lastSeen < year);
 }
 
 /** A recap describes completion events, including each recurring occurrence. */

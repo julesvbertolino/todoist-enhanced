@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { annualWrapped, goalDays, longestActiveRun, sameDateIn, shouldAnnounceAnnualRecap } from './wrapped';
+import { annualWrapped, goalDays, longestActiveRun, recapAnnouncementYear, sameDateIn, shouldAnnounceAnnualRecap } from './wrapped';
 import type { CompletedItem, Snapshot } from './types';
 
 const snapshot = { items: {}, projects: {} } as unknown as Snapshot;
@@ -8,7 +8,7 @@ const item = (id: string, completed_at: string, added_at?: string): CompletedIte
 });
 
 describe('annual recap', () => {
-  it('only announces the newest ended year in January on a clear launch', () => {
+  it('announces from 7 December to 7 January, once a year, on a clear launch', () => {
     const january = new Date(2027, 0, 7);
     expect(shouldAnnounceAnnualRecap(january, true, null, true)).toBe(true);
     expect(shouldAnnounceAnnualRecap(january, true, 2025, true)).toBe(true);
@@ -16,6 +16,14 @@ describe('annual recap', () => {
     expect(shouldAnnounceAnnualRecap(january, true, null, false)).toBe(false);
     expect(shouldAnnounceAnnualRecap(january, false, null, true)).toBe(false);
     expect(shouldAnnounceAnnualRecap(new Date(2027, 1, 1), true, null, true)).toBe(false);
+    const december = new Date(2026, 11, 8);
+    expect(recapAnnouncementYear(new Date(2026, 11, 6))).toBeNull();
+    expect(recapAnnouncementYear(new Date(2026, 11, 7))).toBe(2026);
+    expect(recapAnnouncementYear(new Date(2027, 0, 7))).toBe(2026);
+    expect(recapAnnouncementYear(new Date(2027, 0, 8))).toBeNull();
+    expect(shouldAnnounceAnnualRecap(december, true, null, true)).toBe(true);
+    expect(shouldAnnounceAnnualRecap(december, true, 2025, true)).toBe(true);
+    expect(shouldAnnounceAnnualRecap(december, true, 2026, true)).toBe(false);
   });
   it('uses the local calendar year, includes recurring occurrences and handles leap years', () => {
     const result = annualWrapped([

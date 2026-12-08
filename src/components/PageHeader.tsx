@@ -34,7 +34,7 @@ interface PageHeaderProps {
   time?: TimePillProps;
   /** Where the page does not put the note for Todoist's people itself, it goes under the header. */
   hireNote?: boolean;
-  /** The main pages carry the yearly recap announcement, under their title, in January. */
+  /** The main pages carry the yearly recap announcement, under their title, from 7 December to 7 January. */
   recap?: boolean;
 }
 

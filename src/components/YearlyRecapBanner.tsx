@@ -1,4 +1,4 @@
-import { shouldAnnounceAnnualRecap } from '@/domain/wrapped';
+import { recapAnnouncementYear, shouldAnnounceAnnualRecap } from '@/domain/wrapped';
 import { useStore } from '@/store/store';
 import { useT } from '@/hooks/useT';
 import { Icon } from './Icon';
@@ -8,7 +8,7 @@ import './overlays/yearly-recap.css';
 const bars = (values: number[], peak: number) => <div className="yrb-bars">{values.map((n, i) => <i key={i} className={i === peak ? 'peak' : undefined} style={{ height: `${n * 10}%` }} />)}</div>;
 
 /**
- * The announcement, under the title of the main pages, in January. It shows pictures and no
+ * The announcement, under the title of the main pages, from 7 December to 7 January. It shows pictures and no
  * figures, so it costs no request: the recap reads the history only when opened.
  */
 export function useRecapBannerVisible(): boolean {
@@ -34,7 +34,7 @@ export function YearlyRecapBanner() {
         <button className="yrb-open" onClick={() => { markSeen(); openRecap(); }}>{fr ? 'Voir mon récap' : 'See my recap'}</button>
         <button className="yrb-later" onClick={postponeRecap}>{fr ? 'Plus tard' : 'Later'}</button>
       </div>
-      {!preview && <small>{fr ? 'Disponible dans le tableau de bord jusqu’au 31 janvier.' : 'Available in the dashboard until 31 January.'}</small>}
+      {!preview && <small>{fr ? 'Disponible dans le tableau de bord jusqu’au 7 janvier.' : 'Available in the dashboard until 7 January.'}</small>}
     </div>
     <div className="yrb-art" aria-hidden="true">
       <div className="yrb-card c1"><span>{fr ? 'vos tâches de l’année' : 'your tasks of the year'}</span>{bars([3, 4, 5, 6, 7, 9, 10, 6, 5, 4, 3, 3], 6)}</div>
@@ -46,10 +46,10 @@ export function YearlyRecapBanner() {
   </aside></div>;
 }
 
-/** The line stands in the dashboard in January (always in a preview); out of January the page keeps its plain button. */
+/** The line stands in the dashboard from 7 December to 7 January (always in a preview); outside it the page keeps its plain button. */
 export function useRecapLineVisible(): boolean {
   const enabled = useStore((s) => s.prefs.yearlyRecap);
-  return recapPreview() || (enabled && new Date().getMonth() === 0);
+  return recapPreview() || (enabled && recapAnnouncementYear(new Date()) !== null);
 }
 
 /** Once the announcement has gone, the recap stays one line away in the dashboard until the end of January. */
@@ -61,7 +61,7 @@ export function YearlyRecapLine() {
   if (!useRecapLineVisible()) return null;
   return <aside className="yrl" aria-label={fr ? 'Récap annuel' : 'Yearly recap'}>
     <b className="yrl-year" aria-hidden="true">{year}</b>
-    <div className="yrl-text"><strong>{fr ? `Votre ${year} en revue` : `Your ${year} in review`}</strong><span>{fr ? 'Revoyez-le ou partagez votre image, jusqu’au 31 janvier.' : 'Watch it again or share your picture, until 31 January.'}</span></div>
+    <div className="yrl-text"><strong>{fr ? `Votre ${year} en revue` : `Your ${year} in review`}</strong><span>{fr ? 'Revoyez-le ou partagez votre image, jusqu’au 7 janvier.' : 'Watch it again or share your picture, until 7 January.'}</span></div>
     <button className="btn primary" onClick={openRecap}>{seen ? (fr ? 'Revoir' : 'Watch again') : (fr ? 'Voir' : 'See it')}</button>
   </aside>;
 }
