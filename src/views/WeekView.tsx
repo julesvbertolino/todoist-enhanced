@@ -1,6 +1,6 @@
+import { LazyCalendar, LazyTimeline } from '@/components/LazySurfaces';
 import { EmptyState } from '@/components/EmptyState';
 import { stepLabel, type Step } from '@/domain/steps';
-import { CalendarSurface } from '@/components/CalendarSurface';
 import { pageClass } from '@/domain/pageLayout';
 import { InsightsButton } from '@/components/InsightsButton';
 import { HireNote } from '@/components/HireNote';
@@ -237,15 +237,15 @@ function WeekBody({
             <PomodoroButton />
             <DisplayMenu
               viewKey={viewKey}
-              pageItems={current.mode === 'calendar' ? items : pool}
-              modes={['list', 'board', 'table', 'calendar']}
+              pageItems={current.mode === 'calendar' || current.mode === 'timeline' ? items : pool}
+              modes={['list', 'board', 'table', 'calendar', 'timeline']}
               groups={['none', 'project', 'priority', 'label', 'step', 'estimate', 'day', 'month', 'year']}
             />
             <InsightsButton onClick={onInsights} />
           </>
         }
         load={load}
-        hideMetrics={current.mode === 'calendar'}
+        hideMetrics={current.mode === 'calendar' || current.mode === 'timeline'}
         onOpenUnestimated={load.unestimatedCount > 0 ? onUnestimated : undefined}
         time={timePill}
       />
@@ -258,8 +258,10 @@ function WeekBody({
 
       {current.mode === 'list' && scoped.length === 0 && !hireNoteOpen ? (
         <EmptyState view={scope === 'today' ? 'today' : 'week'} onAdd={() => onAddTaskTo(placementFor(scope === 'today' ? here : { kind: 'anytime' }))} />
+      ) : current.mode === 'timeline' ? (
+        <LazyTimeline key={viewKey} viewKey={viewKey} items={items} childrenOf={childrenOf} onOpen={onOpen} groupBy="project" />
       ) : current.mode === 'calendar' ? (
-        <CalendarSurface key={viewKey} viewKey={viewKey} items={items} onOpen={onOpen} onAddTaskTo={onAddTaskTo} />
+        <LazyCalendar key={viewKey} viewKey={viewKey} items={items} onOpen={onOpen} onAddTaskTo={onAddTaskTo} />
       ) : current.mode === 'list' && current.group === 'none' ? (
         <div className="mode">
           {scope !== 'anytime' && (

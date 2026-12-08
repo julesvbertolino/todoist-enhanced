@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import './calendar.css';
 import { Icon } from './Icon';
 import { Select } from './Select';
 import { MultiSelect } from './MultiSelect';
@@ -46,6 +47,8 @@ export function DisplayFields({
   const { t } = useT();
   const estimateStorage = useStore((s) => s.prefs.estimateStorage);
   const isCalendar = value.mode === 'calendar';
+  /* The Timeline shares the calendar's settings, with a scale in place of a presentation. */
+  const isTimeline = value.mode === 'timeline';
   const calendar = calendarPrefs(value, viewKey);
   const defaultCalendar = calendarPrefs(defaultViewPrefs(viewKey), viewKey);
   const setCalendar = (patch: Partial<CalendarPrefs>) => onChange({ calendar: { ...calendar, ...patch } });
@@ -66,7 +69,7 @@ export function DisplayFields({
 
   return (
     <div className="dfields">
-      <div className="segmented display-modes" role="group" aria-label={t('display.kind')}>
+      <div className={`segmented display-modes ${modes.length > 5 ? 'is-grid' : ''}`} role="group" aria-label={t('display.kind')}>
         {modes.map((mode) => (
           <button key={mode} type="button" aria-pressed={value.mode === mode} title={t(`toolbar.${mode}` as TranslationKey)} onClick={() => onChange({ mode })}>
             <Icon name={MODE_ICON[mode]} size="sm" />
@@ -105,20 +108,26 @@ export function DisplayFields({
           <MatrixLayoutToggle scope={matrix} />
         </div>
       )}
-      {isCalendar && (
+      {(isCalendar || isTimeline) && (
         <div className="calendar-display-settings">
-          <div className="segmented small calendar-presentations" role="group" aria-label={t('calendar.presentation')}>
+          {isTimeline ? <div className="segmented small calendar-presentations" role="group" aria-label={t('timeline.scale')}>
+            {(['weeks', 'month', 'quarter'] as const).map((option) => (
+              <button key={option} type="button" aria-pressed={(calendar.timelineScale ?? 'weeks') === option} onClick={() => setCalendar({ timelineScale: option })}>
+                <small>{t(`timeline.${option}`)}</small>
+              </button>
+            ))}
+          </div> : <div className="segmented small calendar-presentations" role="group" aria-label={t('calendar.presentation')}>
             {(['3-days', 'week', 'month'] as const).map((option) => (
               <button key={option} type="button" aria-pressed={calendar.presentation === option} onClick={() => setCalendar({ presentation: option })}>
                 <small>{t(`calendar.${option}`)}</small>
               </button>
             ))}
-          </div>
+          </div>}
           <Select ariaLabel={t('calendar.coloration')} value={calendar.coloration}
             options={(['priority', 'project', 'tag'] as const).map((option) => ({ value: option, label: t(`calendar.colorBy.${option}`), icon: ({ priority: 'flag', project: 'project', tag: 'tag' } as const)[option] }))}
             onChange={(option) => setCalendar({ coloration: option as CalendarPrefs['coloration'] })} />
           <div className="display-toggles">
-            {(['futureOccurrences', 'completed'] as const).map((key) => (
+            {(isTimeline ? ['futureOccurrences'] as const : ['futureOccurrences', 'completed'] as const).map((key) => (
               <div className="panelrow" key={key}>
                 <span><Icon name={key === 'completed' ? 'check' : 'repeat'} size="sm" /> {t(key === 'completed' ? 'calendar.completed' : 'calendar.future')}{showChanged && calendar[key] !== defaultCalendar[key] && <i className="display-changed" aria-hidden="true" />}</span>
                 <button type="button" className="switch" role="switch" aria-checked={calendar[key]}
@@ -127,13 +136,13 @@ export function DisplayFields({
               </div>
             ))}
           </div>
-          {estimateStorage !== 'duration' && <p className="calendar-pref-hint">{t('calendar.tagHint')}</p>}
+          {estimateStorage !== 'duration' && !isTimeline && <p className="calendar-pref-hint">{t('calendar.tagHint')}</p>}
         </div>
       )}
 
       <hr />
       <div className="panelgrid">
-        {!isCalendar && value.mode !== 'matrix' && (
+        {!isCalendar && !isTimeline && value.mode !== 'matrix' && (
           <Select label={t('toolbar.group')} changed={showChanged && shownGroup !== base.group} value={shownGroup} onChange={(option) => onChange({ group: option as GroupKey })}
             options={[...groups].sort((a, b) => GROUP_ORDER.indexOf(a) - GROUP_ORDER.indexOf(b)).map((group) => ({
               value: group, label: t(`group.${group}` as TranslationKey), icon: GROUP_ICON[group],
