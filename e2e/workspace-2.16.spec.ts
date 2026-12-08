@@ -50,11 +50,34 @@ test('workspace counts use server totals, members and archive paginate, and cach
   expect(reads.some((url) => url.includes('workspace_id=ws-pro') && url.includes('cursor=page2'))).toBe(true);
   completed = 13;
   await page.getByRole('tab', { name: 'Projects' }).click();
-  await page.evaluate(async () => {
+  /* A sync that brings nothing new reads nothing again (#527). */
+  await expect.poll(() => page.evaluate(async () => {
+    const path = '/src/db/idb.ts'; const { loadPrefs } = await import(path);
     const useStore = (window as unknown as { __store: WorkspaceTestStore }).__store;
-    useStore.setState({ snapshot: { ...useStore.getState().snapshot, syncedAt: Date.now() } });
+    return Boolean(((await loadPrefs(`workspace:${useStore.getState().snapshot.user.id}:ws-pro`)) as { fetchedAt?: number } | undefined)?.fetchedAt);
+  })).toBe(true);
+  const settled = reads.length;
+  for (let tick = 0; tick < 3; tick += 1) {
+    await page.evaluate(async () => {
+      const useStore = (window as unknown as { __store: WorkspaceTestStore }).__store;
+      useStore.setState({ snapshot: { ...useStore.getState().snapshot, syncedAt: Date.now() } });
+    });
+    await page.waitForTimeout(300);
+  }
+  expect(reads.slice(settled)).toEqual([]);
+  await expect(site.locator('.workspace-meta')).toContainText('12/');
+  /* A completion does, once the last read is a minute old. */
+  await page.evaluate(async () => {
+    const path = '/src/db/idb.ts'; const { loadPrefs, savePrefs } = await import(path);
+    const useStore = (window as unknown as { __store: WorkspaceTestStore }).__store;
+    const key = `workspace:${useStore.getState().snapshot.user.id}:ws-pro`;
+    await savePrefs(key, { ...((await loadPrefs(key)) as Record<string, unknown>), fetchedAt: Date.now() - 61_000 });
+    const snapshot = useStore.getState().snapshot as unknown as { items: Record<string, { checked: boolean; project_id: string }> };
+    const [id, item] = Object.entries(snapshot.items).find(([, entry]) => entry.project_id === 'site' && !entry.checked)!;
+    useStore.setState({ snapshot: { ...snapshot, items: { ...snapshot.items, [id]: { ...item, checked: true } }, syncedAt: Date.now() } });
   });
   await expect(site.locator('.workspace-meta')).toContainText('13/');
+  expect(reads.slice(settled).filter((url) => url.includes('/tasks/completed'))).toHaveLength(1);
   // Wait for the full successful response to be cached before leaving the page.
   await expect.poll(() => page.evaluate(async () => {
     const path = '/src/db/idb.ts'; const { loadPrefs } = await import(path);

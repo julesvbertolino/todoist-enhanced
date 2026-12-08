@@ -1,4 +1,8 @@
 import { test, expect, go } from './demo';
+import { readFileSync } from 'node:fs';
+
+/* The version just shipped, so the What's new window stays shut (src/app-info.ts cannot be imported here). */
+const { version: VERSION } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string };
 
 test('opens the yearly story, navigates, exports an image, and can be reopened', async ({ demo: page }) => {
   // Outside 7 December to 7 January the dashboard keeps its plain button.
@@ -43,7 +47,7 @@ test('January announcement reads no history until opened and stays dismissed', a
   await page.clock.setFixedTime(new Date('2027-01-05T12:00:00Z'));
   const user = { id: 'recap-account', full_name: 'Test User', inbox_project_id: 'inbox', is_premium: true, karma: 1000 };
   const marker = 'Enhanced for Todoist · settings (edited by the app, please leave as is)';
-  let content = `${marker}\n\n${JSON.stringify({ onboarded: true, setupDone: true, estimateStorage: 'tag', pomodoroAsked: true, seenVersion: '2.46.0' })}`;
+  let content = `${marker}\n\n${JSON.stringify({ onboarded: true, setupDone: true, estimateStorage: 'tag', pomodoroAsked: true, seenVersion: VERSION })}`;
   let historyRequests = 0;
   const historyStarts: number[] = [];
   let releaseHistory: (() => void) | undefined;
