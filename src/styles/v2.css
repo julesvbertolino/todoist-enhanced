@@ -543,9 +543,9 @@ a.btn,a.btn:hover{text-decoration:none}
 
 /* Eisenhower: coloured quadrants, ordinary rows. */
 .eisenhower-grid .quadrant{border:0;box-shadow:none}
-.quadrant.urgent-important .gname{color:#b03830}
-.quadrant.not-urgent-important .gname{color:#a4650c}
-.quadrant.urgent-not-important .gname{color:#3972bf}
+.quadrant.urgent-important .gname{color:var(--quad-a-ink)}
+.quadrant.not-urgent-important .gname{color:var(--quad-b-ink)}
+.quadrant.urgent-not-important .gname{color:var(--quad-c-ink)}
 :root[data-theme="dark"] .quadrant.not-urgent-not-important{background:var(--subtle)}
 
 /* Notifications hang from the bell: a card of rows, each with a round initial. */
@@ -1325,9 +1325,9 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 .eisenhower-list,.eisenhower-grid{margin:var(--s4) 0 0;max-width:none}
 .eisenhower-list{display:grid;gap:14px}
 .eisenhower-list .quadrant,.eisenhower-grid .quadrant{padding:14px 12px 8px;border:0;border-radius:20px;box-shadow:none;min-height:0}
-.quadrant.urgent-important{background:#fff1f0}
-.quadrant.not-urgent-important{background:#fdf5e8}
-.quadrant.urgent-not-important{background:#eef4fd}
+.quadrant.urgent-important{background:var(--quad-a-bg)}
+.quadrant.not-urgent-important{background:var(--quad-b-bg)}
+.quadrant.urgent-not-important{background:var(--quad-c-bg)}
 .quadrant.not-urgent-not-important{background:#f4f4f3}
 .quadrant .gheadblock{border-bottom:0;padding:0 6px 8px}
 .quadrant .ghead{margin:0;padding:0}
@@ -1337,9 +1337,6 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 .quadrant .task{padding:12px 0 11px;border-bottom:0;margin-left:0;width:100%}
 .quadrant .task:hover{background:transparent}
 .quadrant .task[data-depth]{margin-left:calc(var(--depth) * 26px);width:calc(100% - var(--depth) * 26px)}
-:root[data-theme="dark"] .quadrant.urgent-important{background:#2e1c1b}
-:root[data-theme="dark"] .quadrant.not-urgent-important{background:#2e2616}
-:root[data-theme="dark"] .quadrant.urgent-not-important{background:#1b2638}
 :root[data-theme="dark"] .quadrant.not-urgent-not-important{background:var(--subtle)}
 @media (max-width:900px){.eisenhower-grid{grid-template-columns:1fr}}
 
@@ -1543,13 +1540,10 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 
 /* #23 Eisenhower. Each quadrant's pill takes the quadrant's colour: a light
    wash and darker ink of the same hue, like Behind schedule's. */
-.quadrant.urgent-important .gstats{background:color-mix(in srgb,#d1453b 13%,transparent);color:#b03830}
-.quadrant.not-urgent-important .gstats{background:color-mix(in srgb,#eb8909 15%,transparent);color:#a4650c}
-.quadrant.urgent-not-important .gstats{background:color-mix(in srgb,#3972bf 13%,transparent);color:#3972bf}
+.quadrant.urgent-important .gstats{background:color-mix(in srgb,var(--late) 13%,transparent);color:var(--quad-a-ink)}
+.quadrant.not-urgent-important .gstats{background:color-mix(in srgb,#eb8909 15%,transparent);color:var(--quad-b-ink)}
+.quadrant.urgent-not-important .gstats{background:color-mix(in srgb,#3972bf 13%,transparent);color:var(--quad-c-ink)}
 .quadrant.not-urgent-not-important .gstats{background:color-mix(in srgb,#808080 14%,transparent);color:var(--muted)}
-:root[data-theme="dark"] .quadrant.urgent-important .gstats{color:#f08a80}
-:root[data-theme="dark"] .quadrant.not-urgent-important .gstats{color:#f0b35a}
-:root[data-theme="dark"] .quadrant.urgent-not-important .gstats{color:#8ab4f0}
 .quadrant .gstats .gcount{color:inherit}
 /* Pressing a card and moving the pointer is a drag, never a text selection,
    on every board and list; text stays selectable in the task window. */
@@ -2438,9 +2432,6 @@ html[data-navigation="pointer"] .task:focus-visible::after{content:none}
 :root[data-theme="dark"] .latelist time,
 :root[data-theme="dark"] .filtererror,
 :root[data-theme="dark"] .quickshortcut-problem { color: var(--late-dark); }
-:root[data-theme="dark"] .quadrant.urgent-important .gname { color:#f08a80; }
-:root[data-theme="dark"] .quadrant.not-urgent-important .gname { color:#f0b35a; }
-:root[data-theme="dark"] .quadrant.urgent-not-important .gname { color:#8ab4f0; }
 :root[data-theme="dark"] .addsection-label { color:var(--accent-dark); }
 :root[data-theme="dark"] .sidebar .navitem.tagitem .taglabel { color:var(--muted); }
 :root[data-theme="dark"] .sidebar .navitem.tagitem[aria-current="page"] .taglabel { color:var(--side-icon-sel); }
