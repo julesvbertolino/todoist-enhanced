@@ -46,7 +46,7 @@ translation lives in CHANGELOG.fr.md.
 
 🆕 **Plan your tasks on a timeline.** Choose Timeline in Display to see each task as a bar from its date to its deadline, by week, month or quarter. Drag a bar to move it, stretch its end to set the deadline, and open a task to see its subtasks.
 
-🎨 **Performance improvements.** My projects no longer reloads its figures every time your tasks sync, so it uses less data and stays light when left open. Opening a section from a link no longer keeps the page busy when the current layout has no sections.
+🎨 **Performance improvements.** My projects no longer reloads its figures every time your tasks sync, so it uses less data and stays light when left open. Opening a section from a link no longer keeps the page busy when the current layout has no sections. The app's styles are lighter too.
 
 🐛 **Full-screen focus keeps the keyboard.** While the Pomodoro fills the screen, shortcuts no longer act on the page behind it, Tab stays inside and Escape closes a menu before leaving. The description's formatting menus show on top, and an uncompletable task stays uncompletable.
 

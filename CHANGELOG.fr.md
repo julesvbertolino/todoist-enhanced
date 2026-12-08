@@ -12,7 +12,7 @@ Chaque ligne est marquée :
 
 🆕 **Planifiez vos tâches sur une timeline.** Choisissez Timeline dans Affichage : chaque tâche devient une barre, de sa date à son échéance, par semaine, mois ou trimestre. Glissez une barre pour la déplacer, étirez sa fin pour fixer l’échéance, et ouvrez une tâche pour voir ses sous-tâches.
 
-🎨 **Amélioration des performances.** Mes projets ne recharge plus ses chiffres à chaque synchronisation : la page consomme moins de données, même ouverte longtemps. Ouvrir une section depuis un lien n’occupe plus la page si la disposition n’a pas de sections.
+🎨 **Amélioration des performances.** Mes projets ne recharge plus ses chiffres à chaque synchronisation : la page consomme moins de données, même ouverte longtemps. Ouvrir une section depuis un lien n’occupe plus la page si la disposition n’a pas de sections. Les styles de l’app sont aussi plus légers.
 
 🐛 **Le focus plein écran garde le clavier.** Pendant le Pomodoro plein écran, les raccourcis n’agissent plus sur la page derrière, Tab reste dans la fenêtre et Échap ferme d’abord un menu. Les menus de mise en forme de la description s’affichent au-dessus, et une tâche non terminable le reste.
 
