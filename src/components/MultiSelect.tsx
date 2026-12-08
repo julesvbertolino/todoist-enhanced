@@ -74,7 +74,7 @@ export function MultiSelect({ changed, label, value, options, onChange, allLabel
       </button>
       {open && createPortal(<div ref={popup} className={`multiselect-options${compact ? ' compact' : ''}${popupClassName ? ` ${popupClassName}` : ''}`} role="dialog" aria-label={label}
         onMouseDown={(event) => event.stopPropagation()}
-        style={{ position: 'fixed', zIndex: 1000, width: position?.width, left: position?.left ?? -9999, top: position?.top ?? -9999, maxWidth: 'calc(100vw - 16px)', maxHeight: 'min(240px, calc(100vh - 16px))' }}>
+        style={{ position: 'fixed', zIndex: 'var(--z-drag)', width: position?.width, left: position?.left ?? -9999, top: position?.top ?? -9999, maxWidth: 'calc(100vw - 16px)', maxHeight: 'min(240px, calc(100vh - 16px))' }}>
         {include
           /* A filter you build by choosing: "Any tag" is a line like the others, ticked while nothing is chosen. */
           ? <label className="multiselect-any">

@@ -31,7 +31,7 @@
   /* ---- Shell: a stable bar with an edge on scroll ---- */
   .workspace{position:relative}
   .screen.active{padding-top:calc(48px + env(safe-area-inset-top))}
-  .mobile-top{position:absolute;top:0;left:0;right:0;z-index:15;height:auto;
+  .mobile-top{position:absolute;top:0;left:0;right:0;z-index:var(--z-mobile-top);height:auto;
     min-height:calc(48px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 4px 0;
     border-bottom:1px solid transparent;background:var(--bg);
     transition:border-color .18s ease}
@@ -120,10 +120,10 @@
   .overlay .sheet:not(.sheet-full):not(.sheet-search) > .sheet-head{padding-top:calc(var(--s4) + 10px)}
 
   /* ---- Display and the menus like it: a sheet, a scrim, a Done (#293) ---- */
-  .displaywrap .sheet-scrim{display:block;position:fixed;inset:0;z-index:79;background:var(--scrim)}
+  .displaywrap .sheet-scrim{display:block;position:fixed;inset:0;z-index:var(--z-sheet-scrim);background:var(--scrim)}
   .popover.displaypanel,.popover.displaypanel.anchor-left,.popover.displaypanel.anchor-right{
     position:fixed;inset:auto 0 0 0;top:auto;width:auto;max-width:none;
-    max-height:min(88dvh,calc(100dvh - 24px));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;z-index:80;
+    max-height:min(88dvh,calc(100dvh - 24px));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;z-index:var(--z-overlay);
     padding:0 18px 0;border:0;border-radius:26px 26px 0 0;
     box-shadow:0 -6px 30px rgba(0,0,0,.22);animation:sheet-up .3s cubic-bezier(.16,1,.3,1)}
   .popover.displaypanel .sheet-grip{position:sticky;top:0;height:34px;margin:0 -18px;background:var(--surface);z-index:7}
@@ -228,7 +228,7 @@
   .composer-chips::-webkit-scrollbar{display:none}
   .composer-chips > *{flex:none}
   .composer-chips .fselect-face.chipface{min-height:36px;padding:0 13px;font-size:14px}
-  .composer-chips .tagpicker{position:fixed;left:12px;right:12px;top:auto;bottom:calc(var(--kb,0px) + 76px);max-height:40dvh;z-index:90}
+  .composer-chips .tagpicker{position:fixed;left:12px;right:12px;top:auto;bottom:calc(var(--kb,0px) + 76px);max-height:40dvh;z-index:var(--z-anchored)}
   /* The foot's blur reaches 22px up into the sheet: the last subtask line needs that much below it, or its box is washed out (#379). */
   .composerbox .composer-subs{margin:0 18px;padding-bottom:24px}
   .composerbox .composer-actions{justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--border-strong)}
@@ -240,7 +240,7 @@
   .composerbox .composer-actions .btn.primary .sendicon{display:block;width:22px;height:22px}
   /* The tag list opens over the sheet rather than inside the row of chips, which would clip it. */
   .sheet:has(> .detail-top) .tagpicker{position:fixed;left:12px;right:12px;top:auto;bottom:calc(var(--kb,0px) + 84px);
-    max-height:45dvh;overflow:auto;z-index:90}
+    max-height:45dvh;overflow:auto;z-index:var(--z-anchored)}
   .sheet:has(> .detail-top) .propchips .estfield{width:132px}
   .sheet:has(> .detail-top) .propchips .prop .estinput,
   .sheet:has(> .detail-top) .propchips .prop .fselect-face{height:36px;min-height:36px;font-size:14px}
@@ -296,7 +296,7 @@
   .boardnav{display:flex;position:static;height:auto;margin:0 0 10px;justify-content:flex-end}
   .boardnav .pager{position:static}
   .board{scroll-padding-inline:0;padding-right:var(--s4)}
-  .boarddots{display:flex;justify-content:center;align-items:center;gap:7px;position:fixed;left:0;right:0;z-index:10;
+  .boarddots{display:flex;justify-content:center;align-items:center;gap:7px;position:fixed;left:0;right:0;z-index:var(--z-board-dots);
     bottom:calc(68px + env(safe-area-inset-bottom));pointer-events:none}
   .boarddots i{width:8px;height:8px;border-radius:var(--r-full);background:var(--border-strong);transition:width .2s ease,background-color .2s ease}
   .boarddots i.on{width:22px;background:var(--accent)}

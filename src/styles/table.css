@@ -62,7 +62,7 @@
 .table-cell.tone-today .fselect-face{color:var(--date-today)}
 .table-cell.tone-tomorrow .fselect-face{color:var(--date-tomorrow)}
 .table-cell.tone-week .fselect-face{color:var(--date-week)}
-.task-table .task .drag{left:0;top:0;width:12px;height:100%;display:flex;align-items:center;transform:none}
+.task-table .task .drag{top:0;height:100%;display:flex;align-items:center;transform:none}
 
 .task-table .task,.task-table .task[data-depth]{width:100%;margin-left:0;min-height:42px;padding:4px 12px;border-radius:0;gap:12px}
 .task-table .group,.task-table .group:first-of-type{margin-top:12px}
@@ -174,7 +174,7 @@
 .table-head > div:has(.head-sort[title][aria-label]) .head-sort{justify-content:center;margin-inline:auto}
 
 /* The column menu is the app's floating menu: a Filter block, then moving and hiding. */
-.popover.rowmenu.tablemenu{position:fixed;z-index:110;right:auto;width:240px;max-width:calc(100vw - 16px);padding:6px;max-height:calc(100vh - 16px);overflow-y:auto}
+.popover.rowmenu.tablemenu{position:fixed;z-index:var(--z-popover-top);right:auto;width:240px;max-width:calc(100vw - 16px);padding:6px;max-height:calc(100vh - 16px);overflow-y:auto}
 .popover.rowmenu.tablemenu .opt{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;min-height:34px;padding:6px 10px;border-radius:var(--r-sm);text-align:left}
 .popover.rowmenu.tablemenu .opt:disabled{opacity:.4;cursor:default}
 .tablemenu hr{margin:6px 4px}

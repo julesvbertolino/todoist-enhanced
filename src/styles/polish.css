@@ -94,7 +94,7 @@
    I have time, all on the left. The duration is neutral text until 90% of the
    capacity, amber to 99% and red from 100%; it is also the way into the
    tasks that have no estimate. */
-.metrics{justify-content:flex-start;gap:8px}
+.metrics{justify-content:flex-start}
 .summary-time{
   display:inline-flex;align-items:center;gap:5px;padding:3px 2px;margin:0 -2px;
   border:0;border-radius:var(--r-xs);background:none;color:var(--muted);
@@ -102,8 +102,8 @@
 }
 .summary-time b{color:var(--text)}
 /* Dotted while there is something behind it: tasks still to estimate. */
-.summary-time:not(:disabled){text-decoration:underline dotted;text-decoration-color:var(--faint);text-underline-offset:3px}
-.summary-time:not(:disabled):hover{color:var(--text);text-decoration-color:currentColor}
+.summary-time:not(:disabled){text-decoration-color:var(--faint);text-underline-offset:3px}
+.summary-time:not(:disabled):hover{color:var(--text)}
 .summary-time:disabled{cursor:default;opacity:1}
 .summary-time:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .summary-time.warn,.summary-time.warn b,.summary-time.warn .ic{color:var(--warn)}
@@ -125,34 +125,25 @@
   color:var(--muted);vertical-align:middle;white-space:nowrap;
 }
 .dashboard-bento{gap:16px}
-.dashboard-bento .dashboard-group-label{margin:14px 0 2px;font-size:var(--fs-12);font-weight:600}
-.dashboard-bento .dashboard-group-label:first-child{margin-top:0}
-.dashboard-bento .card{position:relative;border:0;border-radius:var(--r-lg);padding:22px;background:var(--subtle)}
+.dashboard-bento .card{border:0;background:var(--subtle)}
 .dashboard-bento .metric-card{
-  min-height:0;padding:16px 18px;border-radius:var(--r-md);
   align-items:stretch;flex-direction:column;
 }
-.dashboard-bento .metric-icon{
-  top:16px;right:16px;width:16px;height:16px;padding:0;
-  border-radius:0;background:transparent;color:var(--faint);
+.dashboard-bento .metric-icon{color:var(--faint);
 }
-.dashboard-bento .stat{display:flex;flex-direction:column;gap:7px;width:100%}
-.dashboard-bento .stat-topline{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding-right:64px}
-.dashboard-bento .stat-value{font-size:29px;line-height:1.1;font-weight:600;letter-spacing:-.025em}
+.dashboard-bento .stat{display:flex;flex-direction:column;width:100%}
+.dashboard-bento .stat-topline{display:flex}
 .dashboard-bento .stat-hint{margin:0}
-.dashboard-bento .stat-label{
-  font-size:var(--fs-11);font-weight:500;line-height:1.4;
+.dashboard-bento .stat-label{line-height:1.4;
   color:var(--muted);text-transform:none;letter-spacing:0;
 }
 .dashboard-bento .metric-card .metric-comparison{display:inline-flex}
 .dashboard-bento .focus-metric .stat{padding-right:0}
 .dashboard-bento .focus-metric .split{margin:10px 0 0;padding:0;gap:4px}
 .dashboard-bento .focus-metric .splitbar{height:4px}
-.dashboard-bento .focus-metric .legend.inline{display:flex;flex-wrap:wrap;gap:3px 10px}
 .dashboard-bento .focus-metric .legend.inline li{font-size:var(--fs-11);gap:4px}
 .dashboard-bento .chead-row{margin-bottom:18px}
-.dashboard-bento .chead-row h3{font-size:var(--fs-14)}
-.dashboard-bento .chead-row .psub{font-size:var(--fs-11);line-height:1.5}
+.dashboard-bento .chead-row .psub{line-height:1.5}
 
 /* More is green, less is red, no change is quiet: the direction, never a verdict. */
 .dashboard-bento .metric-card .stat .compare-delta,
@@ -209,16 +200,14 @@
    callout, joined by a thin line. The line runs behind the markers and never
    receives a click, so no step can be missed or covered by it; the tasks
    below stay on the page itself, not in a box. */
-.reviewrail{
-  flex-wrap:nowrap;gap:0;margin:0 0 var(--s6, 28px);padding:12px 8px;
-  border-radius:var(--r-md);background:var(--subtle);overflow-x:auto;
+.reviewrail{gap:0;margin:0 0 var(--s6, 28px);
+  border-radius:var(--r-md);overflow-x:auto;
   scrollbar-width:none;
 }
 .reviewrail::-webkit-scrollbar{display:none}
-.reviewrail > li{position:relative;flex:1 0 88px;min-width:88px;text-align:center}
+.reviewrail > li{position:relative;text-align:center}
 .reviewrail > li:not(:last-child)::after{
-  content:"";position:absolute;z-index:0;pointer-events:none;
-  top:18px;left:calc(50% + 15px);width:calc(100% - 30px);height:1px;
+  content:"";position:absolute;z-index:0;pointer-events:none;left:calc(50% + 15px);width:calc(100% - 30px);
   background:var(--border-strong);
 }
 .reviewrail > li.seen:not(:last-child)::after{
@@ -340,7 +329,6 @@
 .polish-preview[data-stage="accent"] .preview-summary{display:none}
 
 /* ---------- Settings (#177) ---------- */
-.setbody .setsubhead{margin-top:32px}
 .setgroup-hint{max-width:62ch;margin:-6px 0 14px;color:var(--muted);font-size:var(--fs-13);line-height:1.55}
 .capnote{margin:12px 0 0;color:var(--muted);font-size:var(--fs-13);line-height:1.5}
 .capnote strong{color:var(--text)}
@@ -354,28 +342,26 @@
    rather than the accent, so the accent in the picture is the only colour
    that is being chosen. */
 .sheet:has(> .setup){width:min(940px,calc(100vw - 32px))}
-.setup{
-  display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:18px;
-  width:100%;min-height:min(620px,92vh);padding:24px 28px 20px;background:var(--surface);color:var(--text);
+.setup{grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);background:var(--surface);color:var(--text);
 }
-.setup-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
-.setup-head h2{margin:0;font-size:22px;font-weight:650;letter-spacing:-.025em}
-.setup-head p{margin:6px 0 0;max-width:60ch;color:var(--muted);font-size:var(--fs-13);line-height:1.5}
+.setup-head{align-items:flex-start;justify-content:space-between;gap:20px}
+.setup-head h2{margin:0}
+.setup-head p{color:var(--muted);font-size:var(--fs-13);line-height:1.5}
 .setup-skip{padding:5px 8px;border-radius:var(--r-sm);color:var(--muted);font-size:var(--fs-12);white-space:nowrap}
 .setup-skip:hover{background:var(--hover);color:var(--text)}
-.setup-body{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-height:0;align-content:start}
+.setup-body{display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
 .setup-controls .estimate-choice,.setup-controls .estimate-toggle{min-width:0}
-.setup-preview{height:clamp(190px,30vh,290px);padding:10px;border-radius:var(--r-md);background:var(--subtle)}
+.setup-preview{padding:10px;border-radius:var(--r-md);background:var(--subtle)}
 .setup[data-step="estimates"] .setup-body{align-content:center;min-height:300px}
 .setup-controls{min-width:0}
-.setup-controls h3{margin:0 0 8px;font-size:var(--fs-12);font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0}
+.setup-controls h3{color:var(--muted)}
 .setup-controls .themechoice,.setup-controls .denschoice,.setup-controls .chipschoice,
 .setup-controls .accentchoice{margin-top:0}
 .setup-controls .themechoice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .setup-controls .themecard{min-width:0;padding:8px;gap:8px;border-radius:var(--r-sm)}
 .setup-controls .themepreview{height:70px}
-.setup-controls .accentchoice{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.setup-controls .accentcard{min-width:0;min-height:62px;padding:8px;gap:6px;border-radius:var(--r-sm)}
+.setup-controls .accentchoice{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.setup-controls .accentcard{min-width:0}
 .setup-controls .accentpreview{height:28px;padding:6px;overflow:hidden}
 .setup-controls .accentpreview .accentrow:nth-child(2),.setup-controls .accentpreview .accentbtn{display:none}
 .setup-controls .accentlabel{font-size:var(--fs-11)}
@@ -410,15 +396,12 @@
 .setup-controls :is(.themecard, .accentcard, .denscard, .chipscard).selected :is(.themelabel, .accentlabel, .denslabel, .chipslabel) .ic{color:var(--text)}
 .setup-controls :is(.accentcard.selected, .themecard.selected, .denscard.selected) :is(.accentlabel, .themelabel, .denslabel){color:var(--text)}
 .setup button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.setup-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;border-top:1px solid var(--border)}
-.setup-progress{display:flex;gap:6px}
-.setup-progress button{display:grid;place-items:center;width:26px;height:28px}
-.setup-progress i{display:block;width:22px;height:4px;border-radius:3px;background:var(--border-strong)}
+.setup-foot{align-items:center;justify-content:space-between;gap:16px}
+.setup-progress i{display:block;background:var(--border-strong)}
 .setup-progress button[aria-current="step"] i{background:var(--text)}
 .setup-actions{display:flex;align-items:center;gap:10px}
 @media (max-width:720px){
   .setup{gap:12px;min-height:0;padding:16px 16px 14px}
-  .setup-head h2{font-size:19px}
   .setup-preview{height:clamp(130px,20vh,180px);padding:6px}
   .setup .preview-workspace{grid-template-columns:minmax(0,1fr)}
   .setup .preview-sidebar{display:none}
@@ -443,7 +426,6 @@
    Two columns for the scenes that have a picture (the picture, then the
    controls), one centred column for the greeting and the end. The controls
    scroll on their own so Back and Continue never leave the window. */
-.setup{height:min(700px,calc(100dvh - 56px));min-height:0}
 .setup-body{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:stretch;overflow:hidden;min-height:0}
 .setup-preview{height:auto;min-height:0}
 .setup-controls{min-height:0;overflow-y:auto;padding:2px 4px 36px 2px}
@@ -456,16 +438,14 @@
 @keyframes setup-from-left{from{opacity:0;transform:translateX(-48px)}to{opacity:1;transform:none}}
 @keyframes setup-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .setup[data-step="welcome"],.setup[data-step="end"]{
-  grid-template-rows:minmax(0,1fr);place-items:center;text-align:center;
+  grid-template-rows:minmax(0,1fr);place-items:center;
 }
-.setup-welcome{display:grid;justify-items:center;gap:10px;max-width:46ch;animation:setup-in .5s ease-out both}
 .setup-hello{margin:0;font-size:clamp(28px,5vw,40px);font-weight:500;letter-spacing:-.03em;color:var(--muted)}
 .setup-name{margin:0;font-size:clamp(40px,7vw,64px);font-weight:700;letter-spacing:-.04em;color:var(--accent)}
 .setup-lead{margin:8px 0 14px;color:var(--muted);font-size:var(--fs-14);line-height:1.6}
 .setup-go{width:auto}
 .setup-endactions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.setup-foot{position:relative;border-top:0;padding-top:18px;
-  background:linear-gradient(to top,var(--surface) 62%,transparent)}
+.setup-foot{padding-top:18px}
 @media (prefers-reduced-motion:reduce){
   .setup-controls,.setup-title,.setup-welcome{animation:none !important}
 }
@@ -504,7 +484,7 @@
 /* The new task's own description: one quiet line under the name, as it was
    before checklists, growing with what is written in it. */
 .descedit.composer{
-  width:100%;margin:-4px 0 var(--s3);padding:0 var(--s5);border:0;border-radius:0;background:transparent;
+  width:100%;margin:-4px 0 var(--s3);border:0;border-radius:0;background:transparent;
   color:var(--muted);font-size:var(--fs-13);line-height:1.5;
 }
 .descedit.composer:focus-within{outline:none;color:var(--text)}
@@ -559,7 +539,7 @@
 
 
 /* Release 1.21: second review corrections. */
-.descedit.composer{padding:0;min-height:0;margin:0 0 var(--s3)}
+.descedit.composer{min-height:0;margin:0 0 var(--s3)}
 .mdedit.composer{min-height:22px;padding:0;font-size:inherit;line-height:inherit}
 .mdedit.detail{min-height:1.5em;cursor:text}
 .mdedit.detail .cm-content{min-height:1.5em}
@@ -601,7 +581,7 @@
 :root .chipssample[data-chips="classic"] .task .meta > *{background:none;padding:0;border-radius:0;color:var(--muted)}
 :root .chipssample[data-chips="classic"] .task .meta > .at{color:var(--info)}
 :root .chipssample[data-chips="classic"] .task .meta > :is(.proj,.tag){color:var(--marker,var(--muted))}
-.md-toolbar{border:1px solid color-mix(in srgb, #fff 20%, transparent);position:fixed;z-index:210;display:flex;align-items:center;gap:2px;padding:7px;border-radius:9px;background:#262626;color:#fff;box-shadow:var(--sh-lg);max-width:calc(100vw - 16px);overflow-x:auto;transform:translate(-50%,-100%)}
+.md-toolbar{border:1px solid color-mix(in srgb, #fff 20%, transparent);position:fixed;z-index:var(--z-editor-toolbar);display:flex;align-items:center;gap:2px;padding:7px;border-radius:9px;background:#262626;color:#fff;box-shadow:var(--sh-lg);max-width:calc(100vw - 16px);overflow-x:auto;transform:translate(-50%,-100%)}
 .md-toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;min-width:32px;height:36px;padding:4px 7px;border-radius:5px;font-size:16px;white-space:nowrap}
 .md-toolbar button:hover{background:#484848}
 .md-toolbar button:focus-visible{background:#484848;outline:2px solid var(--accent);outline-offset:-2px}
@@ -643,7 +623,7 @@
 .account-feedback-copy small{font-size:var(--fs-11);color:var(--muted);font-weight:400}
 
 .survey-banner{position:relative;margin:16px 0 20px;padding:18px 20px;border-radius:var(--r-lg);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
-.survey-banner h2{font-size:var(--fs-14);font-weight:650;margin:0 150px 6px 0}.survey-banner>p{font-size:var(--fs-13);color:var(--muted);line-height:1.5;margin:0;max-width:65ch}.survey-dismiss{position:absolute;top:12px;right:14px;display:flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--muted);font-size:var(--fs-11);border-radius:6px;padding:5px;cursor:pointer}.survey-dismiss:hover{background:var(--subtle);color:var(--text)}.survey-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}@media(max-width:600px){.survey-banner{padding:17px}.survey-banner h2{margin-right:0;padding-top:26px}.survey-dismiss{top:8px;right:9px}}
+.survey-banner h2{font-size:var(--fs-14);font-weight:650;margin:0 150px 6px 0}.survey-banner>p{font-size:var(--fs-13);color:var(--muted);line-height:1.5;margin:0;max-width:65ch}.survey-dismiss{position:absolute;top:12px;right:14px;display:flex;gap:5px;border:0;background:transparent;color:var(--muted);font-size:var(--fs-11);border-radius:6px;padding:5px;cursor:pointer}.survey-dismiss:hover{background:var(--subtle);color:var(--text)}.survey-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}@media(max-width:600px){.survey-banner{padding:17px}.survey-banner h2{margin-right:0;padding-top:26px}.survey-dismiss{top:8px;right:9px}}
 
 .sidebar .menu .account-feedback-copy small{margin-left:0;align-self:flex-start;white-space:normal}
 .detail-edit-surface.is-editing .namefield.multiline{margin-left:0}
@@ -672,14 +652,13 @@
 .composer-cancel.btn.quiet, .composer-cancel.btn.quiet:hover { color:var(--muted); background:transparent; box-shadow:none; }
 .detail-side:hover .propkey { opacity:.6; }
 .prop:focus-within .propkey { opacity:1; }
-.dashboard-bento .dashboard-group-label { text-transform:none; letter-spacing:normal; }
 .descedit .description-fallback{display:block;width:100%;min-height:1.5em;padding:0;border:0;resize:none;outline:0;background:transparent;color:var(--text);font:inherit;line-height:1.5}
 .descedit .description-fallback::placeholder{color:var(--faint)}
 .subtaskactions .trow-actions { visibility:visible; }
 .subtaskactions .trow-actions > button:not(.row-more), .subtaskactions .trow-actions > .row-assignee { display:none; }
 
 /* Slash formatting menu, shared by both description editors. */
-.md-slash{position:fixed;z-index:220;width:288px;max-width:calc(100vw - 16px);max-height:min(420px,65vh);overflow:auto;padding:6px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;box-shadow:var(--sh-lg)}
+.md-slash{position:fixed;z-index:var(--z-editor-menu);width:288px;max-width:calc(100vw - 16px);max-height:min(420px,65vh);overflow:auto;padding:6px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;box-shadow:var(--sh-lg)}
 .md-slash-title{padding:7px 9px;color:var(--faint);font-size:11px;font-weight:600}
 .md-slash button{display:flex;align-items:center;gap:10px;width:100%;padding:7px;border:0;border-radius:6px;background:transparent;color:inherit;text-align:left}
 .md-slash button:hover,.md-slash button[aria-selected="true"]{background:var(--hover)}

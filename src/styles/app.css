@@ -4,6 +4,41 @@
    system: 5 radii, 8 sizes, 4 real weights, ~30 colour tokens.
    ========================================================================== */
 :root{
+  /* One stacking scale for the whole app (#382, #613): every layer above the
+     page names its level here instead of a number of its own. Read from the
+     bottom (things that stick to the page) to the top (what follows the
+     pointer). The values are the ones each layer already had. */
+  --z-board-dots:10;
+  --z-expand:12;
+  --z-toolbar:14;
+  --z-mobile-top:15;
+  --z-update-card:19;
+  --z-mobile-nav:20;
+  --z-dropdown:30;
+  --z-pop:40;
+  --z-title-icons:50;
+  --z-side-panel:55;
+  --z-menu:60;
+  --z-picker:70;
+  --z-floating:75;
+  --z-sheet-scrim:79;
+  --z-overlay:80;
+  --z-side-panel-raised:85;
+  --z-anchored:90;
+  --z-tour-targets:94;
+  --z-sheet-menu:95;
+  --z-tour-card:96;
+  --z-desktop-chrome:100;
+  --z-popover-top:110;
+  --z-focus:200;
+  --z-editor-toolbar:210;
+  --z-editor-menu:220;
+  --z-editor-dialog:230;
+  --z-dialog-top:300;
+  --z-dialog-list:310;
+  --z-tooltip:400;
+  --z-drag:1000;
+  --z-selection-box:1200;
   /* surfaces */
   --bg:#ffffff;
   --surface:#ffffff;
@@ -515,7 +550,7 @@ ul{margin:0;padding:0;list-style:none}
 .protonote strong{color:var(--note-strong);font-weight:600}
 .protonote span:last-child{white-space:nowrap}
 
-.app{width:min(1480px,100%);margin:0 auto;
+.app{
   display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);overflow:hidden;background:var(--surface);
   transition:grid-template-columns .2s ease}
 .app.collapsed{grid-template-columns:0 minmax(0,1fr)}
@@ -544,12 +579,11 @@ ul{margin:0;padding:0;list-style:none}
 .iconbtn{width:32px;height:32px;flex:0 0 auto;display:grid;place-items:center;border-radius:var(--r-sm);color:var(--muted)}
 .iconbtn:hover{color:var(--text);background:var(--hover)}
 
-.menu{position:absolute;z-index:60;top:46px;left:4px;width:254px;padding:6px;display:none;transform-origin:top left;
-  border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--sh-md)}
+.menu{position:absolute;z-index:var(--z-menu);top:46px;left:4px;width:254px;display:none;transform-origin:top left;
+  border:1px solid var(--border);background:var(--surface);box-shadow:var(--sh-md)}
 .menu.open{display:block;animation:popIn .14s ease-out}
 @keyframes popIn{from{opacity:0;transform:scale(.97) translateY(-4px)}}
-.menu button{width:100%;min-height:36px;padding:6px var(--s2);display:flex;align-items:center;gap:10px;
-  border-radius:var(--r-sm);font-size:var(--fs-13);text-align:left}
+.menu button{width:100%;min-height:36px;padding:6px var(--s2);display:flex;align-items:center;gap:10px;font-size:var(--fs-13);text-align:left}
 .menu button small{margin-left:auto;flex:0 0 auto;color:var(--faint);font-size:var(--fs-11);white-space:nowrap}
 .menu button:hover{background:var(--subtle)}
 .menu hr{height:1px;margin:6px 0;border:0;background:var(--border)}
@@ -562,13 +596,13 @@ ul{margin:0;padding:0;list-style:none}
 
 .side-scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:none}
 .side-scroll::-webkit-scrollbar{display:none}
-.navitem{width:100%;min-height:var(--row-h);padding:0 6px 0 var(--s3);display:flex;align-items:center;gap:9px;
+.navitem{width:100%;padding:0 6px 0 var(--s3);display:flex;align-items:center;gap:9px;
   border-radius:var(--r-ctl);font-size:var(--fs-13);font-weight:500;letter-spacing:-.02em;
   text-align:left;color:var(--muted)}
 .navitem:hover{background:var(--hover)}
 /* FIX: v1 styled .nav-item.active but never .project-item.active, so opening a
    project left nothing highlighted. One rule now covers every sidebar entry. */
-.navitem[aria-current="page"]{color:var(--accent-dark);background:var(--accent-soft);font-weight:600}
+.navitem[aria-current="page"]{color:var(--accent-dark);background:var(--accent-soft)}
 .navitem .label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* One column on the right, 22px wide and 6px in from the row's edge, shared by
    the counts, the ⋯ that replaces them, the group carets and the folder carets
@@ -577,9 +611,7 @@ ul{margin:0;padding:0;list-style:none}
 .navitem[aria-current="page"] .count{color:var(--accent-dark)}
 .navitem .ic{color:var(--muted)}
 .navitem[aria-current="page"] .ic{color:var(--accent-dark)}
-
-.side-group{margin-top:22px}
-.side-head{padding:0 var(--s3) var(--s1);display:flex;align-items:center;gap:var(--s1);
+.side-head{padding:0 var(--s3) var(--s1);gap:var(--s1);
   color:var(--muted);font-size:var(--fs-14);font-weight:600;letter-spacing:-.02em}
 /* The heading row uses the same right padding as a nav row, so its caret ends
    on the same vertical line as the counts underneath it. */
@@ -589,7 +621,7 @@ ul{margin:0;padding:0;list-style:none}
 /* The heading is the disclosure control, with its caret on the right so it
    lines up with the folder carets below it. */
 .side-headbtn{
-  flex:1;min-width:0;display:flex;align-items:center;gap:var(--s2);
+  flex:1;min-width:0;
   color:inherit;font:inherit;text-align:left;
 }
 .side-disclose{
@@ -612,7 +644,7 @@ ul{margin:0;padding:0;list-style:none}
 .disclose{margin-left:auto;color:var(--faint)}
 .navitem .disclose{flex:0 0 22px;width:22px;height:22px;padding:4px;box-sizing:border-box}
 .dot{width:9px;height:9px;flex:0 0 auto;border-radius:var(--r-full);background:currentColor}
-.hash{width:20px;height:20px;flex:0 0 auto;display:grid;place-items:center;border-radius:var(--r-sm);font-size:var(--fs-13);font-weight:700}
+.hash{border-radius:var(--r-sm);font-size:var(--fs-13)}
 /* A folder sits in the same 20px marker slot as a project's hash, or the two
    rows read as different indents. */
 .navitem.folderitem > .ic:first-child{width:20px;height:20px;padding:2px;box-sizing:border-box}
@@ -641,8 +673,7 @@ ul{margin:0;padding:0;list-style:none}
 .screen.active{display:block}
 .page{width:min(100%,1040px);min-height:100%;margin:0 auto;padding:44px 48px 96px}
 .page.wide{width:min(100%,1240px)}
-.expand-wrap{position:absolute;z-index:12;top:12px;left:14px;display:none}
-.app.collapsed .expand-wrap{display:block}
+.expand-wrap{position:absolute;z-index:var(--z-expand);top:12px;left:14px;display:none}
 .expand-wrap .iconbtn{border:1px solid var(--border);background:var(--surface)}
 
 .phead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s5);margin-bottom:var(--s2)}
@@ -650,9 +681,8 @@ ul{margin:0;padding:0;list-style:none}
 .psub{margin-top:4px;max-width:68ch;color:var(--muted);font-size:var(--fs-13);line-height:1.55;text-wrap:pretty}
 .pactions{display:flex;align-items:center;gap:var(--s2);flex:0 0 auto}
 
-.btn{position:relative;min-height:34px;padding:0 11px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  border:1px solid transparent;border-radius:var(--r-ctl);background:var(--btn-soft);
-  font-size:var(--fs-13);font-weight:600;letter-spacing:-.02em;white-space:nowrap;
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid transparent;border-radius:var(--r-ctl);background:var(--btn-soft);letter-spacing:-.02em;white-space:nowrap;
   transition:background .14s ease-out,color .14s ease-out,border-color .14s ease-out,transform .1s ease-out}
 .btn:hover{background:var(--btn-soft-hover)}
 .btn .ic{color:var(--muted)}
@@ -661,7 +691,6 @@ ul{margin:0;padding:0;list-style:none}
 .btn.primary .ic{color:var(--on-accent,#fff)}
 .btn.quiet{border-color:transparent;background:transparent}
 .btn.quiet:hover{background:var(--hover)}
-.btn.sm{min-height:28px;padding:0 var(--s2);font-size:var(--fs-12)}
 /* The remaining Figma variants. Each is the same shape in a different weight
    of the brand: a quiet fill, an outline, and an outline that speaks up. */
 .btn.tint{border-color:transparent;background:var(--accent-tint);color:var(--muted)}
@@ -669,16 +698,15 @@ ul{margin:0;padding:0;list-style:none}
 .btn.tint .ic{color:var(--accent)}
 .btn.outline{border-color:var(--accent-line);background:var(--surface)}
 .btn.outline:hover{border-color:var(--accent);background:var(--accent-tint)}
-.btn.lg{min-height:40px;padding:0 20px;font-size:var(--fs-14)}
+.btn.lg{padding:0 20px}
 .btn.primary{border-radius:var(--r-ctl)}
 
 /* metric line — same three facts, same order, on every list view */
 .metrics,.count,.gcount,.gtime,.gdate,.est,.loadpill,.fcount,.capacity,.minifacts strong,
 .latelist time,.prow,.loadweek,.kpi-value,.ibig,.attn-n{font-variant-numeric:tabular-nums}
-.metrics{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:var(--s5);
+.metrics{margin-bottom:var(--s5);
   color:var(--muted);font-size:var(--fs-13)}
 .metrics b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
-.metric{display:inline-flex;align-items:center;gap:5px}
 .metrics .sep{color:var(--border-strong)}
 .loadpill{padding:3px 9px;display:inline-flex;align-items:center;gap:4px;border-radius:var(--r-full);
   font-size:var(--fs-12);font-weight:700;font-variant-numeric:tabular-nums}
@@ -697,7 +725,7 @@ ul{margin:0;padding:0;list-style:none}
        b) "Display"          = group + sort + show/hide, set-and-forget
        c) "Filter"           = subtractive, ALWAYS shows what it removed
    ========================================================================== */
-.toolbar{position:sticky;top:0;z-index:14;display:flex;align-items:center;flex-wrap:wrap;gap:var(--s3);
+.toolbar{top:0;z-index:var(--z-toolbar);gap:var(--s3);
   padding:12px 0 14px;margin-bottom:var(--s1);
   background:linear-gradient(var(--surface) 78%,transparent);
   border-bottom:1px solid var(--border)}
@@ -722,7 +750,7 @@ ul{margin:0;padding:0;list-style:none}
 
 /* popovers */
 .pop-wrap{position:relative}
-.pop{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:268px;padding:6px;
+.pop{position:absolute;z-index:var(--z-pop);top:calc(100% + 6px);left:0;width:268px;padding:6px;
   max-height:min(70vh,440px);overflow:auto;overscroll-behavior:contain;
   border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--sh-md);
   transform-origin:top left;opacity:0;transform:scale(.97) translateY(-4px);visibility:hidden;pointer-events:none;
@@ -760,7 +788,6 @@ ul{margin:0;padding:0;list-style:none}
 /* ==========================================================================
    7. GROUPS + TASK ROWS — one group header, one task row, everywhere
    ========================================================================== */
-.group{margin-top:36px;padding:0 var(--s2) var(--s2);border-radius:var(--r-lg)}
 .group:first-of-type{margin-top:var(--s5)}
 .group.tinted-late{padding:var(--s4) var(--s4) var(--s3);background:var(--late-tint)}
 .group.tinted-quick{padding:var(--s4) var(--s4) var(--s3);background:var(--wash-quick)}
@@ -768,8 +795,8 @@ ul{margin:0;padding:0;list-style:none}
 /* No dead strip between the heading row and the rule under it: the toggle's
    own padding reaches the rule, so clicking anywhere on the row collapses the
    section rather than only on the words themselves. */
-.gheadblock{padding-bottom:0;border-bottom:1px solid var(--border)}
-.ghead{min-height:38px;display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2);padding:0 4px}
+.gheadblock{border-bottom:1px solid var(--border)}
+.ghead{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2)}
 .gtoggle{align-self:stretch}
 /* a collapsed group has nothing under it, so the rule would float free */
 .group.collapsed .gheadblock{border-bottom:0;padding-bottom:0}
@@ -777,17 +804,17 @@ ul{margin:0;padding:0;list-style:none}
 .gflag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--r-full);
   color:var(--warn);background:var(--warn-soft);font-size:var(--fs-11);font-weight:600;white-space:nowrap}
 .gflag .ic{width:12px;height:12px;stroke-width:1.8}
-.gtoggle{display:flex;align-items:center;gap:8px;flex:1;min-width:0;padding:10px 0;text-align:left}
+.gtoggle{display:flex;align-items:center;flex:1;min-width:0;padding:10px 0;text-align:left}
 .gtoggle .caret{width:14px;height:14px;color:var(--faint);transition:transform .15s ease}
 .group.collapsed .gtoggle .caret{transform:rotate(-90deg)}
 .group.collapsed > :not(.gheadblock){display:none}
-.gname{font-size:var(--fs-14);font-weight:700;letter-spacing:-.01em}
+.gname{font-size:var(--fs-14);letter-spacing:-.01em}
 /* project sections are structural, not just headings — make them read as such */
 [data-view="project"] .gname{color:var(--accent-dark)}
-.gcount{min-width:22px;height:20px;padding:0 6px;display:grid;place-items:center;border-radius:var(--r-full);
-  color:var(--muted);background:var(--subtle);font-size:var(--fs-12);font-weight:600;font-variant-numeric:tabular-nums}
+.gcount{display:grid;place-items:center;
+  color:var(--muted);font-variant-numeric:tabular-nums}
 .gtime{color:var(--muted);font-size:var(--fs-13);font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
-.gtime::before{content:"·";margin-right:5px;color:var(--border-strong)}
+.gtime::before{color:var(--border-strong)}
 /* What the title adds, said quietly: "· over 3 months" after Gathering dust. */
 .gsub{color:var(--muted);font-size:var(--fs-13);font-weight:500;min-width:0}
 /* On a narrow screen the title and what it adds do not fit on one line; the
@@ -799,25 +826,24 @@ ul{margin:0;padding:0;list-style:none}
 .gflag ~ .gcount{margin-left:10px}
 .gactions ~ .gcount{margin-left:0}
 
-.task{position:relative;width:100%;display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:12px;
-  padding:14px 10px 14px 32px;margin-left:-26px;width:calc(100% + 26px);
-  min-height:62px;border-radius:var(--r-md);text-align:left;cursor:pointer}
-.task:hover{background:var(--row-hover)}
+.task{position:relative;display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:12px;
+  padding:14px 10px 14px 32px;
+  min-height:62px;text-align:left;cursor:pointer}
 /* A plain list row needs no blank second line when only its title is shown. */
 .group .task{min-height:44px}
 .group .subtasks .task{min-height:48px}
 .task-table .group .task{min-height:48px}
 @media(max-width:720px){.task-table .group .task{min-height:58px}}
 .task.done .ttitle{color:var(--faint);text-decoration:line-through}
-.drag{position:absolute;left:0;top:50%;width:24px;height:40px;display:grid;place-items:center;
+.drag{top:50%;width:24px;height:40px;display:grid;place-items:center;
   border-radius:var(--r-sm);color:var(--faint);opacity:0;transform:translateY(-50%);cursor:grab}
 .task:hover .drag,.task:focus-within .drag{opacity:1}
 .drag:hover{background:var(--hover)}
-.task.dragging{opacity:.45;background:var(--subtle)}
+.task.dragging{background:var(--subtle)}
 
 .check{width:16px;height:16px;margin-top:3px;flex:0 0 auto;display:grid;place-items:center;
-  border:1.5px solid var(--p3);border-radius:var(--r-sm);background:rgba(36,111,224,.06);color:transparent}
-.check .ic{width:10px;height:10px;stroke-width:2.4}
+  border:1.5px solid var(--p3);background:rgba(36,111,224,.06);color:transparent}
+.check .ic{width:10px;height:10px}
 .check:hover{background:rgba(36,111,224,.16)}
 .check.p1{border-color:var(--p1);background:rgba(209,69,59,.07)}
 .check.p2{border-color:var(--p2);background:rgba(181,101,0,.07)}
@@ -892,7 +918,7 @@ ul{margin:0;padding:0;list-style:none}
 .trow-actions > button{width:30px;height:30px;display:grid;place-items:center;border-radius:var(--r-sm);color:var(--muted)}
 .trow-actions > button:hover{color:var(--text);background:var(--hover)}
 
-.subtasks{margin-left:28px;padding-left:var(--s3);border-left:1px solid var(--border)}
+.subtasks{margin-left:28px;padding-left:var(--s3)}
 .subtasks .task{min-height:48px;padding-block:9px;margin-left:0;width:100%;padding-left:10px;grid-template-columns:18px minmax(0,1fr) auto}
 .subtasks .check{width:14px;height:14px;border-radius:5px;border-width:1.25px}
 .addrow{width:100%;padding:9px 8px;display:flex;align-items:center;gap:6px;margin-top:2px;
@@ -903,17 +929,16 @@ ul{margin:0;padding:0;list-style:none}
 /* ==========================================================================
    8. BOARD / DAY COLUMNS / CALENDAR / STACK
    ========================================================================== */
-.board{display:flex;gap:var(--s4);margin-top:var(--s5);align-items:flex-start}
+.board{margin-top:var(--s5)}
 
-.col{min-width:0;display:flex;flex-direction:column;padding:var(--s4);border:1px solid var(--border);
-  border-radius:var(--r-lg);background:var(--subtle)}
+.col{min-width:0;display:flex;flex-direction:column;background:var(--subtle)}
 .col.today{border-color:var(--today-line);background:var(--today-wash)}
-.chead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s2);margin-bottom:10px}
-.chead strong{display:block;font-size:var(--fs-13);font-weight:700}
+.chead{gap:var(--s2)}
+.chead strong{display:block;font-weight:700}
 .chead small{display:block;margin-top:1px;color:var(--muted);font-size:var(--fs-12)}
 /* day columns: the weekday and its date read as one line, not a stacked pair */
-.chead-title{display:flex;align-items:baseline;gap:7px;min-width:0}
-.chead-title small{margin-top:0;white-space:nowrap}
+.chead-title{align-items:baseline;gap:7px}
+.chead-title small{white-space:nowrap}
 .col.today .chead small{color:var(--accent)}
 /* Quick is blue wherever it is drawn: a callout in a list, a column on a board. */
 .col.accent-quick{background:var(--wash-quick-deep);border-color:transparent}
@@ -923,7 +948,7 @@ ul{margin:0;padding:0;list-style:none}
 .capacity{margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border);
   color:var(--muted);font-size:var(--fs-11);font-variant-numeric:tabular-nums}
 .capacity.over{color:var(--accent-dark);font-weight:600}
-.bar{height:5px;margin-top:5px;border-radius:var(--r-full);overflow:hidden;background:var(--c-track)}
+.bar{height:5px;margin-top:5px;overflow:hidden;background:var(--c-track)}
 .bar i{display:block;height:100%;border-radius:inherit;background:var(--ok)}
 .bar i.warn{background:var(--c2)}
 .bar i.over{background:var(--accent)}
@@ -968,10 +993,10 @@ ul{margin:0;padding:0;list-style:none}
    of its widest child as a floor, so one wide chart pushed every card in the
    column past the page gutter. */
 .bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--s4);margin-top:var(--s5);align-items:start}
-.card{padding:20px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface)}
-.card h3{font-size:var(--fs-13);font-weight:700;line-height:1.2;text-wrap:balance}
-.card .psub{margin-top:2px;font-size:var(--fs-12)}
-.chead-row{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
+.card{border:1px solid var(--border);background:var(--surface)}
+.card h3{font-size:var(--fs-13);line-height:1.2;text-wrap:balance}
+.card .psub{font-size:var(--fs-12)}
+.chead-row{gap:var(--s3);margin-bottom:var(--s3)}
 .w8{grid-column:span 8}.w4{grid-column:span 4}.w6{grid-column:span 6}.w12{grid-column:span 12}
 .stackcol{grid-column:span 4;display:grid;gap:var(--s3)}
 
@@ -997,12 +1022,12 @@ ul{margin:0;padding:0;list-style:none}
   background:linear-gradient(90deg,var(--pc) var(--pv),var(--c-track) var(--pv))}
 .prow > span:last-child{color:var(--muted);text-align:right;font-size:var(--fs-12);font-variant-numeric:tabular-nums}
 
-.attn-list{display:grid;gap:2px;margin-top:var(--s3)}
-.attn{width:100%;padding:10px 8px;display:grid;grid-template-columns:30px minmax(0,1fr) 16px;align-items:center;gap:10px;
-  border-radius:var(--r-sm);text-align:left}
+.attn-list{margin-top:var(--s3)}
+.attn{padding:10px 8px;grid-template-columns:30px minmax(0,1fr) 16px;
+  border-radius:var(--r-sm)}
 .attn:hover{background:var(--subtle)}
-.attn-n{height:24px;min-width:26px;padding:0 7px;display:grid;place-items:center;border-radius:var(--r-full);
-  color:var(--muted);background:var(--subtle);font-size:var(--fs-12);font-weight:700}
+.attn-n{border-radius:var(--r-full);
+  color:var(--muted);background:var(--subtle);font-size:var(--fs-12)}
 .attn-n.danger{color:var(--accent-dark);background:var(--accent-soft)}
 .attn-n.warn{color:var(--warn);background:var(--warn-soft)}
 .attn strong{display:block;font-size:var(--fs-13);font-weight:600}
@@ -1047,13 +1072,11 @@ ul{margin:0;padding:0;list-style:none}
 /* ==========================================================================
    10. SETTINGS
    ========================================================================== */
-.settings{display:grid;grid-template-columns:186px 1fr;gap:var(--s6);margin-top:var(--s5)}
+.settings{display:grid;gap:var(--s6);margin-top:var(--s5)}
 /* The menu stays with the reader while the page scrolls under it. */
 .setnav{display:grid;align-content:start;gap:2px;position:sticky;top:var(--s5);align-self:start}
 .setnav a{
-  display:flex;align-items:center;min-height:34px;padding:0 var(--s3);
-  border-radius:var(--r-ctl);font-size:var(--fs-13);font-weight:500;
-  letter-spacing:-.02em;color:var(--muted);text-decoration:none;
+  display:flex;align-items:center;font-size:var(--fs-13);color:var(--muted);text-decoration:none;
   transition:background .14s ease-out,color .14s ease-out;
 }
 .setnav a:hover{background:var(--hover);color:var(--text)}
@@ -1062,22 +1085,21 @@ ul{margin:0;padding:0;list-style:none}
 .setsection{scroll-margin-top:var(--s5)}
 .setsection{padding-bottom:var(--s6);margin-bottom:var(--s6);border-bottom:1px solid var(--border)}
 .setsection.last{padding-bottom:0;margin-bottom:0;border-bottom:0}
-.setsection h2{margin-bottom:var(--s3);font-size:var(--fs-16);font-weight:700}
+.setsection h2{margin-bottom:var(--s3);font-weight:700}
 .setrow{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:var(--s5)}
 .setrow strong{display:block;font-size:var(--fs-13);font-weight:600}
 /* The hint belongs to the row's own label column. Left unscoped, this rule
    also caught the text inside any control sitting in the row and broke it. */
 .setrow > div > span{display:block;margin-top:2px;color:var(--muted);font-size:var(--fs-12)}
-.switch{width:38px;height:22px;flex:0 0 auto;padding:2px;border-radius:var(--r-full);background:var(--switch-off)}
+.switch{flex:0 0 auto;border-radius:var(--r-full);background:var(--switch-off)}
 .switch::after{content:"";display:block;width:18px;height:18px;border-radius:var(--r-full);background:var(--knob);
   box-shadow:var(--sh-sm);transition:margin .15s ease}
 .switch[aria-checked="true"]{background:var(--accent)}
-.switch[aria-checked="true"]::after{margin-left:16px}
 
 /* ==========================================================================
    11. OVERLAYS
    ========================================================================== */
-.overlay{position:fixed;inset:0;z-index:80;display:grid;pointer-events:none}
+.overlay{position:fixed;inset:0;z-index:var(--z-overlay);display:grid;pointer-events:none}
 .overlay.open{pointer-events:auto}
 .scrim{position:absolute;inset:0;background:var(--scrim);opacity:0;transition:opacity .2s ease-out}
 .overlay.open .scrim{opacity:1}
@@ -1102,11 +1124,10 @@ ul{margin:0;padding:0;list-style:none}
 .sheet-body{padding:var(--s4)}
 
 /* task detail */
-.detail-top{position:sticky;top:0;z-index:2;height:56px;padding:0 var(--s4);display:flex;align-items:center;
+.detail-top{position:sticky;top:0;z-index:2;padding:0 var(--s4);display:flex;align-items:center;
   justify-content:space-between;border-bottom:1px solid var(--border);background:var(--surface)}
-.detail-top .crumb{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:var(--fs-13);font-weight:600}
-.detail-body{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:520px}
-.detail-main{padding:var(--s6) 48px}
+.detail-top .crumb{color:var(--muted);font-size:var(--fs-13)}
+.detail-body{display:grid;grid-template-columns:minmax(0,1fr) 320px}
 .detail-title{display:flex;align-items:flex-start;gap:var(--s3);font-size:var(--fs-26);font-weight:700;letter-spacing:-.025em;line-height:1.15;text-wrap:balance}
 .detail-title .check{margin-top:7px;width:18px;height:18px}
 .detail-desc{margin:var(--s4) 0 var(--s5) 32px;max-width:68ch;color:var(--muted);font-size:var(--fs-14);line-height:1.6;text-wrap:pretty}
@@ -1114,15 +1135,14 @@ ul{margin:0;padding:0;list-style:none}
 .detail-comments{margin-left:32px;padding-top:var(--s5);border-top:1px solid var(--border)}
 .composer-line{min-height:42px;padding:0 var(--s3);display:flex;align-items:center;gap:var(--s2);
   border:1px solid var(--border);border-radius:var(--r-full);color:var(--muted);font-size:var(--fs-13)}
-.detail-side{padding:var(--s4);border-left:1px solid var(--border)}
-.prop{padding:10px 8px;margin-bottom:2px;border-radius:var(--r-sm);width:100%;text-align:left;display:block}
-.prop:hover{background:var(--subtle)}
-.prop > span{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:var(--fs-12);font-weight:600}
+.detail-side{border-left:1px solid var(--border)}
+.prop{margin-bottom:2px;width:100%;text-align:left;display:block}
+.prop > span{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:var(--fs-12)}
 /* every property gets the SAME add affordance (v1 mixed ＋ and # glyphs) */
 .prop .add{width:20px;height:20px;display:grid;place-items:center;border-radius:var(--r-xs);color:var(--muted);opacity:0}
 .prop:hover .add,.prop:focus-visible .add{opacity:1}
-.prop strong{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:var(--fs-14);font-weight:500}
-.prop .pills{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:5px;margin-top:8px}
+.prop strong{margin-top:8px;font-size:var(--fs-14)}
+.prop .pills{justify-content:flex-start;margin-top:8px}
 .pill{padding:3px 8px;display:inline-flex;align-items:center;gap:4px;border-radius:var(--r-sm);
   color:var(--muted);background:var(--subtle);font-size:var(--fs-12)}
 
@@ -1132,7 +1152,7 @@ ul{margin:0;padding:0;list-style:none}
 .composer-tools{display:flex;align-items:center;gap:var(--s3);
   padding:10px var(--s3);border-top:1px solid var(--border);background:var(--subtle)}
 .tool-chips{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:4px}
-.composer-actions{flex:0 0 auto;margin-left:auto;display:flex;gap:6px}
+.composer-actions{flex:0 0 auto;margin-left:auto;gap:6px}
 .tool-chips .btn{padding:0 8px;border-color:transparent;background:transparent;box-shadow:none;font-weight:500}
 .tool-chips .btn:hover{background:var(--hover)}
 
@@ -1150,13 +1170,11 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
   color:var(--muted);font-size:10px;font-family:inherit}
 
 /* conflicts */
-.conflicts{display:grid;gap:var(--s2);margin-top:var(--s3)}
-.conflict{padding:var(--s3);display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;
-  border:1px solid var(--border);border-radius:var(--r-md)}
+.conflicts{display:grid}
+.conflict{display:grid;grid-template-columns:20px minmax(0,1fr)}
 .conflict.resolved{opacity:.5}
-.conflict strong{font-size:var(--fs-13)}
-.conflict p{margin-top:4px;color:var(--muted);font-size:var(--fs-12);line-height:1.45}
-.conflict .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--s2)}
+.conflict p{color:var(--muted);line-height:1.45}
+.conflict .opts{display:flex;flex-wrap:wrap}
 
 /* insights drawer */
 .icard{display:block;width:100%;margin-bottom:10px;padding:var(--s4);border:1px solid var(--border);
@@ -1183,7 +1201,7 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
    — and nothing has ever added it, so every toast the product has raised has
    been rendered, correct, and invisible. Deleted rather than overridden: an
    override only holds while the stylesheets load in the order you expect. */
-.toast button{padding:6px 10px;border-radius:var(--r-sm);color:#fff;font-size:var(--fs-12);font-weight:600}
+.toast button{padding:6px 10px;border-radius:var(--r-sm);color:#fff;font-size:var(--fs-12)}
 
 .mobile-top,.mobile-nav{display:none}
 
@@ -1215,14 +1233,13 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
   .screen.active{flex:1;min-height:0;height:auto}
   .expand-wrap{display:none!important}
 
-  .mobile-top{flex:0 0 auto;height:auto;min-height:48px;
+  .mobile-top{flex:0 0 auto;min-height:48px;
     padding:env(safe-area-inset-top) var(--s3) 0;
-    display:flex;align-items:center;justify-content:space-between;gap:var(--s2);
-    border-bottom:1px solid var(--border);background:var(--surface)}
-  .mobile-top strong{font-size:var(--fs-14);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-    opacity:0;transform:translateY(4px);transition:opacity .15s ease,transform .15s ease}
+    display:flex;align-items:center;justify-content:space-between;gap:var(--s2);background:var(--surface)}
+  .mobile-top strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    opacity:0;transition:opacity .15s ease,transform .15s ease}
   /* Once the page's own heading has gone past the top of the screen. */
-  .mobile-top strong.shown{opacity:1;transform:none}
+  .mobile-top strong.shown{opacity:1}
 
   /* Room for the navigation bar and for whatever the phone puts below it. */
   .page{padding:var(--s4) var(--s4) calc(80px + env(safe-area-inset-bottom))}
@@ -1235,9 +1252,9 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
      depending on which page you were on and how long its name happened to be
      — the one row of the page whose position you should never have to look
      for. */
-  .phead{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin-bottom:var(--s2)}
+  .phead{display:flex;gap:var(--s2);margin-bottom:var(--s2)}
   .phead-text,.pactions{flex:1 0 100%;min-width:0}
-  .pactions{display:flex;align-items:center;gap:var(--s2)}
+  .pactions{display:flex;align-items:center}
   .psub{display:none}
   .pactions{margin-top:0}
   .pactions .btn.primary{display:none}
@@ -1268,8 +1285,6 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
   .group{padding-inline:0}
   .group.tinted-late,.group.tinted-quick{padding-inline:10px}
   /* a section action gets its own line rather than squeezing out the duration */
-  .ghead{flex-wrap:wrap}
-  .ghead .gactions{order:4;width:100%;margin:8px 0 0;justify-content:flex-start}
 
 
   .cal{grid-template-columns:repeat(7,minmax(84px,1fr));overflow-x:auto}
@@ -1290,12 +1305,12 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
   /* Fixed to the window, not to a container that something above can push
      down, and padded for the home indicator so the last row of it is not
      sitting under the phone's own furniture. */
-  .mobile-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;height:auto;
+  .mobile-nav{position:fixed;z-index:var(--z-mobile-nav);bottom:0;left:0;right:0;height:auto;
     padding-bottom:env(safe-area-inset-bottom);
     display:grid;grid-template-columns:repeat(5,1fr);align-items:center;
     background:var(--surface);border-top:1px solid var(--border)}
-  .mobile-nav button{height:64px;display:grid;justify-items:center;align-content:center;gap:3px;
-    color:var(--muted);font-size:10px;font-weight:600}
+  .mobile-nav button{display:grid;justify-items:center;align-content:center;
+    color:var(--muted);font-weight:600}
   .mobile-nav button[aria-current="page"]{color:var(--accent)}
   .mobile-nav .fab{color:#fff}
   .mobile-nav .fab i{width:46px;height:46px;display:grid;place-items:center;border-radius:var(--r-full);
@@ -1398,4 +1413,3 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
 /* Secondary dashboard action keeps its label visible and quiet. */
 .dash-layout-edit.btn, .dash-layout-edit.btn:hover { gap: 6px; color: var(--muted); background: transparent; border-color: transparent; box-shadow: none; }
 .dash-layout-edit .edit-layout-label, .dash-layout-edit:is(:hover, :focus-visible, .is-editing) .edit-layout-label { max-width: none; opacity: 1; margin-left: 0; }
-.dashboard-bento .stat-label { text-transform: none; letter-spacing: normal; }
