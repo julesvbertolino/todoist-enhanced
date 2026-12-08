@@ -913,7 +913,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    left to bring it back, fixed over the page's corner. */
 .app.collapsed .expand-wrap{
   position:absolute;grid-row:-2 / -1;grid-column:1 / -1;
-  top:calc(var(--frame-gap) + 10px);left:calc(var(--frame-gap) + 10px);z-index:40;display:block;
+  top:calc(var(--frame-gap) + 10px);left:calc(var(--frame-gap) + 10px);z-index:var(--z-pop);display:block;
   background:var(--surface);border:1px solid var(--border);
   border-radius:var(--r-ctl);box-shadow:var(--sh-sm);
 }
@@ -1458,7 +1458,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    tag never scrolls the fields out from under the pointer. */
 .composerbox{position:relative}
 .composer-tags .tagpicker{
-  position:absolute;z-index:70;top:auto;bottom:calc(100% + 6px);left:0;
+  position:absolute;z-index:var(--z-picker);top:auto;bottom:calc(100% + 6px);left:0;
   width:min(280px,100%);max-height:240px;overflow-y:auto;
 }
 
@@ -1717,7 +1717,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 
 /* The list that opens on @ or #. */
 .namepicker{
-  top:calc(100% + 4px);left:0;right:auto;z-index:70;
+  top:calc(100% + 4px);left:0;right:auto;z-index:var(--z-picker);
   min-width:220px;max-height:220px;overflow-y:auto;padding:var(--s2);
 }
 .namepicker button{
@@ -1746,7 +1746,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .descline strong{font-weight:700;color:var(--text)}
 
 .deschint{
-  position:absolute;z-index:60;top:calc(100% + 4px);left:-6px;
+  position:absolute;z-index:var(--z-menu);top:calc(100% + 4px);left:-6px;
   width:max-content;max-width:min(64ch,72vw);max-height:40vh;overflow-y:auto;
   padding:12px 14px;border:1px solid var(--border);border-radius:12px;
   background:var(--surface);box-shadow:var(--sh-md);
@@ -1764,7 +1764,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 /* Tag pickers float above their dialog instead of growing it. */
 .prop .tagpicker,
 .detail-props .tagpicker{
-  position:absolute;z-index:70;top:auto;bottom:calc(100% + 6px);left:0;
+  position:absolute;z-index:var(--z-picker);top:auto;bottom:calc(100% + 6px);left:0;
   width:min(260px,100%);max-height:220px;overflow-y:auto;
 }
 
@@ -1893,7 +1893,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 /* Fixed and in the document, not in the sidebar: a scrolling box clips what
    is drawn inside it, and this menu is taller than the row it belongs to. */
 .projectmenu{
-  position:fixed;z-index:90;
+  position:fixed;z-index:var(--z-anchored);
   min-width:226px;max-width:min(260px,calc(100vw - 16px));padding:var(--s2);
 }
 /* On a phone it comes up from the bottom edge, the way a phone's own menus do,
@@ -2418,7 +2418,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    document so no scrolling box can clip them.
    ========================================================================== */
 .listbox{
-  position:fixed;z-index:95;
+  position:fixed;z-index:var(--z-sheet-menu);
   max-width:min(340px,calc(100vw - 16px));max-height:min(320px,60vh);
   overflow-y:auto;padding:var(--s2);
 }
@@ -2465,7 +2465,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 
 /* ---------- The calendar ---------- */
 .datefield{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-width:0}
-.datepanel{position:fixed;z-index:95;width:288px;padding:var(--s2)}
+.datepanel{position:fixed;z-index:var(--z-sheet-menu);width:288px;padding:var(--s2)}
 .pickersuggestions{display:grid;margin:-4px 0 var(--s3);border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden}
 .pickersuggestions button{display:flex;justify-content:space-between;gap:10px;padding:7px 8px;text-align:left;font-size:var(--fs-12)}
 .pickersuggestions button:hover,.pickersuggestions button.active{background:var(--hover)}
@@ -2743,8 +2743,8 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    everything else dimmed. The dim layer is one element with an enormous
    spread shadow, so there is a single rectangle to keep in step with the
    page rather than four panels that have to agree with each other. */
-.tour{position:fixed;inset:0;z-index:95;pointer-events:none}
-.tour-demo-targets{position:fixed;z-index:94;right:18px;top:72px;width:210px;display:grid;gap:4px;padding:8px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--sidebar);box-shadow:var(--sh-lg)}
+.tour{position:fixed;inset:0;z-index:var(--z-sheet-menu);pointer-events:none}
+.tour-demo-targets{position:fixed;z-index:var(--z-tour-targets);right:18px;top:72px;width:210px;display:grid;gap:4px;padding:8px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--sidebar);box-shadow:var(--sh-lg)}
 .tour-demo-targets > div{display:flex;align-items:center;gap:9px;min-height:36px;padding:0 10px;border-radius:var(--r-sm);color:var(--text);font-size:var(--fs-13);font-weight:600}
 .tour-demo-targets > div .ic{color:var(--muted)}
 .tour-hole{
@@ -2758,7 +2758,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 }
 
 .tour-card{
-  position:fixed;z-index:96;display:grid;gap:8px;padding:16px 18px;
+  position:fixed;z-index:var(--z-tour-card);display:grid;gap:8px;padding:16px 18px;
   border-radius:var(--r-lg);background:var(--surface);
   box-shadow:var(--sh-lg);pointer-events:auto;
   animation:tourIn .22s cubic-bezier(.16,1,.3,1);
@@ -2909,7 +2909,7 @@ html.quickadd .scrim{background:transparent}
    The window has no title bar and its buttons float over the top-left corner,
    so the sidebar starts lower, and a thin strip at the top moves the window. */
 html.desktop-app body::before{
-  content:"";position:fixed;top:0;left:0;right:0;height:28px;z-index:100;
+  content:"";position:fixed;top:0;left:0;right:0;height:28px;z-index:var(--z-desktop-chrome);
   -webkit-app-region:drag;app-region:drag;
 }
 html.desktop-app .sidebar{padding-top:44px}
@@ -3068,7 +3068,7 @@ html.desktop-app.quickadd body::before{display:none}
 .comment-notify .fselect-face{border:0;background:transparent;box-shadow:none;padding:6px 10px;margin-left:-10px;line-height:1;align-items:center;border-radius:var(--r-full);min-height:0;gap:6px;white-space:nowrap;width:auto;color:var(--muted);font-size:13px;font-weight:500}
 .comment-notify .fselect-face:hover{color:var(--text)}
 .comment-row{position:relative}
-.mention-list{position:absolute;left:0;bottom:calc(100% + 4px);z-index:30;min-width:220px;max-width:100%;padding:4px}
+.mention-list{position:absolute;left:0;bottom:calc(100% + 4px);z-index:var(--z-dropdown);min-width:220px;max-width:100%;padding:4px}
 .popover.mention-list button.opt{justify-content:flex-start;gap:8px}
 .mention-list .opt.active{background:var(--hover)}
 .mention-list .comment-avatar{width:22px;height:22px;font-size:10px;flex:none;margin:0}

@@ -4,6 +4,41 @@
    system: 5 radii, 8 sizes, 4 real weights, ~30 colour tokens.
    ========================================================================== */
 :root{
+  /* One stacking scale for the whole app (#382, #613): every layer above the
+     page names its level here instead of a number of its own. Read from the
+     bottom (things that stick to the page) to the top (what follows the
+     pointer). The values are the ones each layer already had. */
+  --z-board-dots:10;
+  --z-expand:12;
+  --z-toolbar:14;
+  --z-mobile-top:15;
+  --z-update-card:19;
+  --z-mobile-nav:20;
+  --z-dropdown:30;
+  --z-pop:40;
+  --z-title-icons:50;
+  --z-side-panel:55;
+  --z-menu:60;
+  --z-picker:70;
+  --z-floating:75;
+  --z-sheet-scrim:79;
+  --z-overlay:80;
+  --z-side-panel-raised:85;
+  --z-anchored:90;
+  --z-tour-targets:94;
+  --z-sheet-menu:95;
+  --z-tour-card:96;
+  --z-desktop-chrome:100;
+  --z-popover-top:110;
+  --z-focus:200;
+  --z-editor-toolbar:210;
+  --z-editor-menu:220;
+  --z-editor-dialog:230;
+  --z-dialog-top:300;
+  --z-dialog-list:310;
+  --z-tooltip:400;
+  --z-drag:1000;
+  --z-selection-box:1200;
   /* surfaces */
   --bg:#ffffff;
   --surface:#ffffff;
@@ -544,7 +579,7 @@ ul{margin:0;padding:0;list-style:none}
 .iconbtn{width:32px;height:32px;flex:0 0 auto;display:grid;place-items:center;border-radius:var(--r-sm);color:var(--muted)}
 .iconbtn:hover{color:var(--text);background:var(--hover)}
 
-.menu{position:absolute;z-index:60;top:46px;left:4px;width:254px;padding:6px;display:none;transform-origin:top left;
+.menu{position:absolute;z-index:var(--z-menu);top:46px;left:4px;width:254px;padding:6px;display:none;transform-origin:top left;
   border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--sh-md)}
 .menu.open{display:block;animation:popIn .14s ease-out}
 @keyframes popIn{from{opacity:0;transform:scale(.97) translateY(-4px)}}
@@ -641,7 +676,7 @@ ul{margin:0;padding:0;list-style:none}
 .screen.active{display:block}
 .page{width:min(100%,1040px);min-height:100%;margin:0 auto;padding:44px 48px 96px}
 .page.wide{width:min(100%,1240px)}
-.expand-wrap{position:absolute;z-index:12;top:12px;left:14px;display:none}
+.expand-wrap{position:absolute;z-index:var(--z-expand);top:12px;left:14px;display:none}
 .app.collapsed .expand-wrap{display:block}
 .expand-wrap .iconbtn{border:1px solid var(--border);background:var(--surface)}
 
@@ -697,7 +732,7 @@ ul{margin:0;padding:0;list-style:none}
        b) "Display"          = group + sort + show/hide, set-and-forget
        c) "Filter"           = subtractive, ALWAYS shows what it removed
    ========================================================================== */
-.toolbar{position:sticky;top:0;z-index:14;display:flex;align-items:center;flex-wrap:wrap;gap:var(--s3);
+.toolbar{position:sticky;top:0;z-index:var(--z-toolbar);display:flex;align-items:center;flex-wrap:wrap;gap:var(--s3);
   padding:12px 0 14px;margin-bottom:var(--s1);
   background:linear-gradient(var(--surface) 78%,transparent);
   border-bottom:1px solid var(--border)}
@@ -722,7 +757,7 @@ ul{margin:0;padding:0;list-style:none}
 
 /* popovers */
 .pop-wrap{position:relative}
-.pop{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:268px;padding:6px;
+.pop{position:absolute;z-index:var(--z-pop);top:calc(100% + 6px);left:0;width:268px;padding:6px;
   max-height:min(70vh,440px);overflow:auto;overscroll-behavior:contain;
   border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--sh-md);
   transform-origin:top left;opacity:0;transform:scale(.97) translateY(-4px);visibility:hidden;pointer-events:none;
@@ -1077,7 +1112,7 @@ ul{margin:0;padding:0;list-style:none}
 /* ==========================================================================
    11. OVERLAYS
    ========================================================================== */
-.overlay{position:fixed;inset:0;z-index:80;display:grid;pointer-events:none}
+.overlay{position:fixed;inset:0;z-index:var(--z-overlay);display:grid;pointer-events:none}
 .overlay.open{pointer-events:auto}
 .scrim{position:absolute;inset:0;background:var(--scrim);opacity:0;transition:opacity .2s ease-out}
 .overlay.open .scrim{opacity:1}
@@ -1290,7 +1325,7 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
   /* Fixed to the window, not to a container that something above can push
      down, and padded for the home indicator so the last row of it is not
      sitting under the phone's own furniture. */
-  .mobile-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;height:auto;
+  .mobile-nav{position:fixed;z-index:var(--z-mobile-nav);bottom:0;left:0;right:0;height:auto;
     padding-bottom:env(safe-area-inset-bottom);
     display:grid;grid-template-columns:repeat(5,1fr);align-items:center;
     background:var(--surface);border-top:1px solid var(--border)}

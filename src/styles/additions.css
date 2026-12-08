@@ -104,7 +104,7 @@
 
 /* Popover menus for Group / Filter / Sort */
 .popover{
-  position:absolute;z-index:60;min-width:220px;padding:var(--s2);
+  position:absolute;z-index:var(--z-menu);min-width:220px;padding:var(--s2);
   background:var(--surface);border:1px solid var(--border);
   border-radius:var(--r-md);box-shadow:var(--sh-md);
 }
@@ -140,7 +140,7 @@
 /* While the bulk-edit bar is up, the toasts stand just above it rather than
    over its buttons. `--bulkbar-room` is set by the bar itself. */
 .toasts{position:fixed;left:50%;bottom:max(24px, calc(var(--bulkbar-room, 0px) + 10px));transform:translateX(-50%);
-  z-index:200;display:grid;width:max-content;max-width:min(520px,92vw)}
+  z-index:var(--z-focus);display:grid;width:max-content;max-width:min(520px,92vw)}
 /* Two live regions, one stack (#136): each lane spaces its own toasts, and a
    second lane in use sits a gap below the first. An empty lane takes no room. */
 .toastlane{display:grid;gap:8px}
@@ -673,7 +673,7 @@
    place — see "Which row you mean" in theme.css. */
 
 .bulkbar{
-  position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;
+  position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:var(--z-menu);
   display:flex;align-items:center;gap:6px;
   padding:7px 8px;border-radius:var(--r-md);
   background:var(--surface);border:1px solid var(--border);
@@ -1015,7 +1015,7 @@
  * sidebar is a scrolling box and clips whatever hangs over its edge.
  */
 .gohint{
-  position:fixed;z-index:80;
+  position:fixed;z-index:var(--z-overlay);
   transform:translateY(-50%);
   display:inline-flex;align-items:center;gap:5px;
   padding:3px 8px;border-radius:var(--r-sm);
@@ -1129,7 +1129,7 @@
    show its buttons, and anything positioned inside a sliding row slides with
    it. A sheet also has room for the actions' names, which a tray of glyphs
    never did. */
-.rowsheet{position:fixed;inset:0;z-index:95}
+.rowsheet{position:fixed;inset:0;z-index:var(--z-sheet-menu)}
 .rowsheet-scrim{position:absolute;inset:0;background:rgba(0,0,0,.18)}
 .rowsheet .rowmenu.asSheet{
   position:absolute;top:auto;
@@ -1361,7 +1361,7 @@
 .datepicker-time{gap:8px;padding-top:2px}
 .datepicker-time .pickerreading{margin:-2px 0 0 80px}
 /* The app's own list, opened from the Custom repeat dialog, sits above it. */
-.repeatdialog-scrim ~ .popover.listbox{z-index:310}
+.repeatdialog-scrim ~ .popover.listbox{z-index:var(--z-dialog-list)}
 .repeat-every .fselect{min-width:150px}
 .datepicker .datepicker-options button.opt.on{color:var(--accent-dark)}
 .datepicker .datepicker-options button.opt.on .ic{color:var(--accent-dark)}
@@ -1369,7 +1369,7 @@
 /* Custom repeat (#202): Todoist's centred dialog, over the picker it came
    from, which stays open behind it. */
 .repeatdialog-scrim{
-  position:fixed;inset:0;z-index:300;display:grid;justify-items:center;align-items:start;padding:min(14vh, 120px) 16px 16px;
+  position:fixed;inset:0;z-index:var(--z-dialog-top);display:grid;justify-items:center;align-items:start;padding:min(14vh, 120px) 16px 16px;
   background:var(--scrim, rgb(0 0 0 / .4));
 }
 .repeatdialog{
@@ -1416,7 +1416,7 @@
    buttons with fixed coordinates (#111), so no box the row sits in — a
    short board column, a short list — can clip one. */
 .rowmenu.floating,
-.rowmenu.floating.up{position:fixed;right:auto;bottom:auto;z-index:95}
+.rowmenu.floating.up{position:fixed;right:auto;bottom:auto;z-index:var(--z-sheet-menu)}
 .datepicker .pickersuggestions button{font-size:var(--fs-13)}
 
 /* ---------- The composer, direction B (#113) ----------
@@ -1535,7 +1535,7 @@
    clicked again to put it away. Below the bulk bar and the dialogs. It is one
    column of three things in the order you use them: how long, where and in
    what order, and what fits. */
-.timepanel{position:fixed;top:0;right:0;bottom:0;z-index:55;width:min(420px,100vw);display:flex;
+.timepanel{position:fixed;top:0;right:0;bottom:0;z-index:var(--z-side-panel);width:min(420px,100vw);display:flex;
   flex-direction:column;background:var(--surface);border-left:1px solid var(--border);
   box-shadow:var(--sh-lg);animation:timein .22s cubic-bezier(.16,1,.3,1)}
 @keyframes timein{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
@@ -1603,7 +1603,7 @@
 }
 /* A phone has no room beside a page: the panel is the page. */
 @media (max-width:720px){
-  .timepanel{width:100vw;z-index:85}
+  .timepanel{width:100vw;z-index:var(--z-side-panel-raised)}
   .timechoice,.timecustom,.timescope button{min-height:var(--ctl-h-touch)}
   .timerow{padding-block:12px}
 }
@@ -1746,7 +1746,7 @@ html.desktop-app .macapp,html.desktop-app .macapp-line{display:none}
 
 /* Board destination and selection feedback (2.20). */
 .board .col.sorted-drop { background: color-mix(in srgb, var(--text) 9%, var(--frame-card)); }
-.board-selection-box { position: fixed; pointer-events: none; z-index: 1200; background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid var(--accent); }
+.board-selection-box { position: fixed; pointer-events: none; z-index: var(--z-selection-box); background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid var(--accent); }
 .task-comments { display: inline-flex; align-items: center; gap: 4px; color: inherit; font: inherit; background: none; border: 0; padding: 0; }
 .task-comments:hover { color: var(--accent); }
 

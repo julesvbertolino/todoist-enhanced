@@ -601,7 +601,7 @@
 :root .chipssample[data-chips="classic"] .task .meta > *{background:none;padding:0;border-radius:0;color:var(--muted)}
 :root .chipssample[data-chips="classic"] .task .meta > .at{color:var(--info)}
 :root .chipssample[data-chips="classic"] .task .meta > :is(.proj,.tag){color:var(--marker,var(--muted))}
-.md-toolbar{border:1px solid color-mix(in srgb, #fff 20%, transparent);position:fixed;z-index:210;display:flex;align-items:center;gap:2px;padding:7px;border-radius:9px;background:#262626;color:#fff;box-shadow:var(--sh-lg);max-width:calc(100vw - 16px);overflow-x:auto;transform:translate(-50%,-100%)}
+.md-toolbar{border:1px solid color-mix(in srgb, #fff 20%, transparent);position:fixed;z-index:var(--z-editor-toolbar);display:flex;align-items:center;gap:2px;padding:7px;border-radius:9px;background:#262626;color:#fff;box-shadow:var(--sh-lg);max-width:calc(100vw - 16px);overflow-x:auto;transform:translate(-50%,-100%)}
 .md-toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;min-width:32px;height:36px;padding:4px 7px;border-radius:5px;font-size:16px;white-space:nowrap}
 .md-toolbar button:hover{background:#484848}
 .md-toolbar button:focus-visible{background:#484848;outline:2px solid var(--accent);outline-offset:-2px}
@@ -679,7 +679,7 @@
 .subtaskactions .trow-actions > button:not(.row-more), .subtaskactions .trow-actions > .row-assignee { display:none; }
 
 /* Slash formatting menu, shared by both description editors. */
-.md-slash{position:fixed;z-index:220;width:288px;max-width:calc(100vw - 16px);max-height:min(420px,65vh);overflow:auto;padding:6px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;box-shadow:var(--sh-lg)}
+.md-slash{position:fixed;z-index:var(--z-editor-menu);width:288px;max-width:calc(100vw - 16px);max-height:min(420px,65vh);overflow:auto;padding:6px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;box-shadow:var(--sh-lg)}
 .md-slash-title{padding:7px 9px;color:var(--faint);font-size:11px;font-weight:600}
 .md-slash button{display:flex;align-items:center;gap:10px;width:100%;padding:7px;border:0;border-radius:6px;background:transparent;color:inherit;text-align:left}
 .md-slash button:hover,.md-slash button[aria-selected="true"]{background:var(--hover)}

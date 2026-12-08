@@ -32,7 +32,7 @@
 .vtabs-add:disabled{opacity:.45;cursor:not-allowed}
 
 /* The panels: drawn in the top layer, with an arrow to the thing they belong to. */
-.anchored{position:fixed;z-index:90;width:360px;max-width:calc(100vw - 16px);
+.anchored{position:fixed;z-index:var(--z-anchored);width:360px;max-width:calc(100vw - 16px);
   filter:drop-shadow(0 10px 24px rgba(0,0,0,.14)) drop-shadow(0 1px 2px rgba(0,0,0,.12))}
 .anchored-body{position:relative;max-height:min(78vh,760px);overflow-y:auto;padding:var(--s4);background:var(--surface);
   border:1px solid var(--border-strong);border-radius:var(--r-md)}
@@ -91,7 +91,7 @@
 .columnsrow .fselect-value{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .columns-caret{transform:rotate(90deg)}
 .columnsrow .fselect-face[aria-expanded="true"] .columns-caret{transform:rotate(-90deg)}
-.sidemenu{position:fixed;z-index:1000;width:264px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow-y:auto;padding:var(--s3);
+.sidemenu{position:fixed;z-index:var(--z-drag);width:264px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow-y:auto;padding:var(--s3);
   background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-md);box-shadow:var(--sh-md)}
 .sidemenu h5{margin:2px 4px 8px;font-size:var(--fs-11);font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.04em}
 .colrow{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 4px;border-radius:var(--r-sm);background:var(--surface)}

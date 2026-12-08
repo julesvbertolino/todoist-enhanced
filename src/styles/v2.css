@@ -310,7 +310,7 @@
   border-right:1px solid var(--border);border-bottom:1px solid var(--border);transform:rotate(45deg)}
 .updatebtn.announced{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
 /* Phone, or a collapsed sidebar: no line to point at, so the card stands on its own. */
-.updatecard.floating{position:fixed;z-index:19;left:16px;right:auto;bottom:16px;width:300px}
+.updatecard.floating{position:fixed;z-index:var(--z-update-card);left:16px;right:auto;bottom:16px;width:300px}
 /* The Mac app's own update card sits at the other corner, so it never lands on the web update card. */
 .updatecard.macupdate{left:auto;right:16px}
 .updatecard-apply{display:inline-flex;align-items:center;text-decoration:none}
@@ -808,7 +808,7 @@ html.dragging-row .task,html.dragging-row .subtaskrow{transition:margin .16s eas
 .ptitle-mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:20px;font-weight:700}
 .ptitle-mark:hover{background:var(--hover)}
 .ptitle-mark .hash{width:24px;height:24px;font-size:20px}
-.ptitle-icons{position:absolute;top:calc(100% + 6px);left:0;width:340px;padding:12px;z-index:50}
+.ptitle-icons{position:absolute;top:calc(100% + 6px);left:0;width:340px;padding:12px;z-index:var(--z-title-icons)}
 
 /* New project: the mark is bigger. */
 .pcx-icon{width:48px;height:48px;border-radius:14px}
@@ -817,7 +817,7 @@ html.dragging-row .task,html.dragging-row .subtaskrow{transition:margin .16s eas
 
 /* The page menu (three dots) on Upcoming and Tags. */
 .pagemenu{position:relative;display:inline-flex}
-.pagemenu-list{position:absolute;top:calc(100% + 6px);right:0;min-width:210px;padding:5px;z-index:60}
+.pagemenu-list{position:absolute;top:calc(100% + 6px);right:0;min-width:210px;padding:5px;z-index:var(--z-menu)}
 .pagemenu-list .opt{width:100%;display:flex;align-items:center;gap:10px;min-height:34px;padding:0 10px;border-radius:11px;text-align:left}
 .pagemenu-list .opt > span{flex:1}
 .tagcard.landing{margin-bottom:var(--drag-gap,0)}
@@ -1031,7 +1031,7 @@ html.dragging-row .col .taskwrap{transition:margin .16s ease}
 
 /* The composer's tag list opens under the chips (it was anchored to the top of the box, over the title). */
 .composer-chips{position:relative}
-.composer-chips .tagpicker{top:calc(100% - 8px);bottom:auto;left:var(--s5);z-index:80;max-height:240px}
+.composer-chips .tagpicker{top:calc(100% - 8px);bottom:auto;left:var(--s5);z-index:var(--z-overlay);max-height:240px}
 .sheet:has(> .composerbox){overflow:visible}
 .sheet > .composerbox{border-radius:inherit}
 
@@ -1207,7 +1207,7 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 }
 .comment:hover .comment-actions,.comment:focus-within .comment-actions,.comment-actions.open{opacity:1}
 .comment-actions .iconbtn{width:26px;height:26px}
-.comment-actions .popover{position:absolute;top:100%;right:0;margin-top:6px;z-index:30}
+.comment-actions .popover{position:absolute;top:100%;right:0;margin-top:6px;z-index:var(--z-dropdown)}
 .reactionpicker{display:flex;flex-wrap:wrap;gap:2px;padding:6px;width:max-content;max-width:196px}
 .reactionpicker .opt{width:32px;height:32px;padding:0;display:grid;place-items:center;font-size:18px;border-radius:50%}
 .comment-reactions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -1482,7 +1482,7 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 
 /* Composer: the @ / # list floats over everything (a portal, placed by the field), in the v2 menu
    style, with the typed query shown as its search line and sections indented under their project. */
-.namepicker.floating{position:fixed;right:auto;z-index:110;width:280px;min-width:0;overflow-y:auto;overscroll-behavior:contain;
+.namepicker.floating{position:fixed;right:auto;z-index:var(--z-popover-top);width:280px;min-width:0;overflow-y:auto;overscroll-behavior:contain;
   padding:5px;border-radius:16px;scrollbar-width:thin}
 .namepicker-search{position:sticky;top:-5px;z-index:1;display:flex;align-items:center;gap:8px;margin:-5px -5px 4px;padding:10px 13px 8px;
   border-bottom:1px solid var(--border);background:var(--surface);color:var(--faint);font-size:13px}
@@ -1493,7 +1493,7 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 .namepicker-label{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Comment reactions: the full palette, in the v2 menu style, floating beside its button. */
-.emojipalette{position:fixed;z-index:110;width:316px;display:flex;flex-direction:column;padding:8px;
+.emojipalette{position:fixed;z-index:var(--z-popover-top);width:316px;display:flex;flex-direction:column;padding:8px;
   border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--sh-lg)}
 .emojipalette-search{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;margin-bottom:6px;
   border:1px solid var(--border);border-radius:999px;background:var(--bg,var(--surface));color:var(--faint)}
@@ -1672,7 +1672,7 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 .comment-image img{background:var(--subtle)}
 
 /* #34 The comment ⋯ menu floats over the window, measured like the reaction palette. */
-.popover.rowmenu.comment-menu{position:fixed;z-index:110;right:auto}
+.popover.rowmenu.comment-menu{position:fixed;z-index:var(--z-popover-top);right:auto}
 
 /* #25, #408 Task window. A tag is a chip in the tag's own colour, whatever the
    task-chips setting: its glyph, its name (cut with an ellipsis, never wider
@@ -2284,7 +2284,7 @@ html[data-navigation="pointer"] .task:focus-visible::after{content:none}
 /* #380 The tooltip of an icon-only button (IconTooltips), on tokens so it follows every theme:
    the page's text colour as its ground and the page itself as its ink. */
 .icontip{
-  position:fixed;z-index:400;max-width:260px;padding:5px 8px;border-radius:var(--r-xs);pointer-events:none;
+  position:fixed;z-index:var(--z-tooltip);max-width:260px;padding:5px 8px;border-radius:var(--r-xs);pointer-events:none;
   background:var(--text);color:var(--surface);font-size:var(--fs-12);line-height:1.3;box-shadow:var(--sh-sm);
 }
 @media (hover:none){.icontip{display:none}}
@@ -2327,7 +2327,7 @@ html[data-navigation="pointer"] .task:focus-visible::after{content:none}
 :root[data-dark="amoled"] :is(.pickersearch, .searchfield) input:not([type="checkbox"]):not([type="radio"]){background-color:transparent}
 
 /* #392 The duration chooser opened from the task panel is a floating panel, not a row's menu. */
-.durationpanel{position:fixed;z-index:110}
+.durationpanel{position:fixed;z-index:var(--z-popover-top)}
 .durationbody{width:288px;max-width:calc(100vw - 16px);padding:var(--s3)}
 .durationbody .estfield{display:flex;width:100%;margin-top:0}
 .durationbody .estfield .estinput{flex:1 1 auto;width:auto;height:32px}
@@ -2519,7 +2519,7 @@ html[data-navigation="pointer"] .task:focus-visible::after{content:none}
 .comment-reply{border-radius:99px}
 
 /* Preview section order while a board column is carried. */
-.board .col.section-carrying{z-index:20;box-shadow:0 12px 30px rgb(0 0 0 / .18);opacity:.97;cursor:grabbing;transition:none;pointer-events:none}
+.board .col.section-carrying{z-index:var(--z-mobile-nav);box-shadow:0 12px 30px rgb(0 0 0 / .18);opacity:.97;cursor:grabbing;transition:none;pointer-events:none}
 .board .col.section-shifting{transition:transform .18s ease}
 .board .col.section-shifting .board-section-slot.over::after{display:none}
 @media (prefers-reduced-motion:reduce){.board .col.section-shifting{transition:none}}
