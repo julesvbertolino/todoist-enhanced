@@ -28,8 +28,9 @@ import { timelineText, type TimelineText } from '@/i18n/timeline';
 import './calendar.css';
 import './timeline.css';
 
-/** The width of the task names column on a wide screen. A phone writes each name above its bar instead. */
+/** The width of the task names column: a phone keeps a narrow one, names on two lines. */
 const NAME_WIDTH = 280;
+const NAME_WIDTH_PHONE = 128;
 
 type Drag = { id: string; kind: 'move' | 'end'; x: number; shift: number; moved: boolean };
 type Placing = { id: string; day: Date | null; x: number; y: number };
@@ -57,7 +58,7 @@ export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pa
   const scale = timelineScale(options.timelineScale);
   const phone = usePhone();
   const W = (phone ? TIMELINE_DAY_WIDTH_SMALL : TIMELINE_DAY_WIDTH)[scale];
-  const NAME_W = phone ? 0 : NAME_WIDTH;
+  const NAME_W = phone ? NAME_WIDTH_PHONE : NAME_WIDTH;
   const today = startOfDay(new Date());
   const showSubtasks = current.filters.showSubtasks;
   const canSetDeadline = demo || canStoreDurations(snapshot.user);
@@ -154,7 +155,7 @@ export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pa
   /* ---- Scrolling ---- */
   const frameToday = () => {
     const box = scroll.current;
-    if (box) box.scrollLeft = Math.max(0, x(today) - (phone ? 2 * W : 3 * W));
+    if (box) box.scrollLeft = Math.max(0, x(today) - (phone ? W : 3 * W));
   };
   useEffect(frameToday, [scale, phone, start.getTime()]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -327,7 +328,7 @@ export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pa
         {!phone && canStretch(item) && <span className="tl-stretch" role="presentation" title={tt('resize')} onPointerDown={(event) => begin(event, item, 'end')} />}
       </div>);
       /* A short bar says what it cannot hold to its right: late days, time, estimate. */
-      const after = [late ? tt('late', { count: late }) : '', ...(roomy ? [] : [phone ? '' : meta, !phone && !item.checked && estimate ? formatDuration(estimate, locale) : ''])].filter(Boolean).join(' · ');
+      const after = [late ? tt('late', { count: late }) : '', ...(roomy ? [] : [meta, !phone && !item.checked && estimate ? formatDuration(estimate, locale) : ''])].filter(Boolean).join(' · ');
       if (after) parts.push(<span key="after" className={`tl-after ${late ? 'is-late' : ''}`} style={{ left: x(span.start) + 3 + width + 6 }}>{after}</span>);
       if (live && live.shift !== 0) {
         const origin = timelineSpan(item)!;
@@ -344,23 +345,19 @@ export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pa
     const { item, depth } = row;
     const kids = kidsOf(item);
     const done = kids.filter((kid) => kid.checked).length;
-    const span = timelineSpan(item);
     const estimate = estimateOf(item);
-    const late = timelineLateDays(item, today);
     const expandable = showSubtasks && kids.length > 0;
     const title = displayTaskContent(item);
-    const note = phone
-      ? [span ? datesOf(span) : '', kids.length ? `${done}/${kids.length}` : ''].filter(Boolean).join(' · ')
-      : kids.length ? `${done}/${kids.length}` : estimate && !item.checked ? formatDuration(estimate, locale) : '';
+    const note = kids.length ? `${done}/${kids.length}` : estimate && !item.checked ? formatDuration(estimate, locale) : '';
     return <div className="tl-name" style={{ '--tl-depth': depth } as CSSProperties}>
       {expandable
         ? <button type="button" className="tl-caret iconbtn" aria-expanded={open.has(item.id)} aria-label={t(open.has(item.id) ? 'task.foldSubtasks' : 'task.unfoldSubtasks')} onClick={() => fold(item.id)}><Icon name="caret" size="sm" /></button>
         : <span className="tl-caret" aria-hidden="true" />}
-      <button type="button" className={`check p${toDisplayPriority(item.priority)} ${item.checked ? 'checked' : ''}`} role="checkbox" aria-checked={item.checked} aria-label={title}
-        disabled={isUncompletable(item)} onClick={() => toggle(item)}>{item.checked && <Icon name="check" size="sm" />}</button>
+      {!phone && <button type="button" className={`check p${toDisplayPriority(item.priority)} ${item.checked ? 'checked' : ''}`} role="checkbox" aria-checked={item.checked} aria-label={title}
+        disabled={isUncompletable(item)} onClick={() => toggle(item)}>{item.checked && <Icon name="check" size="sm" />}</button>}
       <button type="button" className={`tl-title ${item.checked ? 'is-done' : ''}`} title={title} onClick={(event) => open_(event, item)}>{title}</button>
-      {groupBy === 'project' && depth === 0 && <span className="tl-project" aria-hidden="true" style={{ color: colorValue(snapshot.projects[item.project_id]?.color) }}>#</span>}
-      {note && <small className={phone && late ? 'is-late' : ''}>{note}</small>}
+      {!phone && groupBy === 'project' && depth === 0 && <span className="tl-project" aria-hidden="true" style={{ color: colorValue(snapshot.projects[item.project_id]?.color) }}>#</span>}
+      {!phone && note && <small>{note}</small>}
     </div>;
   };
 

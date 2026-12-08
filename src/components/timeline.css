@@ -93,30 +93,32 @@
 .tl-empty h3{margin:6px 0 0;font-size:16px;color:var(--text)}
 .tl-empty p{margin:0;max-width:360px;font-size:13px;line-height:1.5}
 
-/* A phone: each name gets a full line of its own, the bar sits under it.
-   The name line stays put while the days scroll sideways. */
+/* A phone: a narrow names column, each name on up to two lines, the days slide under it. */
 .timeline.is-phone .tl-step{display:none}
 .timeline.is-phone .calendar-navigation{flex-wrap:wrap;gap:6px}
 .timeline.is-phone .calendar-toolbar{align-items:flex-start;flex-direction:column}
 .timeline.is-phone .tl-body{min-height:0;max-height:none}
 .timeline.is-phone .tl-scroll{overflow-x:auto;overflow-y:visible}
 .timeline.is-phone .tl-head{position:relative}
-.timeline.is-phone .tl-corner{display:none}
-.timeline.is-phone .tl-ghead{padding:16px 12px 4px;max-width:var(--tl-view);box-sizing:border-box}
+.timeline.is-phone .tl-days span{flex-direction:column;gap:0;font-size:10px;line-height:1.2}
+.timeline.is-phone .tl-days time{min-width:20px;height:20px;font-size:12px}
+.timeline.is-phone .tl-ghead{padding:14px 10px 4px;max-width:var(--tl-view);box-sizing:border-box}
 .timeline.is-phone .tl-ghead .gname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.timeline.is-phone .tl-row{display:block;height:auto;padding-bottom:4px}
+.timeline.is-phone .tl-row{height:44px;border-bottom:1px solid var(--border)}
+.timeline.is-phone .tl-row:hover,.timeline.is-phone .tl-row:hover .tl-name{background:var(--surface)}
 .timeline.is-phone .tl-row:hover{background:transparent}
-.timeline.is-phone .tl-row:hover .tl-name{background:var(--surface)}
-.timeline.is-phone .tl-name{width:var(--tl-view);height:auto;min-height:36px;padding:6px 12px 2px calc(10px + var(--tl-depth,0) * 16px);border:0;background:var(--surface);align-items:flex-start}
-.timeline.is-phone .tl-name .check{margin-top:3px}
-.timeline.is-phone .tl-title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:14px;line-height:1.35}
-.timeline.is-phone .tl-row.is-sub .tl-title{font-size:13px}
-.timeline.is-phone .tl-name small{margin-top:2px;font-size:12px}
-.timeline.is-phone .tl-lane{height:28px}
-.timeline.is-phone .tl-bar,.timeline.is-phone .tl-ghost{top:2px;height:24px}
-.timeline.is-phone .tl-bar.is-thin{top:7px;height:12px}
-.timeline.is-phone .tl-marker{top:3px}
-.timeline.is-phone .tl-forecast{top:4px}
-.timeline.is-phone .tl-after{top:7px}
-.timeline.is-phone .tl-inherit{top:13px}
+.timeline.is-phone .tl-name{gap:4px;padding:0 8px 0 calc(4px + var(--tl-depth,0) * 10px)}
+.timeline.is-phone .tl-caret{width:16px;min-width:16px}
+.timeline.is-phone .tl-title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:12px;line-height:1.3}
+.timeline.is-phone .tl-row.is-sub .tl-title{font-size:11.5px}
+.timeline.is-phone .tl-bar,.timeline.is-phone .tl-ghost{top:10px;height:24px;padding:0 4px}
+.timeline.is-phone .tl-bar.is-day{padding:0}
+.timeline.is-phone .tl-bar.is-thin{top:16px;height:12px}
+.timeline.is-phone .tl-marker{top:11px}
+.timeline.is-phone .tl-forecast{top:12px}
+.timeline.is-phone .tl-after{top:15px}
+.timeline.is-phone .tl-inherit{top:21px}
 .timeline.is-phone .tl-hit{cursor:pointer}
+.timeline.is-phone .tl-today{top:44px}
+.timeline.is-phone:not(.is-weeks) .tl-today{top:70px}
+.timeline.is-phone span.tl-caret{display:none}

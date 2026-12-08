@@ -72,7 +72,7 @@ test('a project offers six layouts on two rows and draws its sections', async ({
 
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  test('Timeline gives each task name a full line above its bar', async ({ demo: page }) => {
+  test('Timeline keeps a narrow names column, each name on two lines at most', async ({ demo: page }) => {
     await go(page, 'upcoming');
     const active = page.locator('.screen.active');
     await active.getByRole('button', { name: /^Display(?: \d+)?$/ }).click();
@@ -82,16 +82,17 @@ test.describe('on a phone', () => {
     await expect(names.first()).toBeVisible();
     const checks = await names.evaluateAll((list) => list.map((name) => {
       const title = name.querySelector('.tl-title') as HTMLElement;
-      const box = name.getBoundingClientRect();
-      return { width: box.width, cut: title.scrollWidth > title.clientWidth + 1 || title.scrollHeight > title.clientHeight + 1 };
+      const lines = Math.round(title.getBoundingClientRect().height / parseFloat(getComputedStyle(title).lineHeight));
+      return { width: Math.round(name.getBoundingClientRect().width), lines };
     }));
     for (const check of checks) {
-      expect(check.width).toBeGreaterThan(300);
-      expect(check.cut).toBe(false);
+      expect(check.width).toBe(128);
+      expect(check.lines).toBeLessThanOrEqual(2);
     }
-    /* The name sits above its bar, never on top of it. */
-    const name = await names.first().boundingBox();
-    const lane = await active.locator('.timeline .tl-lane').first().boundingBox();
-    expect(lane!.y).toBeGreaterThanOrEqual(name!.y + name!.height - 1);
+    /* The days slide under the names: the bars sit to their right, and the names stay put. */
+    const name = (await names.first().boundingBox())!;
+    expect(await active.locator('.timeline .tl-lane').first().evaluate((lane) => (lane as HTMLElement).offsetLeft)).toBe(128);
+    await active.locator('.tl-scroll').evaluate((box) => { box.scrollLeft += 200; });
+    expect((await names.first().boundingBox())!.x).toBeCloseTo(name.x, 0);
   });
 });

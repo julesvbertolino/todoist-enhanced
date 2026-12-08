@@ -8,8 +8,8 @@ export type TimelineScale = 'weeks' | 'month' | 'quarter';
 export const TIMELINE_SCALES: TimelineScale[] = ['weeks', 'month', 'quarter'];
 /** The width of one day, in pixels, at each scale. */
 export const TIMELINE_DAY_WIDTH: Record<TimelineScale, number> = { weeks: 56, month: 26, quarter: 10 };
-/** A phone shows fewer, wider days: the titles sit above the bars there. */
-export const TIMELINE_DAY_WIDTH_SMALL: Record<TimelineScale, number> = { weeks: 44, month: 22, quarter: 8 };
+/** A phone has a narrow names column and narrower days, so about a week shows beside it. */
+export const TIMELINE_DAY_WIDTH_SMALL: Record<TimelineScale, number> = { weeks: 30, month: 16, quarter: 6 };
 
 export function timelineScale(value: unknown): TimelineScale {
   return TIMELINE_SCALES.includes(value as TimelineScale) ? value as TimelineScale : 'weeks';
