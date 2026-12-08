@@ -1,4 +1,4 @@
-import { avatar, esc, logo, shares } from './markup';
+import { avatar, esc, logo, shares, streakTitle } from './markup';
 import type { RecapView, StoryEnv } from './story';
 
 /**
@@ -67,7 +67,10 @@ export function bentoModel(v: RecapView, env: Pick<StoryEnv, 'fr'>): BentoCard[]
   const stand = (area: BentoCard['area']) => (fallbacks[standIn++ % fallbacks.length] ?? ((a: BentoCard['area']) => ({ area: a, title: '', value: '', sub: '', visual: { kind: 'note', lines: ['', ''] } } as BentoCard)))(area);
   const k = v.karma;
   const share = v.priorities ? shares(v.priorities) : null;
-  const rawChange = v.previous ? (v.total - v.previous) / v.previous : null;
+  const c = v.comparison;
+  const rawChange = c ? (c.now - c.before) / c.before : null;
+  // Over the same dates of both years: said so whenever it is not two whole years.
+  const versus = `vs ${c && (c.since || v.partial) ? L(`same period ${v.year - 1}`, `même période ${v.year - 1}`) : v.year - 1}`;
   // The same threshold as the comparison slide: under 3 %, it reads "about the same".
   const change = rawChange === null ? null : Math.abs(rawChange) < .03 ? 0 : Math.round(rawChange * 100);
   const s = v.streak;
@@ -82,15 +85,16 @@ export function bentoModel(v: RecapView, env: Pick<StoryEnv, 'fr'>): BentoCard[]
     {
       area: 't', title: L('Tasks completed', 'Tâches terminées'), value: nf(v.total),
       sub: `${v.partial ? L('so far in', 'depuis janvier') : L('in', 'en')} ${v.year}`,
-      pill: change === null ? undefined : change === 0 ? `${fr ? 'Stable vs' : 'Flat vs'} ${v.year - 1}` : `${change > 0 ? '+' : '−'}${Math.abs(change)}${fr ? '\u00a0%' : '%'} vs ${v.year - 1}`,
+      pill: change === null ? undefined : change === 0 ? `${fr ? 'Stable' : 'Flat'} ${versus}` : `${change > 0 ? '+' : '−'}${Math.abs(change)}${fr ? '\u00a0%' : '%'} ${versus}`,
       visual: { kind: 'bars', values: v.months, peak: monthPk, axis: monthLetters, spread: true },
     },
     {
-      area: 's', title: L('Average a day', 'Moyenne par jour'), value: nf(perDay, perDay < 10 ? 1 : 0), sub: `${L('tasks, over', 'tâches, sur')} ${nf(v.activeDays)} ${L('active days', 'jours actifs')}`,
+      area: 's', title: L('Average a day', 'Moyenne par jour'), value: nf(perDay, perDay < 10 ? 1 : 0), // The average is over every day of the period, the active ones among them.
+      sub: fr ? `sur ${nf(v.elapsedDays)} ${pl(v.elapsedDays, 'jour', 'jours')}, dont ${nf(v.activeDays)} ${pl(v.activeDays, 'actif', 'actifs')}` : `over ${nf(v.elapsedDays)} ${pl(v.elapsedDays, 'day', 'days')}, ${nf(v.activeDays)} active`,
       visual: { kind: 'none' },
     },
     s ? {
-      area: 'o', title: s.kind === 'goal' ? L('Longest goal streak', 'Plus longue série d’objectif') : L('Longest streak', 'Plus longue série'),
+      area: 'o', title: streakTitle(s, L, false),
       value: `${nf(s.count)} ${pl(s.count, L('day', 'jour'), L('days', 'jours'))}`, sub: `${dateY(s.start)} → ${dateY(s.end)}`, visual: { kind: 'streak', count: s.count },
     } : stand('o'),
     {
