@@ -53,7 +53,11 @@ export interface CompletedOptions {
    * project figure does not.
    */
   recurring?: boolean;
-  /** Fail instead of silently omitting recurring completions. */
+  /**
+   * Every completion, for the yearly recap: fail instead of silently omitting
+   * recurring completions, and also count the occurrences of a task that is no
+   * longer recurring and the completions of a deleted task.
+   */
   requireRecurring?: boolean;
   /**
    * Called as each part of the read is finished: `done` of `total` steps,
@@ -68,19 +72,6 @@ export interface CompletedOptions {
 export function readSteps(since: Date, until: Date, options: Pick<CompletedOptions, 'recurring'> = {}): number {
   const windows = differenceInCalendarDays(until, since) <= WINDOW_DAYS ? 1 : windowsOf(since, until, WINDOW_DAYS).length;
   return windows * (options.recurring ? 2 : 1);
-}
-
-/** An entry of the older `/tasks/completed`, which does list each occurrence. */
-interface CompletionEntry {
-  id: string;
-  task_id: string;
-  user_id: string;
-  project_id: string;
-  section_id: string | null;
-  content: string;
-  completed_at: string;
-  note_count?: number;
-  item_object?: (Partial<CompletedItem> & { due?: { is_recurring?: boolean } | null; parent_id?: string | null }) | null;
 }
 
 async function fetchWindow(
@@ -121,70 +112,6 @@ async function fetchWindow(
 }
 
 /**
- * The completions of recurring tasks in one window (#331).
- *
- * `/tasks/completed/by_completion_date` has none of them, and the activity log
- * lists a reopened task twice; `/tasks/completed` lists each occurrence once
- * and a task completed, reopened and completed again once, as Todoist counts
- * them (measured on a test account). It has no cursor: it pages by offset, and
- * a page can hold fewer entries than asked while more follow, so the walk ends
- * on an empty page. `annotate_items` brings the task's priority, labels and
- * duration, which the history is read with.
- */
-async function fetchRecurringWindow(
-  since: Date,
-  until: Date,
-  signal?: AbortSignal,
-  scope: CompletedScope = {},
-  requireAnnotations = false,
-): Promise<CompletedItem[]> {
-  const out: CompletedItem[] = [];
-  for (let offset = 0; ; offset += PAGE_LIMIT) {
-    // A user-requested annual recap must not launch an unlimited scan.
-    if (offset >= PAGE_LIMIT * (requireAnnotations ? 50 : 1000)) throw new Error('Pagination limit exceeded');
-    const page = await request<{ items?: CompletionEntry[] }>('/tasks/completed', {
-      query: {
-        since: since.toISOString(),
-        until: until.toISOString(),
-        limit: PAGE_LIMIT,
-        offset,
-        annotate_items: 'true',
-        ...scope,
-      },
-      signal,
-    });
-    const entries = page.items ?? [];
-    if (entries.length === 0) return out;
-    for (const entry of entries) {
-      const task = entry.item_object;
-      if (requireAnnotations && (!task || task.due === undefined)) throw new Error('Recurring completion history is missing task details');
-      if (!task?.due?.is_recurring) continue;
-      out.push({
-        id: entry.task_id,
-        task_id: entry.task_id,
-        user_id: entry.user_id,
-        project_id: entry.project_id,
-        section_id: entry.section_id,
-        content: entry.content,
-        completed_at: entry.completed_at,
-        completed_by_uid: entry.user_id,
-        is_recurring: true,
-        added_at: task.added_at,
-        note_count: entry.note_count,
-        labels: task.labels,
-        duration: task.duration,
-        priority: task.priority,
-        responsible_uid: task.responsible_uid,
-      });
-    }
-  }
-}
-
-/** The same completion to the second, whichever endpoint reported it. */
-const instant = (at: string) => { const t = Date.parse(at); return Number.isFinite(t) ? Math.floor(t / 1000) : at; };
-const completionKey = (item: CompletedItem) => `${item.task_id ?? item.id}:${instant(item.completed_at)}`;
-
-/**
  * Cuts a period into consecutive windows of at most `days`.
  *
  * Contiguous on instants: each window ends where the next begins, so no
@@ -201,6 +128,9 @@ export function windowsOf(since: Date, until: Date, days: number): Array<{ since
   }
   return windows;
 }
+
+/** The same completion to the second, whichever endpoint reported it. */
+const instant = (at: string) => { const t = Date.parse(at); return Number.isFinite(t) ? Math.floor(t / 1000) : at; };
 
 /** The same completion once, however many windows reached it. */
 function unique(items: CompletedItem[]): CompletedItem[] {
@@ -246,15 +176,15 @@ async function fetchRange(
   }
   step?.();
   if (!options.recurring) return unique(main);
-  /* Do not interpret a failure of the older endpoint as a rejected window:
-     retrying it on smaller ranges can multiply requests without fixing it. */
-  const extra = await fetchRecurringWindow(since, until, signal, scope, options.requireRecurring).catch((error: unknown) => {
-    if (signal?.aborted || options.requireRecurring) throw error;
-    return [] as CompletedItem[];
+  /* The older endpoint's reading is in its own chunk: most pages never need
+     it, and every visitor would otherwise download it first (#370). */
+  const reading = await import('./completedRecurring').catch((error: unknown) => {
+    // A page that can do without them keeps its plain completions, as when the endpoint fails.
+    if (options.requireRecurring) throw error;
+    return null;
   });
-  step?.();
-  const known = new Set(main.map(completionKey));
-  return [...main, ...extra.filter((item) => !known.has(completionKey(item)))];
+  if (!reading) { step?.(); return unique(main); }
+  return reading.withRecurring(main, since, until, signal, scope, options, step);
 }
 
 export async function fetchCompleted(
@@ -284,7 +214,8 @@ async function fetchCompletedUnshared(
   const total = readSteps(since, until, options);
   let done = 0;
   const step = options.onProgress ? () => { done = Math.min(total, done + 1); options.onProgress!(done, total); } : undefined;
-  if (span <= WINDOW_DAYS) return fetchRange(since, until, WINDOW_DAYS, signal, scope, options, step);
+  const finish = async (items: CompletedItem[]) => options.requireRecurring ? (await import('./completedRecurring')).withoutReopened(items) : items;
+  if (span <= WINDOW_DAYS) return finish(await fetchRange(since, until, WINDOW_DAYS, signal, scope, options, step));
 
   // Work out every window first, then fetch them a few at a time.
   const windows = windowsOf(since, until, WINDOW_DAYS);
@@ -299,5 +230,5 @@ async function fetchCompletedUnshared(
   }
 
   // Windows meet at a boundary instant, so what is completed on one is in two.
-  return unique(results);
+  return finish(unique(results));
 }

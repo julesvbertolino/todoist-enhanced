@@ -1,3 +1,4 @@
+import type { RecapView } from './story';
 /**
  * The small pieces every slide of the recap is drawn from, as in the approved
  * mockup: a line that rises out of a mask, a bar that grows, a counter that
@@ -97,3 +98,12 @@ export function avatar(url: string | null, initial: string, size: string, ring?:
   if (url) return `<img src="${esc(url)}" alt="" referrerpolicy="no-referrer" style="width:${size};height:${size};border-radius:50%;object-fit:cover;flex:none;display:block;${shadow}">`;
   return `<span style="width:${size};height:${size};border-radius:50%;flex:none;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:calc(${size} * .45);${shadow}">${esc(initial)}</span>`;
 }
+
+/** The name of the streak shown, which only says "longest" when it is. */
+export function streakTitle(s: NonNullable<RecapView['streak']>, L: (en: string, fr: string) => string, long: boolean): string {
+  if (s.kind === 'active') return long ? L('Longest streak of active days', 'Plus longue série de jours actifs') : L('Longest streak', 'Plus longue série');
+  if (s.which === 'current') return L('Current goal streak', 'Série d’objectif en cours');
+  if (s.which === 'last') return L('Latest goal streak', 'Dernière série d’objectif');
+  return L('Longest goal streak', 'Plus longue série d’objectif');
+}
+
