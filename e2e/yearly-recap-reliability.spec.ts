@@ -1,4 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+/* The version just shipped, so the What's new window stays shut (src/app-info.ts cannot be imported here). */
+const { version: VERSION } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string };
 
 /*
  * The recap of a real-looking account whose history holds a task deleted since
@@ -9,7 +13,7 @@ test('a deleted task and an archived project neither break the recap nor fall ou
   await page.clock.setFixedTime(new Date('2027-01-05T12:00:00Z'));
   const user = { id: 'recap-account', full_name: 'Test User', inbox_project_id: 'inbox', is_premium: true, karma: 1000, joined_at: '2019-01-01T00:00:00.000000Z' };
   const marker = 'Enhanced for Todoist · settings (edited by the app, please leave as is)';
-  const content = `${marker}\n\n${JSON.stringify({ onboarded: true, setupDone: true, estimateStorage: 'tag', pomodoroAsked: true, seenVersion: '2.46.1', seenYearlyRecap: 2026 })}`;
+  const content = `${marker}\n\n${JSON.stringify({ onboarded: true, setupDone: true, estimateStorage: 'tag', pomodoroAsked: true, seenVersion: VERSION, seenYearlyRecap: 2026 })}`;
   const note = () => ({ id: 'settings', project_id: 'inbox', item_id: null, content, posted_at: '2026-01-01T00:00:00Z', posted_uid: user.id, is_deleted: false, file_attachment: null });
   let archivedReads = 0;
   // Three completions in an archived project, one of them of a task deleted since (no task details).
