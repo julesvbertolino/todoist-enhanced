@@ -14,6 +14,12 @@ Chaque ligne est marquée :
 
 🎨 **Amélioration des performances.** Mes projets ne recharge plus ses chiffres à chaque synchronisation : la page consomme moins de données, même ouverte longtemps. Ouvrir une section depuis un lien n’occupe plus la page si la disposition n’a pas de sections.
 
+🐛 **Le focus plein écran garde le clavier.** Pendant le Pomodoro plein écran, les raccourcis n’agissent plus sur la page derrière, Tab reste dans la fenêtre et Échap ferme d’abord un menu. Les menus de mise en forme de la description s’affichent au-dessus, et une tâche non terminable le reste.
+
+🐛 **La revue garde votre place.** La liste et le défilement ne bougent plus à chaque synchronisation. Une tâche cochée puis annulée, ou une tâche récurrente cochée, se coche de nouveau, dans la Revue comme dans J’ai du temps.
+
+🐛 **J’ai du temps suit votre limite des tâches rapides.** Une tâche étiquetée quick sans estimation compte pour la limite choisie dans les Réglages. Une valeur erronée reste affichée avec son message, pour la corriger.
+
 🐛 **Le sélecteur de jour reste dans Ma semaine.** Un jour sans tâche à placer, le bouton pour changer de jour reste visible : vous pouvez toujours revenir à aujourd’hui.
 
 ## 2.46.1

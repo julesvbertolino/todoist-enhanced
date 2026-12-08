@@ -55,15 +55,17 @@ export function fitBucketOf(item: Item, now = new Date()): FitBucketKey | null {
 /**
  * The time a task is counted at: its effective estimate (a parent without one
  * sums its subtasks), or, for a task tagged `quick` that has none, the Quick
- * threshold, as #154 does. Null when there is nothing to go on.
+ * threshold set in Settings, as #154 does (#614). Null when there is nothing
+ * to go on.
  */
 export function countedMinutes(
   item: Item,
   childrenOf: (parentId: string) => Item[],
+  quickThreshold = QUICK_THRESHOLD_MINUTES,
 ): number | null {
   const { minutes } = effectiveEstimate(item, completableChildrenOf(childrenOf));
   if (minutes !== null) return minutes;
-  return hasLabel(item, SYSTEM_LABELS.quick) ? QUICK_THRESHOLD_MINUTES : null;
+  return hasLabel(item, SYSTEM_LABELS.quick) ? quickThreshold : null;
 }
 
 /**
@@ -80,6 +82,7 @@ export function fitsIn(
   minutes: number,
   childrenOf: (parentId: string) => Item[],
   now = new Date(),
+  quickThreshold = QUICK_THRESHOLD_MINUTES,
 ): FitResult {
   const taken = new Map<FitBucketKey, Item[]>();
   const counted = new Map<string, number>();
@@ -91,7 +94,7 @@ export function fitsIn(
     const bucket = fitBucketOf(item, now);
     if (!bucket) continue;
 
-    const time = countedMinutes(item, childrenOf);
+    const time = countedMinutes(item, childrenOf, quickThreshold);
     if (time === null) { setAside.push(item); continue; }
     if (time > minutes) {
       if (next === null || time < next) next = time;

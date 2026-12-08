@@ -48,6 +48,12 @@ translation lives in CHANGELOG.fr.md.
 
 🎨 **Performance improvements.** My projects no longer reloads its figures every time your tasks sync, so it uses less data and stays light when left open. Opening a section from a link no longer keeps the page busy when the current layout has no sections.
 
+🐛 **Full-screen focus keeps the keyboard.** While the Pomodoro fills the screen, shortcuts no longer act on the page behind it, Tab stays inside and Escape closes a menu before leaving. The description's formatting menus show on top, and an uncompletable task stays uncompletable.
+
+🐛 **Review keeps your place.** The list and your scroll stay put when your tasks sync. A task you complete then undo, or a repeating task you complete, can be ticked again, in Review and in I have time.
+
+🐛 **I have time follows your Quick tasks limit.** A task tagged quick with no estimate counts for the limit set in Settings. A wrong value there stays on screen with its message, so you can fix it.
+
 🐛 **The day picker stays in My Week.** On a day with no tasks to place, the button to go to another day stays visible, so you can always get back to today.
 
 ## 2.46.1

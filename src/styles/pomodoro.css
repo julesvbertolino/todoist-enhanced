@@ -35,7 +35,7 @@
 .pomo-fs-controls{display:flex;gap:9px}
 .pomo-fs-controls .btn{min-width:110px;min-height:39px;justify-content:center;gap:8px;border-radius:999px;font-size:12px}
 .pomo-fs-task{background:var(--surface);border:1px solid var(--border-strong,var(--border));border-radius:14px;box-shadow:0 10px 40px #1410191a;padding:24px 28px;max-height:calc(100dvh - 150px);overflow:auto;display:grid;gap:10px;align-content:start}
-.pomo-fs-project{display:flex;gap:6px;font-size:12px;font-weight:600}
+.pomo-fs-project{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
 .pomo-fs-task .descview{font-size:13px;line-height:1.7;color:var(--muted);cursor:text;padding:6px 0}
 .pomo-fs-label{font-size:11px;color:var(--muted);font-weight:600;margin-top:10px}
 .pomo-fs-sub{display:flex;align-items:center;gap:10px;font-size:13px;padding:9px 0;border-top:1px solid var(--border);cursor:pointer}
@@ -137,3 +137,6 @@
 .pomo-fs-digits{letter-spacing:-.04em;text-indent:-.021em}
 .pomo-fs.linked .pomo-fs-timer{justify-items:center;text-align:center}
 .pomo-fs.linked .pomo-fs-controls{justify-content:center}
+/* What the description editor opens is drawn above full-screen focus (200): its toolbar and slash menu (polish.css) and its link dialog (#613). */
+.overlay:has(.md-link-dialog){z-index:230}
+.pomo-fs-project>span{display:inline-flex}

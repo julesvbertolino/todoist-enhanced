@@ -24,5 +24,6 @@ test('quick limit accepts a new value and rejects an invalid one', async ({ demo
   await input.fill('0');
   await input.blur();
   await expect(page.getByRole('alert').filter({ hasText: 'whole number' })).toBeVisible();
-  await expect(input).toHaveValue('15');
+  // The wrong entry stays where it can be corrected (#614); the saved limit is still 15.
+  await expect(input).toHaveValue('0');
 });
