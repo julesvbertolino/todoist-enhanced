@@ -129,6 +129,11 @@ const SCENES: Array<[string, (page: Page) => Promise<void>]> = [
     await go(page, '#/week');
     await page.locator('.screen.active').getByRole('button', { name: /^Display(?: \d+)?$/ }).click();
   }],
+  ['account-menu', async (page) => {
+    await go(page, '#/week');
+    const profile = page.locator('.sidebar .profile');
+    if (await profile.isVisible()) await profile.click();
+  }],
   ['row-menu', async (page) => {
     await go(page, '#/inbox');
     await rows(page).first().click({ button: 'right' });
