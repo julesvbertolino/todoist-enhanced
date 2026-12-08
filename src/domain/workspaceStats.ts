@@ -42,3 +42,40 @@ export function weeklyCompletions(
 }
 
 export const weeksStart = (now: Date, weeks = 8): Date => subDays(startOfDay(now), weeks * 7 - 1);
+
+/**
+ * How long My projects keeps what it read when nothing it shows has changed
+ * (#527). It used to read everything again, eight weeks of history included,
+ * on every sync, so every 45 seconds while it stayed open.
+ */
+export const WORKSPACE_FRESH_MS = 10 * 60_000;
+/** A change refreshes it, but never sooner than this after the last read. */
+export const WORKSPACE_GAP_MS = 60_000;
+
+/**
+ * What the page's figures depend on, in a few bytes: a task completed,
+ * reopened, added, deleted or moved to its next date, a project archived or
+ * moved. Edits to anything else leave it as it was. Order-independent, so the
+ * order keys come back in does not count as a change.
+ */
+export function workspaceSignature(
+  items: Record<string, { checked?: boolean; project_id?: string; due?: { date?: string } | null }>,
+  projects: Record<string, { is_archived?: boolean; workspace_id?: string | null }>,
+): string {
+  let sum = 0;
+  const add = (text: string) => {
+    let hash = 0;
+    for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) | 0;
+    sum = (sum + hash) | 0;
+  };
+  for (const id in items) add(`${id}|${items[id].checked ? 1 : 0}|${items[id].project_id}|${items[id].due?.date ?? ''}`);
+  for (const id in projects) add(`p${id}|${projects[id].is_archived ? 1 : 0}|${projects[id].workspace_id ?? ''}`);
+  return `${Object.keys(items).length}.${Object.keys(projects).length}.${sum}`;
+}
+
+/** When to read My projects again: 0 now, a delay in ms, or null to keep what is saved. */
+export function workspaceRefreshDelay(fetchedAt: number | undefined, now: number, changed: boolean): number | null {
+  const age = fetchedAt === undefined ? Infinity : now - fetchedAt;
+  if (age < 0 || age >= WORKSPACE_FRESH_MS) return 0;
+  return changed ? Math.max(0, WORKSPACE_GAP_MS - age) : null;
+}

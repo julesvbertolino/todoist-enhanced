@@ -42,6 +42,10 @@ translation lives in CHANGELOG.fr.md.
 - Only what a person using the app can see or do. No technical work, no
   intermediate states of the same release.
 
+## 2.47.0
+
+🎨 **Performance improvements.** My projects no longer reloads its figures every time your tasks sync, so it uses less data and stays light when left open. In My Week, the day picker stays visible on days with nothing to do. Opening a section from a link no longer keeps the page busy when the current layout has no sections.
+
 ## 2.46.0
 
 🆕 **Your year in review.** Rediscover your productivity of the year in a fun way. You can find it as a banner or in the dashboard.

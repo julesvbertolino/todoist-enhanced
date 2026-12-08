@@ -305,7 +305,8 @@ function WeekBody({
             titleExtra={scope === 'all' ? dayNav : undefined}
             items={sortedGroup(groups.untimed)}
             lead={hireNoteOpen ? <HireNote /> : undefined}
-            keepWhenEmpty={hireNoteOpen}
+            /* The day picker lives in this heading: an empty day must not take it away (#612). */
+            keepWhenEmpty={hireNoteOpen || (scope === 'all' && dayNav !== null)}
             childrenOf={childrenOf}
             onOpen={onOpen}
             reorderable={byHand}

@@ -8,6 +8,10 @@ Chaque ligne est marquée :
 - 🎨 Amélioré : ce qui existait et fonctionne ou se présente mieux,
 - 🐛 Corrigé : un bug ou une régression corrigés.
 
+## 2.47.0
+
+🎨 **Amélioration des performances.** Mes projets ne recharge plus ses chiffres à chaque synchronisation : la page consomme moins de données, même ouverte longtemps. Dans Ma semaine, le sélecteur de jour reste visible les jours sans tâche. Ouvrir une section depuis un lien n’occupe plus la page si la disposition n’a pas de sections.
+
 ## 2.46.0
 
 🆕 **Votre année en revue.** Redécouvrez votre productivité de l’année de façon ludique. Vous la retrouvez dans une bannière ou dans le tableau de bord.

@@ -1,3 +1,4 @@
+import { pollFor } from '@/lib/pollFor';
 import { EmptyState } from '@/components/EmptyState';
 import { stepLabel, type Step } from '@/domain/steps';
 import { TableSurface } from '@/components/TableSurface';
@@ -247,18 +248,14 @@ function ProjectBody({
 
   useEffect(() => {
     if (!revealSectionId || !sections.some((section) => section.id === revealSectionId)) return;
-    let cancelled = false;
-    const reveal = () => {
-      if (cancelled) return;
-      const field = document.querySelector<HTMLElement>(`[data-section-name="${CSS.escape(revealSectionId)}"]`);
-      const group = field?.closest<HTMLElement>('.group');
-      if (!group) { window.setTimeout(reveal, 30); return; }
+    /* A layout without sections (calendar, table, matrix, a board by
+       something else) never draws the heading: give up after about a second
+       instead of asking 33 times a second for as long as the page is open (#615). */
+    return pollFor(() => document.querySelector<HTMLElement>(`[data-section-name="${CSS.escape(revealSectionId)}"]`)?.closest<HTMLElement>('.group'), (group) => {
       group.scrollIntoView({ block: 'center', behavior: 'smooth' });
       group.classList.add('section-reveal');
       window.setTimeout(() => group.classList.remove('section-reveal'), 1800);
-    };
-    window.setTimeout(reveal, 0);
-    return () => { cancelled = true; };
+    });
   }, [revealSectionId, sections]);
 
   const boardColumns = useMemo(
