@@ -42,11 +42,9 @@ translation lives in CHANGELOG.fr.md.
 - Only what a person using the app can see or do. No technical work, no
   intermediate states of the same release.
 
-## 2.48.0
+## 2.47.0
 
 🆕 **Plan your tasks on a timeline.** Choose Timeline in Display to see each task as a bar from its date to its deadline, by week, month or quarter. Drag a bar to move it, stretch its end to set the deadline, and open a task to see its subtasks.
-
-## 2.47.0
 
 🎨 **Performance improvements.** My projects no longer reloads its figures every time your tasks sync, so it uses less data and stays light when left open. Opening a section from a link no longer keeps the page busy when the current layout has no sections.
 
