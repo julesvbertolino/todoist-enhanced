@@ -1810,7 +1810,7 @@ export const en = {
   'time.estimateThem': 'Estimate them',
   'time.nothing': 'Nothing fits in {duration}.',
   'time.tryNext': 'Try {duration}.',
-  'time.assumed': 'Counted as five minutes: it is tagged quick and has no estimate.',
+  'time.assumed': 'Counted as {duration}: it is tagged quick and has no estimate.',
   'settings.taskChips': 'Task metadata',
   'settings.taskChipsHint': 'Todoist inspired keeps plain text. Neutral uses grey chips; Inherited colours uses Todoist colours. Minimalist places duration and date at the far right.',
   'settings.taskChips.inherited': 'Inherited colours',

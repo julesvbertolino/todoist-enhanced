@@ -181,6 +181,66 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
   const step = steps[index];
   const last = index === steps.length - 1;
 
+  /* What the steps that read history draw, worked out here rather than inside
+     the pieces that draw them: those used to be components declared inside
+     this one, a new type on every render, so each sync or click threw the step
+     away and rebuilt it — the scroll back to the top, the charts redrawn
+     (#616). They are plain functions now, and keep nothing of their own. */
+  const doneOrdered = useMemo(() => {
+    if (step?.id !== 'done') return [];
+    const list = [...step.completed];
+    const newest = (a: CompletedItem, b: CompletedItem) =>
+      new Date(b.completed_at).getTime() - new Date(a.completed_at).getTime();
+    if (doneOrder === 'priority') {
+      return list.sort((a, b) => {
+        const left = toDisplayPriority(a.priority ?? 1);
+        const right = toDisplayPriority(b.priority ?? 1);
+        return left !== right ? left - right : newest(a, b);
+      });
+    }
+    return list.sort(newest);
+  }, [step, doneOrder]);
+
+  const stats = useMemo(() => {
+    if (step?.id !== 'stats') return null;
+    const summary = summariseInsights(step.completed, roots, snapshot);
+    const byPriority: SliceDatum[] = ([1, 2, 3, 4] as const).map((p) => ({
+      key: `p${p}`,
+      label: t(`common.p${p}` as TranslationKey),
+      value: summary.priorities[`p${p}` as 'p1'],
+      color: `var(--p${p})`,
+    }));
+    const byProject: SliceDatum[] = summary.byProject.map((entry, at) => ({
+      key: entry.projectId,
+      label: entry.name,
+      value: entry.count,
+      color: seriesColor(at),
+    }));
+    /* The seven days of the week under review, in order, including the ones
+       nothing was finished on — a gap is part of the shape — each carrying the
+       same weekday of the week before as its reference. */
+    const counts = new Map(summary.byDay.map((d) => [d.date, d.count]));
+    const before = new Map<string, number>();
+    for (const done of previous.filter((item) => isCountableCompletion(item, snapshot))) {
+      const key = format(new Date(done.completed_at), 'yyyy-MM-dd');
+      before.set(key, (before.get(key) ?? 0) + 1);
+    }
+    const todayKey = format(startOfDay(new Date()), 'yyyy-MM-dd');
+    const byDay: BarDatum[] = Array.from({ length: 7 }, (_, offset) => {
+      const day = addDays(weekRange.since, offset);
+      const key = format(day, 'yyyy-MM-dd');
+      const lastWeek = format(subDays(day, 7), 'yyyy-MM-dd');
+      return {
+        key,
+        label: intlDate(locale, { weekday: 'narrow' }).format(day),
+        value: counts.get(key) ?? 0,
+        current: key === todayKey,
+        reference: before.get(lastWeek) ?? 0,
+      };
+    });
+    return { summary, byPriority, byProject, byDay };
+  }, [step, roots, snapshot, previous, weekRange, locale, t]);
+
   /* On a narrow screen the steps scroll sideways, and the one you are on stays
      in view rather than being found by swiping. Only when it is not already
      in view: a step you can see and click is where it is, so the rail does
@@ -350,7 +410,7 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
       </ol>
 
       {finished || !step ? (
-        <Done />
+        renderDone()
       ) : (
         <>
           {/* One fixed frame: the question at the top, the answer below it, and
@@ -405,10 +465,10 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
   function body() {
     if (!step) return null;
 
-    if (step.id === 'stats') return <Stats />;
-    if (step.id === 'done') return <DoneList />;
-    if (step.id === 'quiet') return <Quiet />;
-    if (step.id === 'email') return <Mail />;
+    if (step.id === 'stats') return renderStats();
+    if (step.id === 'done') return renderDoneList();
+    if (step.id === 'quiet') return renderQuiet();
+    if (step.id === 'email') return renderMail();
     if (step.id === 'unestimated') {
       /* Keyed on the step, so moving away and back starts a fresh pass rather
          than reviving drafts for a list that has since changed. */
@@ -424,13 +484,13 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
     /* Today is a day's worth of work measured against a day's hours; the last
        step of the weekly is a week's against a week's. Same question, same
        block, two capacities. */
-    if (step.id === 'load') return <Load step={step} capacity={capacity} />;
+    if (step.id === 'load') return renderLoad(step, capacity);
     if (step.id === 'today') {
-      return <Load step={step} capacity={prefs.dailyCapacity[new Date().getDay()]} />;
+      return renderLoad(step, prefs.dailyCapacity[new Date().getDay()]);
     }
 
     const rows = rowsFor(step);
-    if (rows.length === 0) return <Settled />;
+    if (rows.length === 0) return renderSettled();
 
     return (
       <div className="reviewlist">
@@ -458,6 +518,14 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
       setSettlingIds((prev) => new Set(prev).add(item.id));
       window.setTimeout(() => {
         forget(item.id);
+        /* The tick has done its pause: the id goes too, or a task brought back
+           by Undo, or a repeating one moved to its next date, came back ticked
+           and could not be clicked again (#616). */
+        setSettlingIds((prev) => {
+          const next = new Set(prev);
+          next.delete(item.id);
+          return next;
+        });
         void toggleTask(item.id);
       }, COMPLETION_LINGER_MS);
     };
@@ -576,7 +644,7 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
    * out of it on the spot, because a step that only states a problem is a step
    * that gets skipped.
    */
-  function Load({ step: s, capacity: against }: { step: ReviewStep; capacity: number }) {
+  function renderLoad(s: ReviewStep, against: number) {
     const load = summariseLoad(s.items, childrenOf, against);
     const rows = rowsFor(s);
     const level = load.level === 'over' ? 'over' : load.level === 'tight' ? 'warn' : 'ok';
@@ -604,7 +672,7 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
             from under the pointer — the one disappearing act the other steps
             were deliberately built to avoid. */}
         {rows.length === 0 ? (
-          <Settled />
+          renderSettled()
         ) : (
           <div className="reviewlist scrolls">
             {rows.map((item) => renderRow(item, s))}
@@ -622,7 +690,7 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
    * filing half of it. The step claims nothing it cannot know: it states the
    * pass and takes your word for it.
    */
-  function Mail() {
+  function renderMail() {
     return (
       <div className="reviewmail">
         <span className="reviewclear-mark" aria-hidden="true">
@@ -654,25 +722,11 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
   }
 
   /** What you finished, in the order you want to read it. */
-  function DoneList() {
-    // This nested component is recreated on each review render; captured values are fresh.
-    const ordered = useMemo(() => {
-      const list = [...(step?.completed ?? [])];
-      if (doneOrder === 'priority') {
-        return list.sort((a, b) => {
-          const left = toDisplayPriority(a.priority ?? 1);
-          const right = toDisplayPriority(b.priority ?? 1);
-          if (left !== right) return left - right;
-          return new Date(b.completed_at).getTime() - new Date(a.completed_at).getTime();
-        });
-      }
-      return list.sort(
-        (a, b) => new Date(b.completed_at).getTime() - new Date(a.completed_at).getTime(),
-      );
-    }, []);
+  function renderDoneList() {
+    const ordered = doneOrdered;
 
     if (loading && ordered.length === 0) return <p className="reviewquiet">{t('common.loading')}</p>;
-    if (ordered.length === 0) return <Settled note={t('review.doneNone')} />;
+    if (ordered.length === 0) return renderSettled(t('review.doneNone'));
 
     return (
       <>
@@ -697,13 +751,13 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
             a thing to read through, and reading it should not move the
             question, the rail, or the button that leaves the step. */}
         <div className="reviewlist scrolls">
-          {ordered.map((done) => <DoneRow key={done.id} done={done} />)}
+          {ordered.map((done) => renderDoneRow(done))}
         </div>
       </>
     );
   }
 
-  function DoneRow({ done }: { done: CompletedItem }) {
+  function renderDoneRow(done: CompletedItem) {
     const project = snapshot.projects[done.project_id];
     const priority = toDisplayPriority(done.priority ?? 1);
     /* Todoist keeps a completed task in the same `items` the sync API always
@@ -728,7 +782,7 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
       </>
     );
     return (
-      <div className="reviewrow done">
+      <div className="reviewrow done" key={done.id}>
         {/* A tick, not a line through it. This is a record of work, and a
             review is no place to read your own week crossed out. */}
         <span className={`check done p${priority}`} aria-hidden="true"><Icon name="check" /></span>
@@ -748,58 +802,9 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
   }
 
   /** The week in figures, drawn with the same pieces the dashboard uses. */
-  function Stats() {
-    const summary = useMemo(
-      () => summariseInsights(step?.completed ?? [], roots, snapshot),
-      // This nested component is recreated on each review render, so captured step, roots and snapshot are fresh.
-      [],
-    );
-
-    const byPriority: SliceDatum[] = useMemo(
-      () => ([1, 2, 3, 4] as const).map((p) => ({
-        key: `p${p}`,
-        label: t(`common.p${p}` as TranslationKey),
-        value: summary.priorities[`p${p}` as 'p1'],
-        color: `var(--p${p})`,
-      })),
-      [summary.priorities],
-    );
-
-    const byProject: SliceDatum[] = useMemo(
-      () => summary.byProject.map((entry, index) => ({
-        key: entry.projectId,
-        label: entry.name,
-        value: entry.count,
-        color: seriesColor(index),
-      })),
-      [summary.byProject],
-    );
-
-    /* The seven days of the week under review, in order, including the ones
-       nothing was finished on — a gap is part of the shape — each carrying the
-       same weekday of the week before as its reference. */
-    // Previous-week data is fresh on each mount of this nested component.
-    const byDay: BarDatum[] = useMemo(() => {
-      const counts = new Map(summary.byDay.map((d) => [d.date, d.count]));
-      const before = new Map<string, number>();
-      for (const done of previous.filter((item) => isCountableCompletion(item, snapshot))) {
-        const key = format(new Date(done.completed_at), 'yyyy-MM-dd');
-        before.set(key, (before.get(key) ?? 0) + 1);
-      }
-      const todayKey = format(startOfDay(new Date()), 'yyyy-MM-dd');
-      return Array.from({ length: 7 }, (_, offset) => {
-        const day = addDays(weekRange.since, offset);
-        const key = format(day, 'yyyy-MM-dd');
-        const lastWeek = format(subDays(day, 7), 'yyyy-MM-dd');
-        return {
-          key,
-          label: intlDate(locale, { weekday: 'narrow' }).format(day),
-          value: counts.get(key) ?? 0,
-          current: key === todayKey,
-          reference: before.get(lastWeek) ?? 0,
-        };
-      });
-    }, [summary.byDay]);
+  function renderStats() {
+    if (!stats) return null;
+    const { summary, byPriority, byProject, byDay } = stats;
 
     if (loading && summary.completedCount === 0) {
       return <p className="reviewquiet">{t('common.loading')}</p>;
@@ -860,8 +865,8 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
     );
   }
 
-  function Quiet() {
-    if (!step || step.projects.length === 0) return <Settled />;
+  function renderQuiet() {
+    if (!step || step.projects.length === 0) return renderSettled();
     return (
       <div className="reviewlist">
         {step.projects.map((project) => (
@@ -883,7 +888,7 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
   }
 
   /** Nothing to settle. Which is the whole point of asking. */
-  function Settled({ note }: { note?: string }) {
+  function renderSettled(note?: string) {
     return (
       <div className="reviewclear">
         <span className="reviewclear-mark" aria-hidden="true"><Icon name="check" /></span>
@@ -893,7 +898,7 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
     );
   }
 
-  function Done() {
+  function renderDone() {
     return (
       <section className="reviewdone">
         <span className="reviewdone-mark" aria-hidden="true"><Icon name="check" /></span>
@@ -1004,7 +1009,7 @@ function Estimates({
                 <Icon name="check" />
               </span>
               <button className="reviewname" tabIndex={-1} onClick={() => onOpen(item.id)}>
-                <span className="review-title-line"><span className="ttitle">{plainTitle(item.content)}</span><AssigneeBadge id={item.responsible_uid} /></span>
+                <span className="review-title-line"><span className="ttitle">{plainTitle(displayTaskContent(item))}</span><AssigneeBadge id={item.responsible_uid} /></span>
                 {project && !project.inbox_project && (
                   <span className="meta">
                     <span className="proj" style={markerStyle(project.color, false)}>

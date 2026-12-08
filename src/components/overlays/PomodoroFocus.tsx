@@ -9,10 +9,12 @@ import { usePomodoro } from '@/store/pomodoro';
 import { usePomodoroNow } from '@/hooks/usePomodoroClock';
 import { displayMsAt, formatClock } from '@/domain/pomodoro';
 import { colorValue } from '@/domain/colors';
-import { displayTaskContent, toDisplayPriority, weekLabel, type Item, monthLabel } from '@/domain/types';
+import { displayTaskContent, isUncompletable, storedTaskContent, toDisplayPriority, weekLabel, type Item, monthLabel } from '@/domain/types';
 import { dueDate, formatRelativeDay } from '@/domain/dates';
 import { effectiveEstimate, formatDuration } from '@/domain/estimates';
 import { Icon } from '../Icon';
+import { ProjectIcon } from '../ProjectIcon';
+import { readProjectIcon } from '@/domain/projectIcons';
 import { editSurfaceKeys } from '../editSurfaceKeys';
 import { toggleItemAt } from '@/domain/checklist';
 import { DescriptionEditor, DescriptionView } from '../Checklist';
@@ -30,15 +32,35 @@ export function PomodoroFocus() {
   const timer = usePomodoro((s) => s.timer);
   const now = usePomodoroNow();
   const task = useStore((s) => (timer.taskId ? s.snapshot.items[timer.taskId] : undefined));
+  const shown = fullscreen && timer.status !== 'idle';
+  const box = useRef<HTMLElement>(null);
 
+  /* A modal dialog, and it behaves as one (#613). Escape leaves it only when
+     nothing inside answered first (an edit to cancel, a menu to close), and
+     Tab goes round inside it rather than out to the page it covers. */
   useEffect(() => {
-    if (!fullscreen) return;
-    const key = (event: KeyboardEvent) => { if (event.key === 'Escape') usePomodoro.getState().setFullscreen(false); };
+    if (!shown) return;
+    const dialog = box.current;
+    if (dialog && !dialog.contains(document.activeElement)) dialog.querySelector<HTMLElement>('header button')?.focus({ preventScroll: true });
+    const key = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      if (event.key === 'Escape') { usePomodoro.getState().setFullscreen(false); return; }
+      if (event.key !== 'Tab' || !dialog) return;
+      const stops = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE))
+        .filter((node) => !node.hasAttribute('disabled') && node.getClientRects().length > 0);
+      if (stops.length === 0) return;
+      const first = stops[0];
+      const last = stops[stops.length - 1];
+      const at = document.activeElement;
+      if (!dialog.contains(at)) { event.preventDefault(); (event.shiftKey ? last : first).focus(); return; }
+      if (event.shiftKey && at === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && at === last) { event.preventDefault(); first.focus(); }
+    };
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
-  }, [fullscreen]);
+  }, [shown]);
 
-  if (!fullscreen || timer.status === 'idle') return null;
+  if (!shown) return null;
 
   const paused = timer.status === 'paused';
   const done = timer.status === 'done';
@@ -63,7 +85,7 @@ export function PomodoroFocus() {
   );
 
   return (
-    <section className={`pomo-fs ${task ? 'linked' : 'free'}`} role="dialog" aria-modal="true" aria-label={t('pomodoro.focus')}>
+    <section ref={box} className={`pomo-fs ${task ? 'linked' : 'free'}`} role="dialog" aria-modal="true" aria-label={t('pomodoro.focus')}>
       <header>
         <span><HugeiconsIcon icon={Timer01Icon} size={15} />{t('pomodoro.focus')}</span>
         <button type="button" onClick={() => usePomodoro.getState().setFullscreen(false)}>
@@ -77,12 +99,15 @@ export function PomodoroFocus() {
   );
 }
 
+const FOCUSABLE = 'button, [href], input, textarea, select, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+
 function TaskPanel({ item }: { item: Item }) {
   const { t, locale } = useT();
   const { childrenOf } = useData();
   const updateTask = useStore((s) => s.updateTask);
   const toggleTask = useStore((s) => s.toggleTask);
   const project = useStore((s) => s.snapshot.projects[item.project_id]);
+  const projectIcon = project ? readProjectIcon(project.description) : null;
   const [title, setTitle] = useState(displayTaskContent(item));
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const [editing, setEditing] = useState(false);
@@ -107,7 +132,7 @@ function TaskPanel({ item }: { item: Item }) {
     const next = current.title.trim();
     if (!next) return;
     const fields: Record<string, unknown> = {};
-    if (next !== displayTaskContent(current.item)) fields.content = next;
+    if (next !== displayTaskContent(current.item)) fields.content = storedTaskContent(current.item, next);
     if (current.description !== current.item.description) fields.description = current.description;
     if (Object.keys(fields).length) void useStore.getState().updateTask(current.item.id, fields);
   }, []);
@@ -118,7 +143,7 @@ function TaskPanel({ item }: { item: Item }) {
     const next = title.trim();
     if (!next) { setTitle(displayTaskContent(item)); return; }
     const fields: Record<string, unknown> = {};
-    if (next !== displayTaskContent(item)) fields.content = next;
+    if (next !== displayTaskContent(item)) fields.content = storedTaskContent(item, next);
     if (description !== item.description) fields.description = description;
     draft.current.editing = false;
     if (Object.keys(fields).length) void updateTask(item.id, fields);
@@ -135,14 +160,20 @@ function TaskPanel({ item }: { item: Item }) {
     <article className="pomo-fs-task" onKeyDownCapture={(event) => { if (editing) editSurfaceKeys(event, titleRef.current); }}>
       <div className="pomo-fs-top">
         {project && (
-          <div className="pomo-fs-project" style={{ color: colorValue(project.color) }}><span>#</span>{project.name}</div>
+          <div className="pomo-fs-project" style={{ color: colorValue(project.color) }}>
+            {/* The project's own mark, as on a task row: the Inbox, its icon, or `#`. */}
+            <span>{project.inbox_project ? <Icon name="inbox" size="sm" /> : projectIcon ? <ProjectIcon iconId={projectIcon} size="sm" /> : '#'}</span>{project.name}
+          </div>
         )}
         <button type="button" className="pomo-fs-open" onClick={() => { usePomodoro.getState().setFullscreen(false); window.dispatchEvent(new CustomEvent('pomodoro:open-task', { detail: item.id })); }}>
           <HugeiconsIcon icon={LinkSquare02Icon} size={13} />{t('pomodoro.openTask')}
         </button>
       </div>
       <div className="pomo-fs-titlerow">
-        <button type="button" className={`check p${priority}`} role="checkbox" aria-checked={item.checked} aria-label={t('task.complete')} onClick={() => void toggleTask(item.id)} />
+        {/* A task that cannot be completed has no box to tick, as everywhere else. */}
+        {isUncompletable(item)
+          ? <span className={`check p${priority} nocheck`} aria-hidden="true" />
+          : <button type="button" className={`check p${priority}`} role="checkbox" aria-checked={item.checked} aria-label={t('task.complete')} onClick={() => void toggleTask(item.id)} />}
         <textarea
           ref={titleRef}
           className="pomo-fs-title"

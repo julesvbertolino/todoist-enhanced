@@ -53,6 +53,7 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
   const { minutes, scope, sort } = useStore((s) => s.timeFilter);
   const setTimeFilter = useStore((s) => s.setTimeFilter);
   const closeSidePanel = useStore((s) => s.closeSidePanel);
+  const quickThreshold = useStore((s) => s.prefs.quickThreshold);
   const panelRef = useRef<HTMLElement>(null);
 
   /* Everywhere is every open task: the page's Display filters are about that
@@ -62,8 +63,8 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
     [scope, pageItems, items],
   );
   const result = useMemo(
-    () => (minutes === null ? null : fitsIn(pool, minutes, childrenOf)),
-    [pool, minutes, childrenOf],
+    () => (minutes === null ? null : fitsIn(pool, minutes, childrenOf, new Date(), quickThreshold)),
+    [pool, minutes, childrenOf, quickThreshold],
   );
 
   /* One list, in the order the question is about: the shortest first, or the
@@ -71,7 +72,7 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
      due, so nothing is hidden by sorting the days together. */
   const ordered = useMemo(() => {
     if (!result) return [];
-    const time = (item: Item) => countedMinutes(item, childrenOf) ?? 0;
+    const time = (item: Item) => countedMinutes(item, childrenOf, quickThreshold) ?? 0;
     const byTime = (a: Item, b: Item) => time(a) - time(b);
     const byPriority = (a: Item, b: Item) => b.priority - a.priority;
     const compare = sort === 'priority'
@@ -80,7 +81,7 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
     return result.buckets
       .flatMap((bucket) => bucket.items.map((item) => ({ item, when: bucket.key })))
       .sort((a, b) => compare(a.item, b.item));
-  }, [result, sort, childrenOf]);
+  }, [result, sort, childrenOf, quickThreshold]);
 
   /* The free field takes what the estimate field takes. It shows the value
      when that is not one of the choices, and is empty when a choice is it. */
@@ -295,6 +296,11 @@ function TimeRow({ item, when, onOpen }: { item: Item; when: FitBucketKey; onOpe
   const [settling, setSettling] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  /* A repeating task ticked off here moves to its next date and can stay in
+     the panel (tomorrow, say): the row is the same one, so it is handed back
+     usable rather than left ticked and inert (#616). */
+  const nextDate = item.due?.date;
+  useEffect(() => { setSettling(false); }, [nextDate]);
 
   /* The same pause a ticked row has anywhere else: the box fills, and the
      task leaves a moment later, so a wrong click is not simply a vanished row. */
@@ -305,9 +311,10 @@ function TimeRow({ item, when, onOpen }: { item: Item; when: FitBucketKey; onOpe
     timer.current = setTimeout(() => { void toggleTask(item.id); }, COMPLETION_LINGER_MS);
   };
 
-  const counted = countedMinutes(item, childrenOf);
+  const quickThreshold = useStore((s) => s.prefs.quickThreshold);
+  const counted = countedMinutes(item, childrenOf, quickThreshold);
   /* An estimate worked out rather than written on the task is starred, as it
-     is in the list: a sum of subtasks, or a quick tag counted as five. */
+     is in the list: a sum of subtasks, or a quick tag counted at the Quick limit. */
   const assumed = effectiveEstimate(item, childrenOf).minutes === null;
   const computed = effectiveEstimate(item, childrenOf).computed;
   const project = snapshot.projects[item.project_id];
@@ -391,7 +398,7 @@ function TimeRow({ item, when, onOpen }: { item: Item; when: FitBucketKey; onOpe
       {counted !== null && (
         <span
           className="timeest"
-          title={assumed ? t('time.assumed') : computed ? t('task.computedEstimate') : undefined}
+          title={assumed ? t('time.assumed', { duration: formatDuration(quickThreshold, locale) }) : computed ? t('task.computedEstimate') : undefined}
         >
           {formatDuration(counted, locale)}
           {(assumed || computed) && '*'}

@@ -361,14 +361,14 @@ export function SettingsView() {
               />
             </Row>
             <Row title={t('settings.quickThreshold')} hint={t('settings.quickThresholdHint')}>
-              <input className="estinput" type="text" inputMode="numeric" key={prefs.quickThreshold} defaultValue={String(prefs.quickThreshold)} aria-label={t('settings.quickThreshold')} aria-invalid={quickError} aria-describedby={quickError ? 'quick-threshold-error' : undefined} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} onBlur={(event) => {
+              <input className="estinput" type="text" inputMode="numeric" key={prefs.quickThreshold} defaultValue={String(prefs.quickThreshold)} aria-label={t('settings.quickThreshold')} aria-invalid={quickError} aria-describedby={quickError ? 'quick-threshold-error' : undefined} onChange={() => { if (quickError) setQuickError(false); }} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} onBlur={(event) => {
                 const raw = event.target.value.trim();
                 const value = Number(raw);
-                if (!/^\d+$/.test(raw) || !Number.isInteger(value) || value < 1 || value > 1440) { setQuickError(true); event.target.value = String(prefs.quickThreshold); return; }
+                if (!/^\d+$/.test(raw) || !Number.isInteger(value) || value < 1 || value > 1440) { setQuickError(true); return; }
                 setQuickError(false); setPrefs({ quickThreshold: value });
               }} />
             </Row>
-            {quickError && <p id="quick-threshold-error" role="alert">{t('settings.quickThresholdInvalid')}</p>}
+            {quickError && <p id="quick-threshold-error" className="capalert" role="alert">{t('settings.quickThresholdInvalid')}</p>}
             <GroupPreview kind="quick" />
             {/* The tag is a name on the user's own board, not a setting this
                 app invented, so it is typed rather than chosen from a list:

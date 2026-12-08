@@ -1810,7 +1810,7 @@ export const fr: Record<TranslationKey, string> = {
   'time.estimateThem': 'Les estimer',
   'time.nothing': 'Rien ne tient en {duration}.',
   'time.tryNext': 'Essayez {duration}.',
-  'time.assumed': 'Comptée pour cinq minutes : elle est étiquetée quick et n’a pas d’estimation.',
+  'time.assumed': 'Comptée pour {duration} : elle est étiquetée quick et n’a pas d’estimation.',
   'settings.taskChips': 'Métadonnées des tâches',
   'settings.taskChipsHint': 'Inspiré de Todoist garde les textes sans pastilles. Neutre utilise des pastilles grises ; Couleurs héritées reprend les couleurs Todoist. Minimaliste place la durée et la date tout à droite.',
   'settings.taskChips.inherited': 'Couleurs héritées',
