@@ -179,6 +179,9 @@ test.describe('full-screen Pomodoro (#613)', () => {
     await focus.locator('.descview').click();
     const editor = focus.locator('.descedit .cm-content');
     await editor.click();
+    // The first task differs with the time of day: start from an empty line, where `/` opens the menu.
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.press('Backspace');
     await page.keyboard.type('/');
     const slash = page.locator('.md-slash');
     await expect(slash).toBeVisible();
