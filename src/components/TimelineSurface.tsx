@@ -2,7 +2,8 @@
    drawn with the calendar's cards and the app's tokens. It reads the tasks
    already synchronised and writes through the ordinary task updates: no
    network work of its own (AGENTS.md). Loaded on demand (LazyTimeline). */
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { addDays, differenceInCalendarDays, isSameDay, startOfDay } from 'date-fns';
 import { Icon } from './Icon';
 import { useStore } from '@/store/store';
@@ -13,7 +14,10 @@ import { completionTick } from '@/store/tick';
 import { viewPrefs } from '@/store/prefs';
 import { applyFilters } from '@/store/selectors';
 import { scheduleCalendarTask } from '@/store/calendar';
-import { dueDate, hasTime } from '@/domain/dates';
+import { dueDate, hasTime, toApiDate } from '@/domain/dates';
+import { projectIdOfKey } from '@/domain/projectViews';
+import { bySectionOrder } from '@/domain/orderKey';
+import type { TaskPlacement } from '@/domain/dnd';
 import { canStoreDurations, estimateOf, formatDuration } from '@/domain/estimates';
 import { calendarPrefs } from '@/domain/calendar';
 import { colorValue } from '@/domain/colors';
@@ -43,9 +47,11 @@ export interface TimelineSurfaceProps {
   onOpen: (id: string) => void;
   childrenOf?: (id: string) => Item[];
   groupBy: 'section' | 'project';
+  /** Adds a task from a group's "Add task" line or a day of its lane. */
+  onAddTaskTo?: (placement: TaskPlacement) => void;
 }
 
-export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pageChildrenOf, groupBy }: TimelineSurfaceProps) {
+export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pageChildrenOf, groupBy, onAddTaskTo }: TimelineSurfaceProps) {
   const { t, locale } = useT();
   const tt = (key: TimelineText, values?: Record<string, string | number>) => timelineText(locale, key, values);
   const { snapshot, childrenOf: allChildrenOf } = useData(viewKey);
@@ -113,8 +119,16 @@ export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pa
   const days = useMemo(() => Array.from({ length: range.days }, (_, i) => addDays(start, i)), [start.getTime(), range.days]); // eslint-disable-line react-hooks/exhaustive-deps
   const x = (day: Date) => differenceInCalendarDays(day, start) * W;
 
+  const pageProject = viewKey.startsWith('project:') ? projectIdOfKey(viewKey) : undefined;
   const groups = useMemo(() => {
     const map = new Map<string, { id: string; name: string; order: number; items: Item[] }>();
+    /* A project page shows every section, empty ones included, so a task can be added to any. */
+    /* Sections in the project's own order (order keys first), as the list shows them. */
+    const rank = new Map(Object.values(snapshot.sections).filter((section) => !section.is_deleted).sort(bySectionOrder).map((section, at) => [section.id, at]));
+    if (groupBy === 'section' && pageProject) for (const section of Object.values(snapshot.sections)) {
+      if (section.project_id !== pageProject || section.is_deleted || section.is_archived) continue;
+      map.set(section.id, { id: section.id, name: section.name, order: rank.get(section.id) ?? 0, items: [] });
+    }
     for (const item of placed) {
       const key = groupBy === 'section' ? (item.section_id ?? '') : item.project_id;
       if (!map.has(key)) {
@@ -122,7 +136,7 @@ export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pa
           ? (item.section_id ? snapshot.sections[item.section_id]?.name ?? '' : timelineText(locale, 'noSection'))
           : snapshot.projects[item.project_id]?.name ?? '';
         const order = groupBy === 'section'
-          ? (item.section_id ? snapshot.sections[item.section_id]?.section_order ?? 0 : -1)
+          ? (item.section_id ? rank.get(item.section_id) ?? 0 : -1)
           : snapshot.projects[item.project_id]?.child_order ?? 0;
         map.set(key, { id: key, name, order, items: [] });
       }
@@ -137,7 +151,7 @@ export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pa
     };
     return [...map.values()].sort((a, b) => a.order - b.order)
       .map((group) => ({ ...group, items: group.items.sort((a, b) => Number(a.checked) - Number(b.checked) || first(a) - first(b)) }));
-  }, [placed, groupBy, snapshot, locale, kidsOf]);
+  }, [placed, groupBy, snapshot, locale, kidsOf, pageProject]);
 
   const forecast = useMemo(() => {
     const byRow = new Map<string, Date[]>();
@@ -167,7 +181,7 @@ export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pa
     observer.observe(box);
     box.addEventListener('scroll', measure, { passive: true });
     return () => { observer.disconnect(); box.removeEventListener('scroll', measure); };
-  }, [placed.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [groups.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
   const step = (direction: 1 | -1) => scroll.current?.scrollBy({ left: direction * 7 * W * (scale === 'weeks' ? 1 : scale === 'month' ? 2 : 4), behavior: 'smooth' });
   const middle = addDays(start, Math.max(0, Math.floor((view.left + Math.max(0, view.width - NAME_W) / 2) / W)));
 
@@ -263,6 +277,31 @@ export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pa
     if ((event.metaKey || event.ctrlKey) && !item.checked) useStore.getState().toggleSelection(item.id);
     else onOpen(item.id);
   };
+  /* Adding: the page's own project or tag, the group's section or project, and a day. */
+  const addTo = (group: { id: string }, day: Date) => {
+    if (!onAddTaskTo) return;
+    const base: TaskPlacement = pageProject ? { projectId: pageProject } : viewKey === 'inbox' ? { projectId: snapshot.user?.inbox_project_id } : {};
+    if (viewKey.startsWith('label:')) base.labels = [viewKey.slice(6)];
+    if (groupBy === 'section' && group.id) base.sectionId = group.id;
+    if (groupBy === 'project' && group.id && !base.projectId) base.projectId = group.id;
+    onAddTaskTo({ ...base, date: toApiDate(day) });
+  };
+  const [hoverAdd, setHoverAdd] = useState<{ group: string; day: Date } | null>(null);
+  const dayAt = (event: { clientX: number; currentTarget: HTMLElement }) => addDays(start, Math.max(0, Math.floor((event.clientX - event.currentTarget.getBoundingClientRect().left) / W)));
+  const [naming, setNamingState] = useState<string | null>(null);
+  const namingRef = useRef<string | null>(null);
+  const setNaming = (value: string | null) => { namingRef.current = value; setNamingState(value); };
+  /* Enter and the blur that follows it both end the field: only the first one counts. */
+  const addSection = (name: string) => {
+    if (namingRef.current === null) return;
+    const trimmed = name.trim();
+    setNaming(null);
+    if (!trimmed || !pageProject) return;
+    const count = Object.values(snapshot.sections).filter((section) => section.project_id === pageProject && !section.is_deleted && !section.is_archived).length;
+    void useStore.getState().createSection(pageProject, count, trimmed)
+      .catch(() => useStore.getState().toast(t('calendar.failed'), undefined, { tone: 'error' }));
+  };
+
   const toggle = (item: Item) => { completionTick(item); void useStore.getState().toggleTask(item.id); };
   const fold = (id: string) => setOpen((old) => { const next = new Set(old); if (next.has(id)) next.delete(id); else next.add(id); return next; });
 
@@ -305,10 +344,12 @@ export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pa
         onPointerDown={(event) => begin(event, item, 'move')} onClick={(event) => open_(event, item)} onKeyDown={(event) => onBarKey(event, item)}>
         <Icon name="deadline" size="sm" />
       </button>);
+      if (!phone) parts.push(<span key="after" className={`tl-after ${late ? 'is-late' : ''} ${item.checked ? 'is-completed' : ''}`} style={{ left: x(span.start) + W / 2 + 16 }}>
+        <b>{displayTaskContent(item)}</b>{late ? <span>{tt('late', { count: late })}</span> : null}</span>);
     } else {
       const width = widthOf(span);
       const thin = scale === 'quarter';
-      const roomy = !phone && !thin && width >= 140;
+      const roomy = !phone && !thin && width >= 96;
       const time = hasTime(item.due) ? clock(dueDate(item)!) : '';
       const estimate = estimateOf(item);
       const meta = [time, kids.length ? `${done}/${kids.length}` : ''].filter(Boolean).join(' · ');
@@ -319,8 +360,6 @@ export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pa
         <button type="button" className="tl-hit" aria-label={label} title={phone ? undefined : label}
           onPointerDown={(event) => begin(event, item, 'move')} onClick={(event) => open_(event, item)} onKeyDown={(event) => onBarKey(event, item)} />
         {kids.length > 0 && <span className="tl-progress" aria-hidden="true" />}
-        {!phone && !thin && <button type="button" className={`check p${toDisplayPriority(item.priority)}`} role="checkbox" aria-checked={item.checked} aria-label={displayTaskContent(item)}
-          disabled={isUncompletable(item)} onClick={() => toggle(item)}>{item.checked && <Icon name="check" size="sm" />}</button>}
         {roomy && <span className="tl-label">{displayTaskContent(item)}</span>}
         {roomy && meta && <small className="tl-meta">{meta}</small>}
         {!thin && item.due?.is_recurring && <Icon name="repeat" size="sm" className="tl-repeat" />}
@@ -329,7 +368,10 @@ export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pa
       </div>);
       /* A short bar says what it cannot hold to its right: late days, time, estimate. */
       const after = [late ? tt('late', { count: late }) : '', ...(roomy ? [] : [meta, !phone && !item.checked && estimate ? formatDuration(estimate, locale) : ''])].filter(Boolean).join(' · ');
-      if (after) parts.push(<span key="after" className={`tl-after ${late ? 'is-late' : ''}`} style={{ left: x(span.start) + 3 + width + 6 }}>{after}</span>);
+      /* A bar too short for its title carries it on its right, as Gantt charts do. */
+      const outside = !roomy && !phone ? displayTaskContent(item) : '';
+      if (after || outside) parts.push(<span key="after" className={`tl-after ${late ? 'is-late' : ''} ${item.checked ? 'is-completed' : ''}`} style={{ left: x(span.start) + 3 + width + 6 }}>
+        {outside && <b>{outside}</b>}{after && <span>{after}</span>}</span>);
       if (live && live.shift !== 0) {
         const origin = timelineSpan(item)!;
         parts.push(<span key="ghost" className="tl-ghost" style={{ left: x(origin.start) + 3, width: widthOf(origin) }} aria-hidden="true" />);
@@ -352,7 +394,7 @@ export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pa
     return <div className="tl-name" style={{ '--tl-depth': depth } as CSSProperties}>
       {expandable
         ? <button type="button" className="tl-caret iconbtn" aria-expanded={open.has(item.id)} aria-label={t(open.has(item.id) ? 'task.foldSubtasks' : 'task.unfoldSubtasks')} onClick={() => fold(item.id)}><Icon name="caret" size="sm" /></button>
-        : <span className="tl-caret" aria-hidden="true" />}
+        : null}
       {!phone && <button type="button" className={`check p${toDisplayPriority(item.priority)} ${item.checked ? 'checked' : ''}`} role="checkbox" aria-checked={item.checked} aria-label={title}
         disabled={isUncompletable(item)} onClick={() => toggle(item)}>{item.checked && <Icon name="check" size="sm" />}</button>}
       <button type="button" className={`tl-title ${item.checked ? 'is-done' : ''}`} title={title} onClick={(event) => open_(event, item)}>{title}</button>
@@ -369,10 +411,12 @@ export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pa
     : placing?.day ? `${displayTaskContent(snapshot.items[placing.id] ?? ({ content: '' } as Item))} · ${fmt(placing.day)}` : '';
   const style = { '--tl-name': `${NAME_W}px`, '--tl-day': `${W}px`, '--tl-view': `${view.width}px` } as CSSProperties;
 
-  return <section className={`calendar timeline is-${scale} ${phone ? 'is-phone' : ''}`} aria-label={t('toolbar.timeline')}>
-    <div className="calendar-toolbar">
-      <h2>{intlDate(locale, { month: 'long', year: 'numeric' }).format(placed.length && view.width ? middle : today)}</h2>
-      <div className="calendar-navigation">
+  /* On a project page the controls sit on the views' row (ProjectViewTabs), the month in the corner. */
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => { setSlot(phone ? null : document.getElementById('vtabs-tools')); }, [phone]);
+  const monthLabel = intlDate(locale, { month: 'long', year: 'numeric' }).format(placed.length && view.width ? middle : today);
+  const navigation = (
+      <div className="calendar-navigation tl-navigation">
         <div className="segmented small tl-scales" role="group" aria-label={t('timeline.scale')}>
           {TIMELINE_SCALES.map((option: TimelineScale) => (
             <button key={option} type="button" aria-pressed={scale === option}
@@ -384,12 +428,16 @@ export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pa
         <button type="button" className="iconbtn tl-step" aria-label={t('calendar.next')} onClick={() => step(1)}><Icon name="arrow-right" size="sm" /></button>
         <button type="button" className="btn" aria-expanded={tray} onClick={() => setTray((value) => !value)}>{t('calendar.noDate', { count: undated.length })}<Icon name="sidebar" size="sm" /></button>
       </div>
-    </div>
+  );
+
+  return <section className={`calendar timeline is-${scale} ${phone ? 'is-phone' : ''} ${slot ? 'has-slot' : ''}`} aria-label={t('toolbar.timeline')}>
+    {slot ? createPortal(navigation, slot) : <div className="calendar-toolbar">{navigation}</div>}
     <div className={`calendar-body tl-body ${drag?.moved || placing ? 'is-dragging' : ''}`}>
-      {placed.length === 0 ? <div className="tl-empty">
+      {groups.length === 0 ? <div className="tl-empty">
         <Icon name="timeline" size="lg" />
         <h3>{tt('emptyTitle')}</h3>
         <p>{tt('emptyText')}</p>
+        {onAddTaskTo && <button type="button" className="btn" onClick={() => addTo({ id: '' }, today)}><Icon name="plus" size="sm" />{t('nav.addTaskHere')}</button>}
       </div> : <div className="tl-scroll" ref={scroll} style={style}>
         <div className="tl-canvas" ref={canvas} style={{ width: NAME_W + range.days * W }}>
           <div className="tl-grid" aria-hidden="true" style={{ left: NAME_W, width: range.days * W }}>
@@ -397,7 +445,7 @@ export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pa
             <span className="tl-today" style={{ left: x(today) + W / 2 }} />
           </div>
           <div className={`tl-head ${scale === 'weeks' ? 'no-months' : ''}`}>
-            <div className="tl-corner" />
+            <div className="tl-corner"><h2>{monthLabel}</h2></div>
             {scale !== 'weeks' && <div className="tl-months">{months.map((day) => <span key={day.getTime()} style={{ left: x(day) }}>{intlDate(locale, { month: 'long' }).format(day)}</span>)}</div>}
             <div className="tl-days">{days.map((day) => {
               if (scale === 'quarter' && day.getDay() !== 1) return null;
@@ -411,11 +459,13 @@ export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pa
           </div>
           {groups.map((group) => <div key={group.id} className="tl-group">
             <div className="tl-ghead">
-              <span className="gname">{group.name}</span>
-              <span className="gstats">
-                <span className="gcount">{t('metrics.tasks', { count: group.items.filter((item) => !item.checked).length })}</span>
-                {minutes(group.items) > 0 && <span className="gtime">{formatDuration(minutes(group.items), locale)}</span>}
-              </span>
+              <div className="tl-gname">
+                <span className="gname" title={group.name}>{group.name}</span>
+                {group.items.length > 0 && <span className="gstats">
+                  <span className="gcount">{t('metrics.tasks', { count: group.items.filter((item) => !item.checked).length })}</span>
+                  {minutes(group.items) > 0 && <span className="gtime">{formatDuration(minutes(group.items), locale)}</span>}
+                </span>}
+              </div>
             </div>
             {group.items.flatMap((item) => rowsOf(item, 0)).map((row) => (
               <div key={row.item.id} className={`tl-row ${row.depth ? 'is-sub' : ''} ${picked.includes(row.item.id) ? 'is-picked' : ''} ${row.item.checked ? 'is-completed' : ''}`}>
@@ -423,7 +473,25 @@ export default function TimelineSurface({ viewKey, items, onOpen, childrenOf: pa
                 <div className="tl-lane">{lane(row)}</div>
               </div>
             ))}
+            {onAddTaskTo && <div className="tl-row tl-addrow">
+              <div className="tl-name"><button type="button" className="addline tl-add" onClick={() => addTo(group, today)}><Icon name="plus" size="sm" />{t('nav.addTaskHere')}</button></div>
+              {!phone && <div className="tl-lane tl-addlane" aria-hidden="true"
+                onPointerMove={(event) => { const day = dayAt(event); if (!hoverAdd || hoverAdd.group !== group.id || !isSameDay(hoverAdd.day, day)) setHoverAdd({ group: group.id, day }); }}
+                onPointerLeave={() => setHoverAdd(null)} onClick={(event) => addTo(group, dayAt(event))}>
+                {hoverAdd?.group === group.id && <span className="tl-addday" style={{ left: x(hoverAdd.day) + 3, width: W - 6 }}><Icon name="plus" size="sm" /></span>}
+              </div>}
+            </div>}
           </div>)}
+          {groupBy === 'section' && pageProject && onAddTaskTo && <div className="tl-ghead tl-addsection">
+            <div className="tl-gname">{naming === null
+              ? <button type="button" className="addline" onClick={() => setNaming('')}><Icon name="plus" size="sm" />{t('section.add')}</button>
+              : <form onSubmit={(event) => { event.preventDefault(); addSection(naming); }}>
+                <input autoFocus className="addsection-field" value={naming} placeholder={t('section.name')} aria-label={t('section.name')}
+                  onChange={(event) => setNaming(event.target.value)}
+                  onKeyDown={(event) => { event.stopPropagation(); if (event.key === 'Escape') { event.preventDefault(); setNaming(null); } }}
+                  onBlur={() => addSection(naming)} />
+              </form>}</div>
+          </div>}
         </div>
       </div>}
       {tray && <aside className="calendar-undated" aria-label={t('calendar.undated')}>

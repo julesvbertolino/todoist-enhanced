@@ -66,8 +66,41 @@ test('a project offers six layouts on two rows and draws its sections', async ({
   await expect(menu.locator('.display-modes button')).toHaveCount(6);
   await display.click();
   await expect(active.locator('.tl-ghead .gname').first()).toBeVisible();
-  await active.locator('.timeline').getByRole('button', { name: /^No date:/ }).click();
+  /* On a project page the controls sit on the views' row, the month in the corner. */
+  await expect(active.locator('.vtabs-tools .tl-scales')).toBeVisible();
+  await expect(active.locator('.tl-corner h2')).not.toBeEmpty();
+  await active.locator('.vtabs-tools').getByRole('button', { name: /^No date:/ }).click();
   await expect(active.locator('.calendar-undated')).toBeVisible();
+});
+
+test('a project Timeline adds tasks and sections, titles its bars and keeps its names opaque', async ({ demo: page }) => {
+  const { active } = await showTimeline(page, 'project/site');
+  /* Bars hold no checkbox: completing is the names column's job, and a short bar carries its title beside it. */
+  await expect(active.locator('.tl-bar .check')).toHaveCount(0);
+  const day = active.locator('.tl-row:has(.tl-bar.is-day)').first();
+  const title = (await day.locator('.tl-title').textContent())!.trim();
+  await expect(day.locator('.tl-after b')).toHaveText(title);
+  /* A task's checkbox lines up with its section's title, and the names column is opaque, even hovered. */
+  const sectionLeft = await active.locator('.tl-ghead .gname').first().evaluate((el) => el.getBoundingClientRect().left);
+  const checkLeft = await active.locator('.tl-row:not(.tl-addrow) .tl-name .check').first().evaluate((el) => el.getBoundingClientRect().left);
+  expect(Math.abs(sectionLeft - checkLeft)).toBeLessThanOrEqual(1);
+  await active.locator('.tl-row:not(.tl-addrow) .tl-title').first().hover();
+  const background = await active.locator('.tl-row:not(.tl-addrow) .tl-name').first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(background).not.toMatch(/rgba\(.*, 0(\.\d+)?\)|transparent/);
+  /* Each section ends with an "Add task" line: the composer opens in that section, dated today. */
+  const firstSection = (await active.locator('.tl-ghead .gname').first().textContent())!.trim();
+  await active.locator('.tl-add').first().click();
+  const composer = page.getByRole('dialog', { name: 'Add task' });
+  await expect(composer).toBeVisible();
+  await expect(composer.getByText(new RegExp(`/ ${firstSection}`))).toBeVisible();
+  await expect(composer.getByText('Today', { exact: true }).first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(composer).toHaveCount(0);
+  /* And a section can be added at the end, named in place. */
+  await active.locator('.tl-addsection .addline').click();
+  await page.keyboard.type('Launch party');
+  await page.keyboard.press('Enter');
+  await expect(active.locator('.tl-ghead .gname', { hasText: 'Launch party' })).toHaveCount(1);
 });
 
 test.describe('on a phone', () => {
@@ -78,7 +111,7 @@ test.describe('on a phone', () => {
     await active.getByRole('button', { name: /^Display(?: \d+)?$/ }).click();
     await page.getByRole('dialog', { name: 'Display', exact: true }).getByRole('button', { name: 'Timeline', exact: true }).click();
     await page.keyboard.press('Escape');
-    const names = active.locator('.timeline .tl-name');
+    const names = active.locator('.timeline .tl-row:not(.tl-addrow) .tl-name');
     await expect(names.first()).toBeVisible();
     const checks = await names.evaluateAll((list) => list.map((name) => {
       const title = name.querySelector('.tl-title') as HTMLElement;

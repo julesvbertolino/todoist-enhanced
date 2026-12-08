@@ -355,7 +355,7 @@ function SimpleListBody({
       ) : current.mode === 'matrix' && !(kind === 'filter' && (filterResult.error || !filter)) ? (
         <MatrixSurface items={scoped} childrenOf={childrenOf} sort={current.sort} showSubtasks={current.filters.showSubtasks} matrix={current.matrix} onOpen={onOpen} showProject />
       ) : current.mode === 'timeline' && !(kind === 'filter' && (filterResult.error || !filter)) ? (
-        <LazyTimeline key={viewKey} viewKey={viewKey} items={pool0} childrenOf={childrenOf} onOpen={onOpen} groupBy="project" />
+        <LazyTimeline key={viewKey} viewKey={viewKey} items={pool0} childrenOf={childrenOf} onOpen={onOpen} groupBy="project" onAddTaskTo={onAddTaskTo} />
       ) : current.mode === 'calendar' && !(kind === 'filter' && (filterResult.error || !filter)) ? (
         <LazyCalendar key={viewKey} viewKey={viewKey} items={pool0} childrenOf={childrenOf} onOpen={onOpen} onAddTaskTo={onAddTaskTo} />
       ) : kind === 'filter' && filter && !filterResult.error && (filterResult.parts?.length ?? 0) > 1
