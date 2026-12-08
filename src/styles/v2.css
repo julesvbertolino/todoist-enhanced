@@ -538,8 +538,8 @@
 a.btn,a.btn:hover{text-decoration:none}
 .menu{border-radius:16px;padding:5px}
 .menu button{border-radius:11px}
-.menu button.danger,.menu button.danger .ic{color:#e5384f}
-.menu button.danger:hover{background:#fdf0f1}
+.menu button.danger,.menu button.danger .ic{color:var(--accent-dark)}
+.menu button.danger:hover{background:var(--accent-soft)}
 
 /* Eisenhower: coloured quadrants, ordinary rows. */
 .eisenhower-grid .quadrant{border:0;box-shadow:none}
