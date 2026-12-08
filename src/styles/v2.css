@@ -1198,7 +1198,7 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 }
 .comment-file small{color:var(--faint)}
 /* Todoist's solid mark is heavier than the line icons around it: a softer grey keeps the menu even. */
-.menu-mark{color:var(--faint);width:14px;height:14px;border-radius:28%}
+.menu-mark{color:#8f8f8f;width:14px;height:14px;border-radius:28%}
 .comment-edit{display:grid;gap:8px;margin-top:4px}
 .comment-edit .comment-field{border-radius:14px}
 .comment-edit .comment-field:focus{outline:none;border-color:color-mix(in srgb,var(--text) 30%,var(--border-strong));box-shadow:none}
