@@ -18,6 +18,7 @@ import { PanelSheet } from '@/components/SheetChrome';
 import { DisplayFields } from './DisplayFields';
 import { calendarPrefs } from '@/domain/calendar';
 import { tableColumns, tableColumnOrder } from '@/domain/table';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 interface DisplayMenuProps {
   viewKey: string;
@@ -89,18 +90,12 @@ export function DisplayMenu({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
+  useOutsidePress(open, (target) => !ref.current || ref.current.contains(target), () => setOpen(false));
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node) && !(e.target as Element).closest('.fselect-list, .popover.listbox, .sidemenu')) setOpen(false);
-    };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
-    document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
+    return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
   const sorts: SortKey[] = [

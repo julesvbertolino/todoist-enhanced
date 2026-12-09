@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { createPortal } from 'react-dom';
 import { PanelSheet } from '@/components/SheetChrome';
 import { usePhone } from '@/hooks/usePhone';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 /**
  * A panel that hangs from the thing that opened it, and says so: a small
@@ -56,14 +57,8 @@ export function AnchoredPanel({ anchor, onClose, label, className = '', children
     // eslint-disable-next-line react-hooks/exhaustive-deps -- measure only reads the anchor and the box.
   }, [anchor, phone]);
 
+  useOutsidePress(true, (target) => !!box.current?.contains(target) || anchor.contains(target), () => closing.current());
   useEffect(() => {
-    const away = (event: MouseEvent) => {
-      const target = event.target as Node;
-      if (box.current?.contains(target) || anchor.contains(target)) return;
-      /* A select's list is drawn outside the panel; it is still part of it. */
-      if ((target as Element).closest?.('.fselect-list, .popover.listbox, .multiselect-options, .sidemenu')) return;
-      closing.current();
-    };
     const escape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       if (document.querySelector('.fselect-list, .multiselect-options, .sidemenu')) return;
@@ -71,9 +66,8 @@ export function AnchoredPanel({ anchor, onClose, label, className = '', children
       closing.current();
       anchor.focus();
     };
-    document.addEventListener('mousedown', away);
     document.addEventListener('keydown', escape, true);
-    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', escape, true); };
+    return () => document.removeEventListener('keydown', escape, true);
   }, [anchor]);
 
   if (phone) {

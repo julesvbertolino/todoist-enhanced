@@ -12,6 +12,7 @@ import { copyText, todoistFilterUrl } from '@/api/links';
 import { markerStyle } from '@/domain/colors';
 import { readProjectIcon, stripProjectIcon, withProjectIcon } from '@/domain/projectIcons';
 import type { Filter } from '@/domain/types';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 /**
  * A filter page's title, drawn as a project's is: its mark, which opens the
@@ -23,15 +24,12 @@ export function FilterTitle({ filter }: { filter: Filter }) {
   const [iconOpen, setIconOpen] = useState(false);
   const frozen = Boolean(filter.is_frozen);
 
+  useOutsidePress(iconOpen, (target) => !!target.closest('.ptitle-icon'), () => setIconOpen(false));
   useEffect(() => {
     if (!iconOpen) return;
-    const away = (event: MouseEvent) => {
-      if (!(event.target as HTMLElement).closest('.ptitle-icon')) setIconOpen(false);
-    };
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setIconOpen(false); };
-    document.addEventListener('mousedown', away);
     document.addEventListener('keydown', escape);
-    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', escape); };
+    return () => document.removeEventListener('keydown', escape);
   }, [iconOpen]);
 
   return (

@@ -41,6 +41,7 @@ import { byChildOrder } from '@/domain/orderKey';
 import { plainTitle } from '@/domain/markdown';
 import { PanelSheet } from '@/components/SheetChrome';
 import { YearlyRecapLine, useRecapLineVisible } from '@/components/YearlyRecapBanner';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 type Tab = 'overview' | 'logbook';
 
@@ -630,18 +631,12 @@ function Logbook({ completed, onOpen }: { completed: CompletedItem[]; onOpen?: (
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filtersRef = useRef<HTMLDivElement>(null);
 
+  useOutsidePress(filtersOpen, (target) => !filtersRef.current || filtersRef.current.contains(target), () => setFiltersOpen(false));
   useEffect(() => {
     if (!filtersOpen) return;
-    const onDown = (e: MouseEvent) => {
-      if (filtersRef.current && !filtersRef.current.contains(e.target as Node)) {
-        setFiltersOpen(false);
-      }
-    };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setFiltersOpen(false); };
-    document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener('mousedown', onDown);
       document.removeEventListener('keydown', onKey);
     };
   }, [filtersOpen]);

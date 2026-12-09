@@ -48,6 +48,8 @@ translation lives in CHANGELOG.fr.md.
 
 🎨 **Performance improvements.** My projects no longer reloads its figures every time your tasks sync, so it uses less data and stays light when left open. Opening a section from a link no longer keeps the page busy when the current layout has no sections. The app's styles are lighter too.
 
+🐛 **Menus close when you click elsewhere.** The right-click menu on a task, the … menus, Display and the Pomodoro timer close as soon as you click outside them, a cell of the Table view included.
+
 🐛 **Full-screen focus keeps the keyboard.** While the Pomodoro fills the screen, shortcuts no longer act on the page behind it, Tab stays inside and Escape closes a menu before leaving. The description's formatting menus show on top, and an uncompletable task stays uncompletable.
 
 🐛 **Review keeps your place.** The list and your scroll stay put when your tasks sync. A task you complete then undo, or a repeating task you complete, can be ticked again, in Review and in I have time.
