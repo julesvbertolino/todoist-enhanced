@@ -19,6 +19,11 @@ export interface RowList {
   /** Takes no task from another list: Quick follows the estimate only (#32). */
   closed?: boolean;
   /**
+   * The list is a board column of a grouping (priority, assignee, day): a card
+   * dropped on one of its rows takes the column's meaning, not a place in it.
+   */
+  grouped?: boolean;
+  /**
    * The page this list is drawn on.
    *
    * Putting a task in a place by hand is how you ask a view for an order of

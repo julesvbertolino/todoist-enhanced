@@ -46,6 +46,8 @@ translation lives in CHANGELOG.fr.md.
 
 🆕 **Plan your tasks on a timeline.** Choose Timeline in Display to see each task as a bar from its date to its deadline, by week, month or quarter. Drag a bar to move it, stretch its end to set the deadline, and open a task to see its subtasks.
 
+🆕 **Drag cards between board columns.** On a board grouped by day, priority or assignee, drop a card on another column to give it that day, priority or person. Undo puts it back, and repeating tasks keep their repeat. Columns that take no drop, like tags, dim while you carry a card.
+
 🎨 **Performance improvements.** My projects no longer reloads its figures every time your tasks sync, so it uses less data and stays light when left open. Opening a section from a link no longer keeps the page busy when the current layout has no sections. The app's styles are lighter too.
 
 🐛 **Menus close when you click elsewhere.** The right-click menu on a task, the … menus, Display and the Pomodoro timer close as soon as you click outside them, a cell of the Table view included.

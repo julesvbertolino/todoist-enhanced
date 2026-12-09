@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { arrangeDrop, descendantsOf, dropMutation, moveArgs, placementFor, placementForPage, planNestMany } from './dnd';
+import {
+  arrangeDrop, assignmentRefused, decodeTarget, descendantsOf, dropMutation, encodeTarget, groupDropTarget, moveArgs,
+  placementFor, placementForPage, planNestMany, restoreOf,
+} from './dnd';
 import { weekLabel } from './types';
 import { due, item } from '@/test/items';
 
@@ -274,5 +277,72 @@ describe('the Later drop', () => {
 
   it('opens the composer with the tag', () => {
     expect(placementFor({ kind: 'month' })).toEqual({ labels: ['thismonth'] });
+  });
+});
+
+/* Board columns grouped by day, priority or person take a drop; the others do not. */
+describe('groupDropTarget', () => {
+  it('reads a day, a priority and a person from their column', () => {
+    expect(groupDropTarget('day', '2026-10-02')).toMatchObject({ kind: 'day' });
+    expect(groupDropTarget('day', 'none')).toEqual({ kind: 'someday' });
+    expect(groupDropTarget('priority', 'p2')).toEqual({ kind: 'priority', priority: 2 });
+    expect(groupDropTarget('assignee', 'u1')).toEqual({ kind: 'assignee', uid: 'u1' });
+    expect(groupDropTarget('assignee', 'none')).toEqual({ kind: 'assignee', uid: null });
+  });
+
+  it('takes no drop on Overdue, tags, weeks, months or anything ambiguous', () => {
+    expect(groupDropTarget('day', 'overdue')).toBeUndefined();
+    expect(groupDropTarget('label', 'home')).toBeUndefined();
+    expect(groupDropTarget('week', '2026-09-21')).toBeUndefined();
+    expect(groupDropTarget('month', '2026-09')).toBeUndefined();
+    expect(groupDropTarget('project', 'p')).toBeUndefined();
+    expect(groupDropTarget('scheduled', 'scheduled')).toBeUndefined();
+    expect(groupDropTarget('priority', 'p9')).toBeUndefined();
+  });
+});
+
+describe('dropMutation on priority and assignee columns', () => {
+  it('writes Todoist\'s inverted priority, and nothing when it is already that one', () => {
+    // Todoist's 1 is P4: already there, then up to P1, which Todoist writes as 4.
+    expect(dropMutation(item({ priority: 1 }), { kind: 'priority', priority: 4 })).toBeNull();
+    expect(dropMutation(item({ priority: 1 }), { kind: 'priority', priority: 1 })?.update).toEqual({ priority: 4 });
+  });
+
+  it('assigns, unassigns, and skips the person already assigned', () => {
+    expect(dropMutation(item({ responsible_uid: 'a' }), { kind: 'assignee', uid: 'a' })).toBeNull();
+    expect(dropMutation(item({ responsible_uid: 'a' }), { kind: 'assignee', uid: 'b' })?.update).toEqual({ responsible_uid: 'b' });
+    expect(dropMutation(item({ responsible_uid: 'a' }), { kind: 'assignee', uid: null })?.update).toEqual({ responsible_uid: null });
+  });
+
+  it('does nothing for a day the task is already on, and does not touch a repeating rule', () => {
+    const task = item({ due: due('2026-09-24', { string: 'every day', is_recurring: true }) });
+    expect(dropMutation(task, { kind: 'day', date: new Date('2026-09-24T00:00:00') })).toBeNull();
+    const moved = dropMutation(task, { kind: 'day', date: new Date('2026-09-26T00:00:00') })?.update;
+    expect(moved?.due).toMatchObject({ date: '2026-09-26', string: 'every day', is_recurring: true });
+  });
+
+  it('puts back only the fields it wrote', () => {
+    const task = item({ priority: 3, responsible_uid: 'a' });
+    expect(restoreOf(task, { priority: 1 })).toEqual({ priority: 3 });
+    expect(restoreOf(task, { responsible_uid: 'b' })).toEqual({ responsible_uid: 'a' });
+  });
+
+  it('round-trips through a droppable id', () => {
+    for (const target of [{ kind: 'priority', priority: 3 }, { kind: 'assignee', uid: 'u1' }, { kind: 'assignee', uid: null }] as const) {
+      expect(decodeTarget(encodeTarget(target, 'board:x:col'))).toEqual(target);
+    }
+  });
+
+  it('refuses a person who is not in the task\'s project, never an unassign or another kind of drop', () => {
+    const snapshot = {
+      projects: { p: { can_assign_tasks: true }, q: { can_assign_tasks: true } },
+      collaborators: { u1: { full_name: 'Una' } },
+      collaboratorStates: [{ project_id: 'p', user_id: 'u1', state: 'active', is_deleted: false }],
+      user: { id: 'me', full_name: 'Me' },
+    } as never;
+    expect(assignmentRefused(snapshot, [item({ project_id: 'p' })], { kind: 'assignee', uid: 'u1' })).toBe(false);
+    expect(assignmentRefused(snapshot, [item({ project_id: 'p' }), item({ id: 'x', project_id: 'q' })], { kind: 'assignee', uid: 'u1' })).toBe(true);
+    expect(assignmentRefused(snapshot, [item({ project_id: 'q' })], { kind: 'assignee', uid: null })).toBe(false);
+    expect(assignmentRefused(snapshot, [item({ project_id: 'q' })], { kind: 'priority', priority: 2 })).toBe(false);
   });
 });
