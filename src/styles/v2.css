@@ -117,9 +117,9 @@
 .dashboard-bento .stat-value{font-size:34px;line-height:1;font-weight:700;letter-spacing:-.03em}
 .dashboard-bento .chead-row h3{font-size:15px;font-weight:700;letter-spacing:-.005em}
 .dashboard-bento .chead-row .psub{margin-top:4px;font-size:12.5px}
-.dashboard-bento .bar{background:#c9ced8;opacity:1;border-radius:8px 8px 4px 4px}
+.dashboard-bento .bar{background:var(--bar-idle);opacity:1;border-radius:8px 8px 4px 4px}
 .dashboard-bento .bar.current{background:var(--accent)}
-:root[data-theme="dark"] .dashboard-bento .bar{background:#4a4f5a}
+:root[data-theme="dark"] .dashboard-bento .bar{background:var(--bar-idle)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dashboard-bento .bar{background:#4a4f5a}}
 :root:not([data-theme="dark"]) .dashboard-bento .bar.current,:root[data-theme="dark"] .dashboard-bento .bar.current{background:var(--accent)}
 

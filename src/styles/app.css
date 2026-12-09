@@ -4,6 +4,7 @@
    system: 5 radii, 8 sizes, 4 real weights, ~30 colour tokens.
    ========================================================================== */
 :root{
+  --pomo-amber:#cf9f40;--bar-idle:#c9ced8;
   --quad-a-bg:#fff1f0;--quad-a-ink:#b03830;
   --quad-b-bg:#fdf5e8;--quad-b-ink:#a4650c;
   --quad-c-bg:#eef4fd;--quad-c-ink:#3972bf;
@@ -191,6 +192,7 @@
    Brand fills keep their white glyphs; inks lighten far enough to hold
    contrast on a dark surface, and every pale chip becomes a deep one. */
 :root[data-theme="dark"]{
+  --bar-idle:#4a4f5a;
   --quad-a-bg:#2e1c1b;--quad-a-ink:#f08a80;
   --quad-b-bg:#2e2616;--quad-b-ink:#f0b35a;
   --quad-c-bg:#1b2638;--quad-c-ink:#8ab4f0;
