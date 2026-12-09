@@ -54,9 +54,10 @@ export function TableHeaderMenu({ column, anchor, current, pageItems, onChange, 
   const assigneeOptions = useAssigneeOptions(filters.assignees ?? null);
   /* The tags the page has, plus any already chosen so a filter can always be turned off. */
   const tags = useMemo(() => {
-    const used = new Set([...filters.labels, ...pageItems.flatMap((item) => item.labels)].map((name) => name.toLowerCase()));
+    const used = new Set([...filters.labels, ...(filters.excludeLabels ?? []), ...pageItems.flatMap((item) => item.labels)].map((name) => name.toLowerCase()));
     return Object.values(labels).filter((label) => !label.is_deleted && !label.name.startsWith('est-') && used.has(label.name.toLowerCase()));
-  }, [labels, pageItems, filters.labels]);
+  }, [labels, pageItems, filters.labels, filters.excludeLabels]);
+  const [tagMode, setTagMode] = useState<'show' | 'hide'>(() => (filters.excludeLabels?.length && filters.labels.length === 0 ? 'hide' : 'show'));
 
   const choice = (key: string | number, checked: boolean, label: React.ReactNode, onClick: () => void) => (
     <button key={key} type="button" role="menuitemcheckbox" aria-checked={checked} className="opt tablemenu-check" onClick={onClick}>
@@ -73,10 +74,29 @@ export function TableHeaderMenu({ column, anchor, current, pageItems, onChange, 
       <><Icon name="flag" size="sm" style={{ color: `var(--p${p})` }} /> P{p}</>,
       () => set({ filters: { ...filters, priorities: filters.priorities.includes(p) ? filters.priorities.filter((one) => one !== p) : [...filters.priorities, p].sort() } })));
   } else if (column === 'labels') {
-    filtering = filters.labels.length > 0;
-    filter = tags.length === 0 ? <p className="tablemenu-empty">{t('table.menu.noTags')}</p> : tags.map((label) => choice(label.name, filters.labels.includes(label.name),
-      <><Icon name="tag" size="sm" className="taglabel" style={markerStyle(label.color, false)} /> {label.name}</>,
-      () => set({ filters: { ...filters, labels: filters.labels.includes(label.name) ? filters.labels.filter((one) => one !== label.name) : [...filters.labels, label.name] } })));
+    const excluded = filters.excludeLabels ?? [];
+    const hiding = tagMode === 'hide';
+    const chosen = hiding ? excluded : filters.labels;
+    filtering = filters.labels.length > 0 || excluded.length > 0;
+    /* A tag is either shown-only or hidden, never both: ticking it in one list takes it out of the other. */
+    const toggle = (name: string) => {
+      const next = chosen.includes(name) ? chosen.filter((one) => one !== name) : [...chosen, name];
+      set({ filters: hiding
+        ? { ...filters, excludeLabels: next, labels: filters.labels.filter((one) => one !== name) }
+        : { ...filters, labels: next, excludeLabels: excluded.filter((one) => one !== name) } });
+    };
+    filter = <>
+      <div className="tablemenu-mode" role="group" aria-label={t('filter.labels')}>
+        {(['show', 'hide'] as const).map((mode) => (
+          <button key={mode} type="button" aria-pressed={tagMode === mode} onClick={() => setTagMode(mode)}>
+            {t(mode === 'show' ? 'table.menu.tagsShow' : 'table.menu.tagsHide')}{(mode === 'show' ? filters.labels : excluded).length > 0 && ` (${(mode === 'show' ? filters.labels : excluded).length})`}
+          </button>
+        ))}
+      </div>
+      {tags.length === 0 ? <p className="tablemenu-empty">{t('table.menu.noTags')}</p> : tags.map((label) => choice(label.name, chosen.includes(label.name),
+        <><Icon name="tag" size="sm" className="taglabel" style={markerStyle(label.color, false)} /> {label.name}</>,
+        () => toggle(label.name)))}
+    </>;
   } else if (column === 'assignee') {
     /* null is everyone; a list is just those. Ticking the last unticked one is everyone again. */
     const all = assigneeOptions.map((option) => option.value);
@@ -93,7 +113,7 @@ export function TableHeaderMenu({ column, anchor, current, pageItems, onChange, 
 
   const clear = () => set({ filters: {
     ...filters,
-    ...(column === 'priority' ? { priorities: [] } : column === 'labels' ? { labels: [] } : { assignees: null }),
+    ...(column === 'priority' ? { priorities: [] } : column === 'labels' ? { labels: [], excludeLabels: [] } : { assignees: null }),
   } });
   const act = (patch: Partial<ViewPrefs> | null) => { if (patch) { set(patch); onClose(); } };
   return createPortal(

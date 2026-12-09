@@ -129,7 +129,7 @@ export function TableSurface({ groups, viewKey, childrenOf, onOpen, onAddSection
 
 const isFiltered = (current: ViewPrefs, column: TableColumn): boolean =>
   column === 'priority' ? current.filters.priorities.length > 0
-    : column === 'labels' ? current.filters.labels.length > 0
+    : column === 'labels' ? current.filters.labels.length > 0 || (current.filters.excludeLabels?.length ?? 0) > 0
     : column === 'assignee' ? (current.filters.assignees ?? null) !== null
     : false;
 

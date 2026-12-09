@@ -489,6 +489,8 @@ export interface ViewFilters {
   workspaces: string[];
   projects: string[];
   labels: string[];
+  /** Tags whose tasks are hidden, whatever other tags they carry. Absent on views saved before 2.47. */
+  excludeLabels?: string[];
   priorities: DisplayPriority[];
   /** null = no estimate filter, true = estimated only, false = unestimated only */
   estimated: boolean | null;

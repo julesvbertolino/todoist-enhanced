@@ -164,7 +164,13 @@ export function DisplayFields({
         {tagOptions.length > 0 && (
           <MultiSelect
             changed={changed(filters.labels, base.filters.labels)} icon="tag" include label={t('filter.labels')} allLabel={t('filter.anyTag')} value={filters.labels.length > 0 ? filters.labels : null}
-            options={tagOptions} onChange={(next) => setFilters({ labels: next ?? [] })}
+            options={tagOptions} onChange={(next) => setFilters({ labels: next ?? [], excludeLabels: (filters.excludeLabels ?? []).filter((name) => !next?.includes(name)) })}
+          />
+        )}
+        {tagOptions.length > 0 && (
+          <MultiSelect
+            changed={changed(filters.excludeLabels ?? [], base.filters.excludeLabels ?? [])} icon="eye" include label={t('filter.excludeLabels')} allLabel={t('filter.noTagHidden')} value={(filters.excludeLabels ?? []).length > 0 ? filters.excludeLabels! : null}
+            options={tagOptions} onChange={(next) => setFilters({ excludeLabels: next ?? [], labels: filters.labels.filter((name) => !next?.includes(name)) })}
           />
         )}
       </div>

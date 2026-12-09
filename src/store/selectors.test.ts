@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { datedRoots, groupItems, groupRoots, labelRoots, projectRanks, projectTree, pullQuick, sortItems } from './selectors';
-import { emptySnapshot, type Project, type Section, type Snapshot } from '@/domain/types';
+import { applyFilters, countActiveFilters, datedRoots, groupItems, groupRoots, labelRoots, projectRanks, projectTree, pullQuick, sortItems } from './selectors';
+import { defaultFilters, emptySnapshot, type Item, type Project, type Section, type Snapshot, type ViewFilters } from '@/domain/types';
 import { due, item } from '@/test/items';
 
 const project = (id: string, child_order: number, extra: Partial<Project> = {}): Project => ({
@@ -378,5 +378,27 @@ describe('alphabetical sort', () => {
   it('reads an uncompletable task by the title it shows, not by its "* " marker', () => {
     const list = [item({ id: 'u', content: '* U header' }), item({ id: 't2', content: 'T two' }), item({ id: 't1', content: 'T one' })];
     expect(sortItems(list, 'alphabetical', () => []).map((i) => i.id)).toEqual(['t1', 't2', 'u']);
+  });
+});
+
+describe('excluding tags from a view (#606)', () => {
+  const tagged = (id: string, labels: string[]) => item({ id, labels });
+  const none = () => [];
+  const run = (filters: Partial<ViewFilters>, items: Item[]) =>
+    applyFilters(items, { ...defaultFilters('project:home'), ...filters }, snapshot, none).map((i) => i.id);
+  const all = [tagged('a', ['waiting']), tagged('b', ['someday', 'home']), tagged('c', ['home']), tagged('d', [])];
+
+  it('hides a task carrying any excluded tag, even beside other tags', () => {
+    expect(run({ excludeLabels: ['waiting', 'someday'] }, all)).toEqual(['c', 'd']);
+  });
+  it('keeps untagged tasks and ignores case', () => {
+    expect(run({ excludeLabels: ['WAITING'] }, all)).toEqual(['b', 'c', 'd']);
+  });
+  it('combines with the tags to show only', () => {
+    expect(run({ labels: ['home'], excludeLabels: ['someday'] }, all)).toEqual(['c']);
+  });
+  it('does nothing for views saved before it existed', () => {
+    expect(run({}, all)).toEqual(['a', 'b', 'c', 'd']);
+    expect(countActiveFilters({ ...defaultFilters('project:home'), excludeLabels: ['x'] })).toBe(1);
   });
 });
