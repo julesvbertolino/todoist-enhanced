@@ -43,6 +43,7 @@ import { bySectionOrder } from '@/domain/orderKey';
 import { ProjectViewTabs } from '@/components/ProjectViewTabs';
 import { useActiveViewKey, useProjectViews } from '@/hooks/useProjectViews';
 import { PROJECT_GROUPS } from '@/components/DisplayMenu';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 interface ProjectViewProps {
   projectId: string;
@@ -80,15 +81,12 @@ function ProjectBody({
 }: ProjectViewProps) {
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [iconOpen, setIconOpen] = useState(false);
+  useOutsidePress(iconOpen, (target) => !!target.closest('.ptitle-icon'), () => setIconOpen(false));
   useEffect(() => {
     if (!iconOpen) return;
-    const away = (event: MouseEvent) => {
-      if (!(event.target as HTMLElement).closest('.ptitle-icon')) setIconOpen(false);
-    };
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setIconOpen(false); };
-    document.addEventListener('mousedown', away);
     document.addEventListener('keydown', escape);
-    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', escape); };
+    return () => document.removeEventListener('keydown', escape);
   }, [iconOpen]);
   const { t } = useT();
   useProjectPeople(projectId);

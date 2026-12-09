@@ -41,6 +41,7 @@ import { dragClock } from './dnd/DragProvider';
 import type { ProjectSheetTarget } from './overlays/ProjectSheet';
 import { byChildOrder, byLabelOrder } from '@/domain/orderKey';
 import { visibleSidebarNav, type SidebarItemId } from '@/domain/sidebar';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 interface SidebarProps {
   route: Route;
@@ -230,18 +231,14 @@ export function Sidebar({
 
   /* A menu that only closes by pressing its own button is a menu that follows
      you around the app. Anywhere else, and Escape, put it away. */
+  useOutsidePress(menuOpen, (target) => !!menuRef.current?.contains(target), () => setMenuOpen(false));
   useEffect(() => {
     if (!menuOpen) return;
-    const dismiss = (event: MouseEvent) => {
-      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
-    };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setMenuOpen(false);
     };
-    document.addEventListener('mousedown', dismiss);
     document.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener('mousedown', dismiss);
       document.removeEventListener('keydown', onKey);
     };
   }, [menuOpen]);

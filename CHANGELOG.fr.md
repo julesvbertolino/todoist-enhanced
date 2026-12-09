@@ -14,6 +14,8 @@ Chaque ligne est marquée :
 
 🎨 **Amélioration des performances.** Mes projets ne recharge plus ses chiffres à chaque synchronisation : la page consomme moins de données, même ouverte longtemps. Ouvrir une section depuis un lien n’occupe plus la page si la disposition n’a pas de sections. Les styles de l’app sont aussi plus légers.
 
+🐛 **Les menus se ferment quand vous cliquez ailleurs.** Le menu du clic droit sur une tâche, les menus …, Affichage et le Pomodoro se ferment dès que vous cliquez à côté, y compris sur une cellule de la vue Tableau.
+
 🐛 **Le focus plein écran garde le clavier.** Pendant le Pomodoro plein écran, les raccourcis n’agissent plus sur la page derrière, Tab reste dans la fenêtre et Échap ferme d’abord un menu. Les menus de mise en forme de la description s’affichent au-dessus, et une tâche non terminable le reste.
 
 🐛 **La revue garde votre place.** La liste et le défilement ne bougent plus à chaque synchronisation. Une tâche cochée puis annulée, ou une tâche récurrente cochée, se coche de nouveau, dans la Revue comme dans J’ai du temps.

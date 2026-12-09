@@ -10,6 +10,7 @@ import type { Project } from '@/domain/types';
 import { copyPending, copyText, isTemporaryId, projectEmail, todoistProjectUrl } from '@/api/links';
 import { ApiError } from '@/api/client';
 import { isSharedWithMe } from '@/domain/sharing';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 export interface ProjectMenuProps {
   project: Project;
@@ -88,22 +89,16 @@ export function ProjectMenu({
 
   /* Anywhere else, Escape, and any scroll underneath it, put it away: a menu
      placed against a button has to go when that button moves. */
+  useOutsidePress(true, (target) => !!ref.current?.contains(target) || !!anchor?.contains(target), onClose);
   useEffect(() => {
-    const dismiss = (event: MouseEvent) => {
-      if (ref.current?.contains(event.target as Node)) return;
-      if (anchor?.contains(event.target as Node)) return;
-      onClose();
-    };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { event.stopPropagation(); onClose(); }
     };
-    document.addEventListener('mousedown', dismiss);
     document.addEventListener('keydown', onKey);
     window.addEventListener('resize', onClose);
     // Capture: the sidebar scrolls, not the window.
     window.addEventListener('scroll', onClose, true);
     return () => {
-      document.removeEventListener('mousedown', dismiss);
       document.removeEventListener('keydown', onKey);
       window.removeEventListener('resize', onClose);
       window.removeEventListener('scroll', onClose, true);
