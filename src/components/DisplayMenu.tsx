@@ -135,7 +135,7 @@ export function DisplayMenu({
   const tags = useMemo(() => {
     const all = Object.values(snapshot.labels).filter((l) => !l.name.startsWith('est-'));
     if (!pageItems) return all;
-    const used = new Set<string>(current.filters.labels.map((name) => name.toLowerCase()));
+    const used = new Set<string>([...current.filters.labels, ...(current.filters.excludeLabels ?? [])].map((name) => name.toLowerCase()));
     const seen = new Set<string>();
     const walk = (item: Item) => {
       if (seen.has(item.id)) return;
@@ -145,7 +145,7 @@ export function DisplayMenu({
     };
     pageItems.forEach(walk);
     return all.filter((l) => used.has(l.name.toLowerCase()));
-  }, [snapshot.labels, pageItems, childrenOf, current.filters.labels]);
+  }, [snapshot.labels, pageItems, childrenOf, current.filters.labels, current.filters.excludeLabels]);
 
   return (
     <div className="displaywrap" ref={ref}>
