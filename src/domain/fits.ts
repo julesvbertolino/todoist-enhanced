@@ -125,3 +125,31 @@ export function suggestDuration(next: number | null): number | null {
   if (next === null) return null;
   return FIT_CHOICES.find((choice) => choice >= next) ?? next;
 }
+
+/** How much a task weighs in the draw: urgent and late ones come up more often, never exclusively. */
+export function drawWeight(item: Item, bucket: FitBucketKey): number {
+  const byPriority = [1, 1, 1.5, 2, 3][item.priority] ?? 1;
+  return byPriority * (bucket === 'overdue' ? 2 : bucket === 'today' ? 1.5 : 1);
+}
+
+/**
+ * Draws one task from those that fit, leaving out the ones already turned
+ * down. `rng` is injected so a test (and the prototype) is deterministic.
+ * Returns null when nothing is left to draw.
+ */
+export function drawOne(
+  candidates: { item: Item; when: FitBucketKey }[],
+  refused: ReadonlySet<string>,
+  rng: () => number = Math.random,
+  weighted = true,
+): Item | null {
+  const left = candidates.filter(({ item }) => !refused.has(item.id));
+  if (left.length === 0) return null;
+  const weights = left.map(({ item, when }) => (weighted ? drawWeight(item, when) : 1));
+  let target = rng() * weights.reduce((a, b) => a + b, 0);
+  for (let at = 0; at < left.length; at += 1) {
+    target -= weights[at]!;
+    if (target < 0) return left[at]!.item;
+  }
+  return left[left.length - 1]!.item;
+}

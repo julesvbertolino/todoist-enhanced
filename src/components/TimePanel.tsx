@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Timer01Icon } from '@hugeicons/core-free-icons';
+import { DiceFaces01Icon, Timer01Icon } from '@hugeicons/core-free-icons';
 import { COMPLETION_LINGER_MS } from './TaskRow';
 import { useT } from '@/hooks/useT';
 import { useData } from '@/hooks/useData';
@@ -13,7 +13,7 @@ import { completionTick } from '@/store/tick';
 import { rootItems } from '@/store/selectors';
 import { effectiveEstimate, formatDuration, parseDurationInput } from '@/domain/estimates';
 import {
-  FIT_CHOICES, countedMinutes, fitsIn, suggestDuration, type FitBucketKey,
+  FIT_CHOICES, countedMinutes, drawOne, fitsIn, suggestDuration, type FitBucketKey,
 } from '@/domain/fits';
 import { displayTaskContent, toDisplayPriority, type Item } from '@/domain/types';
 import { renderTitle } from '@/domain/markdown';
@@ -81,6 +81,41 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
       .flatMap((bucket) => bucket.items.map((item) => ({ item, when: bucket.key })))
       .sort((a, b) => compare(a.item, b.item));
   }, [result, sort, childrenOf]);
+
+  /* PROTOTYPE (random pick): three layouts to compare, chosen with
+     localStorage.ihtVariant = 'a' | 'b' | 'c'. 'a' lights one row of the list,
+     'b' swaps the list for one card at a time, 'c' keeps the list and adds
+     the card above it. */
+  const variant = (typeof localStorage !== 'undefined' && localStorage.getItem('ihtVariant')) || 'a';
+  const [drawnId, setDrawnId] = useState<string | null>(null);
+  const [refusedIds, setRefusedIds] = useState<Set<string>>(() => new Set());
+  const [pickMode, setPickMode] = useState(false);
+  const [exhausted, setExhausted] = useState(false);
+  const drawn = ordered.find(({ item }) => item.id === drawnId)?.item ?? null;
+  const draw = (skipCurrent: boolean) => {
+    const refusedNow = new Set(refusedIds);
+    if (skipCurrent && drawnId) refusedNow.add(drawnId);
+    const item = drawOne(ordered, refusedNow);
+    setRefusedIds(refusedNow);
+    setExhausted(item === null);
+    setDrawnId(item?.id ?? null);
+  };
+  const startOver = () => {
+    const item = drawOne(ordered, new Set());
+    setRefusedIds(new Set());
+    setExhausted(false);
+    setDrawnId(item?.id ?? null);
+  };
+  /* A new question is a new draw: nothing turned down carries over. */
+  useEffect(() => { setDrawnId(null); setRefusedIds(new Set()); setExhausted(false); }, [minutes, scope]);
+  useEffect(() => {
+    if (variant === 'b' && pickMode && !drawnId && !exhausted && ordered.length > 0) draw(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [variant, pickMode, drawnId, exhausted, ordered.length]);
+  useEffect(() => {
+    if (variant !== 'a' || !drawnId) return;
+    panelRef.current?.querySelector(`[data-task-id="${drawnId}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [variant, drawnId]);
 
   /* The free field takes what the estimate field takes. It shows the value
      when that is not one of the choices, and is empty when a choice is it. */
@@ -212,6 +247,15 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
               </button>
             ))}
           </div>
+          {variant === 'b' && (
+            <div className="timescope" role="group" aria-label={t('time.modeList')}>
+              {([false, true] as const).map((choice) => (
+                <button key={String(choice)} aria-pressed={pickMode === choice} className={pickMode === choice ? 'on' : undefined} onClick={() => setPickMode(choice)}>
+                  {t(choice ? 'time.modePick' : 'time.modeList')}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="timescope" role="group" aria-label={t('time.sort')}>
             {(['duration', 'priority'] as const).map((choice) => (
               <button
@@ -242,10 +286,31 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
               </p>
             )}
 
-            {ordered.length > 0 && (
+            {ordered.length > 0 && variant !== 'b' && (
+              <button type="button" className={`timesurprise${variant === 'c' ? ' wide' : ''}`} onClick={() => draw(variant === 'a' ? false : true)}>
+                <HugeiconsIcon icon={DiceFaces01Icon} size={18} strokeWidth={1.7} aria-hidden="true" />
+                {drawnId && variant === 'a' ? t('time.another') : t('time.surprise')}
+              </button>
+            )}
+
+            {variant !== 'a' && ordered.length > 0 && (variant === 'c' || pickMode) && (drawn || exhausted) && (
+              <DrawCard
+                item={drawn}
+                when={ordered.find(({ item }) => item.id === drawn?.id)?.when ?? 'today'}
+                seen={refusedIds.size + (drawn ? 1 : 0)}
+                total={ordered.length}
+                exhausted={exhausted}
+                onOpen={onOpen}
+                onAnother={() => draw(true)}
+                onStartOver={startOver}
+              />
+            )}
+
+            {ordered.length > 0 && (variant === 'a' || (variant === 'c') || (variant === 'b' && !pickMode)) && (
               <div className="timelist">
+                {variant === 'c' && drawn && <p className="timelabel">{t('time.thenAll')}</p>}
                 {ordered.map(({ item, when }) => (
-                  <TimeRow key={item.id} item={item} when={when} onOpen={onOpen} />
+                  <TimeRow key={item.id} item={item} when={when} onOpen={onOpen} drawn={variant === 'a' && item.id === drawnId} />
                 ))}
               </div>
             )}
@@ -282,7 +347,7 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
  * picking it with Cmd or Shift, and walking the list with the arrow keys all
  * work, because the keyboard finds rows by `data-task-id` and this one has it.
  */
-function TimeRow({ item, when, onOpen }: { item: Item; when: FitBucketKey; onOpen: (id: string) => void }) {
+function TimeRow({ item, when, onOpen, drawn = false }: { item: Item; when: FitBucketKey; onOpen: (id: string) => void; drawn?: boolean }) {
   const { t, locale } = useT();
   const { childrenOf } = useData();
   const snapshot = useDataSnapshot();
@@ -330,7 +395,7 @@ function TimeRow({ item, when, onOpen }: { item: Item; when: FitBucketKey; onOpe
 
   return (
     <div
-      className={`timerow${settling ? ' done settling' : ''}${picked ? ' picked' : ''}`}
+      className={`timerow${settling ? ' done settling' : ''}${picked ? ' picked' : ''}${drawn ? ' drawn' : ''}`}
       role="button"
       tabIndex={-1}
       data-task-id={item.id}
@@ -400,6 +465,54 @@ function TimeRow({ item, when, onOpen }: { item: Item; when: FitBucketKey; onOpe
       <button type="button" className="time-focus" aria-label={`${t('pomodoro.startTask')}: ${displayTaskContent(item)}`} title={t('pomodoro.startTask')} onClick={(event) => { event.stopPropagation(); usePomodoro.getState().start(item.id, false); }}>
         <HugeiconsIcon icon={Timer01Icon} size={16} strokeWidth={1.7} aria-hidden="true" />
       </button>
+    </div>
+  );
+}
+
+/**
+ * PROTOTYPE: the drawn task as one card. Open it to read it, start a focus
+ * session on it, tick it, or turn it down for another. Turned-down tasks are
+ * not drawn again until the question changes or you start over.
+ */
+function DrawCard({ item, when, seen, total, exhausted, onOpen, onAnother, onStartOver }: {
+  item: Item | null; when: FitBucketKey; seen: number; total: number; exhausted: boolean;
+  onOpen: (id: string) => void; onAnother: () => void; onStartOver: () => void;
+}) {
+  const { t, locale } = useT();
+  const { childrenOf } = useData();
+  const snapshot = useDataSnapshot();
+  const toggleTask = useStore((s) => s.toggleTask);
+  if (!item) {
+    return (
+      <div className="drawcard empty" aria-live="polite">
+        <p>{t('time.allSeen', { count: total })}</p>
+        <button type="button" className="btn sm" onClick={onStartOver}>{t('time.startOver')}</button>
+      </div>
+    );
+  }
+  const counted = countedMinutes(item, childrenOf);
+  const project = snapshot.projects[item.project_id];
+  const where = [t(BUCKET_TITLE[when]), project?.name].filter(Boolean).join(' · ');
+  void exhausted;
+  return (
+    <div className="drawcard" aria-live="polite">
+      <p className="drawmeta">{t('time.drawn', { seen, total })}</p>
+      <button type="button" className="drawtitle" onClick={() => onOpen(item.id)}>
+        <span className={`check p${toDisplayPriority(item.priority)}`} aria-hidden="true" />
+        <span dangerouslySetInnerHTML={{ __html: renderTitle(displayTaskContent(item)) }} />
+      </button>
+      <p className="drawwhere">{where}{counted !== null && <> · <b>{formatDuration(counted, locale)}</b></>}</p>
+      <div className="drawactions">
+        <button type="button" className="btn primary" onClick={() => usePomodoro.getState().start(item.id, false)}>
+          <HugeiconsIcon icon={Timer01Icon} size={16} strokeWidth={1.7} aria-hidden="true" /> {t('time.start')}
+        </button>
+        <button type="button" className="btn" onClick={() => { void toggleTask(item.id); }}>
+          <Icon name="check" /> {t('time.done')}
+        </button>
+        <button type="button" className="btn" onClick={onAnother}>
+          <HugeiconsIcon icon={DiceFaces01Icon} size={16} strokeWidth={1.7} aria-hidden="true" /> {t('time.another')}
+        </button>
+      </div>
     </div>
   );
 }
