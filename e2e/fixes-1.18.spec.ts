@@ -128,7 +128,7 @@ test('#153 the date menu: shortcuts first, Next occurrence with its date, the ca
   const menu = page.locator('.rowmenu.schedulemenu');
   const labels = menu.locator('.datepicker-options .opt > span');
   await expect(labels).toHaveText([
-    /Today/, /Tomorrow/, /Next week/, /Within the week/, /Within the month/, /Someday/,
+    /Today/, /Tomorrow/, /Next week/, /Anytime this week/, /Within the month/, /Someday/,
     /Next occurrence/, /Remove the date/,
   ]);
   await expect(menu.locator('.datepanel-grid')).toBeVisible();

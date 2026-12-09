@@ -143,9 +143,9 @@ export const fr: Record<TranslationKey, string> = {
 
   /* Navigation */
   'nav.inbox': 'Boîte de réception',
-  'nav.week': 'Dans la semaine',
+  'nav.week': 'Ma semaine',
   'nav.month': 'Dans le mois',
-  'nav.sideWeek': 'Dans la semaine',
+  'nav.sideWeek': 'À tout moment cette semaine',
   'nav.sideMonth': 'Dans le mois',
   'pomodoro.start': 'Lancer un Pomodoro de 25 minutes',
   'pomodoro.startTask': 'Lancer un Pomodoro sur cette tâche',
@@ -1546,7 +1546,7 @@ export const fr: Record<TranslationKey, string> = {
   'review.ask.quiet': 'Du travail ouvert, rien de terminé depuis {days} jours. Certains vont très bien. L\'un d\'eux est un projet que vous avez arrêté sans le dire.',
   'review.ask.someday': 'Tout ce que vous avez mis de côté. Relisez, ramenez ce dont le moment est venu, et laissez le reste exactement où il est.',
   'review.to.today': 'Aujourd’hui',
-  'review.to.anytime': 'Dans la semaine',
+  'review.to.anytime': 'À tout moment cette semaine',
   'review.to.month': 'Dans le mois',
   'review.to.someday': 'Un jour',
   'review.order.date': 'Par date',

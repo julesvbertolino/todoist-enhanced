@@ -426,7 +426,7 @@ export function BulkBar() {
             shortcuts={taskShortcuts(t, locale, {
               today: () => { close(); void send({ kind: 'today' }, t('common.today')); },
               day: (date, label) => { close(); void send({ kind: 'day', date }, label); },
-              anytime: () => { close(); void send({ kind: 'anytime' }, t('nav.week')); },
+              anytime: () => { close(); void send({ kind: 'anytime' }, t('nav.sideWeek')); },
               month: () => { close(); void send({ kind: 'month' }, t('nav.month')); },
               someday: () => { close(); void send({ kind: 'someday' }, t('nav.someday')); },
             })}

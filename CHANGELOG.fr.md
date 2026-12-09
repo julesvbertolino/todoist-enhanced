@@ -16,6 +16,8 @@ Chaque ligne est marquée :
 
 🐛 **Les menus se ferment quand vous cliquez ailleurs.** Le menu du clic droit sur une tâche, les menus …, Affichage et le Pomodoro se ferment dès que vous cliquez à côté, y compris sur une cellule de la vue Tableau.
 
+🐛 **Des noms plus clairs pour la semaine.** L’entrée de la barre latérale s’appelle désormais Ma semaine, et une tâche sans jour affiche À tout moment cette semaine, dans sa ligne, son détail, le menu des dates et les messages de confirmation.
+
 🐛 **Le focus plein écran garde le clavier.** Pendant le Pomodoro plein écran, les raccourcis n’agissent plus sur la page derrière, Tab reste dans la fenêtre et Échap ferme d’abord un menu. Les menus de mise en forme de la description s’affichent au-dessus, et une tâche non terminable le reste.
 
 🐛 **La revue garde votre place.** La liste et le défilement ne bougent plus à chaque synchronisation. Une tâche cochée puis annulée, ou une tâche récurrente cochée, se coche de nouveau, dans la Revue comme dans J’ai du temps.
