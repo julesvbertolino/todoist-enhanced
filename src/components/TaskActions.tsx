@@ -556,7 +556,7 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
               shortcuts={taskShortcuts(t, locale, {
                 today: () => void moveTo({ kind: 'today' }, t('common.today')),
                 day: (date) => commitDate(toApiDate(date)),
-                anytime: () => void moveTo({ kind: 'anytime' }, t('nav.week')),
+                anytime: () => void moveTo({ kind: 'anytime' }, t('nav.sideWeek')),
                 month: () => void moveTo({ kind: 'month' }, t('nav.month')),
                 someday: () => void moveTo({ kind: 'someday' }, t('nav.someday')),
               })}
