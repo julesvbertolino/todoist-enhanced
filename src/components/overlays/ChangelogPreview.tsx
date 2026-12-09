@@ -66,17 +66,6 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
   let content: ReactNode;
   switch (kind) {
     case null: return null;
-    case 'timeline': {
-      const days = ['M 7', 'T 8', 'W 9', 'T 10', 'F 11', 'S 12', 'S 13', 'M 14', 'T 15'];
-      const bar = (from: number, length: number, label: string, tone: string, extra = '') => <span className={`cv-tl-bar ${tone} ${extra}`} style={{ left: `${from / 9 * 100}%`, width: `calc(${length / 9 * 100}% - 4px)` }}>{label}</span>;
-      content = <div className="cv-tl">
-        <div className="cv-tl-head"><span />{days.map((day, i) => <span key={day} className={i === 1 ? 'today' : ''}>{day}</span>)}</div>
-        <div className="cv-tl-body"><i className="cv-tl-now" style={{ left: `calc(30% + ${1.5 / 9 * 70}%)` }} />
-          {([['Brand identity', bar(0, 2, '', 'red', 'late'), '1 d late'], ['Specifications', bar(2, 4, 'Specifications', 'orange'), ''], ['Home page', bar(4, 4, 'Home page · 1/3', 'orange', 'progress'), ''], ['Proofread', bar(6, 1, '', 'grey'), '30 min']] as Array<[string, ReactNode, string]>).map(([name, b, after]) =>
-            <div key={name} className="cv-tl-row"><span className="cv-tl-name"><i />{name}</span><span className="cv-tl-lane">{b}{after && <small>{after}</small>}</span></div>)}
-        </div>
-      </div>; break;
-    }
     case 'textFormatting':
       content = <div className="cv-format-example">
         <div className="cv-format-toolbar">{(['bold', 'italic', 'strike', 'code', 'link'] as const).map((icon) => <span key={icon}><Icon name={icon} /></span>)}</div>

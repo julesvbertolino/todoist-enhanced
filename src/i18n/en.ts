@@ -1,10 +1,5 @@
 export const en = {
   "toolbar.calendar": "Calendar",
-  "toolbar.timeline": "Timeline",
-  "timeline.scale": "Scale",
-  "timeline.weeks": "Weeks",
-  "timeline.month": "Month",
-  "timeline.quarter": "Quarter",
   "calendar.presentation": "Presentation",
   "calendar.3-days": "3 days",
   "calendar.week": "Week",

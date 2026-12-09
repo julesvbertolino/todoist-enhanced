@@ -121,7 +121,6 @@ const SCENES: Array<[string, (page: Page) => Promise<void>]> = [
   ['project', (page) => go(page, '#/project/site')],
   ['board', async (page) => { await go(page, '#/project/site'); await layout(page, 'Board'); }],
   ['calendar', async (page) => { await go(page, '#/project/site'); await layout(page, 'Calendar'); }],
-  ['timeline', async (page) => { await go(page, '#/upcoming'); await layout(page, 'Timeline'); }],
   ['matrix', async (page) => { await go(page, '#/matrix'); await page.mouse.move(0, 0); }],
   ['review', (page) => go(page, '#/review')],
   ['insights', (page) => go(page, '#/insights')],

@@ -2,10 +2,7 @@
    Saved views of a project (#333): grey pills, and the panels that hang from them.
    ========================================================================== */
 .vtabs{margin:2px 0 16px}
-.vtabs-bar{display:flex;align-items:center;gap:12px;min-width:0}
-.vtabs-tools{flex:none;display:flex;align-items:center}
-.vtabs-tools:empty{display:none}
-.vtabs-row{flex:1;position:relative;display:flex;align-items:center;gap:6px;min-width:0}
+.vtabs-row{position:relative;display:flex;align-items:center;gap:6px;min-width:0}
 .vtabs-list{display:flex;align-items:center;gap:6px;min-width:0;flex:0 1 auto}
 .vtabs-measure{position:absolute;left:0;top:0;right:96px;height:0;overflow:hidden;visibility:hidden;pointer-events:none;
   display:flex;flex-wrap:wrap;gap:6px}
