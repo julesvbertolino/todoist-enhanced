@@ -36,8 +36,6 @@
   border:1px solid var(--border-strong);transform:rotate(45deg)}
 .anchored[data-side="below"] .anchored-arrow{top:-7px;border-right:0;border-bottom:0}
 .anchored[data-side="above"] .anchored-arrow{bottom:-7px;border-left:0;border-top:0}
-.anchored.viewmenu{width:260px}
-.viewmenu .anchored-body{padding:6px}
 
 /* Inside a panel: it is Display's own markup, so only what is new is styled. */
 /* The header of both panels: a title, and round icon buttons with the actions. */
@@ -52,7 +50,6 @@
 .vround.danger{color:var(--accent-dark)}
 .vround[aria-disabled="true"]{opacity:.4;cursor:not-allowed}
 .vround:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.sheet-head.viewhead h2{margin:0}
 .viewbody .dfields{padding-bottom:var(--s2)}
 .viewname{width:100%;height:38px;margin:0 0 var(--s3);padding:0 12px;border:0;border-radius:var(--r-ctl);background:var(--btn-soft);color:var(--text);font:inherit;font-weight:600}
 .viewname::placeholder{font-weight:400;color:var(--faint)}
@@ -85,12 +82,8 @@
 /* The columns of a table, in a list at the side of the panel */
 .columnsrow .fselect-face{width:100%;gap:10px;text-align:left}
 .columnsrow .fselect-value{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sidemenu{position:fixed;z-index:var(--z-drag);width:264px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow-y:auto;padding:var(--s3);
-  background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-md);box-shadow:var(--sh-md)}
-.sidemenu h5{margin:2px 4px 8px;font-size:var(--fs-11);font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.04em}
 .colrow{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 4px;border-radius:var(--r-sm);background:var(--surface)}
 .colrow:hover{background:var(--hover)}
-.colrow.dragging{position:relative;z-index:2;box-shadow:var(--sh-md);background:var(--surface)}
 .colicon{flex:none;color:var(--muted)}
 .colgrip{flex:none;width:24px;height:28px;display:grid;place-items:center;color:var(--faint);opacity:.45;border-radius:6px;cursor:grab;touch-action:none}
 .colgrip:hover,.colgrip:focus-visible{color:var(--text);opacity:1}
@@ -100,7 +93,6 @@ span.colgrip{cursor:default}
 .colrow.locked .switch{opacity:.5}
 .colhint{margin:6px 6px 2px;color:var(--faint);font-size:11.5px;line-height:1.4}
 @media (max-width:720px){
-  .sidemenu{left:0!important;right:0;top:auto!important;bottom:0;width:auto;max-width:none;max-height:70vh;border-radius:18px 18px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
   .colrow{min-height:46px}
 }
 /* Pills: the same room on both sides, and nothing added when one is in front */
@@ -112,7 +104,7 @@ span.colgrip{cursor:default}
 
 
 /* Shared Display fields: labels and switches sit on the same rhythm. */
-.dfields h5,.displaypanel > h5 { text-transform:none; letter-spacing:0; font-size:var(--fs-12); }
+.dfields h5 { text-transform:none; letter-spacing:0; font-size:var(--fs-12); }
 .dfields .display-toggles { padding-top:0; margin-top:var(--s2); }
 .dfields .panelrow > span { gap:10px; }
 .dfields .panelrow > span > .ic { width:16px; height:16px; flex:none; color:var(--muted); }

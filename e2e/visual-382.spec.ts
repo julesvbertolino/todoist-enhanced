@@ -119,6 +119,10 @@ const SCENES: Array<[string, (page: Page) => Promise<void>]> = [
   ['inbox', (page) => go(page, '#/inbox')],
   ['upcoming', (page) => go(page, '#/upcoming')],
   ['project', (page) => go(page, '#/project/site')],
+  ['table', async (page) => { await go(page, '#/project/site'); await layout(page, 'Table'); await page.mouse.move(0, 0); }],
+  ['row-hover', async (page) => { await go(page, '#/inbox'); await rows(page).nth(1).hover(); }],
+  ['row-focus', async (page) => { await go(page, '#/project/site'); await rows(page).first().focus(); await page.mouse.move(0, 0); }],
+  ['board-hover', async (page) => { await go(page, '#/project/site'); await layout(page, 'Board'); await page.locator('.board .tcard, .board .task').first().hover(); }],
   ['board', async (page) => { await go(page, '#/project/site'); await layout(page, 'Board'); }],
   ['calendar', async (page) => { await go(page, '#/project/site'); await layout(page, 'Calendar'); }],
   ['matrix', async (page) => { await go(page, '#/matrix'); await page.mouse.move(0, 0); }],
@@ -128,6 +132,33 @@ const SCENES: Array<[string, (page: Page) => Promise<void>]> = [
   ['display-panel', async (page) => {
     await go(page, '#/week');
     await page.locator('.screen.active').getByRole('button', { name: /^Display(?: \d+)?$/ }).click();
+  }],
+  ['navigation', async (page) => {
+    await go(page, '#/week');
+    const open = page.getByRole('button', { name: /open navigation/i });
+    if (await open.isVisible()) await open.click();
+    await page.mouse.move(0, 0);
+  }],
+  ['date-picker', async (page) => {
+    await go(page, '#/week');
+    await page.keyboard.press('q');
+    const composer = page.locator('.composerbox');
+    await expect(composer).toBeVisible();
+    await composer.locator('.datefield button').first().click();
+    await expect(page.locator('.datepanel')).toBeVisible();
+    await page.mouse.move(0, 0);
+  }],
+  ['repeat-dialog', async (page) => {
+    await go(page, '#/week');
+    await page.keyboard.press('q');
+    const composer = page.locator('.composerbox');
+    await expect(composer).toBeVisible();
+    await composer.locator('.datefield button').first().click();
+    const panel = page.locator('.datepanel');
+    await panel.getByRole('button', { name: /^Repeat/ }).click();
+    await panel.getByRole('button', { name: /Custom…/ }).click();
+    await expect(page.locator('.repeatdialog')).toBeVisible();
+    await page.mouse.move(0, 0);
   }],
   ['account-menu', async (page) => {
     await go(page, '#/week');
