@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+/* The calendar's styles stay in the entry stylesheet: its chunk is lazy, and a late sheet would win over mobile.css. */
+import './calendar.css';
 import { Icon } from './Icon';
 import { Select } from './Select';
 import { MultiSelect } from './MultiSelect';
