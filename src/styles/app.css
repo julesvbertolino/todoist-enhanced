@@ -519,8 +519,7 @@ ul{margin:0;padding:0;list-style:none}
 /* one focus ring for the entire product (v1 had none) */
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* every control confirms the press — never a glow, just a small scale */
-.btn:active,.tb:active,.iconbtn:active,.navitem:active,.addrow:active,.coladd:active,
-.attn:active,.searchbtn:active,.addbtn:active{transform:scale(.97)}
+.btn:active,.tb:active,.iconbtn:active,.addrow:active,.attn:active,.searchbtn:active,.addbtn:active{transform:scale(.97)}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 @media (prefers-reduced-motion:no-preference){
@@ -545,7 +544,7 @@ ul{margin:0;padding:0;list-style:none}
 /* Hugeicons draws its stroke on every path; this lets the per-place weights below reach them. */
 .ic *{stroke-width:inherit}
 /* 2px beside semibold labels, 1.5px beside regular body text */
-.btn .ic,.tb .ic,.navitem .ic,.addbtn .ic,.ptitle .ic{stroke-width:1.75}
+.btn .ic,.tb .ic,.addbtn .ic,.ptitle .ic{stroke-width:1.75}
 .meta .ic,.est .ic,.metrics .ic,.upnext .ic{stroke-width:1.5}
 .ic-sm{width:14px;height:14px}
 .ic-lg{width:20px;height:20px}
@@ -562,16 +561,12 @@ ul{margin:0;padding:0;list-style:none}
   display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);overflow:hidden;background:var(--surface);
   transition:grid-template-columns .2s ease}
 .app.collapsed{grid-template-columns:0 minmax(0,1fr)}
-.app.collapsed .sidebar{opacity:0;transform:translateX(-100%);pointer-events:none}
 
 /* ==========================================================================
    3. SIDEBAR
    ========================================================================== */
 .sidebar{min-width:0;padding:var(--s3) 10px var(--s3);display:flex;flex-direction:column;
   background:var(--sidebar);border-right:1px solid var(--border);transition:opacity .15s ease,transform .2s ease}
-.side-top{display:flex;align-items:center;gap:var(--s2);position:relative;padding-bottom:var(--s2)}
-.profile{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s2);padding:var(--s1) 6px;border-radius:var(--r-sm);text-align:left}
-.profile:hover,.profile[aria-expanded="true"]{background:var(--hover)}
 .avatar{width:30px;height:30px;flex:0 0 auto;display:grid;place-items:center;overflow:hidden;
   border-radius:var(--r-full);
   color:#fff;background:linear-gradient(145deg,#2d5961,#d87c62);font-size:var(--fs-11);font-weight:700}
@@ -586,71 +581,27 @@ ul{margin:0;padding:0;list-style:none}
 .identity small{color:var(--muted);font-size:var(--fs-11)}
 .iconbtn{width:32px;height:32px;flex:0 0 auto;display:grid;place-items:center;border-radius:var(--r-sm);color:var(--muted)}
 .iconbtn:hover{color:var(--text);background:var(--hover)}
-
-.menu{position:absolute;z-index:var(--z-menu);top:46px;left:4px;width:254px;display:none;transform-origin:top left;
-  border:1px solid var(--border);background:var(--surface);box-shadow:var(--sh-md)}
-.menu.open{display:block;animation:popIn .14s ease-out}
 @keyframes popIn{from{opacity:0;transform:scale(.97) translateY(-4px)}}
-.menu button{width:100%;min-height:36px;padding:6px var(--s2);display:flex;align-items:center;gap:10px;font-size:var(--fs-13);text-align:left}
-.menu button small{margin-left:auto;flex:0 0 auto;color:var(--faint);font-size:var(--fs-11);white-space:nowrap}
-.menu button:hover{background:var(--subtle)}
-.menu hr{height:1px;margin:6px 0;border:0;background:var(--border)}
 
 .searchbtn{width:100%;min-height:36px;margin-bottom:var(--s3);padding:0 var(--s3);display:flex;align-items:center;gap:10px;
   border:1px solid transparent;border-radius:var(--r-ctl);color:var(--field-muted);background:var(--hover);font-size:var(--fs-13)}
 .searchbtn:hover{border-color:var(--border-strong);background:var(--field-hover)}
 .searchbtn kbd{margin-left:auto;padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-xs);
   background:var(--kbd);color:var(--field-muted);font-size:10px;font-family:inherit}
-
-.side-scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:none}
-.side-scroll::-webkit-scrollbar{display:none}
-.navitem{width:100%;padding:0 6px 0 var(--s3);display:flex;align-items:center;gap:9px;
-  border-radius:var(--r-ctl);font-size:var(--fs-13);font-weight:500;letter-spacing:-.02em;
-  text-align:left;color:var(--muted)}
-.navitem:hover{background:var(--hover)}
 /* FIX: v1 styled .nav-item.active but never .project-item.active, so opening a
    project left nothing highlighted. One rule now covers every sidebar entry. */
-.navitem[aria-current="page"]{color:var(--accent-dark);background:var(--accent-soft)}
-.navitem .label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* One column on the right, 22px wide and 6px in from the row's edge, shared by
    the counts, the ⋯ that replaces them, the group carets and the folder carets
    (theme.css), so all of them end on the same line. */
-.navitem .count{flex:0 0 22px;text-align:center;color:var(--faint);font-size:var(--fs-12);font-variant-numeric:tabular-nums}
 .navitem[aria-current="page"] .count{color:var(--accent-dark)}
-.navitem .ic{color:var(--muted)}
 .navitem[aria-current="page"] .ic{color:var(--accent-dark)}
-.side-head{padding:0 var(--s3) var(--s1);gap:var(--s1);
-  color:var(--muted);font-size:var(--fs-14);font-weight:600;letter-spacing:-.02em}
 /* The heading row uses the same right padding as a nav row, so its caret ends
    on the same vertical line as the counts underneath it. */
-.side-head{padding-right:6px}
-.side-disclose,
-.side-add{width:20px}
 /* The heading is the disclosure control, with its caret on the right so it
    lines up with the folder carets below it. */
-.side-headbtn{
-  flex:1;min-width:0;
-  color:inherit;font:inherit;text-align:left;
-}
-.side-disclose{
-  width:22px;height:22px;flex:0 0 auto;display:grid;place-items:center;
-  border-radius:var(--r-xs);color:var(--faint);
-}
-.side-disclose:hover{background:var(--hover);color:var(--text)}
-.side-headbtn > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.side-add{
-  width:22px;height:22px;flex:0 0 auto;display:grid;place-items:center;
-  border-radius:var(--r-xs);color:var(--muted);
-  /* Revealed under the pointer; the resting sidebar stays quiet. */
-  opacity:0;transition:opacity .12s ease-out;
-}
-.side-head:hover .side-add,
-.side-head:focus-within .side-add{opacity:1}
-.side-add:hover{background:var(--hover);color:var(--text)}
 
 /* A caret that closes a block always sits at the end of its row. */
 .disclose{margin-left:auto;color:var(--faint)}
-.navitem .disclose{flex:0 0 22px;width:22px;height:22px;padding:4px;box-sizing:border-box}
 .dot{width:9px;height:9px;flex:0 0 auto;border-radius:var(--r-full);background:currentColor}
 .hash{border-radius:var(--r-sm);font-size:var(--fs-13)}
 /* A folder sits in the same 20px marker slot as a project's hash, or the two
@@ -665,13 +616,9 @@ ul{margin:0;padding:0;list-style:none}
 .wsavatar{width:19px;height:19px;flex:0 0 auto;display:grid;place-items:center;border-radius:var(--r-sm);
   color:#fff;font-size:9px;font-weight:700}
 .ws{display:flex;align-items:center;gap:7px;min-width:0;color:var(--text);font-weight:600}
-.side-head{min-height:28px}
-
-.side-foot{padding-top:var(--s3);border-top:1px solid var(--border)}
 .addbtn{width:100%;min-height:40px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);
   border-radius:var(--r-ctl);color:var(--on-accent,#fff);background:var(--accent);font-size:var(--fs-14);font-weight:600;letter-spacing:-.02em}
 .addbtn:hover{background:var(--accent-dark)}
-.side-foot .row{margin-top:var(--s2);display:flex;justify-content:flex-end}
 
 /* ==========================================================================
    4. WORKSPACE + PAGE HEADER — identical structure on every list view
@@ -710,8 +657,7 @@ ul{margin:0;padding:0;list-style:none}
 .btn.primary{border-radius:var(--r-ctl)}
 
 /* metric line — same three facts, same order, on every list view */
-.metrics,.count,.gcount,.gtime,.gdate,.est,.loadpill,.fcount,.capacity,.minifacts strong,
-.latelist time,.prow,.loadweek,.kpi-value,.ibig,.attn-n{font-variant-numeric:tabular-nums}
+.metrics,.count,.gtime,.gdate,.est,.loadpill,.fcount,.minifacts strong,.latelist time,.prow,.loadweek,.kpi-value,.ibig,.attn-n{font-variant-numeric:tabular-nums}
 .metrics{margin-bottom:var(--s5);
   color:var(--muted);font-size:var(--fs-13)}
 .metrics b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
@@ -803,8 +749,6 @@ ul{margin:0;padding:0;list-style:none}
 /* No dead strip between the heading row and the rule under it: the toggle's
    own padding reaches the rule, so clicking anywhere on the row collapses the
    section rather than only on the words themselves. */
-.gheadblock{border-bottom:1px solid var(--border)}
-.ghead{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2)}
 .gtoggle{align-self:stretch}
 /* a collapsed group has nothing under it, so the rule would float free */
 .group.collapsed .gheadblock{border-bottom:0;padding-bottom:0}
@@ -816,11 +760,7 @@ ul{margin:0;padding:0;list-style:none}
 .gtoggle .caret{width:14px;height:14px;color:var(--faint);transition:transform .15s ease}
 .group.collapsed .gtoggle .caret{transform:rotate(-90deg)}
 .group.collapsed > :not(.gheadblock){display:none}
-.gname{font-size:var(--fs-14);letter-spacing:-.01em}
 /* project sections are structural, not just headings — make them read as such */
-[data-view="project"] .gname{color:var(--accent-dark)}
-.gcount{display:grid;place-items:center;
-  color:var(--muted);font-variant-numeric:tabular-nums}
 .gtime{color:var(--muted);font-size:var(--fs-13);font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
 .gtime::before{color:var(--border-strong)}
 /* What the title adds, said quietly: "· over 3 months" after Gathering dust. */
@@ -831,8 +771,6 @@ ul{margin:0;padding:0;list-style:none}
 .gsub::before{content:"·";margin-right:5px;color:var(--border-strong)}
 .gactions,.gflag{margin-left:auto}
 .gactions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
-.gflag ~ .gcount{margin-left:10px}
-.gactions ~ .gcount{margin-left:0}
 /* A plain list row needs no blank second line when only its title is shown. */
 .drag{top:50%;width:24px;height:40px;display:grid;place-items:center;
   border-radius:var(--r-sm);color:var(--faint);opacity:0;transform:translateY(-50%);cursor:grab}
@@ -847,11 +785,27 @@ ul{margin:0;padding:0;list-style:none}
 .check.p4{border-color:var(--check-quiet);background:transparent}
 /* A ticked box keeps its priority's colour, filled in, rather than turning
    green for everything: P4 is the quiet grey. */
-.timerow.done .check,.tcard.done .check,.detail-headline.done .check,.subtaskrow.done .check,.reviewrow.done .check{
+.task.done .check{
   color:#fff;border-color:var(--p4);background:var(--p4)}
-.timerow.done .check.p1,.tcard.done .check.p1,.detail-headline.done .check.p1,.subtaskrow.done .check.p1,.reviewrow.done .check.p1{border-color:var(--p1);background:var(--p1)}
-.timerow.done .check.p2,.tcard.done .check.p2,.detail-headline.done .check.p2,.subtaskrow.done .check.p2,.reviewrow.done .check.p2{border-color:var(--p2);background:var(--p2)}
-.timerow.done .check.p3,.tcard.done .check.p3,.detail-headline.done .check.p3,.subtaskrow.done .check.p3,.reviewrow.done .check.p3{border-color:var(--p3);background:var(--p3)}
+.detail-headline.done .check,.subtaskrow.done .check{
+  color:#fff;border-color:var(--p4);background:var(--p4)}
+.tcard.done .check{
+  color:#fff;border-color:var(--p4);background:var(--p4)}
+.reviewrow.done .check{
+  color:#fff;border-color:var(--p4);background:var(--p4)}
+.timerow.done .check{
+  color:#fff;border-color:var(--p4);background:var(--p4)}
+.task.done .check.p1{border-color:var(--p1);background:var(--p1)}
+.detail-headline.done .check.p1,.subtaskrow.done .check.p1{border-color:var(--p1);background:var(--p1)}
+.tcard.done .check.p1{border-color:var(--p1);background:var(--p1)}
+.reviewrow.done .check.p1{border-color:var(--p1);background:var(--p1)}
+.timerow.done .check.p1{border-color:var(--p1);background:var(--p1)}
+.detail-headline.done .check.p2,.subtaskrow.done .check.p2{border-color:var(--p2);background:var(--p2)}
+.tcard.done .check.p2{border-color:var(--p2);background:var(--p2)}
+.timerow.done .check.p2{border-color:var(--p2);background:var(--p2)}
+.detail-headline.done .check.p3,.subtaskrow.done .check.p3{border-color:var(--p3);background:var(--p3)}
+.tcard.done .check.p3{border-color:var(--p3);background:var(--p3)}
+.timerow.done .check.p3{border-color:var(--p3);background:var(--p3)}
 /* A "* " task: Todoist itself gives it no checkbox, since a click on one
    would have nothing to do. The slot stays, empty, so the row still lines
    up with every completable one around it. */
@@ -899,9 +853,6 @@ ul{margin:0;padding:0;list-style:none}
 
 /* the actions column is always reserved, so hovering never covers the duration
    chip, never shifts the row, and needs no white gradient to hide what is under it */
-
-.subtasks{margin-left:28px;padding-left:var(--s3)}
-.subtasks .check{width:14px;height:14px;border-radius:5px;border-width:1.25px}
 .addrow{width:100%;padding:9px 8px;display:flex;align-items:center;gap:6px;margin-top:2px;
   border-radius:var(--r-sm);color:var(--muted);font-size:var(--fs-13);text-align:left}
 .addrow:hover{color:var(--text);background:var(--hover)}
@@ -910,40 +861,17 @@ ul{margin:0;padding:0;list-style:none}
 /* ==========================================================================
    8. BOARD / DAY COLUMNS / CALENDAR / STACK
    ========================================================================== */
-.board{margin-top:var(--s5)}
 
 .col{min-width:0;display:flex;flex-direction:column;background:var(--subtle)}
-.col.today{border-color:var(--today-line);background:var(--today-wash)}
-.chead{gap:var(--s2)}
-.chead strong{display:block;font-weight:700}
-.chead small{display:block;margin-top:1px;color:var(--muted);font-size:var(--fs-12)}
 /* day columns: the weekday and its date read as one line, not a stacked pair */
-.chead-title{align-items:baseline;gap:7px}
-.chead-title small{white-space:nowrap}
-.col.today .chead small{color:var(--accent)}
 /* Quick is blue wherever it is drawn: a callout in a list, a column on a board. */
-.col.accent-quick{background:var(--wash-quick-deep);border-color:transparent}
-.col.accent-quick .chead strong{color:var(--p3)}
 .cdesc{margin-top:3px;max-width:24ch;color:var(--faint);font-size:var(--fs-11);line-height:1.4}
 .cdesc.empty{font-style:italic}
-.capacity{margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border);
-  color:var(--muted);font-size:var(--fs-11);font-variant-numeric:tabular-nums}
-.capacity.over{color:var(--accent-dark);font-weight:600}
 .bar{height:5px;margin-top:5px;overflow:hidden;background:var(--c-track)}
 .bar i{display:block;height:100%;border-radius:inherit;background:var(--ok)}
 .bar i.warn{background:var(--c2)}
 .bar i.over{background:var(--accent)}
-
-.tcard{position:relative;width:100%;margin-bottom:10px;padding:12px 12px 12px 34px;display:block;
-  border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);text-align:left;
-  transition:border-color .14s ease-out,transform .1s ease-out}
-.tcard:hover{border-color:var(--border-strong)}
-.tcard:active{transform:scale(.99)}
-.tcard .check{position:absolute;left:9px;top:11px;margin:0}
 .tcard .meta{margin-top:7px}
-.coladd{margin-top:auto;padding:9px 6px;display:flex;align-items:center;gap:6px;border-radius:var(--r-sm);
-  color:var(--muted);font-size:var(--fs-12);text-align:left}
-.coladd:hover{color:var(--text);background:var(--hover)}
 .rangenote{padding-top:var(--s3);color:var(--faint);font-size:var(--fs-11);text-align:center}
 
 .cal{display:grid;grid-template-columns:repeat(7,minmax(96px,1fr));gap:1px;margin-top:var(--s4);
@@ -955,12 +883,8 @@ ul{margin:0;padding:0;list-style:none}
 .caltask.late{color:var(--cal-late-text);background:var(--tag-red-soft)}
 
 .stack{max-width:820px;margin:var(--s4) auto 0;display:grid;gap:10px}
-.stackcard{padding:18px 20px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);
-  text-align:left;width:100%;display:block}
-.stackcard:first-child{box-shadow:var(--sh-md)}
 .stacktop{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s3);
   color:var(--muted);font-size:var(--fs-12)}
-.stackcard .drag{display:none}
 
 /* ==========================================================================
    9. DASHBOARD + INSIGHTS — one chart palette for the whole product
@@ -972,7 +896,6 @@ ul{margin:0;padding:0;list-style:none}
 .card{border:1px solid var(--border);background:var(--surface)}
 .card h3{font-size:var(--fs-13);line-height:1.2;text-wrap:balance}
 .card .psub{font-size:var(--fs-12)}
-.chead-row{gap:var(--s3);margin-bottom:var(--s3)}
 .w8{grid-column:span 8}.w4{grid-column:span 4}.w6{grid-column:span 6}.w12{grid-column:span 12}
 .stackcol{grid-column:span 4;display:grid;gap:var(--s3)}
 
@@ -1049,23 +972,9 @@ ul{margin:0;padding:0;list-style:none}
    ========================================================================== */
 .settings{display:grid;gap:var(--s6);margin-top:var(--s5)}
 /* The menu stays with the reader while the page scrolls under it. */
-.setnav{display:grid;align-content:start;gap:2px;position:sticky;top:var(--s5);align-self:start}
-.setnav a{
-  display:flex;align-items:center;font-size:var(--fs-13);color:var(--muted);text-decoration:none;
-  transition:background .14s ease-out,color .14s ease-out;
-}
-.setnav a:hover{background:var(--hover);color:var(--text)}
-.setnav a[aria-current="true"]{background:var(--accent-soft);color:var(--accent-dark);font-weight:600}
 /* A section scrolled to by anchor must not hide under the sticky menu. */
-.setsection{scroll-margin-top:var(--s5)}
-.setsection{padding-bottom:var(--s6);margin-bottom:var(--s6);border-bottom:1px solid var(--border)}
-.setsection.last{padding-bottom:0;margin-bottom:0;border-bottom:0}
-.setsection h2{margin-bottom:var(--s3);font-weight:700}
-.setrow{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:var(--s5)}
-.setrow strong{display:block;font-size:var(--fs-13);font-weight:600}
 /* The hint belongs to the row's own label column. Left unscoped, this rule
    also caught the text inside any control sitting in the row and broke it. */
-.setrow > div > span{display:block;margin-top:2px;color:var(--muted);font-size:var(--fs-12)}
 .switch{flex:0 0 auto;border-radius:var(--r-full);background:var(--switch-off)}
 .switch::after{content:"";display:block;width:18px;height:18px;border-radius:var(--r-full);background:var(--knob);
   box-shadow:var(--sh-sm);transition:margin .15s ease}
@@ -1074,60 +983,19 @@ ul{margin:0;padding:0;list-style:none}
 /* ==========================================================================
    11. OVERLAYS
    ========================================================================== */
-.overlay{position:fixed;inset:0;z-index:var(--z-overlay);display:grid;pointer-events:none}
-.overlay.open{pointer-events:auto}
-.scrim{position:absolute;inset:0;background:var(--scrim);opacity:0;transition:opacity .2s ease-out}
-.overlay.open .scrim{opacity:1}
 
 .sheet{position:relative;justify-self:center;align-self:center;width:min(1040px,calc(100vw - 56px));
   max-height:calc(100dvh - 56px);overflow:auto;border-radius:var(--r-lg);background:var(--surface);
   box-shadow:var(--sh-lg);opacity:0;transform:translateY(8px) scale(.985);transition:opacity .2s ease-out,transform .2s cubic-bezier(.16,1,.3,1)}
-.overlay.open .sheet{opacity:1;transform:none}
-.sheet-sm{width:min(660px,calc(100vw - 32px))}
-.sheet-search{align-self:start;margin-top:12vh;width:min(560px,calc(100vw - 32px));padding:6px}
-
-.side-sheet{position:absolute;top:0;right:0;height:100%;width:min(400px,100%);overflow:auto;padding:var(--s4);
-  background:var(--surface);border-left:1px solid var(--border);box-shadow:var(--sh-lg);
-  transform:translateX(102%);transition:transform .26s cubic-bezier(.16,1,.3,1)}
-.overlay.open .side-sheet{transform:none}
 /* Leaving: out of reach while it plays (see SIDE_EXIT_MS in Overlay.tsx). */
-.overlay.leaving{pointer-events:none}
-
-.sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);padding:var(--s4);
-  border-bottom:1px solid var(--border)}
-.sheet-head h2{font-size:var(--fs-20);font-weight:700;letter-spacing:-.015em;line-height:1.15;text-wrap:balance}
-.sheet-body{padding:var(--s4)}
 
 /* task detail */
-.detail-top{position:sticky;top:0;z-index:2;padding:0 var(--s4);display:flex;align-items:center;
-  justify-content:space-between;border-bottom:1px solid var(--border);background:var(--surface)}
-.detail-top .crumb{color:var(--muted);font-size:var(--fs-13)}
-.detail-body{display:grid;grid-template-columns:minmax(0,1fr) 320px}
-.detail-title{display:flex;align-items:flex-start;gap:var(--s3);font-size:var(--fs-26);font-weight:700;letter-spacing:-.025em;line-height:1.15;text-wrap:balance}
-.detail-title .check{margin-top:7px;width:18px;height:18px}
-.detail-desc{margin:var(--s4) 0 var(--s5) 32px;max-width:68ch;color:var(--muted);font-size:var(--fs-14);line-height:1.6;text-wrap:pretty}
-.detail-main .addrow{margin-left:32px;width:auto}
-.detail-comments{margin-left:32px;padding-top:var(--s5);border-top:1px solid var(--border)}
-.composer-line{min-height:42px;padding:0 var(--s3);display:flex;align-items:center;gap:var(--s2);
-  border:1px solid var(--border);border-radius:var(--r-full);color:var(--muted);font-size:var(--fs-13)}
-.detail-side{border-left:1px solid var(--border)}
-.prop{margin-bottom:2px;width:100%;text-align:left;display:block}
-.prop > span{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:var(--fs-12)}
 /* every property gets the SAME add affordance (v1 mixed ＋ and # glyphs) */
-.prop .add{width:20px;height:20px;display:grid;place-items:center;border-radius:var(--r-xs);color:var(--muted);opacity:0}
-.prop:hover .add,.prop:focus-visible .add{opacity:1}
-.prop strong{margin-top:8px;font-size:var(--fs-14)}
-.prop .pills{justify-content:flex-start;margin-top:8px}
 .pill{padding:3px 8px;display:inline-flex;align-items:center;gap:4px;border-radius:var(--r-sm);
   color:var(--muted);background:var(--subtle);font-size:var(--fs-12)}
 
 /* composer */
-.composer{width:100%;min-height:110px;padding:var(--s4);border:0;outline:0;resize:none;font-size:var(--fs-16);line-height:1.5}
-.composer::placeholder{color:var(--faint)}
-.composer-tools{display:flex;align-items:center;gap:var(--s3);
-  padding:10px var(--s3);border-top:1px solid var(--border);background:var(--subtle)}
 .tool-chips{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:4px}
-.composer-actions{flex:0 0 auto;margin-left:auto;gap:6px}
 .tool-chips .btn{padding:0 8px;border-color:transparent;background:transparent;box-shadow:none;font-weight:500}
 .tool-chips .btn:hover{background:var(--hover)}
 
@@ -1149,7 +1017,6 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
 .conflict{display:grid;grid-template-columns:20px minmax(0,1fr)}
 .conflict.resolved{opacity:.5}
 .conflict p{color:var(--muted);line-height:1.45}
-.conflict .opts{display:flex;flex-wrap:wrap}
 
 /* insights drawer */
 .icard{display:block;width:100%;margin-bottom:10px;padding:var(--s4);border:1px solid var(--border);
@@ -1176,7 +1043,6 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
    — and nothing has ever added it, so every toast the product has raised has
    been rendered, correct, and invisible. Deleted rather than overridden: an
    override only holds while the stylesheets load in the order you expect. */
-.toast button{padding:6px 10px;border-radius:var(--r-sm);color:#fff;font-size:var(--fs-12)}
 
 .mobile-top,.mobile-nav{display:none}
 
@@ -1189,8 +1055,6 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
   .w8,.w6{grid-column:span 12}
   .stackcol{grid-column:span 12;grid-template-columns:1fr 1fr}
   .w4{grid-column:span 6}
-  .detail-body{grid-template-columns:1fr}
-  .detail-side{border-left:0;border-top:1px solid var(--border)}
   :root{--sidebar-w:236px}
   .page{padding-inline:24px}
 }
@@ -1203,7 +1067,6 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
      bottom of the app past the bottom of the screen, which is where the
      navigation bar went: 64px of it, permanently out of reach. */
   .app{height:100dvh;display:flex;flex-direction:column}
-  .sidebar{display:none}
   .workspace{flex:1;min-height:0;height:auto;padding-bottom:0;display:flex;flex-direction:column}
   .screen.active{flex:1;min-height:0;height:auto}
   .expand-wrap{display:none!important}
@@ -1252,7 +1115,6 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
   .drag{display:none}
   /* the duration is the whole point of this product — v1 hid it on mobile.
      It moves into the meta row instead of disappearing. */
-  .subtasks{margin-left:16px;padding-left:10px}
   .group{padding-inline:0}
   .group.tinted-late,.group.tinted-quick{padding-inline:10px}
   /* a section action gets its own line rather than squeezing out the duration */
@@ -1262,14 +1124,9 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
   .bento{grid-template-columns:minmax(0,1fr)}
   .stackcol{grid-column:auto;grid-template-columns:1fr}
   .settings{grid-template-columns:1fr;gap:var(--s4)}
-  .setnav{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;padding-bottom:var(--s2)}
   .prow{grid-template-columns:110px minmax(60px,1fr) 36px;gap:var(--s2)}
 
   .sheet{width:100vw;max-height:100dvh;min-height:100dvh;border-radius:0}
-  .sheet-sm,.sheet-search{width:calc(100vw - 24px);min-height:0;border-radius:var(--r-lg);align-self:center;margin:0}
-  .detail-main{padding:var(--s4)}
-  .detail-desc,.detail-main .addrow,.detail-comments{margin-left:0}
-  .side-sheet{width:100%}
 
   /* 5 destinations, 5 distinct icons, 5 labels.
      v1 had unlabelled icons where "My week" and "Upcoming" were both calendars. */
@@ -1338,30 +1195,19 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
 .multiselect-options { box-shadow: var(--sh-md); box-sizing: border-box; }
 .workspace-avatar { width: 23px; height: 23px; display: grid; place-items: center; flex-shrink: 0; border-radius: 50%; overflow: hidden; color: #fff; font-size: 11px; font-weight: 600; }
 .workspace-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.review-title-line { display: flex; align-items: center; gap: 5px; min-width: 0; }
-.review-title-line .assignee-badge { flex-shrink: 0; margin: 0; }
-
-.review-title-line .person-avatar { width: 18px; height: 18px; font-size: 9px; }
 
 /* Compact review controls, and quiet filter hover states. */
-.displaypanel .fselect-face:hover,
+.displaypanel .fselect-face:hover { border: 0; box-shadow: 0 0 0 1px var(--border) inset; background: var(--hover); }
 .multiselect > .fselect-face:hover { border: 0; box-shadow: 0 0 0 1px var(--border) inset; background: var(--hover); }
 .multiselect > .fselect-face > .ic { flex-shrink: 0; color: var(--muted); }
 .page .reviewhead { grid-template-columns: minmax(0, 1fr) auto; }
-.review-controls { grid-column: 2; grid-row: 1; display: flex; align-items: center; gap: 10px; }
-.review-controls .reviewcadence { flex-shrink: 0; }
-.reviewhead .reviewweek { grid-column: 1 / -1; grid-row: 2; justify-self: end; }
 .multiselect.as-toolbar { margin: 0; min-width: 0; }
 .multiselect.as-toolbar > .fselect-face { width: auto; max-width: 300px; min-height: 34px; padding: 0 12px; gap: 7px; border: 0; border-radius: 99px; background: var(--btn-soft); box-shadow: none; font-size: 13px; }
 .multiselect.as-toolbar > .fselect-face:is(:hover, :active) { background: var(--hover); box-shadow: none; border: 0; }
 .multiselect.as-toolbar .fselect-value { flex: 0 1 auto; }
 @media (max-width: 720px) {
   .page .reviewhead { grid-template-columns: minmax(0, 1fr); }
-  .review-controls { grid-column: 1; grid-row: 2; width: 100%; gap: 8px; }
-  .review-controls .multiselect { flex: 1; }
   .multiselect.as-toolbar > .fselect-face { width: 100%; padding: 0 8px; }
-  .review-controls .fselect-face > span:not(.fselect-value) { display: none; }
-  .reviewhead .reviewweek { grid-row: 3; justify-self: start; }
 }
 
 /* Task properties use the same pill shape as the rest of the interface. */

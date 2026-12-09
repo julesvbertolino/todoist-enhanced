@@ -16,10 +16,9 @@
    weight, which outranked the Inherited colours below and left them all grey. */
 .meta .deadline.drives-urgency{font-weight:650}
 .daynav{display:inline-flex;align-items:center;gap:2px;margin-left:0;vertical-align:middle;font-size:13px;font-weight:500;opacity:.55;transition:opacity .15s}
-.phead:hover .daynav,.ghead:hover .daynav,.daynav:focus-within{opacity:1}
+.phead:hover .daynav,.daynav:focus-within{opacity:1}
 .daynav-chevron{display:inline-grid;place-items:center;width:16px;height:24px;border:0;padding:0;background:transparent;color:var(--muted,inherit);cursor:pointer}
 .daynav-chevron:hover,.daynav-chevron[aria-expanded=true]{color:var(--text,inherit)}
-.ghead .daynav{margin-left:0}
 
 /* On a tinted callout a grey chip needs a surface of its own to be seen: the
    duration always, and every chip when the colours are off. Inherited chips
@@ -27,7 +26,6 @@
 
 /* The two samples in the chip choice show their own mode whatever the page's is. */
 /* One more class than the page-wide rules above, so these win. */
-.chipssample .meta{margin:0}
 
 /* The repeat marker is its own small badge: the chips above never reach it,
    and nothing here may stretch, clip or tint it. */
@@ -60,8 +58,6 @@
 /* ---------- Insights panel (#176) ----------
    The panel keeps its size and its sections; its cards take the same quiet
    grey as the dashboard's, and only Behind schedule keeps its red. */
-.side-sheet .icard{background:var(--subtle);border-color:transparent}
-.side-sheet .icard.late{background:var(--late-wash-deep)}
 .insights-scope{margin-top:6px;max-width:34ch;line-height:1.45}
 
 /* ---------- Dashboard (#174, #172) ----------
@@ -90,8 +86,6 @@
 .dashboard-bento .focus-metric .split{margin:10px 0 0;padding:0;gap:4px}
 .dashboard-bento .focus-metric .splitbar{height:4px}
 .dashboard-bento .focus-metric .legend.inline li{font-size:var(--fs-11);gap:4px}
-.dashboard-bento .chead-row{margin-bottom:18px}
-.dashboard-bento .chead-row .psub{line-height:1.5}
 
 /* More is green, less is red, no change is quiet: the direction, never a verdict. */
 .dashboard-bento .metric-card .stat .compare-delta,
@@ -115,7 +109,6 @@
 .dash-edit .iconbtn{width:28px;height:28px}
 .dashboard-bento[data-editing] .card{outline:1px dashed var(--border-strong);outline-offset:-1px}
 .dashboard-bento[data-editing] .metric-icon{display:none}
-.dashboard-bento .chead-row h3{padding-right:64px}
 .dashboard-bento .metric-card .dash-edit{top:14px;bottom:auto}
 @media (max-width:720px){.dash-edit .iconbtn{width:44px;height:44px}}
 
@@ -128,10 +121,6 @@
 /* Settings: the section titles take the accent, and the rows of Appearance
    are spaced by one rule, whatever stands above or below them, with no line
    drawn between two of them. */
-.setsection h2{color:var(--accent)}
-#appearance .setrow-wide{padding-bottom:0;margin-top:var(--s5)}
-#appearance h2 + .setrow-wide{margin-top:0}
-#appearance .setrow-wide + .setrow{border-top:0}
 
 /* The dashboard's charts stand on a line, and the activity heatmap fills its
    card: its weeks share the width, up to a size where a square stays a square
@@ -148,48 +137,17 @@
    callout, joined by a thin line. The line runs behind the markers and never
    receives a click, so no step can be missed or covered by it; the tasks
    below stay on the page itself, not in a box. */
-.reviewrail{gap:0;margin:0 0 var(--s6, 28px);
-  border-radius:var(--r-md);overflow-x:auto;
-  scrollbar-width:none;
-}
-.reviewrail::-webkit-scrollbar{display:none}
-.reviewrail > li{position:relative;text-align:center}
-.reviewrail > li:not(:last-child)::after{
-  content:"";position:absolute;z-index:0;pointer-events:none;left:calc(50% + 15px);width:calc(100% - 30px);
-  background:var(--border-strong);
-}
-.reviewrail > li.seen:not(:last-child)::after{
-  background:color-mix(in srgb, var(--accent) 45%, var(--border-strong));
-}
-.reviewrail .reviewpip{
-  position:relative;z-index:1;width:100%;flex-direction:column;gap:6px;
-  min-height:58px;padding:8px 4px;border-radius:var(--r-sm);background:transparent;
-}
 .reviewrail .reviewpip:hover{background:transparent;color:var(--text)}
-.reviewrail .reviewpip-label{max-width:100%;overflow-wrap:anywhere;line-height:1.25}
-.reviewrail .reviewpip-dot{background:var(--surface)}
 .reviewrail .reviewpip.current{background:transparent;color:var(--text)}
 .reviewrail .reviewpip.current .reviewpip-label{font-weight:700}
 .reviewrail .reviewpip.current .reviewpip-dot{background:var(--accent);box-shadow:0 0 0 3px var(--subtle)}
-.reviewrail .reviewpip:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.reviewbody{background:transparent;padding:0;border-radius:0}
 
 /* ---------- Colour choices (#175, #177, #178) ---------- */
 .chipschoice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3);margin-top:var(--s3)}
-.chipscard{
-  display:grid;gap:10px;min-width:0;padding:12px;text-align:left;
-  border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);
-}
-.chipscard:hover{border-color:var(--border-strong)}
-.chipscard.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-.chipscard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.chipssample{display:block;padding:10px;border-radius:var(--r-sm);background:var(--subtle);pointer-events:none}
-.chipssample .meta{display:flex;flex-wrap:wrap}
 .chipslabel{display:flex;align-items:center;gap:6px;font-size:var(--fs-12);font-weight:600}
 .chipslabel .ic{color:var(--accent)}
 
 .accentchoice-wrap{display:grid;gap:var(--s3)}
-.accentchoice-wrap .accentchoice{margin-top:var(--s3)}
 .custom-colour-editor{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 20px;font-size:var(--fs-12);color:var(--muted)}
 .custom-colour-editor label{display:flex;align-items:center;gap:8px}
 .custom-colour-editor input[type="color"]{
@@ -207,65 +165,9 @@
    A picture, not a page: nothing in it takes the pointer or the focus. It is
    built from the same tokens as the real thing, so the accent, the density and
    the chip colours in it are the ones that are chosen. */
-.polish-preview{
-  display:flex;flex-direction:column;min-height:0;overflow:hidden;
-  border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);
-  color:var(--text);pointer-events:none;user-select:none;
-}
-.preview-inline{max-width:640px;margin:12px 0 24px}
-.preview-inline .preview-workspace{flex:none;height:300px}
-.preview-stage-fill{width:100%;height:100%}
-.preview-workspace{display:grid;grid-template-columns:150px minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
-.preview-sidebar{
-  display:flex;flex-direction:column;gap:3px;min-height:0;padding:10px;
-  background:var(--subtle);border-right:1px solid var(--border);font-size:10px;
-}
-.preview-sidebar .ic{width:12px;height:12px}
-.preview-person{display:flex;align-items:center;gap:7px;padding:2px 4px 8px;font-size:10px;font-weight:600}
-.preview-person b{
-  display:grid;place-items:center;width:22px;height:22px;border-radius:50%;
-  background:var(--accent);color:var(--on-accent,#fff);font-size:8px;
-}
-.preview-search,.preview-nav,.preview-add{
-  display:flex;align-items:center;gap:7px;min-height:26px;padding:3px 6px;
-  border-radius:var(--r-xs);color:var(--muted);font-size:10px;
-}
-.preview-search{margin-bottom:6px;background:var(--field,var(--surface));border:1px solid var(--border)}
-.preview-active{background:var(--accent-soft);color:var(--accent-dark);font-weight:600}
-.preview-projects{display:grid;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid var(--border-strong);font-size:10px}
-.preview-projects small{font-size:9px;color:var(--faint)}
-.preview-add{margin-top:auto;color:var(--accent);font-weight:600}
-.preview-content{min-height:0;overflow:hidden;padding:18px 22px;background:var(--surface)}
-.preview-pagehead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
-.preview-pagehead h3{margin:0;font-size:17px;font-weight:700;letter-spacing:-.015em;text-transform:none;color:var(--text)}
-.preview-pagehead > div{display:flex;gap:10px;color:var(--muted)}
-.preview-pagehead .ic{width:13px;height:13px}
-.preview-summary{margin-bottom:14px;font-size:9px;color:var(--muted)}
-.preview-group{margin-bottom:12px}
-.preview-group h4{
-  display:flex;justify-content:space-between;margin:0 0 4px;
-  font-size:10px;font-weight:700;color:var(--muted);
-}
-.preview-group h4 span{font-weight:400;color:var(--faint)}
 /* Quick Tasks is blue by its own token, never by the accent. */
-.preview-callout{padding:10px 12px 4px;border-radius:var(--r-md);background:var(--wash-quick)}
-.preview-callout h4{color:var(--p3)}
-.preview-subtask{margin-left:22px}
-.polish-preview[data-density="compact"] .preview-group{margin-bottom:8px}
-.preview-composer{
-  margin:6px 0;padding:14px;border:1px solid var(--border-strong);border-radius:var(--r-md);
-  background:var(--surface);font-size:12px;
-}
-.preview-composer p{margin:6px 0 12px;font-size:11px;color:var(--muted)}
-.preview-composer footer{
-  display:flex;justify-content:flex-end;align-items:center;gap:14px;
-  margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;
-}
-.preview-primary{padding:7px 14px;border-radius:var(--r-sm);background:var(--accent);color:var(--on-accent,#fff)}
-.polish-preview[data-stage="accent"] .preview-summary{display:none}
 
 /* ---------- Settings (#177) ---------- */
-.setgroup-hint{max-width:62ch;margin:-6px 0 14px;color:var(--muted);font-size:var(--fs-13);line-height:1.55}
 .capnote{margin:12px 0 0;color:var(--muted);font-size:var(--fs-13);line-height:1.5}
 .capnote strong{color:var(--text)}
 .capnote.override{padding:10px 12px;border-radius:var(--r-sm);background:var(--subtle)}
@@ -277,117 +179,14 @@
    screen. Choices are marked the same way everywhere, in the text colour
    rather than the accent, so the accent in the picture is the only colour
    that is being chosen. */
-.sheet:has(> .setup){width:min(940px,calc(100vw - 32px))}
-.setup{grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);background:var(--surface);color:var(--text);
-}
-.setup-head{align-items:flex-start;justify-content:space-between;gap:20px}
-.setup-head h2{margin:0}
-.setup-head p{color:var(--muted);font-size:var(--fs-13);line-height:1.5}
-.setup-skip{padding:5px 8px;border-radius:var(--r-sm);color:var(--muted);font-size:var(--fs-12);white-space:nowrap}
-.setup-skip:hover{background:var(--hover);color:var(--text)}
-.setup-body{display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
-.setup-controls .estimate-choice,.setup-controls .estimate-toggle{min-width:0}
-.setup-preview{padding:10px;border-radius:var(--r-md);background:var(--subtle)}
-.setup[data-step="estimates"] .setup-body{align-content:center;min-height:300px}
-.setup-controls{min-width:0}
-.setup-controls h3{color:var(--muted)}
-.setup-controls .themechoice,.setup-controls .denschoice,.setup-controls .chipschoice,
-.setup-controls .accentchoice{margin-top:0}
-.setup-controls .themechoice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.setup-controls .themecard{min-width:0;padding:8px;gap:8px;border-radius:var(--r-sm)}
-.setup-controls .themepreview{height:70px}
-.setup-controls .accentchoice{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-.setup-controls .accentcard{min-width:0}
-.setup-controls .accentpreview{height:28px;padding:6px;overflow:hidden}
-.setup-controls .accentpreview .accentrow:nth-child(2),.setup-controls .accentpreview .accentbtn{display:none}
-.setup-controls .accentlabel{font-size:var(--fs-11)}
-.setup-controls .denschoice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.setup-controls .denscard{min-width:0;padding:10px;border-radius:var(--r-sm)}
-.setup-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
-.setup-pair > div{min-width:0}
-.setup-organise{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:center}
-.setup-layouts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.setup-layouts > button{
-  position:relative;display:grid;gap:4px;padding:10px;text-align:left;
-  border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);
-}
-.setup-layouts strong{font-size:var(--fs-12);font-weight:600;line-height:1.35}
-.setup-layouts small{font-size:var(--fs-11);line-height:1.4;color:var(--muted)}
-.setup-layouts .ic{position:absolute;right:8px;bottom:8px}
-.setup-layout-picture{display:grid;grid-template-columns:1fr;gap:5px;height:30px;margin-bottom:6px;padding:5px;border-radius:var(--r-xs);background:var(--subtle)}
-.setup-layout-picture i{display:block;border:1px solid var(--border);border-radius:3px;background:var(--surface)}
-.setup-layout-picture.unified i + i{display:none}
-.setup-layout-picture.split{grid-template-columns:1fr 1fr}
-.setup-switches{display:grid;gap:10px}
-.setup-switch{display:flex;align-items:center;gap:10px}
-.setup-switch > .ic{flex:0 0 auto;color:var(--muted)}
-.setup-switch > span{flex:1;min-width:0}
-.setup-switch strong{display:block;font-size:var(--fs-12);font-weight:600}
-.setup-switch small{display:block;margin-top:2px;font-size:var(--fs-11);line-height:1.4;color:var(--muted)}
-.setup-controls :is(.themecard, .accentcard, .denscard, .chipscard).selected,
-.setup-layouts > [aria-checked="true"],
-.setup-controls .estimate-toggle .selected{
-  border-color:var(--text);box-shadow:0 0 0 1px var(--text);background:var(--surface);
-}
-.setup-controls :is(.themecard, .accentcard, .denscard, .chipscard).selected :is(.themelabel, .accentlabel, .denslabel, .chipslabel) .ic{color:var(--text)}
-.setup-controls :is(.accentcard.selected, .themecard.selected, .denscard.selected) :is(.accentlabel, .themelabel, .denslabel){color:var(--text)}
-.setup button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.setup-foot{align-items:center;justify-content:space-between;gap:16px}
-.setup-progress i{display:block;background:var(--border-strong)}
-.setup-progress button[aria-current="step"] i{background:var(--text)}
-.setup-actions{display:flex;align-items:center;gap:10px}
-@media (max-width:720px){
-  .setup{gap:12px;min-height:0;padding:16px 16px 14px}
-  .setup-preview{height:clamp(130px,20vh,180px);padding:6px}
-  .setup .preview-workspace{grid-template-columns:minmax(0,1fr)}
-  .setup .preview-sidebar{display:none}
-  .setup .preview-content{padding:12px 14px}
-  .setup-controls .themepreview{height:48px}
-  .setup-controls .accentchoice{gap:5px}
-  .setup-controls .accentcard{min-height:48px;padding:5px}
-  .setup-controls .accentpreview{height:16px;padding:3px}
-  .setup-controls .accentlabel{font-size:9px}
-  .setup-pair,.setup-organise{grid-template-columns:minmax(0,1fr);gap:12px}
-  .setup-layout-picture{height:20px}
-  .setup-skip{font-size:var(--fs-11)}
-  .setup-progress button{width:20px}
-  .setup-progress i{width:16px}
-  .setup-actions .btn{min-height:44px}
-  .setup-foot{flex-wrap:wrap;justify-content:center}
-  .setup-actions{width:100%}
-  .setup-actions .btn{flex:1;justify-content:center}
-}
 
 /* ---------- Setup, 2.0 ----------
    Two columns for the scenes that have a picture (the picture, then the
    controls), one centred column for the greeting and the end. The controls
    scroll on their own so Back and Continue never leave the window. */
-.setup-body{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:stretch;overflow:hidden;min-height:0}
-.setup-preview{height:auto;min-height:0}
-.setup-controls{min-height:0;overflow-y:auto;padding:2px 4px 36px 2px}
-.setup-stack{display:grid;gap:22px}
-.setup-controls[data-motion="forward"]{animation:setup-from-right .42s cubic-bezier(.2,.8,.2,1) both}
-.setup-controls[data-motion="back"]{animation:setup-from-left .42s cubic-bezier(.2,.8,.2,1) both}
-.setup-controls[data-motion="enter"]{animation:setup-in .22s ease-out both}
-.setup-title{animation:setup-in .22s ease-out both}
 @keyframes setup-from-right{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
 @keyframes setup-from-left{from{opacity:0;transform:translateX(-48px)}to{opacity:1;transform:none}}
 @keyframes setup-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.setup[data-step="welcome"],.setup[data-step="end"]{
-  grid-template-rows:minmax(0,1fr);place-items:center;
-}
-.setup-hello{margin:0;font-size:clamp(28px,5vw,40px);font-weight:500;letter-spacing:-.03em;color:var(--muted)}
-.setup-name{margin:0;font-size:clamp(40px,7vw,64px);font-weight:700;letter-spacing:-.04em;color:var(--accent)}
-.setup-lead{margin:8px 0 14px;color:var(--muted);font-size:var(--fs-14);line-height:1.6}
-.setup-go{width:auto}
-.setup-endactions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.setup-foot{padding-top:18px}
-@media (prefers-reduced-motion:reduce){
-  .setup-controls,.setup-title,.setup-welcome{animation:none !important}
-}
-@media (max-width:720px){
-  .setup-body{grid-template-columns:minmax(0,1fr);overflow:auto}
-}
 
 /* ---------- Checklist (#157) ----------
    Task-list lines of a description as small rounded boxes, 14px with a 4px
@@ -409,115 +208,32 @@
 .checktext a{position:relative;z-index:1}
 .checkprogress{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;color:var(--muted);font-size:var(--fs-12);font-variant-numeric:tabular-nums}
 .checkprogress .progressring.complete{color:var(--ok)}
-
-.descedit{
-  display:block;box-sizing:border-box;width:calc(100% + 12px);margin:var(--s2) 0 0 -6px;padding:4px 6px;
-  border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text);
-  font-size:var(--fs-14);line-height:1.6;
-}
-.descedit:focus-within{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
 .checkfull{margin:6px 0 2px;color:var(--late-dark);font-size:var(--fs-12)}
 /* The new task's own description: one quiet line under the name, as it was
    before checklists, growing with what is written in it. */
-.descedit.composer{
-  width:100%;margin:-4px 0 var(--s3);border:0;border-radius:0;background:transparent;
-  color:var(--muted);font-size:var(--fs-13);line-height:1.5;
-}
-.descedit.composer:focus-within{outline:none;color:var(--text)}
 
 /* ---------- The Markdown editor (#157, #158) ----------
    One surface for descriptions. A line is drawn as what it
    is: a heading is large, a task is a box, a list has a hanging indent; the
    syntax is quiet on the line the caret is on and gone on the others. */
-.mdedit .cm-editor{background:transparent;color:inherit}
-.mdedit .cm-editor.cm-focused{outline:none}
-.mdedit .cm-scroller{font:inherit;line-height:inherit;overflow:visible}
 /* The composer's description stops growing at ten lines and scrolls inside
    itself, so a long paste cannot push the buttons out of the sheet (#288). */
-.descedit.composer .cm-scroller{max-height:calc(10 * 1.5em);overflow-y:auto;overscroll-behavior:contain}
-.mdedit .cm-content{padding:0;font:inherit;caret-color:var(--text)}
-.mdedit .cm-line{padding:0;overflow-wrap:anywhere}
-.mdedit .cm-content,.mdedit .cm-editor{min-width:0;max-width:100%}
-.mdedit .cm-content{flex-shrink:1}
-.mdedit .cm-placeholder{color:var(--faint)}
-.mdedit .cm-cursor{border-left:1.5px solid var(--text)}
-.mdedit .cm-editor .cm-selectionBackground,
-.mdedit .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground{
-  background:color-mix(in srgb, var(--accent) 26%, transparent);
-}
-.mdedit .md-h1{font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.35}
-.mdedit .md-h2{font-size:17px;font-weight:700;line-height:1.4}
-.mdedit .md-h3{font-weight:700}
-.mdedit .md-syntax{color:var(--faint);font-weight:400;font-style:normal;letter-spacing:0}
-.mdedit .md-strong{font-weight:700}
-.mdedit .md-em{font-style:italic}
-.mdedit .md-del{text-decoration:line-through;color:var(--muted)}
-.mdedit .md-code{padding:0 3px;border-radius:3px;background:var(--hover);font-family:var(--mono, ui-monospace, monospace);font-size:.92em}
-.mdedit .md-link{color:var(--info);text-decoration:underline}
-.mdedit .md-bullet,.mdedit .md-number,.mdedit .md-task{padding-left:1.7em;text-indent:-1.7em}
-.mdedit .md-num{display:inline-block;min-width:1.7em;color:var(--muted);text-indent:0}
-.mdedit .md-dot{display:inline-block;width:1.7em;text-indent:0;text-align:center;color:var(--muted)}
-.mdedit .md-check{
-  display:inline-flex;align-items:center;width:1.7em;height:1.6em;vertical-align:top;text-indent:0;cursor:pointer;
-}
-.mdedit .md-check .checkbox{margin:0}
-.mdedit .md-check[aria-checked="true"] .checkbox{border-color:var(--accent);background:var(--accent);color:var(--on-accent,#fff)}
-.mdedit .md-done{color:var(--muted);text-decoration:line-through}
-.mdedit .md-task{position:relative;padding-right:28px}
-.mdedit .checkdel{
-  position:absolute;right:0;top:50%;transform:translateY(-50%);text-indent:0;
-  display:grid;place-items:center;width:24px;height:24px;border-radius:var(--r-sm);color:var(--faint);opacity:0;
-}
-.mdedit .checkdel .ic{width:14px;height:14px}
-.mdedit .md-task:hover .checkdel,.mdedit .md-task.md-active .checkdel,.mdedit .checkdel:focus-visible{opacity:1}
-.mdedit .checkdel:hover{background:var(--hover);color:var(--text)}
-@media (hover:none),(max-width:720px){.mdedit .checkdel{opacity:1;width:32px;height:32px}}
 
 
 /* Release 1.21: second review corrections. */
-.descedit.composer{min-height:0;margin:0 0 var(--s3)}
-.mdedit.composer{min-height:22px;padding:0;font-size:inherit;line-height:inherit}
-.mdedit.detail{min-height:1.5em;cursor:text}
-.mdedit.detail .cm-content{min-height:1.5em}
 .titleline{align-items:center}
 .dashboard-bento .card > :is(.donut,.ranked){margin-top:0;margin-bottom:auto}
 .dashboard-bento .card{justify-content:flex-start}
-.reviewrail{flex-wrap:wrap;overflow:visible;row-gap:12px}
-.reviewrail > li{flex:1 1 72px;min-width:64px}
 .chipschoice{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:720px){.chipschoice{grid-template-columns:1fr}}
 
-.subtasks{border-left:0}
-.subtasks .check,.composer-sub .check{border-style:solid}
-
-@media(max-width:720px){.setup-controls .chipschoice{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.setup-controls .chipssample{display:none}.setup-controls .chipscard{padding:8px;font-size:11px}}
-
-.descedit.composer{width:calc(100% - 2 * var(--s5));margin:0 var(--s5) var(--s3);padding:0}
-.mdedit.composer .md-toolbar{margin-top:4px}
-.mdedit.composer .md-toolbar button{min-height:24px;padding:2px 8px}
-
 /* Each comparison is independent of the active page preference. */
-.chipssample .sample-title{display:block;margin-bottom:6px;font-weight:500;color:var(--text);text-align:left}
-
-.mdedit .md-rule{border-bottom:1px solid var(--border);margin:12px 0;min-height:8px}
 .md hr{border:0;border-top:1px solid var(--border);margin:14px 0}
 
 
 /* Layout controls occupy the existing card header, without adding a row. */
 .dashboard-bento .card{position:relative}
-.dashboard-bento .chead-row{min-height:var(--dashboard-heading-height,auto)}
-.md-toolbar{border:1px solid color-mix(in srgb, #fff 20%, transparent);position:fixed;z-index:var(--z-editor-toolbar);display:flex;align-items:center;gap:2px;padding:7px;border-radius:9px;background:#262626;color:#fff;box-shadow:var(--sh-lg);max-width:calc(100vw - 16px);overflow-x:auto;transform:translate(-50%,-100%)}
-.md-toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;min-width:32px;height:36px;padding:4px 7px;border-radius:5px;font-size:16px;white-space:nowrap}
-.md-toolbar button:hover{background:#484848}
-.md-toolbar button:focus-visible{background:#484848;outline:2px solid var(--accent);outline-offset:-2px}
-.md-toolbar .md-link-button{border-left:1px solid #777;border-radius:0;padding-left:12px;margin-left:6px}
-.md-link-dialog{padding:24px;display:grid;gap:18px}
-.md-link-dialog label{display:grid;gap:8px;font-weight:600;font-size:var(--fs-14)}
-.md-link-dialog input{width:100%;padding:12px;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text);font:inherit;font-weight:400}
-.md-link-dialog input:focus{outline:2px solid var(--accent);outline-offset:1px}
-.md-link-dialog footer{display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--border);padding-top:18px}
-.mdedit .md-quote{border-left:3px solid var(--border-strong);padding-left:12px;color:var(--muted)}
-@media(max-width:720px){.dash-edit{top:10px;right:10px}.dashboard-bento .chead-row h3{padding-right:96px}.md-toolbar button{min-width:28px;padding:3px;font-size:14px}}
+@media(max-width:720px){.dash-edit{top:10px;right:10px}}
 
 /* The preview retains its scale when changing metadata style. */
 /* A single action menu keeps the date at the edge without covering the title. */
@@ -533,73 +249,23 @@
 
 
 /* The account menu distinguishes a quick message from the longer survey. */
-.sidebar .side-top .menu:has(.account-feedback-copy){width:310px;max-width:calc(100vw - 24px)}
-.sidebar .side-top .menu button:has(.account-feedback-copy){white-space:normal;align-items:flex-start}
 .account-feedback-copy{display:flex;flex-direction:column;gap:3px;text-align:left;line-height:1.3;min-width:0}
 .account-feedback-copy small{font-size:var(--fs-11);color:var(--muted);font-weight:400}
 
 .survey-banner{position:relative;margin:16px 0 20px;padding:18px 20px;border-radius:var(--r-lg);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
 .survey-banner h2{font-size:var(--fs-14);font-weight:650;margin:0 150px 6px 0}.survey-banner>p{font-size:var(--fs-13);color:var(--muted);line-height:1.5;margin:0;max-width:65ch}.survey-dismiss{position:absolute;top:12px;right:14px;display:flex;gap:5px;border:0;background:transparent;color:var(--muted);font-size:var(--fs-11);border-radius:6px;padding:5px;cursor:pointer}.survey-dismiss:hover{background:var(--subtle);color:var(--text)}.survey-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}@media(max-width:600px){.survey-banner{padding:17px}.survey-banner h2{margin-right:0;padding-top:26px}.survey-dismiss{top:8px;right:9px}}
 
-.sidebar .menu .account-feedback-copy small{margin-left:0;align-self:flex-start;white-space:normal}
-.detail-edit-surface.is-editing .namefield.multiline{margin-left:0}
-.detail-edit-surface.is-editing .namefield.multiline .titlefield,.detail-edit-surface.is-editing .namefield.multiline .titlefield:focus,.detail-edit-surface.is-editing .namefield.multiline .titlefield:hover{border-color:transparent;outline:0}
-.detail-edit-surface.is-editing .descedit.detail,.detail-edit-surface.is-editing .descedit.detail:focus-within{border:0;outline:0;padding:0;margin:2px 0 0;background:transparent}
-
-.sidebar .side-top .menu:has(.account-feedback-copy){width:280px}
-.detail-edit-surface,.detail-edit-surface.is-editing{border:1px solid transparent;border-radius:var(--r-md);padding:5px 7px 8px;margin:-5px 0 0 -8px}
-.detail-edit-surface.is-editing{border-color:var(--border-strong)}
-.detail-edit-surface .namefield.multiline{margin-left:0}
-.detail-edit-surface .namefield.multiline .titlefield,.detail-edit-surface .namefield.multiline .namemirror{padding-left:0;padding-right:0}
-.detail-edit-surface .namefield.multiline .titlefield:hover,.detail-edit-surface .titleview:hover,.detail-edit-surface .descview:hover{border-color:transparent}
-.detail-edit-surface .titleview{margin-left:0;padding-left:0}
-.detail-edit-surface .descview,.detail-edit-surface.is-editing .descedit.detail{width:100%;margin:2px 0 0;padding:0;border:0}
-.detail-edit-surface .descview.placeholder{display:flex;align-items:center;gap:6px}
-.detail-edit-surface .descview.placeholder .ic{color:var(--faint)}
-
 /* Keep the task title aligned to its checkbox without a hover frame. */
-.detail-headline .detail-edit-surface .namefield.multiline .titlefield:hover,
-.detail-headline .detail-edit-surface .namefield.multiline .titlefield:focus:hover,
-.detail-headline .detail-edit-surface .titleview:hover{border-color:transparent;background:transparent;box-shadow:none}
 .survey-dismiss{font:inherit;font-size:var(--fs-12);font-weight:400;line-height:1.35;align-items:center;justify-content:center}
 .survey-dismiss .ic{flex:none}
 
 /* Quiet secondary actions and keyboard hints. */
-.composer-cancel.btn.quiet, .composer-cancel.btn.quiet:hover { color:var(--muted); background:transparent; box-shadow:none; }
-.detail-side:hover .propkey { opacity:.6; }
-.prop:focus-within .propkey { opacity:1; }
-.descedit .description-fallback{display:block;width:100%;min-height:1.5em;padding:0;border:0;resize:none;outline:0;background:transparent;color:var(--text);font:inherit;line-height:1.5}
-.descedit .description-fallback::placeholder{color:var(--faint)}
 
 /* Slash formatting menu, shared by both description editors. */
-.md-slash{position:fixed;z-index:var(--z-editor-menu);width:288px;max-width:calc(100vw - 16px);max-height:min(420px,65vh);overflow:auto;padding:6px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;box-shadow:var(--sh-lg)}
-.md-slash-title{padding:7px 9px;color:var(--faint);font-size:11px;font-weight:600}
-.md-slash button{display:flex;align-items:center;gap:10px;width:100%;padding:7px;border:0;border-radius:6px;background:transparent;color:inherit;text-align:left}
-.md-slash button:hover,.md-slash button[aria-selected="true"]{background:var(--hover)}
-.md-slash-icon{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid var(--border);border-radius:6px;color:var(--muted)}
-.md-slash strong,.md-slash small{display:block}.md-slash strong{font-size:13px;font-weight:600}.md-slash small{font-size:11px;color:var(--muted);margin-top:2px}
-.md-slash-empty{padding:8px;color:var(--faint);font-size:11px}
 
 /* Match the rendered description's heading sizes and line heights in task detail. */
-.descedit.detail .md-h1{font-size:var(--fs-16);line-height:1.3;letter-spacing:normal}
-.descedit.detail .md-h2,.descedit.detail .md-h3{font-size:var(--fs-14);line-height:1.3;letter-spacing:normal}
-
-.descedit.detail .cm-line.md-empty:not(:only-child){line-height:.6em}
 
 /* Match the reader's heading margins and list spacing in task descriptions. */
-.descedit.detail .cm-line.md-empty.md-after-heading{line-height:.4em}
-.descedit.detail .cm-line.md-empty.md-before-heading{line-height:1em}
-.descedit.detail .cm-line:is(.md-bullet,.md-number){padding-left:1.35em;text-indent:-1.35em;padding-bottom:.15em}
-.descedit.detail :is(.md-dot,.md-num){width:1.35em;min-width:1.35em}
-
-@media(max-width:720px){.detail-edit-surface .descview,.descedit.detail{font-size:16px}}
 
 /* Keep checklist groups and rules close to the rendered description. */
-.descedit.detail .md-task{padding-left:22px;text-indent:-22px}
-.descedit.detail .md-check{width:22px;height:1.5em}
-.descedit.detail .md-task + .md-task{margin-top:2px}
-.descedit.detail .md-task:not(.md-task + .md-task){margin-top:6px}
-.descedit.detail .md-task:not(:has(+ .md-task)){margin-bottom:6px}
-.descedit.detail .md-rule{margin:14px 0;min-height:1px}
 /* Reserve spaces at line ends the same way as the editor, so the same words wrap. */
-.detail-edit-surface .descview .md p{white-space:break-spaces}

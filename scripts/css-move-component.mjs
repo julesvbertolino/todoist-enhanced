@@ -13,7 +13,8 @@ const [name, pattern] = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const flag = (k) => process.argv.find((a) => a.startsWith(`--${k}`));
 const write = !!flag('write');
 const afterArg = (flag('after') || '').split('=')[1];
-const frozen = new Set((process.env.FROZEN || 'task-row,group-head,sidebar,menus,sheets,composer,board-table,settings').split(','));
+const appendMode = fs.existsSync(root + `src/styles/${name}.css`);
+const frozen = new Set((process.env.FROZEN || 'task-row,group-head,sidebar,menus,sheets,composer,board-table,settings').split(',').concat(appendMode ? [name] : []));
 const reMatch = new RegExp(pattern);
 const reNot = process.env.EXCLUDE ? new RegExp(process.env.EXCLUDE) : null;
 const re = { test: (x) => reMatch.test(x) && !(reNot && reNot.test(x)) };
@@ -21,7 +22,7 @@ const files = [...fs.readFileSync(root + 'src/main.tsx', 'utf8').matchAll(/impor
 if (!pattern || !pattern.trim()) { console.error('Give a selector pattern.'); process.exit(1); }
 const fileOf = (n) => `src/styles/${n}.css`;
 
-const { balanced, spec, family, canCoexist } = makeLib(root);
+const { spec, family, canCoexist } = makeLib(root);
 
 // Flatten every file into ordered units.
 const units = [];
@@ -88,7 +89,10 @@ const solve = (pos) => {
 const results = [];
 for (let pos = 0; pos <= files.length; pos++) results.push({ pos, kept: solve(pos) });
 for (const r of results) console.log(`  load after ${r.pos === 0 ? 'nothing' : files[r.pos - 1]}: ${r.kept.size} rules would have to stay`);
-const best = afterArg ? results[files.indexOf(afterArg) + 1] : results.reduce((a, b) => (b.kept.size < a.kept.size ? b : a));
+const idx = moved.map((m) => files.indexOf(m.f)).sort((a, b) => a - b);
+const median = idx.length ? idx[Math.floor(idx.length / 2)] + 0.5 : 0;
+const better = (a, b) => (b.kept.size - a.kept.size || Math.abs(b.pos - median) - Math.abs(a.pos - median)) < 0;
+const best = appendMode ? results[files.indexOf(name) + 1] : afterArg ? results[files.indexOf(afterArg) + 1] : results.reduce((a, b) => (better(a, b) ? b : a));
 console.log(`Best: load after ${best.pos === 0 ? 'nothing' : files[best.pos - 1]}; ${best.kept.size} rules stay where they are.`);
 best.flips = [];
 for (const m of best.kept) m.move = false;
@@ -119,11 +123,11 @@ if (write) {
     asts[f].walkAtRules(/^(media|supports)$/, (a) => { if (!a.nodes?.length) a.remove(); });
     fs.writeFileSync(root + fileOf(f), asts[f].toString());
   }
-  fs.writeFileSync(root + fileOf(name), `/* ${name}: every rule of this component, in the order it had. */\n${out.join('\n')}\n`);
+  fs.writeFileSync(root + fileOf(name), appendMode ? `${fs.readFileSync(root + fileOf(name), 'utf8').trimEnd()}\n${out.join('\n')}\n` : `/* ${name}: every rule of this component, in the order it had. */\n${out.join('\n')}\n`);
   let main = fs.readFileSync(root + 'src/main.tsx', 'utf8');
   const anchor = best.pos === 0 ? null : `import './styles/${files[best.pos - 1]}.css';`;
   const line = `import './styles/${name}.css';`;
-  main = anchor ? main.replace(anchor, `${anchor}\n${line}`) : main.replace("import './styles/app.css';", `${line}\nimport './styles/app.css';`);
+  if (!appendMode) main = anchor ? main.replace(anchor, `${anchor}\n${line}`) : main.replace("import './styles/app.css';", `${line}\nimport './styles/app.css';`);
   fs.writeFileSync(root + 'src/main.tsx', main);
   console.log(`Wrote src/styles/${name}.css (${moved.length} rules).`);
 }
