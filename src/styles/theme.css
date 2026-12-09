@@ -207,11 +207,6 @@
 .gtime,.gcount{color:var(--faint);font-weight:400}
 
 /* ---------- Task rows ---------- */
-.task{
-  border-radius:0;
-  border-bottom:1px solid var(--border);
-  padding-right:0;
-}
 
 /* ---------- Which row you mean ---------- */
 /*
@@ -245,10 +240,8 @@
  * padding. Padding moves the row's contents as the state arrives, and a list
  * that shifts under the arrow keys is worse than one with no cursor at all.
  */
-.task:hover{background:transparent}
 
 /* One statement, one colour. */
-.task,.taskwrap{--row-marked:color-mix(in srgb, var(--accent) 13%, var(--surface));}
 
 /*
  * The cursor is a border, picked is a fill.
@@ -271,48 +264,16 @@
  * was meant to mark. A pseudo-element sized by hand keeps the two axes
  * apart: flush top and bottom, out to picked's own edge on the sides.
  */
-.task:focus-visible{
-  outline:none;
-  position:relative;
-  border-radius:var(--r-md);
-}
-.task:focus-visible::after{
-  content:'';
-  position:absolute;
-  inset:0 -10px;
-  border-radius:inherit;
-  box-shadow:inset 0 0 0 2px var(--accent);
-  pointer-events:none;
-}
 /* A row reached by Tab rather than by the arrows is the same place; the mouse
    clicking one is not, and `:focus-visible` is exactly that distinction. */
-.task:focus-visible .ttitle{color:var(--text)}
 
 /* Focus handed back after a dialog the mouse opened (#183): kept for the
    keyboard, not drawn. The first key pressed brings the ring back. */
 [data-pointer-focus]:focus-visible{outline:none}
-.task[data-pointer-focus]:focus-visible::after{content:none}
-
-.task.picked,
-.task.picked:hover{
-  border-radius:var(--r-md);
-  border-bottom-color:transparent;
-  background:var(--row-marked);
-  box-shadow:-10px 0 0 0 var(--row-marked), 10px 0 0 0 var(--row-marked);
-}
 /* Picked and the cursor at once: the fill stays, the border joins it rather
    than replacing it. */
-.task.picked:focus-visible{
-  box-shadow:-10px 0 0 0 var(--row-marked), 10px 0 0 0 var(--row-marked);
-}
 /* Picked rows that touch are one block: the ends they share are square, so
    the tint runs through the seam (#106, marked by useSelectionBlocks). */
-.task.picked.join-down{border-bottom-left-radius:0;border-bottom-right-radius:0}
-.task.picked.join-up{border-top-left-radius:0;border-top-right-radius:0}
-
-.task:last-child{border-bottom:0}
-.ttitle{font-size:var(--fs-14);color:var(--text)}
-.tdesc{color:var(--faint)}
 
 /* The drag handle lives in the left gutter so it never shifts the row. */
 
@@ -408,8 +369,6 @@
    the same colour as the rest of it, underlined, as Todoist draws it — not
    the blue of an ordinary hyperlink, which read as a different task
    altogether sitting inside this one's title. */
-.ttitle a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-.ttitle code{font-size:.92em;padding:0 3px;border-radius:3px;background:var(--hover)}
 .descfield{
   width:calc(100% + 12px);margin:var(--s2) 0 0 -6px;padding:6px;
   /* The height is set from the text as it is typed, so the field and the
@@ -465,12 +424,6 @@
 .subtaskrow.done .subtasktitle span{text-decoration:line-through;color:var(--faint)}
 /* Subtask progress (#156): the ring sits in the icon's box beside "1/3".
    Muted while in progress, the success colour once every subtask is done. */
-.subprog{display:inline-flex;align-items:center;gap:4px}
-button.subprog{padding:2px 8px 2px 6px;margin:-2px -3px;border-radius:var(--r-full);color:inherit;font:inherit;cursor:pointer}
-button.subprog:hover{background:var(--hover);color:var(--text)}
-.subprog-chev{width:12px;height:12px;color:var(--faint);transition:transform .15s}
-button.subprog[aria-expanded="false"] .subprog-chev{transform:rotate(-90deg)}
-button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .progressring{color:var(--muted)}
 .progressring.complete{color:var(--ok)}
 
@@ -521,9 +474,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 }
 
 /* Board columns hold the same rows the list does. */
-.col .task{margin-bottom:8px;
-  grid-template-columns:18px minmax(0,1fr);
-}
 
 .btn.linklike{border:0;color:var(--accent);background:transparent;padding:0 4px}
 .btn.linklike:hover{text-decoration:underline;background:transparent}
@@ -611,7 +561,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 /* One left edge for everything in a list: the heading, the checkbox, the add
    line. The prototype hung each row 26px to the left of its container; that is
    undone here so a section's frame can wrap its rows without drifting. */
-.task{margin-left:0;width:100%;padding-left:0}
 .ghead,.sectionadd{padding-left:0}
 /* The drag handle is taken out of flow, so it costs the row no width. It is
    centred on the checkbox rather than on the row, so a row with a meta line or
@@ -645,7 +594,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 
 /* Row controls, with the subtask chevron at the end where it cannot break
    the reading line. */
-.trow-end{display:flex;align-items:center;gap:2px;justify-self:end;align-self:center}
 
 /* "Add task" stands at the end of a section instead of unfolding when the
    pointer comes near. A control you only meet by moving over the page is one
@@ -951,9 +899,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .group.accent-late .gheadblock,
 .group.accent-quick .gheadblock,
 .group.accent-dust .gheadblock{border-bottom-color:transparent}
-.group.accent-late .task,
-.group.accent-quick .task,
-.group.accent-dust .task{border-bottom-color:var(--row-line-on-wash)}
 
 /* ---------- The repeat rule, in the task panel ----------
    A field rather than a line of text: the rule is the thing being edited, and
@@ -1001,29 +946,9 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .cload.over{color:var(--accent-dark)}
 
 /* A parent and its subtasks are one card, not several. */
-.col .taskwrap{
-  background:var(--surface);
-}
-.col .taskwrap:hover{border-color:var(--border-strong)}
-.col .task{
-  background:transparent;
-  border:0;
-  border-radius:0;
-  margin:0;
-  min-height:0;
-  grid-template-columns:18px minmax(0,1fr);
-}
 /* Subtasks become quiet rows under their parent inside the same card. */
-.col .taskwrap .task ~ .task{
-  margin-top:7px;
-  padding-top:7px;
-  font-size:var(--fs-12);
-}
-.col .taskwrap .task ~ .task .ttitle{font-size:var(--fs-12);font-weight:400}
 /* A subtask's title is a 12px line, not the parent's 14px one: its check sits
    on that line's middle, not on the parent's (#109). */
-.col .taskwrap .check{margin-top:2px}
-.col .taskwrap .task ~ .task .check{margin-top:0}
 /* The controls sit on the card's first line, in its top corner, the way a
    list row keeps them beside its title (#109). They are painted in the
    card's own surface, with a short fade on their left where they meet the
@@ -1034,50 +959,18 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    Absolute, so a card is exactly as tall at rest as when hovered: a row of
    their own reserved height on every card, which is what once left some of
    them looking bottom-heavy. */
-.col .taskwrap{position:relative}
-.col .task{--card-bg:var(--surface)}
-.col .task.picked{--card-bg:var(--row-marked)}
-.col .trow-end{
-  position:absolute;z-index:1;
-  margin-top:0;justify-self:auto;
-  padding-left:22px;
-  background:linear-gradient(to right, transparent, var(--card-bg) 20px);
-  border:0;box-shadow:none;
-  /* The box itself must go, not only its buttons: its background would stay
-     painted over the end of the title. */
-  visibility:hidden;
-}
 /* On a subtask row the first line starts below the row's 7px top padding
    and is 12px type, so the actions come down to sit on its middle. */
-.col .task:hover .trow-end,
-.col .task:focus-within .trow-end{visibility:visible}
 /* On a board the whole card is the handle, as in Todoist's own board. */
 .col .drag{display:none}
 
 /* A card has room for two lines of description; a list row has room for one. */
-.col .tdesc{
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
-  white-space:normal;line-height:1.45;
-}
 
 /* A task and its subtasks are one block: no rule between them, and the rule
    that closes the block runs the full width, from under the parent's edge. */
-.task:has(+ .task[data-depth]){border-bottom-color:transparent}
-.task[data-depth]:not(:has(+ .task[data-depth]))::after{
-  content:"";position:absolute;left:calc(var(--depth) * -26px);right:0;bottom:0;
-  border-bottom:1px solid var(--border);pointer-events:none;
-}
-.group.accent-late .task[data-depth]::after,
-.group.accent-quick .task[data-depth]::after,
-.group.accent-dust .task[data-depth]::after{border-bottom-color:var(--row-line-on-wash)}
-.col .task[data-depth]::after{display:none}
 
 /* An indented subtask row shrinks rather than sliding, so it never reaches
    past the right edge of the column. */
-.task[data-depth]{
-  margin-left:calc(var(--depth) * 26px);
-  width:calc(100% - var(--depth) * 26px);
-}
 
 /* On a narrow screen the page gutter is too small to give away, so the callout
    keeps its frame inside the content column instead of bleeding past it.
@@ -1912,16 +1805,12 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 /* ---------- List rows ----------
    The row keeps its full 18px control and its whole meta line; what goes is
    the air above and below them. */
-[data-density="compact"] .task{padding-top:7px;padding-bottom:7px;min-height:0;--task-pt:7px}
 [data-density="compact"] .meta{margin-top:3px;gap:3px 8px}
-[data-density="compact"] .tdesc{margin-top:1px}
 [data-density="compact"] .subtasks{margin-top:0}
 
 /* ---------- Board cards ----------
    A board row is drawn flush inside its card and has no padding to give up.
    The card around it does, and so does the space between the cards. */
-[data-density="compact"] .col .task{padding-top:0;padding-bottom:0}
-[data-density="compact"] .col .taskwrap{padding:7px 10px;margin-bottom:5px}
 [data-density="compact"] .col{padding:var(--s3)}
 [data-density="compact"] .tcard{margin-bottom:6px;padding:9px 10px 9px 32px}
 
@@ -1932,7 +1821,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 /* A finger needs the same target whatever the setting says, so the row keeps
    its height on a touch screen and only the page around it tightens. */
 @media (max-width:720px){
-  [data-density="compact"] .task{padding-top:10px;padding-bottom:10px;min-height:52px}
   [data-density="compact"] .page{padding:var(--s3) var(--s4) 72px}
 }
 
@@ -2222,16 +2110,11 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 /* A project is one line, not a title over a meta row. */
 .reviewname.as-row{display:flex;align-items:center;gap:8px}
 .reviewrow.project{grid-template-columns:minmax(0,1fr) auto}
-.reviewname .ttitle{
-  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  font-size:var(--fs-14);
-}
 .reviewname .meta{margin-top:0}
 .reviewrow .hash{flex:0 0 auto}
 
 /* A finished task keeps its words. The tick already says it is done, and a
    review is no place to read your own week crossed out. */
-.reviewrow.done .ttitle{color:var(--text);text-decoration:none}
 .pflag{
   flex:0 0 auto;padding:1px 6px;border-radius:var(--r-xs);
   font-size:var(--fs-11);font-weight:700;
@@ -2508,7 +2391,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 }
 .eisenhower-list .quadrant{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .eisenhower-grid .group{margin:0}
-.eisenhower-grid .task{max-width:100%}
 @media (max-width:760px){
   .eisenhower-grid{grid-template-columns:1fr}
 }
@@ -2707,13 +2589,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    whole difference. Full width, the task lands in this row's place. Pushed in
    to where a subtask begins, it goes inside this row — which is where the row
    itself is about to move to. */
-.task.landing::after,
-.task.nesttarget::after{
-  content:"";position:absolute;right:0;bottom:-1px;height:2px;
-  border-radius:1px;background:var(--accent);pointer-events:none;
-}
-.task.landing::after{left:0}
-.task.nesttarget::after{left:30px}
 
 /* The thing being carried. It had no style of its own at all — a line of
    16px text as wide as the page, with nothing behind it and nothing under it,
@@ -2762,9 +2637,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .dashboard-bento .priority-focus .splitbar{height:13px}
 /* Even a stale completed snapshot must not paint a checkbox back onto a
    Todoist note: the done-row rules otherwise outrank `.check.nocheck`. */
-.task.done .check.nocheck,.tcard.done .check.nocheck,.subtaskrow.done .check.nocheck,
-.reviewrow.done .check.nocheck,.reviewrow.done .check.p1.nocheck,
-.reviewrow.done .check.p2.nocheck,.reviewrow.done .check.p3.nocheck{
+.tcard.done .check.nocheck,.subtaskrow.done .check.nocheck,.reviewrow.done .check.nocheck,.reviewrow.done .check.p1.nocheck,.reviewrow.done .check.p2.nocheck,.reviewrow.done .check.p3.nocheck{
   border-color:transparent;background:transparent;
 }
 @media (max-width:720px){
@@ -2806,7 +2679,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
   background:var(--accent);color:var(--on-accent,#fff);font-size:var(--fs-12);font-weight:700;
   font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--surface);
 }
-.carrying-selection .task.picked{opacity:.45}
 
 /* ---------- The desktop app's quick-add window ----------
    The window itself is transparent; the composer floats in it, so it looks
@@ -2838,11 +2710,6 @@ html.desktop-app.quickadd body::before{display:none}
 
 /* Board cards (v2): lighter. The description stays in the task, the estimate
    moves up beside the title, and the details are one line that does not wrap. */
-.col .task{position:relative}
-.col .task .tmain{position:relative}
-.col .task .meta{margin-top:6px}
-.col .task .meta > .est{top:0;right:0}
-.col .task .meta > *{flex:0 0 auto}
 
 /* Priority in the open task: four soft pills in place of a list, the chosen
    one tinted with its own colour. */
@@ -2954,8 +2821,6 @@ html.desktop-app.quickadd body::before{display:none}
 
 /* The title and the button that folds its subtasks (#238). The title keeps its
    two-line clamp; the button sits beside the block, on the first line. */
-.trow-title{display:flex;align-items:flex-start;gap:2px;min-width:0}
-.trow-title .ttitle{min-width:0}
 
 /* Mentions and who to notify, in a shared task's comments (#254). */
 /* A little more room above than below: the box's round corner makes the
@@ -3001,28 +2866,10 @@ html.desktop-app.quickadd body::before{display:none}
   --raised:#121212;
   --c-track:#262626;
 }
-:root[data-dark="amoled"] :is(.detail-top, .popover, .sheet, .card, .menu, .updatecard, .comment-box, .emojipalette, .datepanel, .timepanel, .quadrant .taskwrap, .grouppreview, .shareinvite input, input:not([type="checkbox"]):not([type="radio"]), select, textarea){
-  background-color:var(--raised);
-}
 /* On pure black the search field and the chips cannot rest on the surface they share: the field
    takes the raised tone, and a chip is a lighter grey, or its colour mixed in more strongly. */
 :root[data-dark="amoled"] :is(.sidebar, .sidebar-sheet) .searchbtn{background:var(--raised);box-shadow:inset 0 0 0 1px var(--border)}
 :root[data-dark="amoled"] :is(.sidebar, .sidebar-sheet) .searchbtn:hover{background:var(--hover);box-shadow:inset 0 0 0 1px var(--border-strong)}
-:root[data-dark="amoled"]:not([data-chips="classic"]) :is(.task, .tcard, .preview-task) .meta > :where(.at, .late:not(.repeatdot), .deadline, .est, .proj, .tag, .sect, .task-comments){
-  --chip-bg:#1f1f1f;
-}
-:root[data-dark="amoled"][data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > .at{
-  --chip-bg:color-mix(in srgb, var(--date-fg,var(--info)) 20%, #0c0c0c);
-}
-:root[data-dark="amoled"][data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > .late:not(.repeatdot){
-  --chip-bg:color-mix(in srgb, var(--late) 22%, #0c0c0c);
-}
-:root[data-dark="amoled"][data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > .deadline{
-  --chip-bg:color-mix(in srgb, var(--deadline) 22%, #0c0c0c);
-}
-:root[data-dark="amoled"][data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > :is(.proj, .tag){
-  --chip-bg:color-mix(in srgb, var(--marker, var(--muted)) 20%, #0c0c0c);
-}
 :root[data-dark="amoled"] :is(.tag, .detail-side .pill.tagpill){background:color-mix(in srgb, var(--marker, var(--muted)) 20%, #0c0c0c)}
 
 /* Keep hints and empty fields lighter than informative secondary text. */

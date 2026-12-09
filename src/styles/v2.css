@@ -357,12 +357,10 @@
 @media (min-width:721px){.ptitle,[data-density="compact"] .ptitle{font-size:27px;letter-spacing:-.02em}}
 .group{margin-top:26px}
 .group.accent-late,.group.accent-quick,.group.accent-dust{border-radius:14px}
-.ttitle{font-weight:450}
 .check{border-radius:5px}
 /* The box sits on the title's first line, whatever the size: half of what is left of the line's height once
    the 16px box is in it, less .3px. Measured, that puts the box's centre on the line's centre, and half a
    pixel under it reads as level, because lowercase letters sit lower than the middle of their line (#388). */
-.task > .check{margin-top:calc((1.4 * var(--fs-14) - 16px) / 2 - .3px)}
 .gcount{text-align:center}
 
 /* ==========================================================================
@@ -392,9 +390,6 @@
 .chead-title small{display:block;margin-top:1px;color:var(--faint);font-size:12px}
 .cload{margin:0 6px 6px;color:var(--muted)}
 .cload.over{color:var(--accent);font-weight:600}
-.col .taskwrap{padding:0 14px;border:0;border-radius:14px;box-shadow:0 0 0 1px var(--border),0 1px 2px rgba(0,0,0,.04);margin-bottom:8px}
-.col .taskwrap:hover{border:0;box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 12%,transparent),0 10px 22px -10px rgba(0,0,0,.28)}
-.col .task{padding:12px 0 11px}
 
 .chead{display:flex;align-items:flex-start;justify-content:space-between}
 .chead .linklike{color:var(--accent);font-size:12.5px;font-weight:600;padding:0}
@@ -599,10 +594,7 @@ input:focus,input:focus-visible,textarea:focus,textarea:focus-visible,select:foc
 
 /* Items 22, 38. Where a dragged task will land, the rows part to make room for
    it (as in the Settings navigation) instead of drawing a bar. */
-html.dragging-row .task,html.dragging-row .subtaskrow{transition:margin .16s ease}
-.task.landing{margin-bottom:var(--drag-gap,0)}
-.task.landing.landing-before{margin-bottom:0;margin-top:var(--drag-gap,0)}
-.task.landing::after{display:none}
+html.dragging-row .subtaskrow{transition:margin .16s ease}
 .dropbar{height:var(--drag-gap,2px);background:transparent;transition:height .16s ease}
 
 /* Sunflower is a real yellow, so what sits on it is dark ink, not white. */
@@ -670,7 +662,6 @@ html.dragging-row .task,html.dragging-row .subtaskrow{transition:margin .16s eas
 .chip:not([aria-pressed="true"]) .flagdot{background:var(--faint)!important;opacity:.7}
 
 /* A little less between the checkbox and the title. */
-.task{column-gap:8px}
 
 /* Sign-in: Todoist's mark in the button and the footer; a tighter left column;
    the token area as in the reference (a pill field, a soft button, a quiet link). */
@@ -887,32 +878,13 @@ html.dragging-row .task,html.dragging-row .subtaskrow{transition:margin .16s eas
 
 /* Board cards follow Display like every other row: the description shows when it is switched on,
    the details wrap and keep the order chosen, the duration is one of them (not pinned to the right). */
-.col .task .tdesc{display:block}
-.col .task .ttitle{padding-right:0}
-.col .task .meta{flex-wrap:wrap;overflow:visible}
-.col .task .meta > .est{position:static;margin:0}
 
 /* Board cards: the hover actions are one small pill, centred on the title's line, not a gradient
    hanging off the corner. */
-.col .trow-end{
-  top:6px;right:0;padding:2px 3px;gap:1px;border-radius:10px;
-  background:var(--card-bg);box-shadow:0 0 0 1px var(--border),0 4px 12px -4px rgba(0,0,0,.25);
-}
-.col .trow-end .trow-actions > button{width:26px;height:26px;border-radius:8px}
-.col .taskwrap .task ~ .task .trow-end{top:6px}
 /* The pill is centred on the title's first line (the checkbox's middle), not on the card's top edge. */
-.col .task .trow-end{top:13px}
 
 /* Drag and drop, same everywhere: what is carried leaves a faint, dashed place behind, and the
    rows (cards, in a board) part where it will land. */
-.task.dragging{opacity:.4;background:var(--subtle);outline:1.5px dashed var(--border-strong);outline-offset:-2px;border-radius:10px}
-.col .taskwrap:has(.task.dragging){opacity:.4;background:var(--subtle);box-shadow:0 0 0 1.5px var(--border-strong) inset}
-.col .taskwrap:has(.task.dragging) .task.dragging{opacity:1;background:transparent;outline:0}
-html.dragging-row .col .taskwrap{transition:margin .16s ease}
-.col .task.landing,.col .task.landing.landing-before{margin:0}
-.col .taskwrap:has(> .task.landing:not(.landing-before)){margin-bottom:calc(8px + var(--drag-gap,0px))}
-.col .taskwrap:has(> .task.landing.landing-before){margin-top:var(--drag-gap,0px)}
-.col .taskwrap:has(.task.landing)::after{display:none}
 
 /* Right-hand panels (Insights, I have time, a task opened as a panel): smaller, with room at the
    sides, and they slide out as they slid in instead of fading. */
@@ -1099,8 +1071,6 @@ html.dragging-row .col .taskwrap{transition:margin .16s ease}
 
 /* A task that shows only its title (every detail switched off) loses the line or two it no longer has:
    the rows come closer by as much. */
-.task:not(:has(.tdesc, .meta > *, .subtaskrow)){padding-top:8px;padding-bottom:8px;--task-pt:8px}
-.task .meta:empty{display:none}
 
 /* ==========================================================================
    Lot 14 — third pass of feedback.
@@ -1279,7 +1249,6 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 .openpreview.window .openwindow{left:34%;right:12%;top:14%;bottom:14%}
 .openpreview.panel .openwindow{right:8px;top:8px;bottom:8px;width:34%}
 /* "Comfortable" gives each task a little more air. */
-.task{padding-top:13px;padding-bottom:13px;--task-pt:13px}
 /* The coffee card is yellow all the way across: no frame, a dark button. */
 .setfcard.coffee-callout{background:#ffdd00;border:0;box-shadow:none;color:#202020}
 .setfcard.coffee-callout>div span{color:rgba(32,32,32,.72)}
@@ -1301,7 +1270,6 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
    line up with the ones in every other group; and no rule closes a task with subtasks. */
 .group.accent-late,.group.accent-quick,.group.accent-dust{margin-inline:-18px;padding:14px 18px 6px}
 @media (max-width:700px){.group.accent-late,.group.accent-quick,.group.accent-dust{margin-inline:0}}
-.task[data-depth]::after{display:none !important}
 
 /* "6 tasks · 9 h 25" is one grey pill, wherever a section shows it. */
 .gstats{
@@ -1315,10 +1283,6 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 .group.accent-quick .gstats{background:color-mix(in srgb,var(--p3) 14%,transparent);color:var(--p3)}
 
 /* A description is cut at two lines, in a list as on a card. */
-.task .tdesc{
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  white-space:normal;text-overflow:ellipsis;line-height:1.45;
-}
 
 /* Eisenhower: each quadrant is a board column, whichever way it is laid out: a title, no rule under it,
    and its tasks on white cards. */
@@ -1331,12 +1295,6 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 .quadrant.not-urgent-not-important{background:#f4f4f3}
 .quadrant .gheadblock{border-bottom:0;padding:0 6px 8px}
 .quadrant .ghead{margin:0;padding:0}
-.quadrant .taskwrap{padding:0 14px;border:0;border-radius:14px;background:var(--surface);
-  box-shadow:0 0 0 1px var(--border),0 1px 2px rgba(0,0,0,.04);margin-bottom:8px}
-.quadrant .taskwrap:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 12%,transparent),0 10px 22px -10px rgba(0,0,0,.28)}
-.quadrant .task{padding:12px 0 11px;border-bottom:0;margin-left:0;width:100%}
-.quadrant .task:hover{background:transparent}
-.quadrant .task[data-depth]{margin-left:calc(var(--depth) * 26px);width:calc(100% - var(--depth) * 26px)}
 :root[data-theme="dark"] .quadrant.not-urgent-not-important{background:var(--subtle)}
 @media (max-width:900px){.eisenhower-grid{grid-template-columns:1fr}}
 
@@ -1365,25 +1323,6 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 
 /* Where a carried task will land is drawn as that place: a dashed box the size of what is carried,
    opened in the list or between the cards of a column. */
-.col .taskwrap:has(> .task.landing:not(.landing-before)){margin-bottom:calc(16px + var(--drag-gap,0px))}
-.col .taskwrap:has(> .task.landing.landing-before){margin-top:calc(8px + var(--drag-gap,0px))}
-.col .taskwrap:has(> .task.landing:not(.landing-before))::after,
-.col .taskwrap:has(> .task.landing.landing-before)::before{
-  content:"";display:block;position:absolute;left:0;right:0;height:var(--drag-gap,0px);box-sizing:border-box;
-  border:1.5px dashed var(--accent);border-radius:14px;
-  background:color-mix(in srgb,var(--accent) 7%,transparent);pointer-events:none;
-}
-.col .taskwrap:has(> .task.landing:not(.landing-before))::after{top:calc(100% + 8px)}
-.col .taskwrap:has(> .task.landing.landing-before)::before{bottom:calc(100% + 8px)}
-.task.landing:not(.landing-before)::after,
-.task.landing.landing-before::before{
-  content:"";display:block;position:absolute;left:0;right:0;box-sizing:border-box;
-  height:calc(var(--drag-gap,0px) - 4px);border:1.5px dashed var(--accent);border-radius:12px;
-  background:color-mix(in srgb,var(--accent) 7%,transparent);pointer-events:none;
-}
-.task.landing:not(.landing-before)::after{top:calc(100% + 2px)}
-.task.landing.landing-before::before{bottom:calc(100% + 2px)}
-.col .task.landing::after,.col .task.landing::before{display:none}
 .tagcard.dragging{opacity:.4;outline:1.5px dashed var(--border-strong);outline-offset:-2px}
 .tagcard{transition:transform .16s ease}
 .tagadd,.tagadd input{border-radius:999px}
@@ -1446,7 +1385,6 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 .grouppreview .mode{padding:0}
 .grouppreview .group,.grouppreview .group:first-of-type{margin:0}
 .grouppreview .group.accent-quick,.grouppreview .group.accent-dust{margin-inline:0}
-.grouppreview .task{cursor:default}
 
 /* Composer: the @ / # list floats over everything (a portal, placed by the field), in the v2 menu
    style, with the typed query shown as its search line and sections indented under their project. */
@@ -1547,8 +1485,7 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 .quadrant .gstats .gcount{color:inherit}
 /* Pressing a card and moving the pointer is a drag, never a text selection,
    on every board and list; text stays selectable in the task window. */
-.task,.task *,.quadrant .ghead{-webkit-user-select:none;user-select:none}
-.task :is(input,textarea,[contenteditable="true"]){-webkit-user-select:text;user-select:text}
+.quadrant .ghead{-webkit-user-select:none;user-select:none}
 /* #23 List mode: the same room above a quadrant title as in the matrix. */
 .quadrant > .group{margin-top:0}
 
@@ -1565,13 +1502,6 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
    ease), rather than appearing at full height over the neighbour while the
    rows are still moving aside. */
 @keyframes landOpenDown{from{transform:scaleY(0);opacity:0}to{transform:none;opacity:1}}
-.task.landing:not(.landing-before)::after{transform-origin:top;animation:landOpenDown .16s ease both}
-.task.landing.landing-before::before{transform-origin:bottom;animation:landOpenDown .16s ease both}
-.col .taskwrap:has(> .task.landing:not(.landing-before))::after{transform-origin:top;animation:landOpenDown .16s ease both}
-.col .taskwrap:has(> .task.landing.landing-before)::before{transform-origin:bottom;animation:landOpenDown .16s ease both}
-@media (prefers-reduced-motion:reduce){
-  .task.landing::after,.task.landing::before,.col .taskwrap::after,.col .taskwrap::before{animation:none}
-}
 
 /* #30 "I have time" is one white card in every layout: its title and its
    last line sit on white, readable whatever the background colour; inside
@@ -1827,11 +1757,6 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 @media(prefers-reduced-motion:reduce){.est-feedback.accepted,.est-pulse{animation:none}}
 .label-rename-error{display:block;font-size:var(--fs-12);color:var(--accent);font-weight:400;margin-top:8px}
 /* A future occurrence: a tight dashed outline in the priority colour. A CSS dashed border cannot be shortened, so the outline is a mask. */
-.task .check.forecast-check{--forecast-c:var(--p3);border-color:transparent;background:var(--forecast-c);opacity:.6;cursor:default;
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='.9' y='.9' width='14.2' height='14.2' rx='3.6' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='1.6 1.5'/%3E%3C/svg%3E") center/100% 100% no-repeat;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='.9' y='.9' width='14.2' height='14.2' rx='3.6' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='1.6 1.5'/%3E%3C/svg%3E") center/100% 100% no-repeat}
-.task .check.forecast-check:hover{background:var(--forecast-c)}
-.task .check.forecast-check.p1{--forecast-c:var(--p1)}.task .check.forecast-check.p2{--forecast-c:var(--p2)}.task .check.forecast-check.p4{--forecast-c:var(--check-quiet)}
 
 /* Equal page width for task lists, boards and their headers. */
 .page > :is(.phead,.metrics,.viewbar,.tabs,.mode,.empty),
@@ -1856,8 +1781,6 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 .conflict-estimate{align-items:center}
 
 /* On a board a card's title keeps three lines and its description two, as a list row's does (#270). */
-.col .task .ttitle{-webkit-line-clamp:3;line-clamp:3}
-.col .task .tdesc{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;text-overflow:ellipsis}
 
 /* The share sheet (#253): who has access, each with a face, a role, and the way out. */
 /* Access reads like a row of the list below it: a 32px mark, then the words, on the same two columns. */
@@ -1960,7 +1883,6 @@ html{-webkit-tap-highlight-color:transparent}
   .pvscale .phead-text,.pvscale .pactions{flex:0 0 auto}
   .pvscale .pactions{flex-wrap:nowrap}
   .pvscale .metrics{margin-bottom:var(--s5);gap:14px;font-size:inherit}
-  .pvscale .task{padding:14px 10px 14px 0;grid-template-columns:18px minmax(0,1fr) auto}
   .pvscale .group.accent-late,.pvscale .group.accent-quick,.pvscale .group.accent-dust{margin-inline:-18px;padding:14px 18px 6px}
 }
 
@@ -2110,12 +2032,8 @@ html{-webkit-tap-highlight-color:transparent}
 .meta .proj{min-width:0;max-width:240px}
 .project-section-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 /* Selection fills the card shell as well as its inner task row, on boards and on the Matrix (#453). */
-:is(.col,.quadrant) .taskwrap:has(> .task:first-child.picked){background:var(--row-marked)}
-:is(.col,.quadrant) .taskwrap > .task:first-child.picked,:is(.col,.quadrant) .taskwrap > .task:first-child.picked:hover,:is(.col,.quadrant) .taskwrap > .task:first-child.picked:focus-visible{background:transparent;box-shadow:none}
-:is(.col,.quadrant) .taskwrap:has(> .task:first-child.picked) .task{--card-bg:var(--row-marked)}
 /* Keep text-field focus styling; suppress only navigation outlines after pointer/dismissal. */
 html[data-navigation="pointer"] :focus-visible{outline:none !important}
-html[data-navigation="pointer"] .task:focus-visible::after{content:none}
 
 .workspace-page{max-width:1100px;margin:0 auto;padding:24px}
 .workspace-head{display:flex;align-items:center;justify-content:flex-start;gap:12px}.workspace-head .workspace-avatar{width:32px;height:32px;border-radius:8px;font-size:14px}
@@ -2234,15 +2152,11 @@ html[data-navigation="pointer"] .task:focus-visible::after{content:none}
 /* #386 A row's actions line up with the first line of its title, not the middle of the whole row,
    which on a row with a description and chips floated between the two. The title's first line
    sits 8px below the row's top padding; the buttons are 30px tall. The phone keeps its swipe tray. */
-@media (min-width:721px){
-  .task:not(.hirenote) > .trow-end{align-self:start;margin-top:-6px}
-}
 
 /* #387 In a group drawn as a card, the drag handle stays inside the card: the card takes 10px
    more on its left, so the text keeps its place and the handle has room between its edge and the checkbox. */
 @media (min-width:721px){
   .group:is(.accent-late,.accent-quick,.accent-dust,.tinted-late,.tinted-quick){margin-left:-30px;padding-left:30px}
-  .group:is(.accent-late,.accent-quick,.accent-dust,.tinted-late,.tinted-quick) .task .drag{left:-26px}
 }
 
 /* #380 The tooltip of an icon-only button (IconTooltips), on tokens so it follows every theme:
@@ -2265,15 +2179,6 @@ html[data-navigation="pointer"] .task:focus-visible::after{content:none}
 .table-head .head-resize:hover::after,.table-head .head-resize:focus-visible::after,.table-head .head-resize:active::after{background:var(--accent)}
 @media(hover:none){.table-head .head-resize::after{background:var(--border-strong)}}
 .colrow .switch:disabled{opacity:.5;cursor:default}
-.task-table .parentchip{display:inline-flex;align-items:center;gap:5px;flex:0 8 auto;min-width:2.4em;max-width:12em;margin:2px 0 2px 6px;padding:3px 10px 3px 8px;
-  border-radius:999px;background:var(--subtle);color:var(--muted);font-size:var(--fs-12);line-height:18px}
-.task-table .trow-title{min-width:4em}
-.task-table .parentchip .ic{flex:none;width:12px;height:12px}
-.task-table .parentchip-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.task-table.wrap .task{align-items:start;padding-block:8px}
-.task-table.wrap .ttitle{-webkit-line-clamp:unset;display:block;overflow:visible;white-space:normal;overflow-wrap:anywhere}
-.task-table.wrap .trow-title{white-space:normal}
-.task-table.wrap .tmain{align-items:flex-start;flex-wrap:wrap}
 .task-table.wrap .table-cell{max-height:none}
 .task-table.wrap .table-description{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 .task-table.wrap .table-cell{margin-top:-4px}
@@ -2298,8 +2203,6 @@ html[data-navigation="pointer"] .task:focus-visible::after{content:none}
 
 /* The sidebar's three-dot button has no padding of its own either: its icon sits in the middle of its hover. */
 .navmore{padding:0}
-.task-table button.parentchip{border:0;font:inherit;font-size:var(--fs-12);cursor:pointer}
-.task-table button.parentchip:hover,.task-table button.parentchip:focus-visible{background:var(--btn-soft-hover);color:var(--text)}
 /* Table's Display: Columns, colour and wrap share one rhythm. */
 .dfield-stack>.display-fullwidth{margin:0;padding-block:var(--s2)}
 
@@ -2322,9 +2225,6 @@ html[data-navigation="pointer"] .task:focus-visible::after{content:none}
 
 /* Table rows centre everything on one line: the checkbox without the list's nudge, and the meta that holds
    the comment badge without the list's gap above it and its full width. */
-.task-table .task>.check{margin-top:0}
-.task-table .tmain .meta{margin-top:0;width:auto;flex:0 0 auto}
-.task-table.wrap .task>.check{margin-top:2px}
 
 /* A heading's name shrinks before its sort arrow does. */
 .table-head .head-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -2393,11 +2293,6 @@ html[data-navigation="pointer"] .task:focus-visible::after{content:none}
 .summary-time:not(:disabled):hover > span { border-bottom-color:color-mix(in srgb,currentColor 45%,transparent); }
 
 /* A subtask drawn as a card of its own on the matrix names its parent (#448). */
-.quadrant .parentchip{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;max-width:100%;margin:4px 0 0;padding:3px 10px 3px 8px;border:0;
-  border-radius:999px;background:var(--subtle);color:var(--muted);font:inherit;font-size:var(--fs-12);line-height:18px;cursor:pointer}
-.quadrant .parentchip:hover,.quadrant .parentchip:focus-visible{background:var(--btn-soft-hover);color:var(--text)}
-.quadrant .parentchip .ic{flex:none;width:12px;height:12px}
-.quadrant .parentchip-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .ptitle-icons .iconpickergrid { height: 124px; padding-bottom: 0; mask-image: none; -webkit-mask-image: none; }
 .project-picker-color-label { display: block; margin: 12px 0 8px; }

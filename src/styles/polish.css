@@ -12,26 +12,8 @@
    blue callouts alike. Neutral keeps them grey. The duration is always grey,
    and an overdue or deadline date keeps its own colour either way, because it
    is a state and not a decoration. */
-:root:not([data-chips="classic"]) :is(.task, .tcard, .preview-task) .meta{gap:6px;margin-top:7px;line-height:18px}
 /* `:where` for the chip list: in `:is` the `.late:not(.repeatdot)` entry gave every chip two classes of
    weight, which outranked the Inherited colours below and left them all grey. */
-:root:not([data-chips="classic"]) :is(.task, .tcard, .preview-task) .meta > :where(.at, .late:not(.repeatdot), .deadline, .est, .proj, .tag, .sect, .task-comments),
-.chipssample .task .meta > :where(.at, .late:not(.repeatdot), .deadline, .est, .proj, .tag, .sect, .task-comments){
-  --chip-fg:var(--muted);
-  --chip-bg:var(--subtle);
-  display:inline-flex;align-items:center;gap:4px;
-  height:auto;min-width:0;max-width:100%;padding:1px 6px;
-  border:0;border-radius:var(--r-xs);
-  background:var(--chip-bg);color:var(--chip-fg);
-  font-size:var(--fs-12);line-height:18px;overflow-wrap:anywhere;
-}
-:root:not([data-chips="classic"]) :is(.task, .tcard, .preview-task) .meta > :where(.at, .late:not(.repeatdot), .deadline, .est, .proj, .tag, .sect, .task-comments) .ic{
-  color:inherit;width:12px;height:12px;flex:0 0 auto;
-}
-:root:not([data-chips="classic"]) :is(.task, .tcard, .preview-task) .meta > .est .ic,
-:root:not([data-chips="classic"]) :is(.task, .tcard, .preview-task) .meta > .sect .ic{color:var(--faint)}
-:root:not([data-chips="classic"]) :is(.task, .tcard, .preview-task) .meta > .late:not(.repeatdot){--chip-fg:var(--late-dark)}
-:root:not([data-chips="classic"]) :is(.task, .tcard, .preview-task) .meta > .deadline{--chip-fg:var(--deadline)}
 .meta .deadline.drives-urgency{font-weight:650}
 .daynav{display:inline-flex;align-items:center;gap:2px;margin-left:0;vertical-align:middle;font-size:13px;font-weight:500;opacity:.55;transition:opacity .15s}
 .phead:hover .daynav,.ghead:hover .daynav,.daynav:focus-within{opacity:1}
@@ -39,46 +21,12 @@
 .daynav-chevron:hover,.daynav-chevron[aria-expanded=true]{color:var(--text,inherit)}
 .ghead .daynav{margin-left:0}
 
-:root[data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > .at{
-  --chip-fg:var(--date-fg,var(--info));
-  --chip-bg:color-mix(in srgb, var(--date-fg,var(--info)) 8%, var(--surface));
-}
-:root[data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > .late:not(.repeatdot){
-  --chip-bg:color-mix(in srgb, var(--late) 9%, var(--surface));
-}
-:root[data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > .deadline{
-  --chip-bg:color-mix(in srgb, var(--deadline) 9%, var(--surface));
-}
-:root[data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > :is(.proj, .tag){
-  --chip-fg:color-mix(in srgb, var(--marker, var(--muted)) 72%, var(--text));
-  --chip-bg:color-mix(in srgb, var(--marker, var(--muted)) 8%, var(--surface));
-}
-
-:root[data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > .proj{--chip-fg:var(--ink,var(--muted))}
-
 /* On a tinted callout a grey chip needs a surface of its own to be seen: the
    duration always, and every chip when the colours are off. Inherited chips
    are already mixed into the surface, so they read there as they are. */
-:root:not([data-chips="classic"]) :is(.group.accent-late, .group.accent-quick, .group.accent-dust, .preview-callout) :is(.task, .preview-task) .meta > :is(.est, .sect){
-  --chip-bg:var(--surface);
-}
-:root[data-chips="neutral"] :is(.group.accent-late, .group.accent-quick, .group.accent-dust, .preview-callout) :is(.task, .preview-task) .meta > :is(.at, .late:not(.repeatdot), .deadline, .proj, .tag){
-  --chip-bg:var(--surface);
-}
 
 /* The two samples in the chip choice show their own mode whatever the page's is. */
 /* One more class than the page-wide rules above, so these win. */
-:root .chipssample[data-chips="neutral"] .task .meta > :is(.at, .proj, .tag){
-  --chip-fg:var(--muted);--chip-bg:var(--subtle);
-}
-:root .chipssample[data-chips="inherited"] .task .meta > .at{
-  --chip-fg:var(--info);--chip-bg:color-mix(in srgb, var(--info) 8%, var(--surface));
-}
-:root .chipssample[data-chips="inherited"] .task .meta > :is(.proj, .tag){
-  --chip-fg:color-mix(in srgb, var(--marker, var(--muted)) 72%, var(--text));
-  --chip-bg:color-mix(in srgb, var(--marker, var(--muted)) 8%, var(--surface));
-}
-.chipssample .task{display:block;padding:0;background:none;border:0;min-height:0}
 .chipssample .meta{margin:0}
 
 /* The repeat marker is its own small badge: the chips above never reach it,
@@ -302,19 +250,7 @@
 /* Quick Tasks is blue by its own token, never by the accent. */
 .preview-callout{padding:10px 12px 4px;border-radius:var(--r-md);background:var(--wash-quick)}
 .preview-callout h4{color:var(--p3)}
-.preview-task{display:flex;align-items:flex-start;gap:8px;padding:6px 0}
-.preview-task > .check{width:13px;height:13px;min-width:13px;margin-top:2px}
-.preview-task > div{min-width:0;flex:1}
-.preview-task strong{display:block;font-size:11px;line-height:1.4;font-weight:500}
-.preview-task small{
-  display:block;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
-  font-size:9px;line-height:1.4;color:var(--muted);
-}
-.preview-task .meta{display:flex;flex-wrap:wrap;margin-top:4px}
-.preview-task .meta > *{font-size:var(--fs-11)}
-.preview-task .meta .ic{width:10px;height:10px}
 .preview-subtask{margin-left:22px}
-.polish-preview[data-density="compact"] .preview-task{padding-block:3px}
 .polish-preview[data-density="compact"] .preview-group{margin-bottom:8px}
 .preview-composer{
   margin:6px 0;padding:14px;border:1px solid var(--border-strong);border-radius:var(--r-md);
@@ -544,8 +480,6 @@
 .mdedit.detail{min-height:1.5em;cursor:text}
 .mdedit.detail .cm-content{min-height:1.5em}
 .titleline{align-items:center}
-.col .taskwrap .task ~ .task{border-top:0}
-.task[data-depth]{border-bottom:0}
 .dashboard-bento .card > :is(.donut,.ranked){margin-top:0;margin-bottom:auto}
 .dashboard-bento .card{justify-content:flex-start}
 .reviewrail{flex-wrap:wrap;overflow:visible;row-gap:12px}
@@ -562,14 +496,8 @@
 .mdedit.composer .md-toolbar{margin-top:4px}
 .mdedit.composer .md-toolbar button{min-height:24px;padding:2px 8px}
 
-.task[data-tour="subtasks"]{border-bottom:0}
-
 /* Each comparison is independent of the active page preference. */
 .chipssample .sample-title{display:block;margin-bottom:6px;font-weight:500;color:var(--text);text-align:left}
-:root .chipssample[data-chips="inherited"] .task .meta > .tag{--chip-fg:#299438;--chip-bg:color-mix(in srgb,#299438 8%,var(--surface))}
-:root .chipssample[data-chips="neutral"] .task .meta > .tag{--chip-fg:var(--muted);--chip-bg:var(--subtle)}
-
-.task.landing-before::after{top:-1px;bottom:auto}
 
 .mdedit .md-rule{border-bottom:1px solid var(--border);margin:12px 0;min-height:8px}
 .md hr{border:0;border-top:1px solid var(--border);margin:14px 0}
@@ -578,9 +506,6 @@
 /* Layout controls occupy the existing card header, without adding a row. */
 .dashboard-bento .card{position:relative}
 .dashboard-bento .chead-row{min-height:var(--dashboard-heading-height,auto)}
-:root .chipssample[data-chips="classic"] .task .meta > *{background:none;padding:0;border-radius:0;color:var(--muted)}
-:root .chipssample[data-chips="classic"] .task .meta > .at{color:var(--info)}
-:root .chipssample[data-chips="classic"] .task .meta > :is(.proj,.tag){color:var(--marker,var(--muted))}
 .md-toolbar{border:1px solid color-mix(in srgb, #fff 20%, transparent);position:fixed;z-index:var(--z-editor-toolbar);display:flex;align-items:center;gap:2px;padding:7px;border-radius:9px;background:#262626;color:#fff;box-shadow:var(--sh-lg);max-width:calc(100vw - 16px);overflow-x:auto;transform:translate(-50%,-100%)}
 .md-toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;min-width:32px;height:36px;padding:4px 7px;border-radius:5px;font-size:16px;white-space:nowrap}
 .md-toolbar button:hover{background:#484848}
@@ -595,24 +520,15 @@
 @media(max-width:720px){.dash-edit{top:10px;right:10px}.dashboard-bento .chead-row h3{padding-right:96px}.md-toolbar button{min-width:28px;padding:3px;font-size:14px}}
 
 /* The preview retains its scale when changing metadata style. */
-:root .preview-task .meta > *{font-size:11px;line-height:1.4}
-:root .preview-task .meta .ic{width:10px;height:10px}
-:root .chipssample .task .meta > *{font-size:12px;line-height:18px}
 /* A single action menu keeps the date at the edge without covering the title. */
 .dashboard-card-content{display:flex;flex-direction:column;flex:1;min-width:0}
 .dashboard-bento .dashboard-card-content > .donut{flex:1;margin-block:0;align-items:center}
-:root[data-chips] .polish-preview .preview-task .meta > :is(.at,.late,.deadline,.est,.proj,.tag,.sect){font-size:11px;line-height:1.4}
-:root[data-chips] .polish-preview .preview-task .meta > :is(.at,.late,.deadline,.est,.proj,.tag,.sect) .ic{width:10px;height:10px}
 
 .dashboard-bento .stat-value{white-space:nowrap}
 
 /* Neutral metadata includes the recurrence badge, independently of its date. */
-:root[data-chips="neutral"] :is(.task,.tcard,.preview-task) .meta > .repeatdot{
-  color:var(--muted);background:var(--subtle);
-}
 
 /* A tag keeps room around its icon, as the other chips do around theirs. */
-:root:not([data-chips="classic"]) :is(.task, .tcard, .preview-task) .meta > .tag{padding:2px 8px 2px 7px;margin-block:-1px}
 
 
 
@@ -654,8 +570,6 @@
 .prop:focus-within .propkey { opacity:1; }
 .descedit .description-fallback{display:block;width:100%;min-height:1.5em;padding:0;border:0;resize:none;outline:0;background:transparent;color:var(--text);font:inherit;line-height:1.5}
 .descedit .description-fallback::placeholder{color:var(--faint)}
-.subtaskactions .trow-actions { visibility:visible; }
-.subtaskactions .trow-actions > button:not(.row-more), .subtaskactions .trow-actions > .row-assignee { display:none; }
 
 /* Slash formatting menu, shared by both description editors. */
 .md-slash{position:fixed;z-index:var(--z-editor-menu);width:288px;max-width:calc(100vw - 16px);max-height:min(420px,65vh);overflow:auto;padding:6px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;box-shadow:var(--sh-lg)}

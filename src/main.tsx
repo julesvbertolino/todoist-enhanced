@@ -7,6 +7,7 @@ import './styles/app.css';
 import './styles/additions.css';
 import './styles/theme.css';
 import './styles/polish.css';
+import './styles/task-row.css';
 import './styles/v2.css';
 import './styles/viewtabs.css';
 import './styles/table.css';
