@@ -134,6 +134,33 @@ const SCENES: Array<[string, (page: Page) => Promise<void>]> = [
     await go(page, '#/week');
     await page.locator('.screen.active').getByRole('button', { name: /^Display(?: \d+)?$/ }).click();
   }],
+  ['navigation', async (page) => {
+    await go(page, '#/week');
+    const open = page.getByRole('button', { name: /open navigation/i });
+    if (await open.isVisible()) await open.click();
+    await page.mouse.move(0, 0);
+  }],
+  ['date-picker', async (page) => {
+    await go(page, '#/week');
+    await page.keyboard.press('q');
+    const composer = page.locator('.composerbox');
+    await expect(composer).toBeVisible();
+    await composer.locator('.datefield button').first().click();
+    await expect(page.locator('.datepanel')).toBeVisible();
+    await page.mouse.move(0, 0);
+  }],
+  ['repeat-dialog', async (page) => {
+    await go(page, '#/week');
+    await page.keyboard.press('q');
+    const composer = page.locator('.composerbox');
+    await expect(composer).toBeVisible();
+    await composer.locator('.datefield button').first().click();
+    const panel = page.locator('.datepanel');
+    await panel.getByRole('button', { name: /^Repeat/ }).click();
+    await panel.getByRole('button', { name: /Custom…/ }).click();
+    await expect(page.locator('.repeatdialog')).toBeVisible();
+    await page.mouse.move(0, 0);
+  }],
   ['account-menu', async (page) => {
     await go(page, '#/week');
     const profile = page.locator('.sidebar .profile');
