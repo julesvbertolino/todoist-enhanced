@@ -8,10 +8,11 @@ import {
 import type { Modifier } from '@dnd-kit/core';
 import { useStore } from '@/store/store';
 import {
-  arrangeDrop, canNest, descendantsOf, decodeRowTarget, decodeTarget, dropMutation, moveArgs, siblingTasks,
+  arrangeDrop, assignmentRefused, canNest, descendantsOf, decodeRowTarget, decodeTarget, dropMutation, moveArgs, restoreOf, siblingTasks,
   type DropTarget,
 } from '@/domain/dnd';
 import { formatDayOrName } from '@/domain/dates';
+import { assigneeName } from '@/domain/assignees';
 import {
   relativePositionFromCenters, reorderAtSlot, reorderRelative,
 } from '@/domain/order';
@@ -327,6 +328,9 @@ export function DragProvider({ children }: { children: ReactNode }) {
       case 'step': return t(`step.${target.step}`);
       case 'label':
         return t('drop.tagged', { label: target.label });
+      case 'priority': return t('drop.priority', { priority: `P${target.priority}` });
+      case 'assignee':
+        return target.uid ? t('drop.assignedTo', { name: assigneeName(snapshot, target.uid) }) : t('drop.unassigned');
       default:
         return null;
     }
@@ -344,6 +348,8 @@ export function DragProvider({ children }: { children: ReactNode }) {
       case 'someday': return t('nav.someday');
       case 'step': return t(`step.${target.step}`);
       case 'label': return `@${target.label}`;
+      case 'priority': return `P${target.priority}`;
+      case 'assignee': return target.uid ? assigneeName(snapshot, target.uid) : t('detail.unassigned');
       case 'project': return snapshot.projects[target.projectId]?.name ?? '';
       case 'section': {
         const project = snapshot.projects[target.projectId]?.name ?? '';
@@ -710,6 +716,21 @@ export function DragProvider({ children }: { children: ReactNode }) {
       }
       if (!list || descendantsOf(snapshot.items, item.id).includes(row.id)) return;
       if (list.closed && !list.ids.includes(item.id)) return;
+      /* A card dropped on a card of another priority, person or day column
+         takes that column's meaning: the column says what the card becomes,
+         and its place among the others is the sort's to decide. In its own
+         column it is a reorder, as before. */
+      if (list.grouped && list.target) {
+        const ids = carried.length > 1 && carried.includes(item.id) ? carried : [item.id];
+        const picked = ids.map((id) => snapshot.items[id]).filter((it): it is Item => !!it);
+        if (picked.some((it) => dropMutation(it, list.target!))) {
+          if (picked.length > 1) {
+            useStore.getState().clearSelection();
+            await useStore.getState().sendManyTo(ids, list.target, groupDestination(list.target));
+          } else await dropOnto(item, list.target);
+          return;
+        }
+      }
       if (row.parent_id && item.parent_id !== row.parent_id && !canNest(snapshot.items, item.id, row.parent_id)) return;
       /* A task put into a place by hand is a view arranged by hand. Views open
          sorted by priority, and a drop used to be refused rather than obeyed
@@ -773,6 +794,7 @@ export function DragProvider({ children }: { children: ReactNode }) {
     if (!await confirmUndatedMove([item], target, useStore.getState().prefs.locale)) return;
     const mutation = dropMutation(item, target);
     if (!mutation) return;
+    if (assignmentRefused(snapshot, [item], target)) { toast(t('assignee.invalid')); return; }
 
     // Captured before the change so the undo can put every field back.
     const before = {
@@ -799,12 +821,12 @@ export function DragProvider({ children }: { children: ReactNode }) {
        section, so undoing a drop between columns used to put the card back on
        screen and leave it where it was dropped on the server. */
     const undo = !mutation.move
-      ? updateItem(item.id, { due: before.due, labels: before.labels })
+      ? updateItem(item.id, restoreOf(item, mutation.update ?? {}))
       : before.parent_id
         ? moveItem(item.id, { parent_id: before.parent_id })
         : moveItem(item.id, moveArgs({ project_id: before.project_id, section_id: before.section_id }));
     toast(whatHappened(target) ?? item.content, () => {
-      void apply([undo], patch(before));
+      void apply([undo], patch(mutation.update ? restoreOf(item, mutation.update) : before));
     });
   }
 

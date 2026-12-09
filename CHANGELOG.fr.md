@@ -12,6 +12,8 @@ Chaque ligne est marquée :
 
 🆕 **Planifiez vos tâches sur une timeline.** Choisissez Timeline dans Affichage : chaque tâche devient une barre, de sa date à son échéance, par semaine, mois ou trimestre. Glissez une barre pour la déplacer, étirez sa fin pour fixer l’échéance, et ouvrez une tâche pour voir ses sous-tâches.
 
+🆕 **Glissez les cartes d’une colonne à l’autre.** Quand un tableau est regroupé par jour, priorité ou personne assignée, déposez une carte sur une autre colonne pour lui donner ce jour, cette priorité ou cette personne ; Annuler la remet en place. Une tâche récurrente garde sa répétition. Les colonnes qui ne peuvent rien recevoir, comme En retard ou les étiquettes, s’estompent pendant que vous portez une carte.
+
 🎨 **Amélioration des performances.** Mes projets ne recharge plus ses chiffres à chaque synchronisation : la page consomme moins de données, même ouverte longtemps. Ouvrir une section depuis un lien n’occupe plus la page si la disposition n’a pas de sections. Les styles de l’app sont aussi plus légers.
 
 🐛 **Les menus se ferment quand vous cliquez ailleurs.** Le menu du clic droit sur une tâche, les menus …, Affichage et le Pomodoro se ferment dès que vous cliquez à côté, y compris sur une cellule de la vue Tableau.
