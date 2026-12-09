@@ -191,3 +191,4 @@
 
 /* An uncompletable title takes the checkbox track without disturbing other columns. */
 .task-table .task[data-uncompletable] > .tmain { grid-column: span 2; left: var(--fz-check); }
+.tablemenu-mode{margin:2px 10px 6px}

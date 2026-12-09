@@ -491,6 +491,11 @@ export interface ViewFilters {
   workspaces: string[];
   projects: string[];
   labels: string[];
+  /**
+   * Tags that hide a task: one with any of them is out, whatever else it carries
+   * (#606). Optional, so preferences saved before it existed read as "none".
+   */
+  excludeLabels?: string[];
   priorities: DisplayPriority[];
   /** null = no estimate filter, true = estimated only, false = unestimated only */
   estimated: boolean | null;
