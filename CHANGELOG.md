@@ -50,6 +50,8 @@ translation lives in CHANGELOG.fr.md.
 
 🐛 **Menus close when you click elsewhere.** The right-click menu on a task, the … menus, Display and the Pomodoro timer close as soon as you click outside them, a cell of the Table view included.
 
+🐛 **The update card is readable again.** With a coloured background, the card announcing a new version no longer shows white text on white, whatever accent colour you chose.
+
 🐛 **Clearer names for the week.** The sidebar entry is now called My week, and a task with no day shows Anytime this week, in its row, its details, the date menu and the confirmation messages.
 
 🐛 **Full-screen focus keeps the keyboard.** While the Pomodoro fills the screen, shortcuts no longer act on the page behind it, Tab stays inside and Escape closes a menu before leaving. The description's formatting menus show on top, and an uncompletable task stays uncompletable.

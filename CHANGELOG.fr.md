@@ -16,6 +16,8 @@ Chaque ligne est marquée :
 
 🐛 **Les menus se ferment quand vous cliquez ailleurs.** Le menu du clic droit sur une tâche, les menus …, Affichage et le Pomodoro se ferment dès que vous cliquez à côté, y compris sur une cellule de la vue Tableau.
 
+🐛 **La carte de mise à jour est de nouveau lisible.** Avec un fond coloré, la carte qui annonce une nouvelle version n’affiche plus du blanc sur blanc, quelle que soit la couleur d’accent choisie.
+
 🐛 **Des noms plus clairs pour la semaine.** L’entrée de la barre latérale s’appelle désormais Ma semaine, et une tâche sans jour affiche À tout moment cette semaine, dans sa ligne, son détail, le menu des dates et les messages de confirmation.
 
 🐛 **Le focus plein écran garde le clavier.** Pendant le Pomodoro plein écran, les raccourcis n’agissent plus sur la page derrière, Tab reste dans la fenêtre et Échap ferme d’abord un menu. Les menus de mise en forme de la description s’affichent au-dessus, et une tâche non terminable le reste.
