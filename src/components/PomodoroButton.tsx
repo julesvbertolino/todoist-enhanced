@@ -32,6 +32,7 @@ function Ring({ progress }: { progress: number }) {
 export function PomodoroButton({ taskId = null }: { taskId?: string | null }) {
   const { t } = useT();
   const display = useStore((s) => s.prefs.pomodoroDisplay);
+  const enabled = useStore((s) => s.prefs.pomodoroEnabled);
   const timer = usePomodoro((s) => s.timer);
   const owner = taskId ?? 'page';
   const popover = usePomodoro((s) => s.popover === owner);
@@ -51,6 +52,7 @@ export function PomodoroButton({ taskId = null }: { taskId?: string | null }) {
     return () => document.removeEventListener('keydown', key);
   }, [popover]);
 
+  if (!enabled) return null;
   if (!active) {
     return (
       <span className="pomo-control" ref={wrap} data-tour={taskId === null ? "pomodoro" : undefined}>
