@@ -38,8 +38,8 @@
 .pomo-fs-label{font-size:11px;color:var(--muted);font-weight:600;margin-top:10px}
 .pomo-fs-sub{display:flex;align-items:center;gap:10px;font-size:13px;padding:9px 0;border-top:1px solid var(--border);cursor:pointer}
 .pomo-fs-sub input{position:absolute;opacity:0;pointer-events:none}
-.pomo-fs-check{width:16px;height:16px;border:1.5px solid #cf9f40;border-radius:5px;flex:none}
-.pomo-fs-sub input:checked+.pomo-fs-check{background:#cf9f40}
+.pomo-fs-check{width:16px;height:16px;border:1.5px solid var(--pomo-amber);border-radius:5px;flex:none}
+.pomo-fs-sub input:checked+.pomo-fs-check{background:var(--pomo-amber)}
 .pomo-fs-sub.done span:last-child{text-decoration:line-through;color:var(--muted)}
 .pomo-fs-sub input:focus-visible+.pomo-fs-check{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:800px){.pomo-fs{inset:0;border-radius:0}.pomo-fs.linked .pomo-fs-body{grid-template-columns:1fr;gap:26px}.pomo-fs.linked .pomo-fs-timer{justify-items:center}.pomo-fs-task{max-height:none}.pomo-fs-digits{font-size:93px;letter-spacing:-5px}.pomo-popover{position:fixed;left:12px;right:12px;top:120px;width:auto}}
