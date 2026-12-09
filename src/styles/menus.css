@@ -175,7 +175,7 @@
 .datepanel:has(.datepicker){width:min(540px,calc(100vw - 16px)) !important}
 }
 @media (min-width:721px){
-:root[data-background="colored"] .sidebar .menu{
+:root[data-background="colored"] .sidebar :is(.menu, .updatecard){
     --text:#202020;--muted:#666;--faint:#6b6b6b;--hover:#f0efee;--subtle:#f9f8f7;--border:#f0f0f0;
     --border-strong:#dcdcdc;color:var(--text);
   }

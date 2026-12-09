@@ -141,7 +141,7 @@ export const en = {
 
   /* Navigation */
   'nav.inbox': 'Inbox',
-  'nav.week': 'Within the week',
+  'nav.week': 'My week',
   'nav.month': 'Within the month',
   'nav.sideWeek': 'Anytime this week',
   'nav.sideMonth': 'Anytime this month',
@@ -1544,7 +1544,7 @@ export const en = {
   'review.ask.quiet': 'Open work, nothing finished in {days} days. Some of these are fine. One of them is a project you quietly stopped doing.',
   'review.ask.someday': 'Everything you parked. Read it, pull back anything whose moment has come, and leave the rest exactly where it is.',
   'review.to.today': 'Today',
-  'review.to.anytime': 'Within the week',
+  'review.to.anytime': 'Anytime this week',
   'review.to.month': 'Within the month',
   'review.to.someday': 'Someday',
   'review.order.date': 'By date',

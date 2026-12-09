@@ -87,6 +87,9 @@
     --kbd:rgba(255,255,255,.18);--accent-soft:rgba(255,255,255,.26);--accent-dark:#fff;
     color:#fff;
   }
+  /* The sidebar re-points --accent-dark to white, which would turn the card's
+     "Update" button white under white ink on hover: darken the accent itself. */
+  :root[data-background="colored"] .sidebar .updatecard-apply:hover{background:color-mix(in srgb,var(--accent) 80%,#000)}
   :root[data-background="colored"] .sidebar .searchbtn{background:rgba(255,255,255,.18)}
   :root[data-background="colored"] .sidebar .side-foot .addbtn{background:#fff;color:var(--accent)}
   :root[data-background="colored"] .sidebar .side-foot .addbtn .ic{color:var(--accent)}

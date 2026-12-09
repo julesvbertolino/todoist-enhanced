@@ -88,7 +88,7 @@ test('January announcement reads no history until opened and stays dismissed', a
   await expect(banner).toHaveCount(0);
   await expect.poll(() => content).toContain('"seenYearlyRecap":2026');
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Within the week', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'My week', exact: true })).toBeVisible();
   await expect(banner).toHaveCount(0);
   await go(page, '#/insights');
   holdHistory = true;
