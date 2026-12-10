@@ -1897,3 +1897,62 @@ html.desktop-app .macapp,html.desktop-app .macapp-line{display:none}
 .loadring{width:14px;height:14px;flex:none;vertical-align:middle}
 .loadring circle{stroke-width:2.6px}
 .loadring .ring-track{stroke:color-mix(in srgb,currentColor 22%,transparent)}
+
+/* PROTOTYPE: five layouts of the "I have time" panel (localStorage.ihtLayout). */
+.tl{display:flex;flex-direction:column}
+.tl .tl-head{display:flex;align-items:center;justify-content:space-between;padding:var(--s5) var(--s4) var(--s2) var(--s5)}
+.tl .tl-head h2{display:flex;align-items:center;gap:var(--s2);font-size:var(--fs-17,17px);font-weight:700;letter-spacing:-.01em}
+.tl .tl-head h2 .ic{color:var(--info)}
+.tl .tl-headtools{display:flex;gap:2px}
+.tl .tl-body{flex:1;overflow:auto;padding:var(--s1) var(--s5) var(--s6);display:flex;flex-direction:column;gap:var(--s3)}
+.tl .timelist{margin-top:0}
+.tl-chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.tl-chip{min-height:32px;padding:0 4px;white-space:nowrap;border:1px solid var(--border);border-radius:var(--r-full);background:transparent;
+  color:var(--text);font-size:var(--fs-13);font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+.tl-chip:hover{background:var(--hover)}
+.tl-chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
+.tl-custom{width:100%;min-width:0;text-align:center;font-weight:500}
+.tl-custom:focus{outline:0;border-color:var(--accent)}
+.tl-custom.refused{border-color:var(--late)}
+.tl-settings{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:var(--fs-12)}
+.tl-settings button{color:var(--muted);font-weight:600;border-bottom:1px dashed currentColor;line-height:1.3}
+.tl-settings button:hover{color:var(--text)}
+.tl-settings .ic{margin-left:auto;opacity:.6}
+.tl-count{color:var(--muted);font-size:var(--fs-12);font-weight:600;font-variant-numeric:tabular-nums;padding-top:var(--s2);border-top:1px solid var(--border)}
+.tl-count.quiet{border-top:0;padding-top:0}
+.tl-hint{color:var(--muted);font-size:var(--fs-13);line-height:1.5}
+.tl-foot{margin-top:auto;padding-top:var(--s3);border-top:1px solid var(--border);color:var(--muted);font-size:var(--fs-12)}
+.tl-foot .btn.linklike{min-height:0;padding:0;font-size:inherit;font-weight:600}
+.tl-compact .timerow{padding-block:7px;align-items:center}
+.tl-compact .timerow .check{margin-top:0}
+.tl-compact .timewhere{display:none}
+.tl-compact .ttitle{-webkit-line-clamp:1}
+/* 2. sentence */
+.tl-sentence{font-size:var(--fs-20);font-weight:600;line-height:1.7;letter-spacing:-.01em;color:var(--text)}
+.tl-blank{appearance:none;-webkit-appearance:none;border:0;border-bottom:2px solid var(--accent);border-radius:0;background:transparent;
+  color:var(--accent);font:inherit;padding:0 2px;cursor:pointer;field-sizing:content}
+.tl-blank:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 3. dial */
+.tl-dial{display:grid;gap:var(--s2);padding:var(--s4);border-radius:var(--r-lg);background:var(--subtle)}
+.tl-big{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:var(--text)}
+.tl-dial input[type=range]{width:100%;accent-color:var(--accent)}
+.tl-ticks{display:flex;justify-content:space-between;color:var(--faint);font-size:var(--fs-11,11px)}
+.tl-figure{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;color:var(--muted);font-size:var(--fs-13)}
+.tl-figure b{font-size:var(--fs-20);color:var(--text)}
+.tl-links{margin-left:auto;display:flex;gap:var(--s3)}
+.tl-links button{color:var(--muted);font-size:var(--fs-12);font-weight:600;border-bottom:1px dashed currentColor}
+/* 4. dock */
+.tl-badge{margin-left:4px;padding:1px 8px;border-radius:var(--r-full);background:color-mix(in srgb,var(--info) 14%,transparent);
+  color:var(--info);font-size:var(--fs-12);font-variant-numeric:tabular-nums}
+.tl-dock{display:grid;gap:var(--s2);padding:var(--s3) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom));
+  border-top:1px solid var(--border);background:var(--surface)}
+
+.tl-dockrow{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+.tl-sortbtn{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:var(--fs-12);font-weight:600}
+/* 5. one answer */
+.tl-5 .drawcard{margin-top:var(--s1)}
+.tl-more summary{cursor:pointer;color:var(--muted);font-size:var(--fs-13);font-weight:600;padding:var(--s2) 0;list-style:none}
+.tl-more summary::-webkit-details-marker{display:none}
+.tl-more summary::before{content:'▸ '}
+.tl-more[open] summary::before{content:'▾ '}
+@media (max-width:720px){.tl-chip{min-height:40px}}

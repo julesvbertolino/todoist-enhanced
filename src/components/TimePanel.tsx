@@ -92,9 +92,9 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
   const [pickMode, setPickMode] = useState(false);
   const [exhausted, setExhausted] = useState(false);
   const drawn = ordered.find(({ item }) => item.id === drawnId)?.item ?? null;
-  const draw = (skipCurrent: boolean) => {
+  const draw = (skipCurrent: boolean, current: string | null = drawnId) => {
     const refusedNow = new Set(refusedIds);
-    if (skipCurrent && drawnId) refusedNow.add(drawnId);
+    if (skipCurrent && current) refusedNow.add(current);
     const item = drawOne(ordered, refusedNow);
     setRefusedIds(refusedNow);
     setExhausted(item === null);
@@ -184,6 +184,221 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
   if (!open && !leaving) return null;
 
   const next = result && result.count === 0 ? suggestDuration(result.next) : null;
+
+  /* PROTOTYPE (decluttering): five layouts of the same panel, chosen with
+     localStorage.ihtLayout = '1'…'5'. Nothing else changes: same data, same
+     rows, same actions. Without the key the panel is drawn as shipped. */
+  const layout = (typeof localStorage !== 'undefined' && localStorage.getItem('ihtLayout')) || '';
+  if (layout) {
+    const dur = (value: number) => formatDuration(value, locale);
+    const scopeLabel = scope === 'page' ? pageLabel : t('time.everywhere');
+    const sortLabel = t(sort === 'duration' ? 'time.sortDuration' : 'time.sortPriority');
+    const flipScope = () => setTimeFilter({ scope: scope === 'page' ? 'everywhere' : 'page' });
+    const flipSort = () => setTimeFilter({ sort: sort === 'duration' ? 'priority' : 'duration' });
+    const chips = (
+      <div className="tl-chips" role="group" aria-label={t('time.durations')}>
+        {FIT_CHOICES.map((choice, at) => (
+          <button key={choice} aria-pressed={minutes === choice} className={`tl-chip${minutes === choice ? ' on' : ''}`}
+            data-autofocus={at === 0 ? '' : undefined} onClick={() => setTimeFilter({ minutes: choice })}>
+            {dur(choice)}
+          </button>
+        ))}
+        <input className={`tl-chip tl-custom${!isChoice && minutes !== null ? ' on' : ''}${refused ? ' refused' : ''}`}
+          value={draft} placeholder="…" aria-label={t('time.custom')} title={t('time.customPlaceholder')}
+          onChange={(e) => { setDraft(e.target.value); setRefused(false); }} onBlur={commitDraft}
+          onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); commitDraft(); } }} />
+      </div>
+    );
+    const rows = (compact: boolean) => ordered.length > 0 && (
+      <div className={`timelist${compact ? ' tl-compact' : ''}`}>
+        {ordered.map(({ item, when }) => <TimeRow key={item.id} item={item} when={when} onOpen={onOpen} />)}
+      </div>
+    );
+    const empty = result === null || minutes === null
+      ? <p className="tl-hint">{t('time.pick')}</p>
+      : result.count === 0 ? (
+        <p className="tl-hint">
+          {t('time.nothing', { duration: dur(minutes) })}
+          {next !== null && <> <button type="button" className="time-suggestion" onClick={() => setTimeFilter({ minutes: next })}>{t('time.tryNext', { duration: dur(next) })}</button></>}
+        </p>
+      ) : null;
+    const foot = result && result.setAside.length > 0 && (
+      <p className="tl-foot">
+        {t('time.setAside', { count: result.setAside.length })}{' · '}
+        <button className="btn sm linklike" onClick={() => onUnestimated(result.setAside)}>{t('time.estimateThem')}</button>
+      </p>
+    );
+    const count = result && minutes !== null && result.count > 0
+      ? t('time.summary', { count: result.count, duration: dur(minutes), total: dur(result.minutes) })
+      : null;
+    const close = (
+      <button className="iconbtn" aria-label={t('common.close')} onClick={() => closeSidePanel('time')}><Icon name="close" /></button>
+    );
+    const [first, ...rest] = ordered;
+    const SLIDER = [5, 10, 15, 20, 30, 45, 60, 90, 120];
+    const at = minutes === null ? -1 : SLIDER.findIndex((value) => value >= minutes);
+
+    let body: React.ReactNode = null;
+    switch (layout) {
+      /* 1. Chips: one row of durations, the two rarely touched settings
+         folded into a single quiet line, rows on one line. */
+      case '1': body = (
+        <>
+          <div className="tl-head">
+            <h2><Icon name="clock" /> {t('time.title')}</h2>
+            {close}
+          </div>
+          <div className="tl-body">
+            {chips}
+            <p className="tl-settings">
+              <button type="button" onClick={flipScope}>{scopeLabel}</button>
+              <span aria-hidden="true">·</span>
+              <button type="button" onClick={flipSort}>{sortLabel}</button>
+              <Icon name="sliders" />
+            </p>
+            {count && <p className="tl-count">{count}</p>}
+            {empty}
+            {rows(true)}
+            {foot}
+          </div>
+        </>
+      ); break;
+
+      /* 2. A sentence: the question and its answers read as one line, each
+         blank a menu. No toggles, no track, no card. */
+      case '2': body = (
+        <>
+          <div className="tl-head">
+            <h2><Icon name="clock" /> {t('time.title')}</h2>
+            {close}
+          </div>
+          <div className="tl-body">
+            <p className="tl-sentence">
+              {locale === 'fr' ? "J'ai" : 'I have'}{' '}
+              <select className="tl-blank" aria-label={t('time.durations')} value={minutes ?? ''}
+                onChange={(e) => setTimeFilter({ minutes: e.target.value ? Number(e.target.value) : null })}>
+                <option value="" disabled>…</option>
+                {[5, 10, 15, 20, 30, 45, 60, 90, 120].map((value) => <option key={value} value={value}>{dur(value)}</option>)}
+              </select>
+              {locale === 'fr' ? ', je cherche ' : ', looking '}
+              <select className="tl-blank" aria-label={t('time.where')} value={scope}
+                onChange={(e) => setTimeFilter({ scope: e.target.value as 'page' | 'everywhere' })}>
+                <option value="page">{locale === 'fr' ? 'ici' : 'here'}</option>
+                <option value="everywhere">{locale === 'fr' ? 'partout' : 'everywhere'}</option>
+              </select>
+              {locale === 'fr' ? ', ' : ', '}
+              <select className="tl-blank" aria-label={t('time.sort')} value={sort}
+                onChange={(e) => setTimeFilter({ sort: e.target.value as 'duration' | 'priority' })}>
+                <option value="duration">{locale === 'fr' ? 'les plus courtes' : 'shortest'}</option>
+                <option value="priority">{locale === 'fr' ? 'les plus importantes' : 'most important'}</option>
+              </select>
+              {locale === 'fr' ? " d'abord." : ' first.'}
+            </p>
+            {count && <p className="tl-count quiet">{count}</p>}
+            {empty}
+            {rows(false)}
+            {foot}
+          </div>
+        </>
+      ); break;
+
+      /* 3. A dial: one big number and a slider, the result as a figure. */
+      case '3': body = (
+        <>
+          <div className="tl-head">
+            <h2><Icon name="clock" /> {t('time.title')}</h2>
+            {close}
+          </div>
+          <div className="tl-body">
+            <div className="tl-dial">
+              <output className="tl-big">{minutes === null ? '—' : dur(minutes)}</output>
+              <input type="range" min={0} max={SLIDER.length - 1} step={1} value={at < 0 ? 3 : at}
+                aria-label={t('time.durations')} data-autofocus=""
+                onChange={(e) => setTimeFilter({ minutes: SLIDER[Number(e.target.value)] ?? null })} />
+              <div className="tl-ticks" aria-hidden="true"><span>5 min</span><span>30 min</span><span>2 h</span></div>
+            </div>
+            {result && minutes !== null && result.count > 0 && (
+              <div className="tl-figure">
+                <b>{result.count}</b><span>{locale === 'fr' ? 'tâches' : 'tasks'} · {dur(result.minutes)}</span>
+                <span className="tl-links">
+                  <button type="button" onClick={flipScope}>{scopeLabel}</button>
+                  <button type="button" onClick={flipSort}>{sortLabel}</button>
+                </span>
+              </div>
+            )}
+            {empty}
+            {rows(false)}
+            {foot}
+          </div>
+        </>
+      ); break;
+
+      /* 4. Controls at the bottom, within reach of a thumb: the results take
+         the panel, the question is asked where the hand is. */
+      case '4': body = (
+        <>
+          <div className="tl-head">
+            <h2><Icon name="clock" /> {t('time.title')}{result && minutes !== null && <span className="tl-badge">{result.count}</span>}</h2>
+            {close}
+          </div>
+          <div className="tl-body">
+            {empty}
+            {rows(false)}
+            {foot}
+          </div>
+          <div className="tl-dock">
+            {chips}
+            <div className="tl-dockrow">
+              <div className="timescope" role="group" aria-label={t('time.where')}>
+                {(['page', 'everywhere'] as const).map((choice) => (
+                  <button key={choice} aria-pressed={scope === choice} className={scope === choice ? 'on' : undefined} onClick={() => setTimeFilter({ scope: choice })}>
+                    {choice === 'page' ? (locale === 'fr' ? 'Ici' : 'Here') : t('time.everywhere')}
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="tl-sortbtn" onClick={flipSort}><Icon name="sort" /> {sortLabel}</button>
+            </div>
+          </div>
+        </>
+      ); break;
+
+      /* 5. One answer: the best fit as a card, the rest folded away. The
+         settings live behind one button. */
+      default: body = (
+        <>
+          <div className="tl-head">
+            <h2><Icon name="clock" /> {t('time.title')}</h2>
+            <span className="tl-headtools">
+              <button className="iconbtn" aria-label={t('time.sort')} title={`${scopeLabel} · ${sortLabel}`} onClick={flipScope}><Icon name="sliders" /></button>
+              {close}
+            </span>
+          </div>
+          <div className="tl-body">
+            {chips}
+            {empty}
+            {first && (
+              <DrawCard item={exhausted ? null : drawn ?? first.item} when={(drawn ? ordered.find(({ item }) => item.id === drawn.id)?.when : first.when) ?? 'today'}
+                seen={refusedIds.size + 1} total={ordered.length} exhausted={exhausted}
+                onOpen={onOpen} onAnother={() => draw(true, drawnId ?? first.item.id)} onStartOver={startOver} />
+            )}
+            {rest.length > 0 && (
+              <details className="tl-more">
+                <summary>{locale === 'fr' ? `Voir les ${ordered.length} tâches` : `See all ${ordered.length} tasks`}</summary>
+                {rows(true)}
+              </details>
+            )}
+            {foot}
+          </div>
+        </>
+      );
+    }
+    return createPortal(
+      <aside className={`timepanel tl tl-${layout}${open ? '' : ' leaving'}`} ref={panelRef} aria-label={t('time.title')}>
+        {body}
+      </aside>,
+      document.body,
+    );
+  }
 
   return createPortal(
     <aside
