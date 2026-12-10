@@ -183,6 +183,11 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
   const dateFormat = useStore((s) => s.prefs.dateFormat);
   const hour12 = useStore((s) => s.prefs.hour12);
   const [menu, setMenu] = useState<'none' | 'schedule' | 'more' | 'estimate' | 'move' | 'priority' | 'deadline'>('none');
+  /* A sub-menu reached from the "…" list has a way back to it, wherever the
+     list was opened from; one opened by its own button does not (#668). */
+  const [viaMore, setViaMore] = useState(false);
+  const enter = (next: 'schedule' | 'estimate' | 'move' | 'deadline') => { setViaMore(true); setMenu(next); };
+  useEffect(() => { if (menu === 'none' || menu === 'more') setViaMore(false); }, [menu]);
   /** What has been typed to narrow the destinations, and where the keyboard is. */
   const [contextPoint, setContextPoint] = useState<{ x: number; y: number } | null>(null);
   const [dest, setDest] = useState('');
@@ -498,7 +503,7 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
     if (value !== (computed ? null : minutes)) void updateTask(item.id, { estimateMinutes: value });
   };
 
-  const back = contextPoint !== null || phone ? <button type="button" className="opt task-menu-back" onClick={() => setMenu('more')}><span><Icon name="arrow-left" size="sm" />{t('task.menuBack')}</span></button> : null;
+  const back = contextPoint !== null || phone || viaMore ? <button type="button" className="opt task-menu-back" onClick={() => setMenu('more')}><span><Icon name="arrow-left" size="sm" />{t('task.menuBack')}</span></button> : null;
   const estimateSheet = (
     <div className={`popover rowmenu estimatesheet durationbody${phone ? ' asSheet' : placement.className}`} role="menu" ref={placement.ref}>
       {back}
@@ -670,11 +675,10 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
             <button className="opt" onClick={() => { setMenu('none'); onOpen(item.id); }}>
               <span><Icon name="edit" size="sm" /> {t('task.edit')}</span>
             </button><hr />
-            {/* On a phone this sheet is what holding the row opens, and it has
-                to be the whole of what hovering one would have shown — the
-                swipe tray is the shortcut to the three most-used of these, not
-                the only way to reach them. */}
-            {(phone || contextPoint !== null || fullMore) && (
+            {/* One list for the "…" button, a right-click and a long press on
+                a phone, so there is a single menu to keep in step (#668). It
+                is capped to the window and scrolls (useMenuPlacement). */}
+            {(
               <>
                 <div className="task-quick-label">{t('task.schedule')}</div>
                 <div className="task-date-shortcuts" role="group" aria-label={t('task.schedule')}>
@@ -685,14 +689,14 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
                   <button type="button" data-tooltip={t('task.postpone')} aria-label={t('task.postpone')} disabled={!item.due} onClick={() => {
                     const tomorrow = addDays(startOfDay(new Date()), 1);
                     const next = item.due?.is_recurring ? (isOverdue(item) ? tomorrow : nextOccurrence(item)) : addDays(dueDate(item) ?? new Date(), 1);
-                    if (!next) { setMenu('schedule'); return; }
+                    if (!next) { enter('schedule'); return; }
                     commitDate(toApiDate(next < tomorrow ? tomorrow : next));
                   }}><Icon name="reset" /></button>
                   <button type="button" data-tooltip={t('task.removeDate')} aria-label={t('task.removeDate')} disabled={!item.due} onClick={() => void schedule(null)}><Icon name="calendar-x" /></button>
-                  <button type="button" data-tooltip={t('date.pick')} aria-label={t('date.pick')} onClick={() => setMenu('schedule')}><Icon name="more" /></button>
+                  <button type="button" data-tooltip={t('date.pick')} aria-label={t('date.pick')} onClick={() => enter('schedule')}><Icon name="more" /></button>
                 </div>
                 <hr />
-                <button className="opt" onClick={() => setMenu('deadline')}>
+                <button className="opt" onClick={() => enter('deadline')}>
                   <span><Icon name="deadline" size="sm" /> {t('detail.deadline')}</span>
                 </button>
                 <hr />
@@ -703,11 +707,11 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
                       setMenu('none'); void updateTask(item.id, { priority: toTodoistPriority(priority) });
                     }}><Icon name="flag" size="sm" />P{priority}</button>)}
                 </div>
-                <button className="opt" onClick={() => setMenu('move')}>
+                <button className="opt" onClick={() => enter('move')}>
                   <span><Icon name="project" size="sm" /> {t('task.moveToProject')}</span>
                 </button>
 
-                <button className="opt" onClick={() => setMenu('estimate')}>
+                <button className="opt" onClick={() => enter('estimate')}>
                   <span><Icon name="clock" size="sm" /> {t('task.setEstimate')}</span>
                 </button>
                 <hr />

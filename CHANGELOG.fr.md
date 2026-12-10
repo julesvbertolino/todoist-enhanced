@@ -18,6 +18,8 @@ Chaque ligne est marquée :
 
 🆕 **Laissez J’ai du temps choisir pour vous.** Dans le panneau J’ai du temps, appuyez sur Surprends-moi pour mettre une tâche en avant dans la liste. Pas celle-ci ? Appuyez sur Une autre : elle ne repasse pas par une tâche que vous venez d’écarter.
 
+🎨 **Un seul menu pour une tâche.** Le bouton … d’une tâche propose désormais tout ce que le clic droit offre : dates, échéance, priorité, déplacement et estimation. Dans un sous-menu, Retour ramène à la liste.
+
 🎨 **Désactivez le Pomodoro.** Dans Réglages, sous Fonctionnalités et organisation, désactivez Minuteur Pomodoro pour le masquer partout : barre d’outils, tâches ouvertes, J’ai du temps et plein écran. Réactivez-le quand vous voulez.
 
 🎨 **J’ai du temps est plus net.** Les durées, Cette page ou Partout et l’ordre se retrouvent dans un seul bloc au-dessus de la liste, avec un champ libre pour toute autre durée. Le bouton d’ordre propose aussi le plus long d’abord.
