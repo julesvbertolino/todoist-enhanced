@@ -10,43 +10,37 @@ Chaque ligne est marquée :
 
 ## 2.47.0
 
-🆕 **Retrouvez ce qui s’est passé sur vos tâches et projets.** Ouvrez Activité dans une tâche, le menu … d’un projet ou le menu du compte : qui a ajouté, modifié, terminé ou commenté, avec des filtres. Un projet a aussi ses Commentaires : lisez, écrivez, modifiez, supprimez.
+🆕 **Excluez des tags d’une liste.** Le bouton Affichage permettait de filtrer des tags précis ; vous pouvez maintenant aussi choisir des tags à exclure d’une vue. Idéal à combiner avec les vues en onglets dans les projets.
 
-🆕 **Glissez les cartes entre colonnes.** Sur un tableau regroupé par jour, priorité ou personne, déposez une carte sur une autre colonne pour lui donner ce jour, cette priorité ou cette personne. Annuler la remet en place, et une tâche récurrente garde sa répétition. Les colonnes sans dépôt possible, comme les étiquettes, s’estompent.
+🆕 **Consultez l’historique d’activité (et les commentaires) de vos projets et tâches.** Le menu ··· d’un projet donne un accès rapide à ses commentaires et à son historique. Ouvrir une tâche affiche aussi son historique d’activité.
 
-🆕 **Masquez certains tags.** Dans Affichage, choisissez les tags à inclure ou à exclure. Combinez les deux pour garder les tâches qui vous intéressent et masquer les autres.
+🆕 **« J’ai du temps » peut maintenant choisir une tâche au hasard pour vous.** Le bouton « J’ai du temps » est apprécié de beaucoup d’entre vous, je l’ai rendu encore meilleur. Le nouveau bouton « Surprends-moi » choisit une tâche au hasard dans votre liste.
 
-🆕 **Laissez J’ai du temps choisir pour vous.** Dans le panneau J’ai du temps, appuyez sur Surprends-moi pour mettre une tâche en avant dans la liste. Pas celle-ci ? Appuyez sur Une autre : elle ne repasse pas par une tâche que vous venez d’écarter.
+🎨 **Glisser une tâche entre colonnes peut changer sa propriété.** Sur un tableau regroupé par jour, priorité ou personne, déposez une carte sur une autre colonne pour lui donner ce jour, cette priorité ou cette personne.
 
-🎨 **Ouvrez une notification, retrouvez vos filtres.** Touchez une notification pour ouvrir sa tâche ou son projet, de même qu’une tâche citée dans les points à régler. La liste dit quand elle s’arrête à 100. Vos filtres enregistrés apparaissent dans la recherche, les tags supprimés non.
+🎨 **Le minuteur Pomodoro peut être désactivé dans les paramètres.** Dans Paramètres, sous Fonctionnalités et organisation, désactivez le minuteur Pomodoro pour le masquer partout.
 
-🎨 **Désactivez le Pomodoro.** Dans Réglages, sous Fonctionnalités et organisation, désactivez Minuteur Pomodoro pour le masquer partout : barre d’outils, tâches ouvertes, J’ai du temps et plein écran. Réactivez-le quand vous voulez.
+🎨 **Des menus de tâche plus cohérents.** Le bouton … d’une tâche propose maintenant tout ce que propose le clic droit, dans le même ordre.
 
-🎨 **Un seul menu pour une tâche.** Le bouton … d’une tâche propose désormais tout ce que propose le clic droit, dans le même ordre : dates, échéance, priorité, déplacement et estimation, plus Occurrence suivante pour une tâche récurrente. Dans un sous-menu, Retour revient à la liste.
+🎨 **Retouches de design pour « J’ai du temps ».** Les durées, Cette page ou Partout et l’ordre sont maintenant réunis dans un seul bloc au-dessus de la liste, avec un champ libre pour toute autre durée. Le bouton d’ordre propose aussi les plus longues d’abord.
 
-🎨 **J’ai du temps est plus net.** Les durées, Cette page ou Partout et l’ordre se retrouvent dans un seul bloc au-dessus de la liste, avec un champ libre pour toute autre durée. Le bouton d’ordre propose aussi le plus long d’abord.
+🎨 **Le réglage des tâches rapides passe dans le menu Affichage, au lieu d’être caché dans les paramètres.** Le groupe Tâches rapides s’active ou se désactive directement depuis Affichage, sur Ma semaine, les projets, la Boîte de réception, Un jour et les tags. C’est le même réglage que dans les paramètres : il s’applique à toutes les pages.
 
-🎨 **Tâches rapides dans le menu Affichage.** Activez ou désactivez le groupe Tâches rapides directement depuis Affichage, sur Ma semaine, les projets, la Boîte de réception, Un jour et les étiquettes. C’est le même réglage que dans Réglages : il s’applique à toutes les pages.
+🎨 **Améliorations de performance.** Mes projets ne recharge plus ses chiffres à chaque synchronisation de vos tâches : il consomme moins de données et reste léger quand on le laisse ouvert. Les styles de l’app sont aussi plus légers.
 
-🎨 **Amélioration des performances.** Mes projets ne recharge plus ses chiffres à chaque synchronisation : la page consomme moins de données, même ouverte longtemps. Ouvrir une section depuis un lien n’occupe plus la page si la disposition n’a pas de sections. Les styles de l’app sont aussi plus légers.
+🎨 **Le journal des modifications fait peau neuve.** Il est maintenant plus clair et plus facile à parcourir.
 
-🐛 **Ma semaine garde ses tâches rapides quand vous regroupez.** Regroupée par priorité, projet ou étiquette, Ma semaine commence toujours par les tâches rapides au lieu de les perdre, et chaque tâche n’apparaît qu’une fois.
+🐛 **Les menus se ferment quand vous cliquez en dehors.** Tout menu ouvert se ferme quand vous cliquez hors de sa fenêtre, comme dans beaucoup d’apps.
 
-🐛 **Les menus se ferment quand vous cliquez ailleurs.** Le menu du clic droit sur une tâche, les menus …, Affichage et le Pomodoro se ferment dès que vous cliquez à côté, y compris sur une cellule de la vue Tableau.
+🐛 **Les tâches rapides restent dans Ma semaine quand vous changez le regroupement.** Regroupée par priorité, projet ou tag, Ma semaine s’ouvre toujours avec les tâches rapides au lieu de les perdre, et chaque tâche n’apparaît qu’une fois.
 
-🐛 **La carte de mise à jour est de nouveau lisible.** Avec un fond coloré, la carte qui annonce une nouvelle version n’affiche plus du blanc sur blanc, quelle que soit la couleur d’accent choisie.
+🐛 **« À tout moment cette semaine » redevient « Ma semaine » dans la barre latérale.** L’entrée de la barre latérale s’appelle de nouveau Ma semaine, et une tâche sans jour affiche Cette semaine, sans jour précis, dans sa ligne, ses détails, le menu des dates et les messages de confirmation.
 
-🐛 **Des noms plus clairs pour la semaine.** L’entrée de la barre latérale s’appelle désormais Ma semaine, et une tâche sans jour affiche À tout moment cette semaine, dans sa ligne, son détail, le menu des dates et les messages de confirmation.
+🐛 **La carte de mise à jour était illisible dans certains designs colorés.** Sur fond coloré, la carte qui annonce une nouvelle version n’affiche plus du texte blanc sur blanc, quelle que soit la couleur d’accent choisie.
 
-🐛 **Le focus plein écran garde le clavier.** Pendant le Pomodoro plein écran, les raccourcis n’agissent plus sur la page derrière, Tab reste dans la fenêtre et Échap ferme d’abord un menu. Les menus de mise en forme de la description s’affichent au-dessus, et une tâche non terminable le reste.
+🐛 **Le plein écran Pomodoro garde le clavier.** Quand le Pomodoro occupe l’écran, les raccourcis n’agissent plus sur la page derrière, Tab reste à l’intérieur et Échap ferme un menu avant de quitter. Les menus de mise en forme de la description s’affichent au premier plan, et une tâche non terminable le reste.
 
-🐛 **La revue garde votre place.** La liste et le défilement ne bougent plus à chaque synchronisation. Une tâche cochée puis annulée, ou une tâche récurrente cochée, se coche de nouveau, dans la Revue comme dans J’ai du temps.
-
-🐛 **J’ai du temps suit votre limite des tâches rapides.** Une tâche étiquetée quick sans estimation compte pour la limite choisie dans les Réglages. Une valeur erronée reste affichée avec son message, pour la corriger.
-
-🐛 **Le sélecteur de jour reste dans Ma semaine.** Un jour sans tâche à placer, le bouton pour changer de jour reste visible : vous pouvez toujours revenir à aujourd’hui.
-
-🐛 **Les longs noms de projet tiennent dans les cartes.** Sur un tableau, un nom de projet trop long pour sa colonne se termine par des points de suspension au lieu de dépasser du bord de la carte.
+🐛 **Les longs noms de projet ne débordent plus sur les cartes du tableau.** Sur un tableau, un nom de projet trop long pour sa colonne se termine maintenant par des points de suspension au lieu de dépasser du bord de la carte.
 
 ## 2.46.1
 
