@@ -288,6 +288,7 @@ function TimeRow({ item, when, onOpen }: { item: Item; when: FitBucketKey; onOpe
   const { childrenOf } = useData();
   const snapshot = useDataSnapshot();
   const toggleTask = useStore((s) => s.toggleTask);
+  const pomodoroEnabled = useStore((s) => s.prefs.pomodoroEnabled);
   const picked = useStore((s) => s.selection.includes(item.id));
   const toggleSelection = useStore((s) => s.toggleSelection);
   const selectionAnchor = useStore((s) => s.selectionAnchor);
@@ -404,9 +405,9 @@ function TimeRow({ item, when, onOpen }: { item: Item; when: FitBucketKey; onOpe
           {(assumed || computed) && '*'}
         </span>
       )}
-      <button type="button" className="time-focus" aria-label={`${t('pomodoro.startTask')}: ${displayTaskContent(item)}`} title={t('pomodoro.startTask')} onClick={(event) => { event.stopPropagation(); usePomodoro.getState().start(item.id, false); }}>
+      {pomodoroEnabled && <button type="button" className="time-focus" aria-label={`${t('pomodoro.startTask')}: ${displayTaskContent(item)}`} title={t('pomodoro.startTask')} onClick={(event) => { event.stopPropagation(); usePomodoro.getState().start(item.id, false); }}>
         <HugeiconsIcon icon={Timer01Icon} size={16} strokeWidth={1.7} aria-hidden="true" />
-      </button>
+      </button>}
     </div>
   );
 }

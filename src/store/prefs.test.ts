@@ -205,6 +205,19 @@ describe('the v2 look settings', () => {
   });
 });
 
+describe('the Pomodoro setting', () => {
+  it('is on for every account that never chose', () => {
+    expect(hydratePreferences({ homepage: 'week' }, 'en').pomodoroEnabled).toBe(true);
+  });
+
+  it('survives a round trip through the settings comment once turned off', () => {
+    const off = hydratePreferences({ pomodoroEnabled: false }, 'en');
+    expect(off.pomodoroEnabled).toBe(false);
+    const stored = readSettingsComment(settingsCommentContent(prefs(off)));
+    expect(mergeSynced(prefs(), stored!, 'en').pomodoroEnabled).toBe(false);
+  });
+});
+
 describe('the sidebar settings', () => {
   it('give a v1 account the full sidebar it always had', () => {
     const hydrated = hydratePreferences({ homepage: 'week' }, 'en');

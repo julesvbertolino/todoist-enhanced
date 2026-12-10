@@ -32,7 +32,8 @@ export function PomodoroFocus() {
   const timer = usePomodoro((s) => s.timer);
   const now = usePomodoroNow();
   const task = useStore((s) => (timer.taskId ? s.snapshot.items[timer.taskId] : undefined));
-  const shown = fullscreen && timer.status !== 'idle';
+  const enabled = useStore((s) => s.prefs.pomodoroEnabled);
+  const shown = enabled && fullscreen && timer.status !== 'idle';
   const box = useRef<HTMLElement>(null);
 
   /* A modal dialog, and it behaves as one (#613). Escape leaves it only when
