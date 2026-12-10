@@ -14,6 +14,7 @@ import { MATRIX_HORIZONS, type MatrixHorizon } from '@/store/prefs';
 import type { TranslationKey } from '@/i18n';
 import { PanelSheet } from '@/components/SheetChrome';
 import { MatrixLayoutToggle, MatrixRules, useGlobalMatrix } from '@/components/MatrixRules';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 /** The sorts that mean something across every project: not manual order, which belongs to one list. */
 const MATRIX_SORTS: SortKey[] = [
@@ -46,18 +47,14 @@ export function EisenhowerDisplayMenu() {
     + Number(prefs.eisenhowerIncludeSomeday)
     + Number(workspaceChanged || prefs.eisenhowerWorkspace !== null);
 
+  useOutsidePress(open, (target) => !ref.current || ref.current.contains(target), () => setOpen(false));
   useEffect(() => {
     if (!open) return;
-    const dismiss = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false);
-    };
     const escape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false);
     };
-    document.addEventListener('mousedown', dismiss);
     document.addEventListener('keydown', escape);
     return () => {
-      document.removeEventListener('mousedown', dismiss);
       document.removeEventListener('keydown', escape);
     };
   }, [open]);

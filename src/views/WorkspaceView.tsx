@@ -8,7 +8,7 @@ import { useT } from '@/hooks/useT';
 import { navigate } from '@/hooks/useRoute';
 import { fetchProjectCounts, fetchWorkspaceArchive, fetchWorkspaceCollection, updateWorkspaceRole, type WorkspaceMember } from '@/api/workspaces';
 import { fetchCompleted } from '@/api/completed';
-import { elapsed, weeklyCompletions, weeksStart } from '@/domain/workspaceStats';
+import { elapsed, weeklyCompletions, weeksStart, workspaceRefreshDelay, workspaceSignature } from '@/domain/workspaceStats';
 import { WorkspaceAvatar } from '@/components/WorkspaceFilter';
 import { ProjectIcon } from '@/components/ProjectIcon';
 import { readProjectIcon } from '@/domain/projectIcons';
@@ -20,7 +20,7 @@ import { Icon } from '@/components/Icon';
 import { projectTree, type ProjectNode } from '@/store/selectors';
 import { intlDate } from '@/lib/intl';
 
-interface WorkspaceExtra { archive?: Project[]; members?: WorkspaceMember[]; projects?: Project[]; counts?: Record<string, number>; weeks?: Record<string, number[]> }
+interface WorkspaceExtra { archive?: Project[]; members?: WorkspaceMember[]; projects?: Project[]; counts?: Record<string, number>; weeks?: Record<string, number[]>; fetchedAt?: number; signature?: string }
 export function WorkspaceView({ workspaceId }: { workspaceId: string }) {
   const { t, locale } = useT();
   const snapshot = useStore((s) => s.snapshot);
@@ -43,17 +43,26 @@ export function WorkspaceView({ workspaceId }: { workspaceId: string }) {
   const [roleFailed, setRoleFailed] = useState(false);
   const personal = workspaceId === 'personal';
   const account = snapshot.user?.id;
+  /* Not the sync time (#527): only a change to what the figures count asks for a new read. */
+  const signature = useMemo(() => workspaceSignature(snapshot.items, snapshot.projects), [snapshot.items, snapshot.projects]);
   useEffect(() => {
     if (demo || !account) return;
     const controller = new AbortController();
     const key = `workspace:${account}:${workspaceId}`;
+    let timer: number | undefined;
     setLoading(!offline && navigator.onLine);
     setFailed(false);
     void (async () => {
       const cached = await loadPrefs<WorkspaceExtra>(key);
       if (controller.signal.aborted) return;
       if (cached) setExtra(cached);
-      if (offline || !navigator.onLine) return;
+      if (offline || !navigator.onLine) { setLoading(false); return; }
+      const delay = workspaceRefreshDelay(cached?.fetchedAt, Date.now(), cached?.signature !== signature);
+      if (delay !== 0) setLoading(false);
+      if (delay === null) return;
+      if (delay > 0) await new Promise((resolve) => { timer = window.setTimeout(resolve, delay); });
+      if (controller.signal.aborted) return;
+      setLoading(true);
       const encoded = encodeURIComponent(workspaceId);
       const now = new Date();
       const [a, m, p, c, w] = await Promise.allSettled([
@@ -64,16 +73,21 @@ export function WorkspaceView({ workspaceId }: { workspaceId: string }) {
         fetchCompleted(weeksStart(now), now, controller.signal).then((items) => weeklyCompletions(items, now)),
       ]);
       if (controller.signal.aborted) return;
-      setFailed([a, m, p, c, w].some((result) => result.status === 'rejected'));
-      const next = { ...cached, ...(a.status === 'fulfilled' ? { archive: a.value } : {}),
+      const incomplete = [a, m, p, c, w].some((result) => result.status === 'rejected');
+      setFailed(incomplete);
+      setLoading(false);
+      /* A read that failed in part keeps the old date, so the next visit tries
+         again instead of trusting a gap for ten minutes. Nothing here retries
+         on its own: the effect runs again only on a new visit or a change. */
+      const stamp = incomplete ? { fetchedAt: cached?.fetchedAt, signature: cached?.signature } : { fetchedAt: Date.now(), signature };
+      const next: WorkspaceExtra = { ...cached, ...stamp, ...(a.status === 'fulfilled' ? { archive: a.value } : {}),
         ...(m.status === 'fulfilled' ? { members: m.value } : {}), ...(p.status === 'fulfilled' ? { projects: p.value } : {}),
         ...(c.status === 'fulfilled' ? { counts: c.value } : {}), ...(w.status === 'fulfilled' ? { weeks: w.value } : {}) };
       setExtra(next);
-      setLoading(false);
       await savePrefs(key, next);
     })();
-    return () => controller.abort();
-  }, [workspaceId, personal, demo, offline, account, snapshot.syncedAt]);
+    return () => { controller.abort(); window.clearTimeout(timer); setLoading(false); };
+  }, [workspaceId, personal, demo, offline, account, signature]);
   const belongs = (project: Project) => !project.is_deleted && (personal ? !project.workspace_id : project.workspace_id === workspaceId);
   const entries = useMemo(() => {
     const result: { project: Project; depth: number; projectCount: number }[] = [];

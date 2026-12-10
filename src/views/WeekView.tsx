@@ -1,6 +1,6 @@
 import { EmptyState } from '@/components/EmptyState';
 import { stepLabel, type Step } from '@/domain/steps';
-import { CalendarSurface } from '@/components/CalendarSurface';
+import { LazyCalendar } from '@/components/LazySurfaces';
 import { pageClass } from '@/domain/pageLayout';
 import { InsightsButton } from '@/components/InsightsButton';
 import { HireNote } from '@/components/HireNote';
@@ -103,7 +103,7 @@ function WeekBody({
 
   const pool = useMemo(() => {
     void today; // Re-evaluate the current time when the local day changes.
-    const roots = datedRoots(items, snapshot, current.group, { subtasks: current.filters.showSubtasks, layout: current.group === 'none', quick: prefs.showQuickGroup, quickThreshold: prefs.quickThreshold });
+    const roots = datedRoots(items, snapshot, current.group, { subtasks: current.filters.showSubtasks, layout: current.group === 'none' ? true : prefs.showQuickGroup ? 'quick' : false, quick: prefs.showQuickGroup, quickThreshold: prefs.quickThreshold });
     const now = new Date();
     const inScope =
       scope === 'today' && day
@@ -222,6 +222,8 @@ function WeekBody({
   }, [groups, prefs.showQuickGroup, current.sort, childrenOf, snapshot, t, scope, day]);
 
   /* Whether one of the groups below is drawn with its own "Add task" line. */
+  const quickLeads = current.group !== 'none' && prefs.showQuickGroup && groups.quick.length > 0;
+
   const hasAddLine = (scope !== 'anytime' && (
     (prefs.showQuickGroup && groups.quick.length > 0) || groups.untimed.length > 0 || groups.timed.length > 0 || hireNoteOpen
   )) || (scope !== 'today' && groups.anytime.length > 0);
@@ -240,6 +242,7 @@ function WeekBody({
               pageItems={current.mode === 'calendar' ? items : pool}
               modes={['list', 'board', 'table', 'calendar']}
               groups={['none', 'project', 'priority', 'label', 'step', 'estimate', 'day', 'month', 'year']}
+              quickToggle
             />
             <InsightsButton onClick={onInsights} />
           </>
@@ -259,7 +262,7 @@ function WeekBody({
       {current.mode === 'list' && scoped.length === 0 && !hireNoteOpen ? (
         <EmptyState view={scope === 'today' ? 'today' : 'week'} onAdd={() => onAddTaskTo(placementFor(scope === 'today' ? here : { kind: 'anytime' }))} />
       ) : current.mode === 'calendar' ? (
-        <CalendarSurface key={viewKey} viewKey={viewKey} items={items} onOpen={onOpen} onAddTaskTo={onAddTaskTo} />
+        <LazyCalendar key={viewKey} viewKey={viewKey} items={items} onOpen={onOpen} onAddTaskTo={onAddTaskTo} />
       ) : current.mode === 'list' && current.group === 'none' ? (
         <div className="mode">
           {scope !== 'anytime' && (
@@ -305,7 +308,8 @@ function WeekBody({
             titleExtra={scope === 'all' ? dayNav : undefined}
             items={sortedGroup(groups.untimed)}
             lead={hireNoteOpen ? <HireNote /> : undefined}
-            keepWhenEmpty={hireNoteOpen}
+            /* The day picker lives in this heading: an empty day must not take it away (#612). */
+            keepWhenEmpty={hireNoteOpen || (scope === 'all' && dayNav !== null)}
             childrenOf={childrenOf}
             onOpen={onOpen}
             reorderable={byHand}
@@ -352,7 +356,13 @@ function WeekBody({
         </div>
       ) : (
         <ModeSurface
-          items={scoped}
+          items={quickLeads ? scoped.filter((item) => !groups.quick.includes(item)) : scoped}
+          /* Grouped by something, the page still leads with Quick tasks, as the
+             layout without grouping does. A task is in one place: Quick. */
+          leadingGroups={quickLeads ? [{
+            id: 'quick', title: t('group.quick'), accent: 'quick' as const,
+            items: sortedGroup(groups.quick),
+          }] : undefined}
           firstGroupLead={hireNoteOpen ? <HireNote /> : undefined}
           childrenOf={childrenOf}
           mode={current.mode}

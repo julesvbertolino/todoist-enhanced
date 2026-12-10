@@ -27,10 +27,14 @@ interface MultiSelectProps {
   include?: boolean;
   /** A smaller list, for a control inside a table cell (#430). */
   compact?: boolean;
+  popupHeader?: ReactNode;
+  popupFooter?: ReactNode;
+  emptyMessage?: string;
+  summaryOverride?: string;
 }
 
 /** A compact multi-selection with real keyboard-operable checkboxes. */
-export function MultiSelect({ changed, label, value, options, onChange, allLabel, icon, variant = 'field', face, popupClassName, maxSummaryLabels = 2, include = false, compact = false }: MultiSelectProps) {
+export function MultiSelect({ changed, label, value, options, onChange, allLabel, icon, variant = 'field', face, popupClassName, maxSummaryLabels = 2, include = false, compact = false, popupHeader, popupFooter, emptyMessage, summaryOverride }: MultiSelectProps) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -59,9 +63,9 @@ export function MultiSelect({ changed, label, value, options, onChange, allLabel
   useDismissiblePopover(open, button, popup, () => setOpen(false));
   const labels = options.filter((option) => value?.includes(option.value)).map((option) => option.label);
   const allSelected = value === null || (include ? value.length === 0 : options.length > 0 && options.every((option) => value.includes(option.value)));
-  const summary = allSelected ? (allLabel ?? t('assignee.everyone'))
+  const summary = summaryOverride ?? (allSelected ? (allLabel ?? t('assignee.everyone'))
     : labels.length === 0 ? t('assignee.nobody')
-    : labels.length <= maxSummaryLabels ? labels.join(maxSummaryLabels > 2 ? ', ' : ' + ') : t('assignee.selected', { count: labels.length });
+    : labels.length <= maxSummaryLabels ? labels.join(maxSummaryLabels > 2 ? ', ' : ' + ') : t('assignee.selected', { count: labels.length }));
   return (
     <div className={`multiselect${variant === 'toolbar' ? ' as-toolbar' : ''}`} ref={ref} onKeyDown={(event) => {
       if (open && event.key === 'Escape') {
@@ -74,8 +78,9 @@ export function MultiSelect({ changed, label, value, options, onChange, allLabel
       </button>
       {open && createPortal(<div ref={popup} className={`multiselect-options${compact ? ' compact' : ''}${popupClassName ? ` ${popupClassName}` : ''}`} role="dialog" aria-label={label}
         onMouseDown={(event) => event.stopPropagation()}
-        style={{ position: 'fixed', zIndex: 1000, width: position?.width, left: position?.left ?? -9999, top: position?.top ?? -9999, maxWidth: 'calc(100vw - 16px)', maxHeight: 'min(240px, calc(100vh - 16px))' }}>
-        {include
+        style={{ position: 'fixed', zIndex: 'var(--z-drag)', width: position?.width, left: position?.left ?? -9999, top: position?.top ?? -9999, maxWidth: 'calc(100vw - 16px)', maxHeight: 'min(240px, calc(100vh - 16px))' }}>
+        {popupHeader}
+        {options.length === 0 && emptyMessage ? <p className="tablemenu-empty">{emptyMessage}</p> : include
           /* A filter you build by choosing: "Any tag" is a line like the others, ticked while nothing is chosen. */
           ? <label className="multiselect-any">
             <span className="multiselect-label">{allLabel ?? t('assignee.everyone')}</span>
@@ -99,6 +104,7 @@ export function MultiSelect({ changed, label, value, options, onChange, allLabel
           }} />
           <span className="multiselect-check" aria-hidden="true"><Icon name="check" size="sm" /></span>
         </label>)}
+        {popupFooter}
       </div>, document.body)}
     </div>
   );

@@ -7,7 +7,7 @@ test('account menu offers hidden pages and supports keyboard navigation', async 
   await expect(menu.getByRole('button', { name: 'Logbook' })).toBeVisible();
   await expect(menu.getByRole('button', { name: 'Dashboard' })).toBeVisible();
   await expect(menu.getByRole('button', { name: 'Review' })).toBeVisible();
-  await expect(menu.getByRole('button', { name: /What.s new/ })).toContainText('2.46.1');
+  await expect(menu.getByRole('button', { name: /What.s new/ })).toContainText('2.47.0');
   await expect(menu.getByRole('button', { name: 'Settings' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('button', { name: 'Logbook' })).toBeFocused();
@@ -24,5 +24,6 @@ test('quick limit accepts a new value and rejects an invalid one', async ({ demo
   await input.fill('0');
   await input.blur();
   await expect(page.getByRole('alert').filter({ hasText: 'whole number' })).toBeVisible();
-  await expect(input).toHaveValue('15');
+  // The wrong entry stays where it can be corrected (#614); the saved limit is still 15.
+  await expect(input).toHaveValue('0');
 });

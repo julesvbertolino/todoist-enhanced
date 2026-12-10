@@ -239,7 +239,7 @@ test('#161 This week commits the task to the week, with a toast and an undo', as
   await task.hover();
   await task.getByRole('button', { name: 'This week' }).click();
 
-  await expect(page.locator('.toast').filter({ hasText: /Moved to Within the week/ })).toBeVisible();
+  await expect(page.locator('.toast').filter({ hasText: /Moved to Anytime this week/ })).toBeVisible();
   await expect(rows(page).filter({ hasText: 'Repaint the hallway' })).toHaveCount(0);
 
   await go(page, '#/week');

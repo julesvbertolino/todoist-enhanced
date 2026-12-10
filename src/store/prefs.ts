@@ -144,7 +144,7 @@ export function mergeSynced(
     const mine = local.views[key] ?? defaultViewPrefs(key);
     views[key] = {
       ...mine,
-      mode: shared.mode ?? mine.mode,
+      mode: knownMode(shared.mode, mine.mode),
       calendar: shared.calendar ?? mine.calendar,
       matrix: shared.matrix ?? mine.matrix,
       group: shared.group ?? mine.group,
@@ -375,6 +375,8 @@ export interface Preferences {
   sidebarSearch: boolean;
   /** The numbers beside each list. */
   sidebarCounts: boolean;
+  /** The Pomodoro timer is on: its buttons, its full screen and its question. Off hides all of it, for someone who times their work elsewhere. */
+  pomodoroEnabled: boolean;
   /** What a Pomodoro session shows when it starts: the toolbar's timer, or the full screen. */
   pomodoroDisplay: 'discreet' | 'fullscreen';
   /** The choice above was offered, in the setup or after What's new. */
@@ -503,6 +505,7 @@ export const defaultPreferences = (locale: Locale): Preferences => ({
   sidebarNav: defaultSidebarNav(),
   sidebarSearch: true,
   sidebarCounts: true,
+  pomodoroEnabled: true,
   pomodoroDisplay: 'discreet',
   pomodoroAsked: false,
   taskFields: defaultTaskFields(),
@@ -544,6 +547,10 @@ export const defaultPreferences = (locale: Locale): Preferences => ({
  * what the page is, so the key goes with the question.
  */
 const viewCache = new WeakMap<Preferences, Map<string, ViewPrefs>>();
+/** The layouts that exist. A stored one that no longer does (the Timeline of 2.47 staging) reads as the list. */
+const KNOWN_MODES: ReadonlySet<string> = new Set(['list', 'board', 'focus', 'calendar', 'table', 'matrix']);
+const knownMode = (mode: unknown, fallback: ViewPrefs['mode']): ViewPrefs['mode'] =>
+  typeof mode === 'string' && KNOWN_MODES.has(mode) ? mode as ViewPrefs['mode'] : fallback;
 export const viewPrefs = (prefs: Preferences, viewKey: string): ViewPrefs => {
   let views = viewCache.get(prefs);
   if (!views) { views = new Map(); viewCache.set(prefs, views); }
@@ -551,7 +558,9 @@ export const viewPrefs = (prefs: Preferences, viewKey: string): ViewPrefs => {
   if (cached) return cached;
   const base = defaultViewPrefs(viewKey);
   const saved = prefs.views[viewKey];
-  const merged = saved ? { ...base, ...saved, filters: { ...base.filters, ...saved.filters } } : base;
+  const merged = saved
+    ? { ...base, ...saved, mode: knownMode(saved.mode, base.mode), filters: { ...base.filters, ...saved.filters } }
+    : base;
   /* One setting for every page: a switch set on one list is the others' too (#403). */
   const value = merged.fullWidth === prefs.listFullWidth ? merged : { ...merged, fullWidth: prefs.listFullWidth };
   views.set(viewKey, value);
@@ -589,6 +598,7 @@ export function hydratePreferences(stored: unknown, locale: Locale): Preferences
     sidebarNav: readSidebarNav(s.sidebarNav),
     sidebarSearch: s.sidebarSearch !== false,
     sidebarCounts: s.sidebarCounts !== false,
+    pomodoroEnabled: s.pomodoroEnabled !== false,
     pomodoroDisplay: s.pomodoroDisplay === 'fullscreen' ? 'fullscreen' : 'discreet',
     pomodoroAsked: s.pomodoroAsked === true,
     taskFields: readTaskFields(s.taskFields),

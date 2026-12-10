@@ -6,6 +6,7 @@ import { useConfirm } from './overlays/Confirm';
 import { useT } from '@/hooks/useT';
 import { usePhoneBehaviour } from '@/hooks/useTouchLayout';
 import { useStore } from '@/store/store';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 /**
  * What can be done to a team workspace's folder (#463): rename it, and delete
@@ -44,21 +45,16 @@ export function FolderMenu({ folderId, anchor, onClose }: {
     });
   }, [anchor, phone, renaming]);
 
+  useOutsidePress(!renaming, (target) => !!ref.current?.contains(target) || !!anchor?.contains(target), onClose);
   useEffect(() => {
     if (renaming) return;
-    const dismiss = (event: MouseEvent) => {
-      if (ref.current?.contains(event.target as Node) || anchor?.contains(event.target as Node)) return;
-      onClose();
-    };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { event.stopPropagation(); onClose(); }
     };
-    document.addEventListener('mousedown', dismiss);
     document.addEventListener('keydown', onKey);
     window.addEventListener('resize', onClose);
     window.addEventListener('scroll', onClose, true);
     return () => {
-      document.removeEventListener('mousedown', dismiss);
       document.removeEventListener('keydown', onKey);
       window.removeEventListener('resize', onClose);
       window.removeEventListener('scroll', onClose, true);

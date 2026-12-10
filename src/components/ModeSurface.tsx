@@ -20,7 +20,7 @@ import { formatDuration } from '@/domain/estimates';
 import { summariseLoad } from '@/domain/load';
 import { Droppable } from './dnd/Droppable';
 import { RowListContext } from './dnd/RowList';
-import type { DropTarget, RowOrder } from '@/domain/dnd';
+import { groupDropTarget, isGroupProperty, type DropTarget, type RowOrder } from '@/domain/dnd';
 import type { TranslationKey } from '@/i18n';
 import { intlDate } from '@/lib/intl';
 
@@ -79,7 +79,7 @@ interface ModeSurfaceProps {
   /** Show a shortcut back to the current day on the Upcoming board. */
   todayColumnId?: string;
   /** Fixed groups shown before the date groups on Upcoming. */
-  leadingGroups?: Array<{ id: string; title: string; items: Item[]; action?: ReactNode; accent?: 'late' }>;
+  leadingGroups?: Array<{ id: string; title: string; items: Item[]; action?: ReactNode; accent?: 'late' | 'quick' }>;
 }
 
 /**
@@ -227,7 +227,7 @@ function BoardSurface(props: ModeSurfaceProps) {
     groups.map((g) => ({ id: g.key, title: g.title || t('common.all'), items: g.items,
       action: props.leadingGroups?.find((entry) => entry.id === g.key)?.action,
       accent: props.leadingGroups?.find((entry) => entry.id === g.key)?.accent,
-      dropTarget: props.group === 'step' ? { kind: 'step' as const, step: g.key as Step } : undefined }));
+      dropTarget: groupDropTarget(props.group, g.key) }));
 
   const boardRef = useRef<HTMLDivElement>(null);
   const [sectionDragPreview, setSectionDragPreview] = useState<{ id: string; x: number; y: number; over: string | null } | null>(null);
@@ -415,7 +415,7 @@ function BoardSurface(props: ModeSurfaceProps) {
           const body = (isOver: boolean) => (
             <>
             {sectionDragPreview?.id === column.id && from >= 0 && to >= 0 && <div className="board-section-placeholder" aria-hidden="true" style={{ transform: `translateX(${(to - from) * columnStride()}px)` }} />}
-            <section className={`col${column.accent ? ` accent-${column.accent}` : ''}${isOver ? ` dropping${props.sort !== 'manual' ? ' sorted-drop' : ''}` : ''}${sectionDragPreview?.id === column.id ? ' section-carrying' : sectionDragPreview && column.onRename ? ' section-shifting' : ''}`}
+            <section className={`col${draggingId && !column.dropTarget && !props.boardColumns && props.group !== 'none' ? ' not-target' : ''}${column.accent ? ` accent-${column.accent}` : ''}${isOver ? ` dropping${props.sort !== 'manual' ? ' sorted-drop' : ''}` : ''}${sectionDragPreview?.id === column.id ? ' section-carrying' : sectionDragPreview && column.onRename ? ' section-shifting' : ''}`}
               style={sectionDragPreview?.id === column.id ? { transform: `translate(${sectionDragPreview.x}px, ${sectionDragPreview.y}px)` } : column.onRename && sectionDragPreview ? { transform: `translateX(${columnShift(column.id)}px)` } : undefined}>
             {column.onRename && <BoardSectionSlots id={column.id} />}
             <BoardSectionHeader id={column.onRename ? column.id : undefined}>
@@ -449,6 +449,7 @@ function BoardSurface(props: ModeSurfaceProps) {
               ids: column.items.filter((item) => !item.projection).map((item) => item.id),
               target: column.dropTarget,
               viewKey: props.viewKey,
+              grouped: !props.boardColumns && isGroupProperty(column.dropTarget),
             } : null}>
             {column.items.map((item) => (
               <DraggableTask

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitBucketOf, fitsIn, suggestDuration } from './fits';
+import { countedMinutes, fitBucketOf, fitsIn, suggestDuration } from './fits';
 import { due, item } from '@/test/items';
 import type { Item } from './types';
 
@@ -133,5 +133,16 @@ describe('what fits in the time you have', () => {
     ];
     const today = fitsIn(tasks, 15, none, NOW).buckets.find((b) => b.key === 'today')!;
     expect(ids(today.items)).toEqual(['untimed', 'early', 'late']);
+  });
+});
+
+describe('the Quick tasks threshold (#614)', () => {
+  it('counts a quick task without an estimate at the threshold chosen in Settings', () => {
+    const quick = item({ id: 'q', labels: ['quick'] });
+    expect(countedMinutes(quick, none)).toBe(5);
+    expect(countedMinutes(quick, none, 15)).toBe(15);
+    expect(allIds(fitsIn([quick], 10, none, NOW, 15))).toEqual([]);
+    expect(allIds(fitsIn([quick], 15, none, NOW, 15))).toEqual(['q']);
+    expect(allIds(fitsIn([quick], 5, none, NOW))).toEqual(['q']);
   });
 });

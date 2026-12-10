@@ -1,4 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+/* The version just shipped, so the What's new window stays shut (src/app-info.ts cannot be imported here). */
+const { version: VERSION } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string };
 
 // These two only make sense in a build made with VITE_RECAP_PREVIEW=1 (the isolated preview that blocks every write, dev server only: PLAYWRIGHT_DEV=1).
 // The normal build writes settings, as it should, so the usual CI run skips them.
@@ -7,7 +11,7 @@ test.skip(process.env.VITE_RECAP_PREVIEW !== '1', 'needs a build made with VITE_
 test('isolated recap preview never writes account preferences', async ({ page }) => {
   const user = { id: 'preview-account', full_name: 'Preview User', inbox_project_id: 'inbox', is_premium: true, karma: 1000 };
   const marker = 'Enhanced for Todoist · settings (edited by the app, please leave as is)';
-  const content = `${marker}\n\n${JSON.stringify({ onboarded: true, setupDone: true, estimateStorage: 'tag', pomodoroAsked: true, seenVersion: '2.46.1' })}`;
+  const content = `${marker}\n\n${JSON.stringify({ onboarded: true, setupDone: true, estimateStorage: 'tag', pomodoroAsked: true, seenVersion: VERSION })}`;
   const note = { id: 'settings', project_id: 'inbox', item_id: null, content, posted_at: '2026-01-01T00:00:00Z', posted_uid: user.id, is_deleted: false, file_attachment: null };
   const commands: string[] = [];
   await page.addInitScript(() => { localStorage.setItem('tde.token', 'test_token_not_a_real_credential'); localStorage.setItem('onboarded', JSON.stringify(['preview-account'])); });
@@ -34,7 +38,7 @@ test('isolated recap preview never writes account preferences', async ({ page })
 test('opening the recap in the isolated preview reads only the year and the year before, and sends no change', async ({ page }) => {
   const user = { id: 'preview-account', full_name: 'Preview User', inbox_project_id: 'inbox', is_premium: true, karma: 1000 };
   const marker = 'Enhanced for Todoist · settings (edited by the app, please leave as is)';
-  const content = `${marker}\n\n${JSON.stringify({ onboarded: true, setupDone: true, estimateStorage: 'tag', pomodoroAsked: true, seenVersion: '2.46.1' })}`;
+  const content = `${marker}\n\n${JSON.stringify({ onboarded: true, setupDone: true, estimateStorage: 'tag', pomodoroAsked: true, seenVersion: VERSION })}`;
   const note = { id: 'settings', project_id: 'inbox', item_id: null, content, posted_at: '2026-01-01T00:00:00Z', posted_uid: user.id, is_deleted: false, file_attachment: null };
   const commands: string[] = [];
   const writes: string[] = [];

@@ -9,6 +9,7 @@ import { usePomodoro } from '@/store/pomodoro';
 import { usePomodoroNow } from '@/hooks/usePomodoroClock';
 import { FOCUS_MS, displayMsAt, formatClock, progressAt } from '@/domain/pomodoro';
 import { displayTaskContent } from '@/domain/types';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 /** The ring that fills as the session goes: the pill's own picture of the time. */
 function Ring({ progress }: { progress: number }) {
@@ -31,6 +32,7 @@ function Ring({ progress }: { progress: number }) {
 export function PomodoroButton({ taskId = null }: { taskId?: string | null }) {
   const { t } = useT();
   const display = useStore((s) => s.prefs.pomodoroDisplay);
+  const enabled = useStore((s) => s.prefs.pomodoroEnabled);
   const timer = usePomodoro((s) => s.timer);
   const owner = taskId ?? 'page';
   const popover = usePomodoro((s) => s.popover === owner);
@@ -42,18 +44,15 @@ export function PomodoroButton({ taskId = null }: { taskId?: string | null }) {
   const paused = timer.status === 'paused';
   const nextKey = timer.kind === 'focus' ? 'pomodoro.startBreak' as const : 'pomodoro.startFocus' as const;
 
+  useOutsidePress(popover, (target) => !!wrap.current?.contains(target) || !!target.closest('.pomo-popover'), () => usePomodoro.getState().setPopover(null));
   useEffect(() => {
     if (!popover) return;
-    const away = (event: MouseEvent) => {
-      const target = event.target as Element;
-      if (!wrap.current?.contains(target) && !target.closest('.pomo-popover')) usePomodoro.getState().setPopover(null);
-    };
     const key = (event: KeyboardEvent) => { if (event.key === 'Escape') usePomodoro.getState().setPopover(null); };
-    document.addEventListener('mousedown', away);
     document.addEventListener('keydown', key);
-    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', key); };
+    return () => document.removeEventListener('keydown', key);
   }, [popover]);
 
+  if (!enabled) return null;
   if (!active) {
     return (
       <span className="pomo-control" ref={wrap} data-tour={taskId === null ? "pomodoro" : undefined}>

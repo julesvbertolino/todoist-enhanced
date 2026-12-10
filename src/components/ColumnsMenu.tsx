@@ -9,6 +9,7 @@ import { Icon } from './Icon';
 import { useT } from '@/hooks/useT';
 import { tableColumnIcon, tableColumnLabel, tableColumnOrder, tableColumns, tableLayoutPatch } from '@/domain/table';
 import type { TableColumn, ViewPrefs } from '@/domain/types';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 /**
  * The columns of a table: one row in Display that opens a list at its side,
@@ -41,21 +42,17 @@ export function ColumnsMenu({ value, onChange }: {
     setPlace({ left, top: Math.max(8, Math.min(row.top - 10, window.innerHeight - height - 8)) });
   }, [open, order.length]);
 
+  useOutsidePress(open, (target) => !!menu.current?.contains(target) || !!button.current?.contains(target), () => setOpen(false));
   useEffect(() => {
     if (!open) return;
-    const outside = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (!menu.current?.contains(target) && !button.current?.contains(target)) setOpen(false);
-    };
     const escape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       event.stopPropagation();
       setOpen(false);
       button.current?.focus();
     };
-    document.addEventListener('pointerdown', outside);
     document.addEventListener('keydown', escape, true);
-    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape, true); };
+    return () => document.removeEventListener('keydown', escape, true);
   }, [open]);
 
   /** Saves a new order and which of its columns are on: the shown ones read in that same order. */

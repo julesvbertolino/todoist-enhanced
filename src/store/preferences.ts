@@ -43,6 +43,7 @@ const tourPreferences = (prefs: Preferences): Preferences => ({
   sidebarNav: defaultSidebarNav(),
   sidebarSearch: true,
   sidebarCounts: true,
+  pomodoroEnabled: true,
   sidebarCollapsed: false,
   eisenhowerEnabled: true,
   showQuickGroup: true,
