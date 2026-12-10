@@ -16,10 +16,11 @@ test.describe('activity log prototype (#440)', () => {
   test('the account page narrows by type of action and clears its filters (#680)', async ({ demo }) => {
     await demo.goto('/#/activity');
     await expect(demo.locator('.activitylog .act-group').first()).toBeVisible();
-    await demo.getByRole('button', { name: 'Completed' }).click();
-    await expect(demo.locator('.act-clear')).toBeVisible();
-    await demo.locator('.act-clear').click();
-    await expect(demo.locator('.act-clear')).toHaveCount(0);
+    await demo.getByRole('button', { name: /^Action:/ }).click();
+    await demo.getByRole('option', { name: 'Completed' }).click();
+    await expect(demo.locator('.actf.set[data-filter="kind"]')).toContainText('Completed');
+    await demo.getByRole('button', { name: /Clear this filter/ }).click();
+    await expect(demo.locator('.actf.set')).toHaveCount(0);
   });
 
   test('⌘K reaches the activity page (#680)', async ({ demo }) => {
@@ -69,15 +70,25 @@ test.describe('the activity page, refined', () => {
     const log = demo.locator('.activitylog');
     await expect(log.locator('.act-group').first()).toBeVisible();
     await expect(log.locator('select')).toHaveCount(0);
-    await expect(log.locator('.act-kinds .chip svg')).toHaveCount(8);
-    await log.getByRole('button', { name: 'Added' }).click();
-    await expect(log.getByRole('button', { name: 'Added' })).toHaveAttribute('aria-pressed', 'true');
+    // One row of named filters, the action among them: nothing is a second row of buttons.
+    for (const name of ['Action', 'Workspace', 'Project', 'Tag', 'Person', 'Date']) await expect(log.getByRole('button', { name: new RegExp(`^${name}:`) })).toBeVisible();
+    await expect(log.locator('.act-kinds')).toHaveCount(0);
+    const before = (await log.locator('.act-filterbar').boundingBox())!.height;
+    await log.getByRole('button', { name: /^Action:/ }).click();
+    // The list is wider than the chip it opens from, so its lines read.
+    expect((await demo.locator('.popover.listbox.act-pop').boundingBox())!.width).toBeGreaterThanOrEqual(259);
+    await demo.getByRole('option', { name: 'Added' }).click();
+    await expect(log.locator('.actf.set[data-filter="kind"]')).toContainText('Added');
+    // Setting a filter does not move what is under the row.
+    expect((await log.locator('.act-filterbar').boundingBox())!.height).toBe(before);
+    await log.getByRole('button', { name: /Clear this filter/ }).click();
+    await expect(log.locator('.actf.set')).toHaveCount(0);
     const box = await demo.locator('.activitypage').boundingBox();
     const frame = await demo.locator('.screen.active').boundingBox();
     expect(box && frame && Math.abs((box.x - frame.x) - (frame.x + frame.width - box.x - box.width))).toBeLessThan(16);
-    await log.getByRole('button', { name: 'Period' }).click();
+    await log.getByRole('button', { name: /^Date:/ }).click();
     await demo.getByRole('option', { name: 'Last 7 days' }).click();
-    await expect(log.getByRole('button', { name: 'Period' })).toContainText('Last 7 days');
+    await expect(log.getByRole('button', { name: 'Date: Last 7 days' })).toBeVisible();
   });
 
   test('a long description change is a two-line diff that opens on request', async ({ demo }) => {
