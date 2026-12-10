@@ -8,11 +8,11 @@
 type Lang = 'en' | 'fr';
 const words = {
   en: {
-    title: 'Activity', history: 'History', comments: 'Comments', showActivity: 'Show activity',
+    title: 'Activity', history: 'History', comments: 'Comments',
     close: 'Close', thisTask: 'this task', you: 'You', someone: 'Someone', aTask: 'a task', aProject: 'a project',
     'kind.all': 'All', 'kind.added': 'Added', 'kind.updated': 'Edited', 'kind.completed': 'Completed', 'kind.deleted': 'Deleted', 'kind.comment': 'Comments',
     'period.7d': 'Last 7 days', 'period.30d': 'Last 30 days', 'period.all': 'Everything',
-    everyone: 'Everyone', filters: 'Filters',
+    everyone: 'Everyone', filters: 'Filters', periodLabel: 'Period', showMore: 'Show more', showLess: 'Show less', removed: 'Removed:', added: 'Added:',
     'verb.added': 'added', 'verb.completed': 'completed', 'verb.uncompleted': 'reopened', 'verb.deleted': 'deleted',
     'verb.updated': 'edited', 'verb.content': 'renamed', 'verb.due': 'rescheduled', 'verb.assignee': 'reassigned',
     'verb.description': 'edited the description of', 'verb.priority': 'changed the priority of', 'verb.project': 'moved',
@@ -30,11 +30,11 @@ const words = {
     activityOf: 'Activity of {name}', eventsMenu: 'Comments', 'nav.activity': 'Activity', allProjects: 'All projects', global: 'Everything in your account', on: 'on', in: 'in', historyHint: 'Opened on demand: nothing is read until you open it.',
   },
   fr: {
-    title: 'Activité', history: 'Historique', comments: 'Commentaires', showActivity: 'Afficher l’activité',
+    title: 'Activité', history: 'Historique', comments: 'Commentaires',
     close: 'Fermer', thisTask: 'cette tâche', you: 'Vous', someone: 'Quelqu’un', aTask: 'une tâche', aProject: 'un projet',
     'kind.all': 'Tout', 'kind.added': 'Ajouts', 'kind.updated': 'Modifications', 'kind.completed': 'Terminées', 'kind.deleted': 'Suppressions', 'kind.comment': 'Commentaires',
     'period.7d': '7 derniers jours', 'period.30d': '30 derniers jours', 'period.all': 'Tout',
-    everyone: 'Tout le monde', filters: 'Filtres',
+    everyone: 'Tout le monde', filters: 'Filtres', periodLabel: 'Période', showMore: 'Afficher plus', showLess: 'Réduire', removed: 'Retiré :', added: 'Ajouté :',
     'verb.added': 'a ajouté', 'verb.completed': 'a terminé', 'verb.uncompleted': 'a rouvert', 'verb.deleted': 'a supprimé',
     'verb.updated': 'a modifié', 'verb.content': 'a renommé', 'verb.due': 'a replanifié', 'verb.assignee': 'a réassigné',
     'verb.description': 'a modifié la description de', 'verb.priority': 'a changé la priorité de', 'verb.project': 'a déplacé',

@@ -7,8 +7,8 @@ export function openProjectLog(projectId: string, tab: ProjectLogTab = 'activity
 
 /** The labels the entry chunk needs; every other word of the log is in the lazy chunk. */
 export const menuLabel = (locale: 'en' | 'fr') => locale === 'fr'
-  ? { activity: 'Afficher l’activité', comments: 'Commentaires', title: 'Activité' }
-  : { activity: 'Show activity', comments: 'Comments', title: 'Activity' };
+  ? { activity: 'Activité', comments: 'Commentaires', title: 'Activité' }
+  : { activity: 'Activity', comments: 'Comments', title: 'Activity' };
 
 /** The task panel's "…" menu asks its Comments / Activity switch to show the activity. */
 export const TASK_ACTIVITY_EVENT = 'enhanced:task-activity';

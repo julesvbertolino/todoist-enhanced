@@ -32,6 +32,7 @@ const ProjectView = lazy(() => import('./views/ProjectView').then((module) => ({
 const LabelsView = lazy(() => import('./views/LabelsView').then((module) => ({ default: module.LabelsView })));
 const FiltersView = lazy(() => import('./views/FiltersView').then((module) => ({ default: module.FiltersView })));
 import { ProjectLogHost } from './features/ProjectLogHost';
+import { menuLabel } from './features/projectLogEvent';
 const ActivityView = lazy(() => import('./views/ActivityView').then((module) => ({ default: module.ActivityView })));
 const InsightsView = lazy(() => import('./views/InsightsView').then((module) => ({ default: module.InsightsView })));
 const ReviewView = lazy(() => import('./views/ReviewView').then((module) => ({ default: module.ReviewView })));
@@ -724,7 +725,7 @@ function AppShell({
   unestimatedOpen, setUnestimatedOpen, browseOpen, setBrowseOpen,
   placement, setPlacement,
 }: ShellProps) {
-  const { t } = useT();
+  const { t, locale } = useT();
   /* The navigation answers a click at once; the page it leads to is drawn
      behind it, and a second click starts over rather than waiting (#514).
      Everything that describes the page on screen follows the page. */
@@ -796,10 +797,12 @@ function AppShell({
       }
       case 'matrix':
         return { contextItems: roots, contextLabel: t('nav.matrix') };
+      case 'activity':
+        return { contextItems: roots, contextLabel: menuLabel(locale).title };
       default:
         return { contextItems: roots, contextLabel: t(`nav.${route.view}` as TranslationKey) };
     }
-  }, [route, roots, items, snapshot, t]);
+  }, [route, roots, items, snapshot, t, locale]);
 
   const unestimatedItems = useMemo(
     () => unestimatedWorkload(contextItems, childrenOf),
