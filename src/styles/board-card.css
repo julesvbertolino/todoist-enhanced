@@ -1,113 +1,20 @@
-/* Prototype: three calmer designs for the cards of a board, chosen with
-   localStorage.boardCard = a | b | c. The same information on every card;
-   only its order, weight and colour change. */
+/* Prototype: more air in the cards of a board, same style as today.
+   localStorage.boardCard = 1 | 2 | 3 (a little, clearly, a lot). Only spacing
+   changes: padding, gaps between lines and between chips, space around the
+   title, the description and the subtasks. */
 
-/* ---- Shared: a card reads as title, then one quiet line, then context ---- */
-:root .board[data-card] .col .task .meta{
-  display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;margin-top:8px;line-height:18px;
-}
-:root .board[data-card] .col .task .meta > *{margin-block:2px}
-/* A fixed order, whatever the order set in Display: when, how long, deadline, progress, talk, tags, project. */
-:root .board[data-card] .col .task .meta > :is(.at,.late:not(.repeatdot)){order:1}
-:root .board[data-card] .col .task .meta > .repeatdot{order:2}
-:root .board[data-card] .col .task .meta > .est{order:3}
-:root .board[data-card] .col .task .meta > .deadline{order:4}
-:root .board[data-card] .col .task .meta > .subprog{order:5}
-:root .board[data-card] .col .task .meta > .task-comments{order:6}
-:root .board[data-card] .col .task .meta > .tag{order:8}
-:root .board[data-card] .col .task .meta > .sect{order:9}
-:root .board[data-card] .col .task .meta > .proj{order:10}
-/* The project's name is cut on one line, never wrapped over three. */
-:root .board[data-card] .col .task .meta > .proj{max-width:100%;min-width:0}
-:root .board[data-card] .col .task .meta > .proj .project-section-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-/* A tag keeps its colour as a dot, not as a coloured block. */
-:root .board[data-card] .col .task .meta > .tag .ic{display:none}
-:root .board[data-card] .col .task .meta > .tag::before,
-:root .board[data-card] .col .task .meta > .proj::before{
-  content:"";flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--marker,var(--faint));
-}
-:root .board[data-card] .col .task .meta > .proj{font-size:0;gap:6px;font-weight:400}
-:root .board[data-card] .col .task .meta > .proj .ic,
-:root .board[data-card] .col .task .meta > .proj svg{display:none}
-:root .board[data-card] .col .task .meta > .proj .project-section-name{font-size:var(--fs-12)}
-:root .board[data-card] .col .task .ttitle{font-weight:550;line-height:1.35}
-:root .board[data-card] .col .task .tdesc{color:var(--muted);font-size:var(--fs-12);margin-top:3px;-webkit-line-clamp:2}
-/* Subtasks listed inside a card are lighter than the task itself. */
-:root .board[data-card] .col .taskwrap .task ~ .task{margin-top:2px;padding-top:4px;padding-bottom:4px}
-:root .board[data-card] .col .taskwrap .task ~ .task .ttitle{font-weight:400;color:var(--muted)}
+:root .board[data-card="1"]{--bc-x:16px;--bc-top:14px;--bc-bottom:14px;--bc-meta-top:9px;--bc-gap-x:8px;--bc-gap-y:6px;--bc-desc:3px;--bc-card:10px;--bc-chip-y:1px}
+:root .board[data-card="2"]{--bc-x:18px;--bc-top:16px;--bc-bottom:16px;--bc-meta-top:11px;--bc-gap-x:8px;--bc-gap-y:8px;--bc-desc:5px;--bc-card:12px;--bc-chip-y:2px}
+:root .board[data-card="3"]{--bc-x:20px;--bc-top:18px;--bc-bottom:18px;--bc-meta-top:14px;--bc-gap-x:10px;--bc-gap-y:10px;--bc-desc:6px;--bc-card:14px;--bc-chip-y:3px}
 
-/* ---- A · One quiet line: plain text, no blocks of colour ---- */
-:root .board[data-card="a"] .col .task .meta > :is(.at,.late:not(.repeatdot),.est,.deadline,.subprog,.task-comments){
-  background:none;padding:0;border-radius:0;color:var(--muted);font-size:var(--fs-12);height:auto;
+:root .board[data-card] .col .taskwrap{padding-inline:var(--bc-x);margin-bottom:var(--bc-card)}
+:root .board[data-card] .col .task{padding-top:var(--bc-top);padding-bottom:var(--bc-bottom);column-gap:12px}
+:root .board[data-card] .col .task .ttitle{line-height:1.4}
+:root .board[data-card] .col .task .tdesc{margin-top:var(--bc-desc);line-height:1.5}
+:root .board[data-card] .col .task .meta{margin-top:var(--bc-meta-top);gap:var(--bc-gap-y) var(--bc-gap-x)}
+:root .board[data-card] .col .task .meta > :where(.at,.late:not(.repeatdot),.deadline,.est,.proj,.tag,.sect,.task-comments){
+  padding-block:var(--bc-chip-y);
 }
-:root .board[data-card="a"] .col .task .meta > .at.tone-today{color:var(--date-today,var(--muted))}
-:root .board[data-card="a"] .col .task .meta > .late:not(.repeatdot){color:var(--late-dark,var(--late))}
-:root .board[data-card="a"] .col .task .meta > .deadline{color:var(--deadline)}
-:root .board[data-card="a"] .col .task .meta > .repeatdot{background:none;padding:0;margin-left:-6px;color:var(--faint)}
-:root .board[data-card="a"] .col .task .meta > :is(.at,.late,.est,.deadline) .ic{color:var(--faint)}
-:root .board[data-card="a"] .col .task .meta > .deadline .ic{color:inherit}
-:root .board[data-card="a"] .col .task .meta > .tag{
-  background:none;padding:0;color:var(--muted);gap:5px;font-size:var(--fs-12);
-}
-:root .board[data-card="a"] .col .task .meta > .proj{
-  flex:0 0 100%;background:none;padding:0;margin-top:6px;color:var(--faint);
-}
-:root .board[data-card="a"] .col .task .meta > .proj .project-section-name{color:var(--faint)}
-
-/* ---- B · Context first: the project above the title, neutral chips below ---- */
-:root .board[data-card="b"] .col .task .tmain{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:6px}
-:root .board[data-card="b"] .col .task .tmain > .trow-title,
-:root .board[data-card="b"] .col .task .tmain > .tdesc{flex:0 0 100%}
-:root .board[data-card="b"] .col .task .meta{display:contents}
-:root .board[data-card="b"] .col .task .meta > *{margin-top:8px}
-:root .board[data-card="b"] .col .task .meta > .proj{
-  order:-1;flex:0 0 100%;margin:0 0 3px;padding:0;background:none;
-  color:var(--muted);font-weight:500;
-}
-:root .board[data-card="b"] .col .task .meta > .proj .project-section-name{font-size:var(--fs-11);letter-spacing:.01em;color:var(--muted)}
-:root .board[data-card="b"] .col .task .meta > :is(.at,.late:not(.repeatdot),.est,.deadline,.subprog,.task-comments){
-  --chip-bg:var(--subtle);--chip-fg:var(--muted);
-  background:var(--subtle);color:var(--muted);padding:1px 7px;border-radius:6px;font-size:var(--fs-12);
-}
-:root .board[data-card="b"] .col .task .meta > .at.tone-today{--chip-bg:color-mix(in srgb,var(--date-today,var(--info)) 12%,var(--surface));background:var(--chip-bg);color:var(--date-today,var(--info))}
-:root .board[data-card="b"] .col .task .meta > .late:not(.repeatdot){background:color-mix(in srgb,var(--late) 12%,var(--surface));color:var(--late-dark,var(--late))}
-:root .board[data-card="b"] .col .task .meta > .deadline{background:color-mix(in srgb,var(--deadline) 10%,var(--surface));color:var(--deadline)}
-:root .board[data-card="b"] .col .task .meta > .repeatdot{background:var(--subtle);margin-left:-4px}
-:root .board[data-card="b"] .col .task .meta > .tag{background:none;box-shadow:inset 0 0 0 1px var(--border);color:var(--muted);padding:0 7px;border-radius:6px;gap:5px}
-:root .board[data-card="b"] .col .task .meta > :is(.at,.late,.est,.deadline) .ic{opacity:.8}
-:root .board[data-card="b"] .col .task > .trow-end{top:10px}
-:root .board[data-card="b"] .col .task:has(.proj) > .trow-end{top:8px}
-
-/* ---- C · Contextual date, progress as a bar, project as a pill ---- */
-:root .board[data-card="c"] .col .task .meta > :is(.at,.late:not(.repeatdot),.est,.deadline,.task-comments){
-  background:none;padding:0;border-radius:0;color:var(--muted);font-size:var(--fs-12);font-variant-numeric:tabular-nums;
-}
-:root .board[data-card="c"] .col .task .meta > :is(.at,.late,.est,.deadline) .ic{color:var(--faint)}
-:root .board[data-card="c"] .col .task .meta > .deadline{color:var(--deadline)}
-:root .board[data-card="c"] .col .task .meta > .deadline .ic{color:inherit}
-:root .board[data-card="c"] .col .task .meta > .late:not(.repeatdot){color:var(--late-dark,var(--late))}
-:root .board[data-card="c"] .col .task .meta > .repeatdot{background:none;padding:0;margin-left:-6px;color:var(--faint)}
-/* In a column that is already a day, the date is not said twice: only the time is. */
-:root .board.days[data-card="c"] .col .task .meta > .at:not([data-timed]){display:none}
-:root .board.days[data-card="c"] .col .task .meta > .at[data-timed] .dayword{display:none}
-:root .board.days[data-card="c"] .col .task .meta > .at[data-timed] .ic{display:none}
-:root .board.days[data-card="c"] .col .task .meta > .at[data-timed]{color:var(--text);font-weight:500}
-:root .board[data-card="c"] .col .task .meta > .subprog{
-  flex:0 0 100%;display:flex;align-items:center;gap:8px;order:7;margin-top:6px;padding:0;background:none;
-  font-size:var(--fs-11);color:var(--muted);font-variant-numeric:tabular-nums;
-}
-:root .board[data-card="c"] .col .task .meta > .subprog .progressring{display:none}
-:root .board[data-card="c"] .col .task .meta > .subprog .subprog-chev{order:2}
-:root .board[data-card="c"] .col .task .meta > .subprog::after{
-  content:"";order:1;flex:1;height:4px;border-radius:2px;
-  background:linear-gradient(to right,var(--accent) calc(var(--p,0) * 100%),var(--border) 0);
-}
-:root .board[data-card="c"] .col .task .meta > .tag{
-  background:none;padding:0;color:var(--muted);gap:5px;font-size:var(--fs-12);
-}
-:root .board[data-card="c"] .col .task .meta > .proj{
-  flex:0 1 auto;margin-top:8px;padding:1px 8px 1px 7px;border-radius:var(--r-full);gap:6px;
-  background:color-mix(in srgb,var(--marker,var(--muted)) 9%,var(--surface));color:var(--text);
-}
-:root .board[data-card="c"] .col .task .meta > .proj .project-section-name{color:var(--muted);font-size:var(--fs-11)}
-:root .board[data-card="c"] .col .task .meta::after{content:"";order:9;flex:0 0 100%;height:0}
+/* The subtasks listed in a card breathe too. */
+:root .board[data-card] .col .taskwrap .task ~ .task{margin-top:0;padding-top:calc(var(--bc-top) * .6);padding-bottom:calc(var(--bc-bottom) * .6)}
+:root .board[data-card] .col .task > .trow-end{top:var(--bc-top)}

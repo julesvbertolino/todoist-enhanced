@@ -327,13 +327,13 @@ function TaskRowView({
     date: (
       <Fragment key="date">
         {due && (
-          <span className={late ? 'late' : `at tone-${dateTone(item) ?? 'later'}`} data-timed={hasTime(item.due) ? '' : undefined}>
+          <span className={late ? 'late' : `at tone-${dateTone(item) ?? 'later'}`}>
             {!late && <Icon name="calendar" />}
             {/* Two days late or more, the chip says how late rather than when
                 (#347): the exact date stays in the tooltip and the task panel. */}
             {lateness ? <span title={formatRelativeDay(due, locale)}>{lateness}</span> : <>
-              <span className="dayword">{formatRelativeDay(due, locale)}</span>
-              {hasTime(item.due) && <span className="clock">{` ${formatTime(due, locale, hour12)}`}</span>}
+              {formatRelativeDay(due, locale)}
+              {hasTime(item.due) && ` ${formatTime(due, locale, hour12)}`}
             </>}
           </span>
         )}
@@ -400,7 +400,6 @@ function TaskRowView({
       <button
         key="subtasks"
         className="subprog foldable"
-        style={{ '--p': doneChildren / Math.max(1, countableChildren.length) } as React.CSSProperties}
         aria-expanded={expanded}
         aria-label={t(expanded ? 'task.foldSubtasks' : 'task.unfoldSubtasks')}
         title={t(expanded ? 'task.foldSubtasks' : 'task.unfoldSubtasks')}
@@ -417,7 +416,7 @@ function TaskRowView({
         <Icon name="caret" size="sm" className="subprog-chev" />
       </button>
     ) : countableChildren.length > 0 ? (
-      <span className="subprog" key="subtasks" style={{ '--p': doneChildren / Math.max(1, countableChildren.length) } as React.CSSProperties}>
+      <span className="subprog" key="subtasks">
         {countableChildren.length > 0 && <>
           <ProgressRing done={doneChildren} total={countableChildren.length} />
           {t('task.subtaskProgress', { done: doneChildren, total: countableChildren.length })}
