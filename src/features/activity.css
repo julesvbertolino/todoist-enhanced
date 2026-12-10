@@ -109,3 +109,9 @@
 /* In a task's own log the title would repeat on every line: the sentence leads. */
 .surface-task .act-grouptitle{display:none}
 .surface-task .act-groupsub{font-size:13px;color:var(--text)}
+
+/* The switch sits in the task panel's own flow (on a phone the panel orders its blocks, and the comment bar is held at the bottom). */
+.taskthread{display:contents}
+.taskthread-switch{order:3}
+.taskthread-activity{order:5}
+@media (max-width:720px){.taskthread-switch{margin:16px 0 6px}.taskthread-activity{padding-left:0}}
