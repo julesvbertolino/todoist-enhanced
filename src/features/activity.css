@@ -151,3 +151,4 @@
 .taskthread-switch{margin:var(--s5,20px) 0 10px 34px;max-width:320px}
 .taskthread .detail-section.comments,.taskthread-body{min-width:0}
 .taskthread-activity{padding-left:34px}
+.act-d details[open]{padding-bottom:12px}
