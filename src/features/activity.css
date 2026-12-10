@@ -2,14 +2,28 @@
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .activitylog{--act-card:color-mix(in srgb,var(--text) 3.5%,var(--surface));display:flex;flex-direction:column;gap:14px;min-width:0;color:var(--text);font-size:13px}
 
-/* Filters */
-.act-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.act-clear{margin-left:auto}
-.act-scopenote{margin:0}
-.act-kinds{display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
-.act-kinds .chip{flex:none;min-height:30px}
-.act-kinds .chip:focus-visible{outline:2px solid var(--focus-ring,var(--accent));outline-offset:1px}
-.act-selects{display:flex;gap:6px;flex-wrap:wrap}
+/* Filters (#440): one row of chips that name what they filter; nothing below them moves when one is set. */
+.act-filterbar{display:flex;flex-direction:column;gap:12px}
+.actf-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px}
+.actf{position:relative;display:inline-flex;flex:0 1 auto;min-width:0;max-width:100%}
+.actf .fselect.inchips{max-width:100%;min-width:0}
+.actf .fselect-face.chipface{position:relative;min-height:34px;padding:0 30px 0 11px;min-width:0;gap:7px;border:1px solid transparent;background:var(--btn-soft);color:var(--muted);font-size:13px;font-weight:500;box-shadow:none}
+.actf .fselect-face.chipface:hover,.actf .fselect-face.chipface.open{background:var(--btn-soft-hover,var(--hover));color:var(--text)}
+.actf .fselect-face.chipface:focus-visible{outline:2px solid var(--focus-ring,var(--accent));outline-offset:2px}
+.actf .fselect-face.chipface .ic,.actf .fselect-face.chipface svg{flex:none}
+.actf .fselect-face.chipface .fselect-value{max-width:15ch;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.actf .fselect-face.chipface::after{content:"";position:absolute;right:13px;top:50%;width:6px;height:6px;margin-top:-5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);opacity:.55;flex:none}
+.actf .workspace-avatar{width:18px;height:18px;margin:0;font-size:10px}
+.actf .person-avatar{width:18px;height:18px;font-size:9px}
+.actf.set .fselect-face.chipface{background:var(--accent-soft);color:var(--accent-dark);border-color:var(--accent-line,transparent);font-weight:600}
+.actf.set .fselect-face.chipface::after{display:none}
+.actf-x{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--accent-dark);cursor:pointer}
+.actf-x:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.actf-x:focus-visible{outline:2px solid var(--focus-ring,var(--accent));outline-offset:1px}
+/* The list under a chip: as wide as its longest line, never as narrow as the chip. */
+.popover.listbox.act-pop{min-width:260px!important;max-height:min(380px,60vh);overflow-y:auto}
+.popover.listbox.act-pop .opt{min-height:36px;font-size:14px}
+.popover.listbox.act-pop .workspace-avatar,.popover.listbox.act-pop .person-avatar{width:22px;height:22px}
 
 /* Shared bits */
 .act-who{font-weight:600}
@@ -98,7 +112,7 @@
 .projectlog .sheet-head{align-items:flex-start}
 .projectlog{padding-bottom:18px}
 .projectlog-body{margin:0 20px;overflow:auto;padding:2px 4px 4px 2px}
-.page.activitypage{max-width:820px;margin-inline:auto}
+.page.activitypage{max-width:900px;margin-inline:auto}
 .activitypage .activitylog{margin-top:6px}
 
 @media (max-width:720px){
@@ -122,7 +136,7 @@
 .projectlog-switch{margin:14px 20px 12px;max-width:320px}
 .projectlog-body{height:min(62vh,640px);margin-top:0;padding-top:4px}
 .activitypage .activitylog,.surface-global{min-height:70vh}
-.surface-project .act-toolbar{padding-top:2px}
+.surface-project .act-filterbar{padding-top:2px}
 .act-foot{margin-top:10px;padding-top:12px}
 .detail-section.comments>.sectionlabel.untitled{justify-content:flex-end;margin-top:0;min-height:0}
 .detail-section.comments>.sectionlabel.untitled:not(:has(*)){display:none}

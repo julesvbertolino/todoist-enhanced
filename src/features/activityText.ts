@@ -8,6 +8,8 @@
 type Lang = 'en' | 'fr';
 const words = {
   en: {
+    'name.kind': 'Action', 'name.project': 'Project', 'name.workspace': 'Workspace', 'name.tag': 'Tag', 'name.person': 'Person', 'name.period': 'Date',
+    clearOne: 'Clear this filter',
     title: 'Activity', history: 'History', comments: 'Comments',
     close: 'Close', thisTask: 'this task', you: 'You', someone: 'Someone', aTask: 'a task', aProject: 'a project',
     'kind.all': 'All actions', 'kind.added': 'Added', 'kind.updated': 'Edited', 'kind.completed': 'Completed', 'kind.uncompleted': 'Reopened', 'kind.moved': 'Moved', 'kind.deleted': 'Deleted', 'kind.comment': 'Comments',
@@ -31,6 +33,8 @@ const words = {
     activityOf: 'Activity of {name}', eventsMenu: 'Comments', 'nav.activity': 'Activity', allProjects: 'All projects', global: 'Everything in your account', on: 'on', in: 'in', historyHint: 'Opened on demand: nothing is read until you open it.',
   },
   fr: {
+    'name.kind': 'Action', 'name.project': 'Projet', 'name.workspace': 'Espace', 'name.tag': 'Tag', 'name.person': 'Personne', 'name.period': 'Date',
+    clearOne: 'Retirer ce filtre',
     title: 'Activité', history: 'Historique', comments: 'Commentaires',
     close: 'Fermer', thisTask: 'cette tâche', you: 'Vous', someone: 'Quelqu’un', aTask: 'une tâche', aProject: 'un projet',
     'kind.all': 'Toutes les actions', 'kind.added': 'Ajouts', 'kind.updated': 'Modifications', 'kind.completed': 'Terminées', 'kind.uncompleted': 'Rouvertes', 'kind.moved': 'Déplacements', 'kind.deleted': 'Suppressions', 'kind.comment': 'Commentaires',
