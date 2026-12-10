@@ -1,21 +1,36 @@
-import { test, expect, go, rows, titles } from './demo';
+import { test, expect, go } from './demo';
 
-// Hiding tasks by tag from the Display panel (#606), on the demo account.
-test('Display → Hide tags removes tasks carrying the tag and keeps the rest', async ({ demo }) => {
-  await go(demo, '#/label/quick');
-  const before = await titles(demo);
-  expect(before.length).toBeGreaterThan(1);
-
+test('one Tags filter combines inclusion and exclusion and clears both', async ({ demo }) => {
   await go(demo, '#/upcoming');
   await demo.getByRole('button', { name: /^Display/ }).click();
-  await demo.getByRole('button', { name: /^Hide tags/ }).click();
-  await demo.getByRole('dialog', { name: 'Hide tags' }).getByText('quick', { exact: true }).click();
-  await demo.getByRole('dialog', { name: 'Hide tags' }).getByText('quick', { exact: true }).waitFor();
-  await demo.keyboard.press('Escape');
-  await expect(demo.getByRole('button', { name: /^Display/ })).toContainText('1');
-  for (const title of before) await expect(rows(demo).filter({ hasText: title })).toHaveCount(0);
-
-  // Hiding a tag takes it off "Tags" (keep), so the two lists never contradict each other.
-  await expect(demo.getByRole('button', { name: /^Hide tags: quick/ })).toBeVisible();
+  await demo.getByRole('button', { name: /^Tags:/ }).click();
+  const menu = demo.getByRole('dialog', { name: 'Tags', exact: true });
+  await menu.getByLabel('quick', { exact: true }).check();
+  await menu.getByRole('button', { name: /^Exclude/ }).click();
+  await menu.getByLabel('waiting', { exact: true }).check();
+  await expect(menu.getByRole('button', { name: /^Include/ })).toContainText('1');
+  await expect(menu.getByRole('button', { name: /^Exclude/ })).toContainText('1');
+  await menu.getByRole('button', { name: /^Include/ }).click();
+  await menu.getByLabel('waiting', { exact: true }).check();
+  await menu.getByRole('button', { name: /^Exclude/ }).click();
+  await expect(menu.getByLabel('waiting', { exact: true })).not.toBeChecked();
+  await menu.getByRole('button', { name: 'Clear', exact: true }).click();
   await expect(demo.getByRole('button', { name: /^Tags: Any tag/ })).toBeVisible();
+});
+
+test('keyboard can switch modes, select a tag, and return focus', async ({ demo }) => {
+  await go(demo, '#/upcoming');
+  await demo.getByRole('button', { name: /^Display/ }).click();
+  const trigger = demo.getByRole('button', { name: /^Tags:/ });
+  await trigger.focus();
+  await demo.keyboard.press('Enter');
+  const menu = demo.getByRole('dialog', { name: 'Tags', exact: true });
+  await menu.getByRole('button', { name: /^Exclude/ }).focus();
+  await demo.keyboard.press('Space');
+  await menu.getByLabel('quick', { exact: true }).focus();
+  await demo.keyboard.press('Space');
+  await expect(menu.getByLabel('quick', { exact: true })).toBeChecked();
+  await demo.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toContainText('Exclude: quick');
 });

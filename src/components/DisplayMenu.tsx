@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, type IconName } from './Icon';
 import { DetailsEditor } from './DetailsEditor';
 import { useT } from '@/hooks/useT';
-import { useData } from '@/hooks/useData';
 import { useStore } from '@/store/store';
 import { viewPrefs } from '@/store/prefs';
 import { countActiveFilters, PERSONAL_WORKSPACE } from '@/store/selectors';
@@ -72,9 +71,8 @@ export const PROJECT_GROUPS: GroupKey[] = ['none', 'assignee', 'scheduled', 'pri
  * button says how many choices differ from the defaults.
  */
 export function DisplayMenu({
-  viewKey, modes, groups, completedToggle = false, showWorkspaces = true, pageItems, scope,
+  viewKey, modes, groups, completedToggle = false, showWorkspaces = true, scope,
 }: DisplayMenuProps) {
-  const { childrenOf } = useData();
   const { t } = useT();
   const prefs = useStore((s) => s.prefs);
   const setViewPrefs = useStore((s) => s.setViewPrefs);
@@ -129,23 +127,8 @@ export function DisplayMenu({
     || JSON.stringify(calendarPrefs(current, viewKey)) !== JSON.stringify(calendarPrefs(base, viewKey))
     || Object.keys(current.matrix ?? {}).length > 0;
 
-  /* The tags this page has: those on its tasks and on their subtasks, plus any
-     already chosen, so a filter that no longer matches anything can still be
-     turned off. */
-  const tags = useMemo(() => {
-    const all = Object.values(snapshot.labels).filter((l) => !l.name.startsWith('est-'));
-    if (!pageItems) return all;
-    const used = new Set<string>([...current.filters.labels, ...(current.filters.excludeLabels ?? [])].map((name) => name.toLowerCase()));
-    const seen = new Set<string>();
-    const walk = (item: Item) => {
-      if (seen.has(item.id)) return;
-      seen.add(item.id);
-      for (const name of item.labels) used.add(name.toLowerCase());
-      for (const child of childrenOf(item.id)) walk(child);
-    };
-    pageItems.forEach(walk);
-    return all.filter((l) => used.has(l.name.toLowerCase()));
-  }, [snapshot.labels, pageItems, childrenOf, current.filters.labels, current.filters.excludeLabels]);
+  /* A filter remains available even when none of this page's tasks has tags. */
+  const tags = useMemo(() => Object.values(snapshot.labels).filter((label) => !label.is_deleted && !label.name.startsWith('est-')), [snapshot.labels]);
 
   return (
     <div className="displaywrap" ref={ref}>

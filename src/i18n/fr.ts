@@ -1917,6 +1917,8 @@ export const fr: Record<TranslationKey, string> = {
   'display.filters': 'Filtres',
   'table.allColumns': 'Toutes les colonnes',
   'filter.anyPriority': 'Toutes les priorités',
+  'filter.tagsInclude': 'Inclure',
+  'filter.tagsExclude': 'Exclure',
   'filter.excludeLabels': 'Masquer les tags',
   'filter.noExcludedTag': 'Aucun tag masqué',
   'table.menu.tagsInclude': 'Garder',

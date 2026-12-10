@@ -1917,6 +1917,8 @@ export const en = {
   'display.filters': 'Filters',
   'table.allColumns': 'All columns',
   'filter.anyPriority': 'Any priority',
+  'filter.tagsInclude': 'Include',
+  'filter.tagsExclude': 'Exclude',
   'filter.excludeLabels': 'Hide tags',
   'filter.noExcludedTag': 'No hidden tag',
   'table.menu.tagsInclude': 'Keep',
