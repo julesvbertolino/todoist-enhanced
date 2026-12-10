@@ -17,6 +17,7 @@ import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { Overlay } from './Overlay';
 import { isTopOverlay } from './overlayStack';
 import { Icon } from '../Icon';
+import { hashForTask, openInNewWindow } from '@/lib/newWindow';
 import { ProgressRing } from '../ProgressRing';
 import { PomodoroButton } from '../PomodoroButton';
 import { editSurfaceKeys } from '../editSurfaceKeys';
@@ -828,6 +829,11 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
                 >
                   <span><TodoistMark className="ic ic-sm menu-mark" /> {t('task.openInTodoist')}</span>
                 </button>
+                {!isTemporaryId(item.id) && (
+                  <button className="opt" onClick={() => { setMenuOpen(false); if (!openInNewWindow(hashForTask(item.id))) toast(t('window.blocked')); }}>
+                    <span><Icon name="external" size="sm" /> {t('window.open')}</span>
+                  </button>
+                )}
                 {!demo && !isTemporaryId(item.id) && (
                   <button
                     className="opt"

@@ -78,7 +78,7 @@ export function useProjectViews(projectId: string) {
     store().setViewPrefs(keyOf(id), { group: base.group, sort: base.sort, filters: base.filters });
   };
 
-  return { tabs, active, activeKey: keyOf(active.id), keyOf, modeOf, select, add, rename, duplicate, remove, move, setMode, reset, full: tabs.length >= MAX_VIEWS, isMain: (id: string) => id === MAIN_VIEW };
+  return { projectId, tabs, active, activeKey: keyOf(active.id), keyOf, modeOf, select, add, rename, duplicate, remove, move, setMode, reset, full: tabs.length >= MAX_VIEWS, isMain: (id: string) => id === MAIN_VIEW };
 }
 
 export type ProjectViewsApi = ReturnType<typeof useProjectViews>;

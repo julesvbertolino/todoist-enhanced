@@ -607,6 +607,8 @@ export const en = {
   'task.noTasks': 'Nothing to show here.',
   'task.unnest': 'Make it a task of its own',
   'task.openInTodoist': 'Open in Todoist',
+  'window.open': 'Open in a new window',
+  'window.blocked': 'The browser blocked the new window. Allow pop-ups for this site and try again.',
   'task.copyLink': 'Copy link',
   'task.linkCopied': 'Link copied',
   'task.linkNotCopied': 'Could not copy the link',
