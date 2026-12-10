@@ -565,6 +565,8 @@ export const fr: Record<TranslationKey, string> = {
   'filter.includeScheduled': 'Inclure les tâches planifiées',
   'filter.showSubtasks': 'Afficher les sous-tâches',
   'filter.showCompleted': 'Afficher les tâches terminées',
+  'display.quickTasks': 'Tâches rapides',
+  'display.quickTasksHint': 'S’applique à toutes les pages. Aussi dans Réglages.',
   'filter.clear': 'Effacer les filtres',
   'filter.active': '{count} filtres',
   'filter.active_one': '{count} filtre',

@@ -25,6 +25,8 @@ interface DisplayMenuProps {
   groups: GroupKey[];
   /** A project page only: offers to also list the project's completed tasks. */
   completedToggle?: boolean;
+  /** The page draws the Quick tasks group, so its switch is offered here. */
+  quickToggle?: boolean;
   /**
    * False on a single project's own page: every task there already shares
    * that one project's workspace, so narrowing by workspace has nothing to
@@ -71,7 +73,7 @@ export const PROJECT_GROUPS: GroupKey[] = ['none', 'assignee', 'scheduled', 'pri
  * button says how many choices differ from the defaults.
  */
 export function DisplayMenu({
-  viewKey, modes, groups, completedToggle = false, showWorkspaces = true, scope,
+  viewKey, modes, groups, completedToggle = false, quickToggle = false, showWorkspaces = true, scope,
 }: DisplayMenuProps) {
   const { t } = useT();
   const prefs = useStore((s) => s.prefs);
@@ -169,6 +171,7 @@ export function DisplayMenu({
             sorts={sorts}
             tags={tags}
             completedToggle={completedToggle}
+            quickToggle={quickToggle}
             scheduledLabel={scheduledToggle ? scheduledLabel : undefined}
             extraFilters={showWorkspaces ? <WorkspaceFilter viewKey={viewKey} /> : undefined}
           />

@@ -79,7 +79,7 @@ interface ModeSurfaceProps {
   /** Show a shortcut back to the current day on the Upcoming board. */
   todayColumnId?: string;
   /** Fixed groups shown before the date groups on Upcoming. */
-  leadingGroups?: Array<{ id: string; title: string; items: Item[]; action?: ReactNode; accent?: 'late' }>;
+  leadingGroups?: Array<{ id: string; title: string; items: Item[]; action?: ReactNode; accent?: 'late' | 'quick' }>;
 }
 
 /**

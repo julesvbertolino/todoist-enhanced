@@ -28,7 +28,7 @@ import type { TranslationKey } from '@/i18n';
  * checkboxes, as the assignee one always was.
  */
 export function DisplayFields({
-  value, onChange, viewKey, modes, groups, sorts, tags, completedToggle = false, scheduledLabel, extraFilters, showChanged = false,
+  value, onChange, viewKey, modes, groups, sorts, tags, completedToggle = false, quickToggle = false, scheduledLabel, extraFilters, showChanged = false,
 }: {
   value: ViewPrefs;
   onChange: (patch: Partial<ViewPrefs>) => void;
@@ -39,6 +39,8 @@ export function DisplayFields({
   /** The tags to offer: those of the page, plus any already chosen. */
   tags: Label[];
   completedToggle?: boolean;
+  /** The page draws the Quick tasks group: offers its switch, which is the same global setting as in Settings. */
+  quickToggle?: boolean;
   /** The words of the "include scheduled tasks" switch, where the page has one. */
   scheduledLabel?: TranslationKey;
   /** Filters only some pages have, such as the workspace. */
@@ -48,6 +50,8 @@ export function DisplayFields({
   const { t } = useT();
   const [tagMode, setTagMode] = useState<'include' | 'exclude'>('include');
   const estimateStorage = useStore((s) => s.prefs.estimateStorage);
+  const showQuickGroup = useStore((s) => s.prefs.showQuickGroup);
+  const setPrefs = useStore((s) => s.setPrefs);
   const isCalendar = value.mode === 'calendar';
   const calendar = calendarPrefs(value, viewKey);
   const defaultCalendar = calendarPrefs(defaultViewPrefs(viewKey), viewKey);
@@ -197,6 +201,13 @@ export function DisplayFields({
           <button type="button" className="switch" role="switch" aria-checked={filters.showSubtasks} aria-label={t('filter.showSubtasks')}
             onClick={() => setFilters({ showSubtasks: !filters.showSubtasks })} />
         </div>
+        {quickToggle && !isCalendar && (
+          <div className="panelrow" title={t('display.quickTasksHint')}>
+            <span><Icon name="clock" size="sm" /> {t('display.quickTasks')}</span>
+            <button type="button" className="switch" role="switch" aria-checked={showQuickGroup} aria-label={t('display.quickTasks')}
+              onClick={() => setPrefs({ showQuickGroup: !showQuickGroup })} />
+          </div>
+        )}
         {completedToggle && !isCalendar && (
           <div className="panelrow">
             <span><Icon name="check" size="sm" /> {t('filter.showCompleted')}{changed(filters.showCompleted, base.filters.showCompleted) && <i className="display-changed" aria-hidden="true" />}</span>

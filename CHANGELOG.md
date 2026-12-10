@@ -50,7 +50,11 @@ translation lives in CHANGELOG.fr.md.
 
 🎨 **Turn the Pomodoro off.** In Settings, under Features and planning, switch off Pomodoro timer to hide it everywhere: the toolbar, open tasks, I have time and the full screen. Switch it back on whenever you like.
 
+🎨 **Quick tasks in the Display menu.** Switch the Quick tasks group on or off right from Display, on My week, projects, the Inbox, Someday and tags. It is the same setting as in Settings, so it applies to every page.
+
 🎨 **Performance improvements.** My projects no longer reloads its figures every time your tasks sync, so it uses less data and stays light when left open. Opening a section from a link no longer keeps the page busy when the current layout has no sections. The app's styles are lighter too.
+
+🐛 **My week keeps its Quick tasks when you group.** Grouped by priority, project or tag, My week now still opens with Quick tasks instead of dropping them, and each task shows once.
 
 🐛 **Menus close when you click elsewhere.** The right-click menu on a task, the … menus, Display and the Pomodoro timer close as soon as you click outside them, a cell of the Table view included.
 
