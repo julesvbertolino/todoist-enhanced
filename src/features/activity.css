@@ -148,3 +148,9 @@
 .act-diffline mark{background:color-mix(in srgb,var(--hl) 24%,transparent);color:inherit;border-radius:3px;padding:0 1px}
 .act-diffline.del mark{text-decoration:line-through;text-decoration-thickness:1px}
 .act-diff .act-more{align-self:flex-start;margin-left:18px}
+
+/* Proposed header: one sentence, the changes below it. */
+.act-sentence{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0;font-size:14px;color:var(--text);line-height:1.4}
+.act-sentence .act-who{font-weight:600}
+.act-sentence .act-subject{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.act-sentence .act-via{color:var(--muted);font-size:12px}

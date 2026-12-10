@@ -101,6 +101,8 @@ const clock = (d: Date, locale: 'en' | 'fr') =>
 /* ---------- Pieces ---------- */
 
 /* localStorage.activityRaw = 1: hovering a line shows Todoist's raw event, to see which fields it really sends. */
+/* localStorage.activityHeader = sentence: the proposed card header, a sentence ("You edited the task …"), for comparing. */
+const SENTENCE = (() => { try { return localStorage.getItem('activityHeader') === 'sentence'; } catch { return false; } })();
 const RAW = (() => { try { return localStorage.getItem('activityRaw') === '1'; } catch { return false; } })();
 function Via({ name }: { name: string }) {
   const { label, full } = viaDisplay(name);
@@ -195,6 +197,28 @@ function Grouped({ rows, t, locale, surface, onOpen }: DesignProps) {
           <details key={group.key} className="act-group" open>
             <summary title={RAW ? JSON.stringify(list.map((r) => r.event)) : undefined}>
               <span className="act-people">{people.slice(0, 3).map((id) => <PersonAvatar key={id ?? 'none'} id={id} decorative />)}</span>
+              {SENTENCE ? (() => {
+                const names = [...new Set(list.map((r) => r.who))];
+                const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} ${t('and')} ${names[names.length - 1]}` : names[0];
+                const isProject = first.event.object_type === 'project';
+                const verb = single
+                  ? (first.event.object_type === 'comment' ? t(first.event.event_type === 'updated' ? 'verb.commentEdited' : 'verb.comment') : first.event.event_type === 'added' ? t('verb.created') : first.verb)
+                  : t('verb.updated');
+                return (
+                  <span className="act-grouptext">
+                    <span className="act-sentence"><b className="act-who">{who}</b> {verb} {t(isProject ? 'the.project' : 'the.task')}{' '}
+                      {isProject && first.project
+                        ? <span className="act-hash act-mark" style={markerStyle(first.project.color, false)} aria-hidden>#</span>
+                        : <span className={`check p${first.priority} act-mark act-check${first.done ? ' done' : ''}`} aria-hidden>{first.done && <Icon name="check" size="sm" />}</span>}
+                      {first.taskId && onOpen
+                        ? <button className="act-subject link" onClick={(e) => { e.preventDefault(); onOpen(first.taskId!); }}>{title}</button>
+                        : <b className="act-subject">{title}</b>}
+                      {surface === 'global' && !isProject && first.project && <><span className="act-sep" aria-hidden>·</span><ProjectTag row={first} /></>}
+                      {first.via && <Via name={first.via} />}</span>
+                    {!single && <span className="act-groupsub">{t('changes', { n: list.length })}</span>}
+                  </span>
+                );
+              })() : (
               <span className="act-grouptext">
                 <span className="act-grouptitle">
                   {first.event.object_type === 'project' && first.project
@@ -208,6 +232,7 @@ function Grouped({ rows, t, locale, surface, onOpen }: DesignProps) {
                   {single ? <><b className="act-who">{first.who}</b> {first.event.object_type === 'comment' ? t(first.event.event_type === 'updated' ? 'verb.commentEdited' : 'verb.commented') : first.verb}{first.via && <Via name={first.via} />}</> : <>{t('changes', { n: list.length })}{people.length > 1 ? ` · ${t('people', { n: people.length })}` : ''}</>}
                 </span>
               </span>
+              )}
               <time className="act-time">{clock(first.time, locale)}</time>
               {!single && <Icon name="caret" size="sm" className="act-caret" />}
             </summary>
