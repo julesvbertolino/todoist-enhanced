@@ -3,7 +3,9 @@
 .activitylog{--act-card:color-mix(in srgb,var(--text) 3.5%,var(--surface));display:flex;flex-direction:column;gap:14px;min-width:0;color:var(--text);font-size:13px}
 
 /* Filters */
-.act-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.act-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.act-clear{margin-left:auto}
+.act-scopenote{margin:0}
 .act-kinds{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%;padding-bottom:1px}
 .act-kinds::-webkit-scrollbar{display:none}
 .act-kinds .chip{flex:none;min-height:30px}
@@ -97,27 +99,19 @@
   .projectlog-body{max-height:none}
 }
 
-/* A task's Comments / Activity switch */
-.taskthread-switch{margin:var(--s5,20px) 0 10px 34px;max-width:320px}
-.taskthread .detail-section.comments,.taskthread-body{min-width:0}
-.taskthread-activity{padding-left:34px}
 .act-d details[open]{padding-bottom:12px}
 
 /* In a task's own log the title would repeat on every line: the sentence leads. */
 .surface-task .act-grouptitle{display:none}
 .surface-task .act-groupsub{font-size:13px;color:var(--text)}
 
-/* The switch sits in the task panel's own flow (on a phone the panel orders its blocks, and the comment bar is held at the bottom). */
+/* The comments sit in the task panel's own flow (on a phone the panel orders its blocks, and the comment bar is held at the bottom). */
 .taskthread{display:contents}
-.taskthread-switch{order:3}
-.taskthread-activity{order:5}
-@media (max-width:720px){.taskthread-switch{margin:16px 0 6px}.taskthread-activity{padding-left:0}}
 
 /* One height for the dialog, the page and the task's lower half, so a short list or a skeleton never makes them jump when switching. */
 .projectlog-switch{margin:14px 20px 12px;max-width:320px}
 .projectlog-body{height:min(62vh,640px);margin-top:0;padding-top:4px}
 .activitypage .activitylog,.surface-global{min-height:70vh}
-.taskthread-activity .activitylog,.taskthread .detail-section.comments{min-height:340px}
 .surface-project .act-toolbar{padding-top:2px}
 .act-foot{margin-top:10px;padding-top:12px}
 .detail-section.comments>.sectionlabel.untitled{justify-content:flex-end;margin-top:0;min-height:0}

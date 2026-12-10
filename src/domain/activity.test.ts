@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  changesOf, dayKey, groupByDay, groupByObject, mergePages, normalise, queryFor, NO_FILTERS, subjectOf, viaDisplay, viaOf, priorityLabel, clip, KNOWN_KINDS,
+  changesOf, dayKey, groupByDay, groupByObject, mergePages, normalise, queryFor, matchesPlace, NO_FILTERS, PERSONAL_WORKSPACE, subjectOf, viaDisplay, viaOf, priorityLabel, clip, KNOWN_KINDS,
   type ActivityEvent,
 } from './activity';
 
@@ -11,12 +11,27 @@ const event = (over: Partial<ActivityEvent> & { id: string }): ActivityEvent => 
 describe('activity log domain', () => {
   it('turns the toolbar into API terms, with a request key that does not move within the hour', () => {
     const now = Date.parse('2026-12-10T10:20:00Z');
-    expect(queryFor({ parentProjectId: 'p' }, { kind: 'completed', person: 'u1', period: '7d' }, now)).toEqual({
+    expect(queryFor({ parentProjectId: 'p' }, { ...NO_FILTERS, kind: 'completed', person: 'u1', period: '7d' }, now)).toEqual({
       parentProjectId: 'p', eventType: 'completed', initiatorId: 'u1', since: '2026-12-03T10:00:00.000Z',
     });
     expect(queryFor({}, { ...NO_FILTERS, kind: 'comment', period: 'all' }, now)).toEqual({ objectType: 'comment' });
     expect(queryFor({ objectType: 'task', objectId: 't1' }, { ...NO_FILTERS, kind: 'comment', period: 'all' }, now)).toEqual({ objectType: 'comment', parentItemId: 't1' });
     expect(queryFor({}, NO_FILTERS, now)).toEqual(queryFor({}, NO_FILTERS, now + 20 * 60_000));
+  });
+
+  it('lets Todoist narrow by project, and narrows by workspace and tag without a request', () => {
+    expect(queryFor({}, { ...NO_FILTERS, period: 'all', project: 'p1', workspace: 'w1', tag: 'x' }, 0)).toEqual({ parentProjectId: 'p1' });
+    expect(queryFor({ parentProjectId: 'own' }, { ...NO_FILTERS, period: 'all', project: 'p1' }, 0)).toEqual({ parentProjectId: 'own' });
+    const place = { workspaceOf: (id: string) => (id === 'pw' ? 'w1' : null), labelsOf: (id: string) => (id === 't1' ? ['home'] : null) };
+    const inWork = event({ id: 'a', parent_project_id: 'pw' });
+    const personal = event({ id: 'b', parent_project_id: 'pp' });
+    expect(matchesPlace(inWork, { ...NO_FILTERS, workspace: 'w1' }, place)).toBe(true);
+    expect(matchesPlace(personal, { ...NO_FILTERS, workspace: 'w1' }, place)).toBe(false);
+    expect(matchesPlace(personal, { ...NO_FILTERS, workspace: PERSONAL_WORKSPACE }, place)).toBe(true);
+    expect(matchesPlace(inWork, { ...NO_FILTERS, tag: 'home' }, place)).toBe(true);
+    expect(matchesPlace(event({ id: 'c', object_type: 'comment', object_id: 'n', parent_item_id: 't1' }), { ...NO_FILTERS, tag: 'home' }, place)).toBe(true);
+    expect(matchesPlace(event({ id: 'd', object_id: 'gone' }), { ...NO_FILTERS, tag: 'home' }, place)).toBe(false);
+    expect(matchesPlace(event({ id: 'e', object_type: 'project', object_id: 'pw' }), { ...NO_FILTERS, tag: 'home' }, place)).toBe(false);
   });
 
   it('reads old and new object vocabularies as one', () => {

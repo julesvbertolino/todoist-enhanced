@@ -1,15 +1,32 @@
 import { test, expect } from './demo';
 
 test.describe('activity log prototype (#440)', () => {
-  test('a task switches between comments and activity, and reads nothing until asked', async ({ demo }) => {
+  test('a task has no Comments / Activity switch: its history opens in a dialog from "…", and reads nothing until then (#680)', async ({ demo }) => {
     await demo.locator('[data-task-id] .ttitle').first().click();
-    const tabs = demo.locator('.taskthread-switch');
-    await expect(tabs).toBeVisible();
+    await expect(demo.locator('.taskthread-switch')).toHaveCount(0);
     await expect(demo.locator('.activitylog')).toHaveCount(0);
-    await tabs.getByRole('tab', { name: 'Activity' }).click();
+    await demo.getByRole('button', { name: 'More actions' }).click();
+    await demo.locator('.opt', { hasText: 'Activity' }).click();
+    const dialog = demo.locator('.tasklog');
+    await expect(dialog.locator('.activitylog .act-group').first()).toBeVisible();
+    await demo.keyboard.press('Escape');
+    await expect(demo.locator('.tasklog')).toHaveCount(0);
+  });
+
+  test('the account page narrows by type of action and clears its filters (#680)', async ({ demo }) => {
+    await demo.goto('/#/activity');
     await expect(demo.locator('.activitylog .act-group').first()).toBeVisible();
-    await tabs.getByRole('tab', { name: /Comments/ }).click();
-    await expect(demo.locator('.activitylog')).toHaveCount(0);
+    await demo.getByRole('button', { name: 'Type of action' }).click();
+    await demo.getByRole('option', { name: 'Completed' }).click();
+    await expect(demo.locator('.act-clear')).toBeVisible();
+    await demo.locator('.act-clear').click();
+    await expect(demo.locator('.act-clear')).toHaveCount(0);
+  });
+
+  test('⌘K reaches the activity page (#680)', async ({ demo }) => {
+    await demo.keyboard.press('Control+k');
+    await demo.getByRole('option', { name: /Activity/ }).first().click();
+    await expect(demo).toHaveURL(/#\/activity/);
   });
 
   test('the project menu opens its activity', async ({ demo }) => {
