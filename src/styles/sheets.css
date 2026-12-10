@@ -448,3 +448,7 @@ html.quickadd .scrim{background:transparent}
 .whatsnew-refresh .whatsnew-release h3{font-size:19px}
 }
 .overlay:has(.md-link-dialog){z-index:var(--z-editor-dialog)}
+
+/* The comments sit in the task panel's own flow (on a phone the panel orders its blocks, and the comment bar is held at the bottom). */
+.taskthread{display:contents}
+.taskthread .detail-section.comments{min-width:0;min-height:340px}

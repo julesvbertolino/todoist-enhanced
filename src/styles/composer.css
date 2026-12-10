@@ -654,3 +654,9 @@ html.dragging-row .subtaskrow{transition:margin .16s ease}
 .detail-tools .pomo-control{height:34px;font-size:13px}
 .detail-tools .pomo-control>button{height:34px}
 .detail-tools .pomo-pause{width:32px}
+
+/* The empty subtask state is a link, not a block (#599); the block opens in its place. */
+.detail-main .detail-section.boxed.subtasks-empty{margin-top:12px;padding:0;border:0;border-radius:0;background:none}
+.detail-main .detail-section.boxed.opening{animation:subtasks-open .22s ease}
+@keyframes subtasks-open{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.detail-main .detail-section.boxed.opening{animation:none}}

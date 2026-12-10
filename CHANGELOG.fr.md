@@ -12,7 +12,7 @@ Chaque ligne est marquée :
 
 🎨 **Le Logbook devient le Journal.** Même page, mêmes tâches terminées, avec un nom en phase avec le reste de l’app dans le menu du compte, la barre latérale et ⌘K, où taper Logbook le retrouve toujours.
 
-🆕 **Retrouvez ce qui s’est passé sur vos tâches et projets.** Ouvrez Activité dans une tâche, le menu … d’un projet ou le menu du compte : qui a ajouté, modifié, terminé ou commenté, avec des filtres. Un projet a aussi ses Commentaires : lisez, écrivez, modifiez, supprimez.
+🆕 **Retrouvez ce qui s’est passé sur vos tâches et projets.** Ouvrez Activité depuis le menu … d’une tâche ou d’un projet, le menu du compte ou la recherche (⌘K). La page filtre par projet, espace, tag, personne, action et période. Un projet a aussi ses Commentaires : lisez, écrivez, modifiez, supprimez.
 
 🆕 **Glissez les cartes entre colonnes.** Sur un tableau regroupé par jour, priorité ou personne, déposez une carte sur une autre colonne pour lui donner ce jour, cette priorité ou cette personne. Annuler la remet en place, et une tâche récurrente garde sa répétition. Les colonnes sans dépôt possible, comme les étiquettes, s’estompent.
 
@@ -29,6 +29,8 @@ Chaque ligne est marquée :
 🎨 **J’ai du temps est plus net.** Les durées, Cette page ou Partout et l’ordre se retrouvent dans un seul bloc au-dessus de la liste, avec un champ libre pour toute autre durée. Le bouton d’ordre propose aussi le plus long d’abord.
 
 🎨 **Tâches rapides dans le menu Affichage.** Activez ou désactivez le groupe Tâches rapides directement depuis Affichage, sur Ma semaine, les projets, la Boîte de réception, Un jour et les étiquettes. C’est le même réglage que dans Réglages : il s’applique à toutes les pages.
+
+🎨 **Une tâche plus légère sans sous-tâches.** Une tâche ouverte sans sous-tâche affiche un simple lien Ajouter une sous-tâche sous sa description. Le bloc gris s’ouvre dès que vous ajoutez la première.
 
 🎨 **Amélioration des performances.** Mes projets ne recharge plus ses chiffres à chaque synchronisation : la page consomme moins de données, même ouverte longtemps. Ouvrir une section depuis un lien n’occupe plus la page si la disposition n’a pas de sections. Les styles de l’app sont aussi plus légers.
 

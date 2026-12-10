@@ -46,7 +46,7 @@ translation lives in CHANGELOG.fr.md.
 
 🎨 **The Logbook is now the Journal.** Same page, same completed tasks, now named like the rest of the app in the account menu, the sidebar and ⌘K, where typing Logbook still finds it.
 
-🆕 **See what happened to your tasks and projects.** Open Activity in a task, in a project's … menu or in the account menu: who added, changed, completed or commented, with filters. A project's … menu also opens its Comments, where you read, write, edit and delete the notes of the project itself. Each line says which app acted.
+🆕 **See what happened to your tasks and projects.** Open Activity from a task's … menu, a project's … menu, the account menu or search (⌘K). The Activity page filters by project, workspace, tag, person, action and period. A project's … menu also opens its Comments, to read, write, edit and delete.
 
 🆕 **Drag cards between board columns.** On a board grouped by day, priority or assignee, drop a card on another column to give it that day, priority or person. Undo puts it back, and repeating tasks keep their repeat. Columns that take no drop, like tags, dim while you carry a card.
 
@@ -63,6 +63,8 @@ translation lives in CHANGELOG.fr.md.
 🎨 **I have time is tidier.** The durations, This page or Everywhere and the order now sit together in one block above the list, with a free field for any other duration. The order button also offers longest first.
 
 🎨 **Quick tasks in the Display menu.** Switch the Quick tasks group on or off right from Display, on My week, projects, the Inbox, Someday and tags. It is the same setting as in Settings, so it applies to every page.
+
+🎨 **A lighter task without subtasks.** An open task with no subtasks now shows a simple Add subtask link under its description. The grey block opens as soon as you add the first one.
 
 🎨 **Performance improvements.** My projects no longer reloads its figures every time your tasks sync, so it uses less data and stays light when left open. Opening a section from a link no longer keeps the page busy when the current layout has no sections. The app's styles are lighter too.
 
