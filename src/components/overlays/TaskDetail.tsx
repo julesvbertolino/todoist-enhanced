@@ -2,6 +2,7 @@ import { inlineSpans } from '@/domain/inlineMarks';
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
 import { TodoistMark } from '../TodoistMark';
 import { takeCommentsRequest } from '../TaskCommentBadge';
+import { menuLabel, showTaskActivity } from '@/features/projectLogEvent';
 import { useDismissiblePopover } from '@/hooks/useDismissiblePopover';
 import { Select } from '../Select';
 import { TaskActions } from '../TaskActions';
@@ -41,7 +42,7 @@ import { dueForDate } from '@/domain/recurrence';
 import { DurationField } from '../DurationField';
 import { TaskNameField } from '../TaskNameField';
 import { PlacementField } from '../PlacementField';
-const TaskHistory = lazy(() => import('@/features/TaskHistory').then((module) => ({ default: module.TaskHistory })));
+const TaskThread = lazy(() => import('@/features/TaskThread').then((module) => ({ default: module.TaskThread })));
 const CommentThread = lazy(() => import('../CommentThread').then((module) => ({ default: module.CommentThread })));
 import { DateField } from '../DateField';
 import { markerStyle } from '@/domain/colors';
@@ -839,6 +840,11 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
                     <span><Icon name="link" size="sm" /> {t('task.copyLink')}</span>
                   </button>
                 )}
+                {(demo || !isTemporaryId(item.id)) && (
+                  <button className="opt" onClick={() => { setMenuOpen(false); showTaskActivity(item.id); }}>
+                    <span><Icon name="clock" size="sm" /> {menuLabel(locale).title}</span>
+                  </button>
+                )}
                 <button
                   className="opt"
                   onClick={() => {
@@ -1091,8 +1097,9 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
           </section>
 
 
-          <Suspense fallback={null}><CommentThread itemId={item.id} /></Suspense>
-          {(demo || !isTemporaryId(item.id)) && <Suspense fallback={null}><TaskHistory itemId={item.id} projectId={item.project_id} /></Suspense>}
+          {(demo || !isTemporaryId(item.id))
+            ? <Suspense fallback={null}><TaskThread itemId={item.id} projectId={item.project_id} /></Suspense>
+            : <Suspense fallback={null}><CommentThread itemId={item.id} /></Suspense>}
         </div>
 
         <aside className="detail-side">

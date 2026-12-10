@@ -10,7 +10,7 @@ import { markerStyle } from '@/domain/colors';
 import { intlDate } from '@/lib/intl';
 import { projectPeople } from '@/domain/sharing';
 import {
-  changesOf, groupByDay, groupByObject, KIND_FILTERS, NO_FILTERS, PERIODS, queryFor, subjectOf,
+  changesOf, groupByDay, groupByObject, KIND_FILTERS, NO_FILTERS, PERIODS, queryFor, subjectOf, viaOf,
   type ActivityChange, type ActivityEvent, type ActivityFilters, type ActivityQuery,
 } from '@/domain/activity';
 import { activityText, type ActivityT } from './activityText';
@@ -26,7 +26,7 @@ function stored<T extends string>(key: string, allowed: readonly T[], fallback: 
   try { const v = localStorage.getItem(key) as T | null; return v && allowed.includes(v) ? v : fallback; } catch { return fallback; }
 }
 export function useDesign(): [Design, (d: Design) => void, ForcedState, (s: ForcedState) => void] {
-  const [design, setDesign] = useState<Design>(() => stored('activityDesign', DESIGNS, 'a'));
+  const [design, setDesign] = useState<Design>(() => stored('activityDesign', DESIGNS, 'd'));
   const [forced, setForced] = useState<ForcedState>(() => stored('activityState', STATES, 'live'));
   return [
     design, (d) => { setDesign(d); try { localStorage.setItem('activityDesign', d); } catch { /* private mode */ } },
@@ -42,7 +42,7 @@ interface Row {
   /** The task to open, when it still exists. */
   taskId: string | null;
   project: { name: string; color: string } | null;
-  changes: ActivityChange[]; quote: string | null;
+  changes: ActivityChange[]; quote: string | null; via: string | null;
   tone: 'add' | 'done' | 'edit' | 'del' | 'info'; icon: IconName; time: Date;
 }
 
@@ -82,6 +82,7 @@ function useRows(events: ActivityEvent[], t: ActivityT, locale: 'en' | 'fr'): Ro
       taskId: live && !live.is_deleted ? taskId : null,
       project: project ? { name: project.name, color: project.color } : null,
       changes: changes.map((c) => ({ ...c, from: c.from ? niceValue(c, locale, t, c.from) : niceValue(c, locale, t, null), to: c.to ? niceValue(c, locale, t, c.to) : niceValue(c, locale, t, null) })),
+      via: viaOf(event),
       quote: isComment ? (typeof event.extra_data?.content === 'string' ? event.extra_data.content : null) : null,
       tone: TONE[kind] ?? 'info', icon: ICON[kind] ?? 'edit', time: new Date(event.event_date),
     };
@@ -101,8 +102,11 @@ function Subject({ row, onOpen }: { row: Row; onOpen?: (id: string) => void }) {
   if (row.taskId && onOpen) return <button className="act-subject link" onClick={() => onOpen(row.taskId!)}>{row.subject}</button>;
   return <span className="act-subject">{row.subject}</span>;
 }
+/* localStorage.activityRaw = 1: hovering a line shows Todoist's raw event, to see which fields it really sends. */
+const RAW = (() => { try { return localStorage.getItem('activityRaw') === '1'; } catch { return false; } })();
+function Via({ name }: { name: string }) { return <span className="act-via"> (via {name})</span>; }
 function Sentence({ row, onOpen }: { row: Row; onOpen?: (id: string) => void }) {
-  return <span className="act-sentence"><b className="act-who">{row.who}</b> {row.verb} <Subject row={row} onOpen={onOpen} /></span>;
+  return <span className="act-sentence" title={RAW ? JSON.stringify(row.event) : undefined}><b className="act-who">{row.who}</b> {row.verb} <Subject row={row} onOpen={onOpen} />{row.via && <Via name={row.via} />}</span>;
 }
 function ProjectTag({ row }: { row: Row }) {
   if (!row.project) return null;
@@ -174,7 +178,7 @@ function Cards({ rows, t, locale, surface, onOpen }: DesignProps) {
         <article key={row.event.id} className={`act-card tone-${row.tone}`}>
           <header className="act-cardhead">
             <PersonAvatar id={row.whoId} decorative />
-            <span className="act-sentence"><b className="act-who">{row.who}</b> {row.verb}</span>
+            <span className="act-sentence"><b className="act-who">{row.who}</b> {row.verb}{row.via && <Via name={row.via} />}</span>
             <time className="act-time">{clock(row.time, locale)}</time>
           </header>
           <div className="act-cardbody">
@@ -210,7 +214,7 @@ function Grouped({ rows, t, locale, surface, onOpen }: DesignProps) {
                   ? <button className="act-subject link" onClick={(e) => { e.preventDefault(); onOpen(first.taskId!); }}>{title}</button>
                   : <span className="act-subject">{title}</span>}</span>
                 <span className="act-groupsub">
-                  {single ? <><b className="act-who">{first.who}</b> {first.verb}</> : <>{t('changes', { n: list.length })}{people.length > 1 ? ` · ${t('people', { n: people.length })}` : ''}</>}
+                  {single ? <><b className="act-who">{first.who}</b> {first.event.object_type === 'comment' ? t('verb.commented') : first.verb}{first.via && <Via name={first.via} />}</> : <>{t('changes', { n: list.length })}{people.length > 1 ? ` · ${t('people', { n: people.length })}` : ''}</>}
                   {surface === 'global' && <ProjectTag row={first} />}
                 </span>
               </span>
@@ -220,7 +224,7 @@ function Grouped({ rows, t, locale, surface, onOpen }: DesignProps) {
             {!single && <ul className="act-steps">{list.map((row) => (
               <li key={row.event.id} className={`tone-${row.tone}`}>
                 <span className="act-chip"><Icon name={row.icon} size="sm" /></span>
-                <span className="act-text"><b className="act-who">{row.who}</b> {row.verb}{row.changes.length > 0 && <Changes row={row} t={t} />}{row.quote && <span className="act-inlinequote">“{row.quote}”</span>}</span>
+                <span className="act-text"><b className="act-who">{row.who}</b> {row.event.object_type === 'comment' ? t('verb.commented') : row.verb}{row.via && <Via name={row.via} />}{row.changes.length > 0 && <Changes row={row} t={t} />}{row.quote && <span className="act-inlinequote">“{row.quote}”</span>}</span>
                 <time className="act-time">{clock(row.time, locale)}</time>
               </li>
             ))}</ul>}

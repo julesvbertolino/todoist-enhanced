@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  changesOf, dayKey, groupByDay, groupByObject, mergePages, normalise, queryFor, NO_FILTERS, subjectOf,
+  changesOf, dayKey, groupByDay, groupByObject, mergePages, normalise, queryFor, NO_FILTERS, subjectOf, viaOf,
   type ActivityEvent,
 } from './activity';
 
@@ -37,6 +37,8 @@ describe('activity log domain', () => {
     ]);
     expect(changesOf(event({ id: 'y', extra_data: { content: 'Same', last_content: 'Same' } }), String)).toEqual([]);
     expect(subjectOf(e)).toBe('New');
+    expect(viaOf(event({ id: 'v', extra_data: { client: ' Claude ' } }))).toBe('Claude');
+    expect(viaOf(e)).toBeNull();
     expect(subjectOf(event({ id: 'z', extra_data: { content: '[Systemist](https://example.com/x)' } }))).toBe('Systemist');
   });
 

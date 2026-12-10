@@ -50,7 +50,8 @@ function taskEvents(snapshot: Snapshot, id: string, now: number): ActivityEvent[
   const base = { object_type: 'task' as const, object_id: id, parent_project_id: item.project_id };
   let at = now - (1 + Math.floor(rnd() * 26)) * DAY - Math.floor(rnd() * 600) * MIN;
   const push = (event_type: ActivityKind, extra: Record<string, unknown> = {}, extraBase: Partial<ActivityEvent> = {}) => {
-    events.push({ id: `${id}-${events.length}`, event_type, event_date: new Date(at).toISOString(), initiator_id: who(), extra_data: { content: item.content, ...extra }, ...base, ...extraBase });
+    const via = rnd() < 0.22 ? ['Claude', 'ChatGPT', 'Todoist Automations'][Math.floor(rnd() * 3)] : null;
+    events.push({ id: `${id}-${events.length}`, event_type, event_date: new Date(at).toISOString(), initiator_id: who(), extra_data: { content: item.content, ...(via ? { client: via } : {}), ...extra }, ...base, ...extraBase });
     at += Math.floor((0.2 + rnd() * 3) * DAY / 2) + 20 * MIN;
   };
   push('added');

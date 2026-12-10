@@ -1,15 +1,17 @@
 import { test, expect } from './demo';
 
 test.describe('activity log prototype (#440)', () => {
-  test('a task shows its history only once asked, and the designs switch', async ({ demo }) => {
+  test('a task switches between comments and activity, and reads nothing until asked', async ({ demo }) => {
     await demo.locator('[data-task-id] .ttitle').first().click();
-    const toggle = demo.locator('.history-toggle');
-    await expect(toggle).toBeVisible();
+    const tabs = demo.locator('.taskthread-switch');
+    await expect(tabs).toBeVisible();
     await expect(demo.locator('.activitylog')).toHaveCount(0);
-    await toggle.click();
-    await expect(demo.locator('.activitylog .act-item, .activitylog .act-row, .activitylog .act-card, .activitylog .act-group').first()).toBeVisible();
+    await tabs.getByRole('tab', { name: 'Activity' }).click();
+    await expect(demo.locator('.activitylog .act-group').first()).toBeVisible();
     await demo.getByRole('button', { name: 'B · Compact' }).click();
     await expect(demo.locator('.act-b').first()).toBeVisible();
+    await tabs.getByRole('tab', { name: /Comments/ }).click();
+    await expect(demo.locator('.activitylog')).toHaveCount(0);
   });
 
   test('the project menu opens activity and comments in one dialog', async ({ demo }) => {

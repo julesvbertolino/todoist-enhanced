@@ -103,6 +103,17 @@ export function changesOf(event: ActivityEvent, person: (id: string) => string):
   return out;
 }
 
+/**
+ * The app an action came from ("Claude", "Todoist Automations"), when Todoist says.
+ *
+ * UNCONFIRMED: this reads `extra_data.client`, the only field name of its kind
+ * I know of. If Todoist names it differently the log simply shows nothing.
+ */
+export function viaOf(event: ActivityEvent): string | null {
+  const client = event.extra_data?.client;
+  return typeof client === 'string' && client.trim() ? client.trim() : null;
+}
+
 /** The event's own name for its subject: a task's title, a comment's start, a project's name. */
 export function subjectOf(event: ActivityEvent): string | null {
   const data = event.extra_data ?? {};

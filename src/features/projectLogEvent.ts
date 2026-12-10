@@ -9,3 +9,7 @@ export function openProjectLog(projectId: string, tab: ProjectLogTab): void {
 export const menuLabel = (locale: 'en' | 'fr') => locale === 'fr'
   ? { comments: 'Commentaires', activity: 'Afficher l’activité', title: 'Activité' }
   : { comments: 'Comments', activity: 'Show activity', title: 'Activity' };
+
+/** The task panel's "…" menu asks its Comments / Activity switch to show the activity. */
+export const TASK_ACTIVITY_EVENT = 'enhanced:task-activity';
+export const showTaskActivity = (taskId: string): void => { window.dispatchEvent(new CustomEvent(TASK_ACTIVITY_EVENT, { detail: taskId })); };
