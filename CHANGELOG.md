@@ -66,6 +66,8 @@ translation lives in CHANGELOG.fr.md.
 
 🎨 **Quick tasks toggle is now in the display menu instead of buried in settings.** The Quick tasks group can be switched on or off right from Display, on My week, projects, the Inbox, Someday and tags. It is the same setting as in Settings, so it applies to every page.
 
+🎨 **More project icons.** The icon picker now offers 23 new icons, such as a flag, a star, a headset, a beach umbrella and a pizza, so every icon Todoist has for projects now exists in Enhanced.
+
 🎨 **Performance improvements.** My projects no longer reloads its figures every time your tasks sync, so it uses less data and stays light when left open. The app's styles are lighter too.
 
 🎨 **Changelog has a new look.** The changelog is now cleaner and easier to navigate.

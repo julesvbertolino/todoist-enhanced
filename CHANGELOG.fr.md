@@ -32,6 +32,8 @@ Chaque ligne est marquée :
 
 🎨 **Le réglage des tâches rapides passe dans le menu Affichage, au lieu d’être caché dans les paramètres.** Le groupe Tâches rapides s’active ou se désactive directement depuis Affichage, sur Ma semaine, les projets, la Boîte de réception, Un jour et les tags. C’est le même réglage que dans les paramètres : il s’applique à toutes les pages.
 
+🎨 **Plus d’icônes de projet.** Le sélecteur d’icônes propose 23 nouvelles icônes, comme un drapeau, une étoile, un casque, un parasol ou une pizza : toutes les icônes de projet de Todoist existent désormais dans Enhanced.
+
 🎨 **Améliorations de performance.** Mes projets ne recharge plus ses chiffres à chaque synchronisation de vos tâches : il consomme moins de données et reste léger quand on le laisse ouvert. Les styles de l’app sont aussi plus légers.
 
 🎨 **Le journal des modifications fait peau neuve.** Il est maintenant plus clair et plus facile à parcourir.
