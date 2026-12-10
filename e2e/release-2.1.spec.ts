@@ -65,7 +65,7 @@ test('the Inbox is drawn as a project, so its sections can be added and shown', 
   await expect(screen.locator('.gnamegrow[data-value="Waiting"]')).toHaveCount(1);
 });
 
-test('the Display menu offers only the tags of the page in front', async ({ demo: page }) => {
+test('the Display menu offers account tags even when absent from the page', async ({ demo: page }) => {
   const tagsOf = async () => {
     await page.locator('.screen.active').getByRole('button', { name: 'Display' }).click();
     const menu = page.locator('.popover').filter({ has: page.getByRole('heading', { name: 'Filters' }) });
@@ -73,16 +73,16 @@ test('the Display menu offers only the tags of the page in front', async ({ demo
     const names = await page.locator('.multiselect-options label .multiselect-label').allInnerTexts();
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
-    // "Any tag" is the first line of the list (#394); the rest are the page's tags.
+    // Any tag resets the current mode; the remaining entries are account tags.
     return names.map((n) => n.trim()).filter((n) => n !== 'Any tag');
   };
   await go(page, '#/inbox');
   const inbox = await tagsOf();
   await go(page, '#/week');
   const week = await tagsOf();
-  // The demo has four tags in all; a page offers the ones its own tasks carry.
-  expect(inbox).toEqual(['quick']);
-  expect(week).toEqual(['quick', 'week']);
+  // Tags not used by the page remain available for both views (#606).
+  expect(inbox).toEqual(expect.arrayContaining(['quick', 'week', 'waiting']));
+  expect(week).toEqual(inbox);
 });
 
 test('the Move to project menu keeps its width when a section has a very long name', async ({ demo: page }) => {
