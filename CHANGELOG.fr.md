@@ -14,7 +14,11 @@ Chaque ligne est marquée :
 
 🎨 **Désactivez le Pomodoro.** Dans Réglages, sous Fonctionnalités et organisation, désactivez Minuteur Pomodoro pour le masquer partout : barre d’outils, tâches ouvertes, J’ai du temps et plein écran. Réactivez-le quand vous voulez.
 
+🎨 **Tâches rapides dans le menu Affichage.** Activez ou désactivez le groupe Tâches rapides directement depuis Affichage, sur Ma semaine, les projets, la Boîte de réception, Un jour et les étiquettes. C’est le même réglage que dans Réglages : il s’applique à toutes les pages.
+
 🎨 **Amélioration des performances.** Mes projets ne recharge plus ses chiffres à chaque synchronisation : la page consomme moins de données, même ouverte longtemps. Ouvrir une section depuis un lien n’occupe plus la page si la disposition n’a pas de sections. Les styles de l’app sont aussi plus légers.
+
+🐛 **Ma semaine garde ses tâches rapides quand vous regroupez.** Regroupée par priorité, projet ou étiquette, Ma semaine commence toujours par les tâches rapides au lieu de les perdre, et chaque tâche n’apparaît qu’une fois.
 
 🐛 **Les menus se ferment quand vous cliquez ailleurs.** Le menu du clic droit sur une tâche, les menus …, Affichage et le Pomodoro se ferment dès que vous cliquez à côté, y compris sur une cellule de la vue Tableau.
 

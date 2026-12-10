@@ -227,6 +227,22 @@ describe('datedRoots (#1)', () => {
   });
 });
 
+describe('datedRoots with the Quick group while grouped (#506)', () => {
+  const day = due(new Date().toISOString().slice(0, 10));
+  const snap = (items: ReturnType<typeof item>[]): Snapshot => ({ ...emptySnapshot(), items: Object.fromEntries(items.map((i) => [i.id, i])) });
+  const parent = item({ id: 'p', priority: 3, due: day, labels: ['est-30'] });
+  const child = item({ id: 'q', parent_id: 'p', priority: 3, due: day, labels: ['est-2'] });
+  const ids = (layout: boolean | 'quick') => datedRoots([parent, child], snap([parent, child]), 'priority', { layout, quick: true }).map((i) => i.id);
+
+  it('lists a quick subtask on its own, in Quick, when it is grouped', () => {
+    expect(ids('quick')).toEqual(['p', 'q']);
+  });
+
+  it('keeps it nested once when the Quick group is off', () => {
+    expect(ids(false)).toEqual(['p']);
+  });
+});
+
 describe('datedRoots grouped by an attribute (#405)', () => {
   const snap = (items: ReturnType<typeof item>[]): Snapshot => ({ ...emptySnapshot(), items: Object.fromEntries(items.map((i) => [i.id, i])) });
   const ids = (list: ReturnType<typeof item>[], group: Parameters<typeof datedRoots>[2]) => datedRoots(list, snap(list), group).map((i) => i.id);
