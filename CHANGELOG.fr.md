@@ -12,6 +12,8 @@ Chaque ligne est marquée :
 
 🆕 **Glissez les cartes entre colonnes.** Sur un tableau regroupé par jour, priorité ou personne, déposez une carte sur une autre colonne pour lui donner ce jour, cette priorité ou cette personne. Annuler la remet en place, et une tâche récurrente garde sa répétition. Les colonnes sans dépôt possible, comme les étiquettes, s’estompent.
 
+🆕 **Masquez certains tags.** Dans Affichage, choisissez les tags à inclure ou à exclure. Combinez les deux pour garder les tâches qui vous intéressent et masquer les autres.
+
 🎨 **Désactivez le Pomodoro.** Dans Réglages, sous Fonctionnalités et organisation, désactivez Minuteur Pomodoro pour le masquer partout : barre d’outils, tâches ouvertes, J’ai du temps et plein écran. Réactivez-le quand vous voulez.
 
 🎨 **Tâches rapides dans le menu Affichage.** Activez ou désactivez le groupe Tâches rapides directement depuis Affichage, sur Ma semaine, les projets, la Boîte de réception, Un jour et les étiquettes. C’est le même réglage que dans Réglages : il s’applique à toutes les pages.

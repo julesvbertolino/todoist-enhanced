@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 /* The calendar's styles stay in the entry stylesheet: its chunk is lazy, and a late sheet would win over mobile.css. */
 import './calendar.css';
 import { Icon } from './Icon';
@@ -48,6 +48,7 @@ export function DisplayFields({
   showChanged?: boolean;
 }) {
   const { t } = useT();
+  const [tagMode, setTagMode] = useState<'include' | 'exclude'>('include');
   const estimateStorage = useStore((s) => s.prefs.estimateStorage);
   const showQuickGroup = useStore((s) => s.prefs.showQuickGroup);
   const setPrefs = useStore((s) => s.setPrefs);
@@ -167,12 +168,25 @@ export function DisplayFields({
           options={[{ value: 'yes', label: t('filter.isEstimated') }, { value: 'no', label: t('filter.isUnestimated') }]}
           onChange={(next) => setFilters({ estimated: next && next.length === 1 ? next[0] === 'yes' : null })}
         />
-        {tagOptions.length > 0 && (
-          <MultiSelect
-            changed={changed(filters.labels, base.filters.labels)} icon="tag" include label={t('filter.labels')} allLabel={t('filter.anyTag')} value={filters.labels.length > 0 ? filters.labels : null}
-            options={tagOptions} onChange={(next) => setFilters({ labels: next ?? [] })}
-          />
-        )}
+        <MultiSelect
+          changed={changed(filters.labels, base.filters.labels) || changed(filters.excludeLabels ?? [], base.filters.excludeLabels ?? [])}
+          icon="tag" include label={t('filter.labels')} allLabel={tagMode === 'include' ? t('filter.anyTag') : t('filter.noExcludedTag')}
+          value={(tagMode === 'include' ? filters.labels : filters.excludeLabels ?? []).length ? (tagMode === 'include' ? filters.labels : filters.excludeLabels ?? []) : null}
+          summaryOverride={[
+            filters.labels.length ? `${t('filter.tagsInclude')}: ${filters.labels.join(', ')}` : '',
+            filters.excludeLabels?.length ? `${t('filter.tagsExclude')}: ${filters.excludeLabels.join(', ')}` : '',
+          ].filter(Boolean).join(' · ') || t('filter.anyTag')}
+          options={tagOptions} emptyMessage={t('detail.noTags')}
+          popupHeader={<div className="segmented small tag-filter-mode" role="group" aria-label={t('table.menu.tagMode')}>
+            {(['include', 'exclude'] as const).map((mode) => <button key={mode} type="button" className={mode === tagMode ? 'on' : ''} aria-pressed={mode === tagMode} onClick={() => setTagMode(mode)}>
+              {t(mode === 'include' ? 'filter.tagsInclude' : 'filter.tagsExclude')} {mode === 'include' ? (filters.labels.length || '') : (filters.excludeLabels?.length || '')}
+            </button>)}
+          </div>}
+          popupFooter={(filters.labels.length > 0 || (filters.excludeLabels?.length ?? 0) > 0) ? <button type="button" className="tag-filter-clear" onClick={() => setFilters({ labels: [], excludeLabels: [] })}>{t('table.menu.clearFilter')}</button> : undefined}
+          onChange={(next) => tagMode === 'include'
+            ? setFilters({ labels: next ?? [], excludeLabels: (filters.excludeLabels ?? []).filter((name) => !next?.includes(name)) })
+            : setFilters({ excludeLabels: next ?? [], labels: filters.labels.filter((name) => !next?.includes(name)) })}
+        />
       </div>
       <div className="display-toggles">
         {scheduledLabel && (

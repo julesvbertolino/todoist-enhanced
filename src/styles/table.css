@@ -53,3 +53,8 @@
 .tablemenu .tablemenu-check .check.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
 
 /* An uncompletable title takes the checkbox track without disturbing other columns. */
+.task-table .task[data-uncompletable] > .tmain { grid-column: span 2; left: var(--fz-check); }
+.tablemenu-mode{margin:2px 10px 6px}
+
+.tag-filter-mode{margin:8px 8px 4px}
+.tag-filter-clear{display:block;margin:4px 10px 8px auto;border:0;background:none;color:var(--accent);cursor:pointer;font:inherit;font-size:12px}
