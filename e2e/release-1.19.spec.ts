@@ -375,13 +375,13 @@ test('#159 choosing 15 minutes lists what fits and leaves the page behind alone'
   await pill(page).getByRole('button', { name: 'I have time' }).click();
   await expect(panel(page)).toBeVisible();
   // Nothing is filtered until a duration is chosen.
-  await expect(panel(page).locator('[aria-pressed="true"]')).toHaveCount(2); // the scope and the order
+  await expect(panel(page).locator('[aria-pressed="true"]')).toHaveCount(1); // the scope
   await expect(panel(page).locator('.timerow')).toHaveCount(0);
 
   await panel(page).getByRole('button', { name: '15 min', exact: true }).click();
   // The pill always reads "I have time" (#30): the duration lives in the panel.
   await expect(pill(page)).toContainText('I have time');
-  await expect(panel(page).locator('.timesummary')).toContainText('3 tasks of 15 min or less');
+  await expect(panel(page).locator('.timecount')).toHaveText('3 tasks');
 
   // One list, each row saying when it is due (v2): the three due today.
   await expect(panel(page).locator('.timegroup')).toHaveCount(0);
@@ -409,7 +409,7 @@ test('#159 everywhere looks past the page, and back', async ({ demo: page }) => 
   expect(everywhere).toBeGreaterThan(here);
   await expect(panel(page).locator('.timerow').filter({ hasText: 'Reply to the printer' })).toHaveCount(1);
 
-  await panel(page).getByRole('button', { name: /^In / }).click();
+  await panel(page).getByRole('button', { name: 'This page', exact: true }).click();
   await expect(panel(page).locator('.timerow')).toHaveCount(here);
 });
 
@@ -417,13 +417,13 @@ test('#159 completing a result removes it and updates the summary', async ({ dem
   await go(page, '#/week');
   await pill(page).getByRole('button', { name: 'I have time' }).click();
   await panel(page).getByRole('button', { name: '15 min', exact: true }).click();
-  await expect(panel(page).locator('.timesummary')).toContainText('3 tasks');
-  const subtotal = panel(page).locator('.timesummary');
+  await expect(panel(page).locator('.timecount')).toHaveText('3 tasks');
+  const subtotal = panel(page).locator('.timecount');
   const before = await subtotal.innerText();
 
   await panel(page).locator('.timerow').filter({ hasText: 'Water the plants' }).getByRole('checkbox').click();
   await expect(panel(page).locator('.timerow').filter({ hasText: 'Water the plants' })).toHaveCount(0);
-  await expect(panel(page).locator('.timesummary')).toContainText('2 tasks');
+  await expect(panel(page).locator('.timecount')).toHaveText('2 tasks');
   expect(await subtotal.innerText()).not.toBe(before);
 });
 
@@ -458,7 +458,7 @@ test('#159 it can be typed, cleared, and closed with the pill, the cross and Esc
   const custom = panel(page).getByLabel('Another duration');
   await custom.fill('1h15');
   await custom.press('Enter');
-  await expect(panel(page).locator('.timesummary')).toBeVisible();
+  await expect(panel(page).locator('.timecount')).toBeVisible();
 
   // Closing ends the choice (#30): the pill reads "I have time" and the next
   // opening starts with no duration.
@@ -492,7 +492,7 @@ test('#159 going to a page with no pill puts the panel away and forgets the dura
   await expect(panel(page)).toHaveCount(0);
   await expect(pill(page)).toContainText('I have time');
   await pill(page).locator('.timepill-main').click();
-  await expect(panel(page).locator('.timechoice.on')).toHaveCount(0);
+  await expect(panel(page).locator('.timechip.on')).toHaveCount(0);
 });
 
 test('#159 one right-hand panel at a time, and a reload forgets the duration', async ({ demo: page }) => {
@@ -553,9 +553,9 @@ test('#159 in French and in dark', async ({ demo: page }) => {
   await go(page, '#/week');
   await expect(pill(page)).toContainText('J’ai du temps');
   await pill(page).getByRole('button', { name: 'J’ai du temps' }).click();
-  await expect(panel(page)).toContainText('Qu’est-ce que je peux faire en…');
+  await expect(panel(page).getByRole('button', { name: 'Cette page', exact: true })).toBeVisible();
   await panel(page).getByRole('button', { name: '15 min', exact: true }).click();
-  await expect(panel(page).locator('.timesummary')).toContainText('tâches de 15 min ou moins');
+  await expect(panel(page).locator('.timecount')).toContainText('tâches');
 });
 
 /* ------------------------------------------------------------- the tour */
@@ -664,8 +664,39 @@ test('#159 the list can be ordered by duration or by priority', async ({ demo: p
   const first = () => panel(page).locator('.timelist .timeest').allInnerTexts();
   const byDuration = (await first()).map((t) => parseInt(t, 10));
   expect([...byDuration].sort((a, b) => a - b)).toEqual(byDuration);
-  await panel(page).getByRole('button', { name: 'Priority first' }).click();
-  await expect(panel(page).getByRole('button', { name: 'Priority first' })).toHaveAttribute('aria-pressed', 'true');
+  // One button turns through the orders: shortest, longest, then priority.
+  await panel(page).getByRole('button', { name: 'Shortest first' }).click();
+  const longest = (await first()).map((t) => parseInt(t, 10));
+  expect([...longest].sort((a, b) => b - a)).toEqual(longest);
+  await panel(page).getByRole('button', { name: 'Longest first' }).click();
+  await expect(panel(page).getByRole('button', { name: 'Priority first' })).toBeVisible();
+});
+
+test('"Surprise me" lights one task, turns through the rest, and starts again with the question', async ({ demo: page }) => {
+  await go(page, '#/week');
+  await pill(page).getByRole('button', { name: 'I have time' }).click();
+  await panel(page).getByRole('button', { name: '30 min', exact: true }).click();
+  await panel(page).getByRole('button', { name: 'Everywhere', exact: true }).click();
+  const total = await panel(page).locator('.timerow').count();
+  expect(total).toBeGreaterThan(2);
+  await expect(panel(page).locator('.timerow.drawn')).toHaveCount(0);
+
+  await panel(page).getByRole('button', { name: 'Surprise me' }).click();
+  await expect(panel(page).locator('.timerow.drawn')).toHaveCount(1);
+  const seen = new Set([await panel(page).locator('.timerow.drawn').getAttribute('data-task-id')]);
+
+  // "Another one" never brings back a task already turned down.
+  for (let at = 1; at < total; at += 1) {
+    await panel(page).getByRole('button', { name: 'Another one' }).click();
+    await expect(panel(page).locator('.timerow.drawn')).toHaveCount(1);
+    seen.add(await panel(page).locator('.timerow.drawn').getAttribute('data-task-id'));
+  }
+  expect(seen.size).toBe(total);
+
+  // A new question is a new draw.
+  await panel(page).getByRole('button', { name: '15 min', exact: true }).click();
+  await expect(panel(page).locator('.timerow.drawn')).toHaveCount(0);
+  await expect(panel(page).getByRole('button', { name: 'Surprise me' })).toBeVisible();
 });
 
 test('#565 suggested duration and focus action work from the time panel', async ({ demo: page }) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countedMinutes, fitBucketOf, fitsIn, suggestDuration } from './fits';
+import { countedMinutes, drawOne, fitBucketOf, fitsIn, suggestDuration } from './fits';
 import { due, item } from '@/test/items';
 import type { Item } from './types';
 
@@ -144,5 +144,22 @@ describe('the Quick tasks threshold (#614)', () => {
     expect(allIds(fitsIn([quick], 10, none, NOW, 15))).toEqual([]);
     expect(allIds(fitsIn([quick], 15, none, NOW, 15))).toEqual(['q']);
     expect(allIds(fitsIn([quick], 5, none, NOW))).toEqual(['q']);
+  });
+});
+
+describe('the random draw', () => {
+  const task = (id: string, priority: 1 | 2 | 3 | 4) => ({ item: { id, priority } as never, when: 'today' as const });
+  const pool = [task('a', 1), task('b', 4), task('c', 2)];
+
+  it('never returns a refused task and says when none is left', () => {
+    expect(drawOne(pool, new Set(['a', 'b']), () => 0)?.id).toBe('c');
+    expect(drawOne(pool, new Set(['a', 'b', 'c']))).toBeNull();
+  });
+
+  it('weighs urgent tasks more, without shutting out the others', () => {
+    expect(drawOne(pool, new Set(), () => 0)?.id).toBe('a');
+    expect(drawOne(pool, new Set(), () => 0.99)?.id).toBe('c');
+    expect(drawOne(pool, new Set(), () => 0.4)?.id).toBe('b');
+    expect(drawOne(pool, new Set(), () => 0.4, false)?.id).toBe('b');
   });
 });

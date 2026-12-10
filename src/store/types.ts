@@ -54,8 +54,8 @@ export interface TimeFilter {
   minutes: number | null;
   /** Where to look: the page the pill was opened from, or every open task. */
   scope: 'page' | 'everywhere';
-  /** How each group is ordered: shortest first, or the most important first. */
-  sort: 'duration' | 'priority';
+  /** How the list is ordered: shortest first, longest first, or the most important first. */
+  sort: 'duration' | 'longest' | 'priority';
 }
 
 /** What a saved filter is made of, when one is created or changed here. */

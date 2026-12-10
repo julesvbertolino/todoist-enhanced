@@ -48,7 +48,11 @@ translation lives in CHANGELOG.fr.md.
 
 🆕 **Filter out some tags.** In Display, choose the tags to include or exclude. Combine both to keep the tasks you need and hide the rest.
 
+🆕 **Let I have time choose for you.** In the I have time panel, press Surprise me to light one task from the list. Not that one? Press Another one, and it never repeats a task you have just passed.
+
 🎨 **Turn the Pomodoro off.** In Settings, under Features and planning, switch off Pomodoro timer to hide it everywhere: the toolbar, open tasks, I have time and the full screen. Switch it back on whenever you like.
+
+🎨 **I have time is tidier.** The durations, This page or Everywhere and the order now sit together in one block above the list, with a free field for any other duration. The order button also offers longest first.
 
 🎨 **Quick tasks in the Display menu.** Switch the Quick tasks group on or off right from Display, on My week, projects, the Inbox, Someday and tags. It is the same setting as in Settings, so it applies to every page.
 
