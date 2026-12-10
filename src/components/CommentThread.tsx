@@ -356,7 +356,8 @@ function pasteLink(event: React.ClipboardEvent<HTMLTextAreaElement>, set: (value
   requestAnimationFrame(() => field.setSelectionRange(link.caret, link.caret));
 }
 
-export function CommentThread({ itemId }: { itemId: string }) {
+/** `titled` false: a switch above already says "Comments" and counts them, so the header keeps only the order button. */
+export function CommentThread({ itemId, titled = true }: { itemId: string; titled?: boolean }) {
   const { t } = useT();
   const notes = useStore((s) => s.snapshot.notes);
   const me = useStore((s) => s.snapshot.user);
@@ -508,9 +509,8 @@ export function CommentThread({ itemId }: { itemId: string }) {
 
   return (
     <section className="detail-section comments">
-      <h3 className="sectionlabel">
-        {t('detail.comments')}
-        {comments.length > 0 && <span className="count">{comments.length}</span>}
+      <h3 className={`sectionlabel${titled ? '' : ' untitled'}`}>
+        {titled && <>{t('detail.comments')}{comments.length > 0 && <span className="count">{comments.length}</span>}</>}
         {comments.length >= LONG_THREAD && (
           <button
             type="button"

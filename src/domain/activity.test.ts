@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  changesOf, dayKey, groupByDay, groupByObject, mergePages, normalise, queryFor, NO_FILTERS, subjectOf, viaOf,
+  changesOf, dayKey, groupByDay, groupByObject, mergePages, normalise, queryFor, NO_FILTERS, subjectOf, viaDisplay, viaOf, priorityLabel, clip, KNOWN_KINDS,
   type ActivityEvent,
 } from './activity';
 
@@ -15,6 +15,7 @@ describe('activity log domain', () => {
       parentProjectId: 'p', eventType: 'completed', initiatorId: 'u1', since: '2026-12-03T10:00:00.000Z',
     });
     expect(queryFor({}, { ...NO_FILTERS, kind: 'comment', period: 'all' }, now)).toEqual({ objectType: 'comment' });
+    expect(queryFor({ objectType: 'task', objectId: 't1' }, { ...NO_FILTERS, kind: 'comment', period: 'all' }, now)).toEqual({ objectType: 'comment', parentItemId: 't1' });
     expect(queryFor({}, NO_FILTERS, now)).toEqual(queryFor({}, NO_FILTERS, now + 20 * 60_000));
   });
 
@@ -54,5 +55,33 @@ describe('activity log domain', () => {
     const groups = groupByObject(days[0].events);
     expect(groups).toHaveLength(1);
     expect(groups[0].events.map((e) => e.id)).toEqual(['1', '2']);
+  });
+
+  it('reads a move and an edit of the priority, naming places rather than showing ids', () => {
+    const lookup = { person: String, project: (id: string) => ({ p1: 'Inbox', p2: 'Work' } as Record<string, string>)[id] ?? null, section: () => null };
+    const moved = event({ id: 'm', event_type: 'moved', extra_data: { project_id: 'p2', last_project_id: 'p1', section_id: 's9', last_section_id: 's8' } });
+    expect(changesOf(moved, lookup)).toEqual([{ field: 'project', from: 'Inbox', to: 'Work' }]);
+    expect(changesOf(event({ id: 'u', event_type: 'moved', extra_data: { project_id: 'zz', last_project_id: 'yy' } }), lookup)).toEqual([]);
+    const prio = event({ id: 'r', extra_data: { priority: 4, last_priority: 2, last_description: 'a', description: 'b' } });
+    expect(changesOf(prio, lookup)).toEqual([
+      { field: 'description', from: 'a', to: 'b' },
+      { field: 'priority', from: 'P3', to: 'P1' },
+    ]);
+    expect(priorityLabel('1')).toBe('P4');
+    expect(KNOWN_KINDS).toContain('moved');
+  });
+
+  it('shortens the client to its app and system, keeping the full string for a tooltip', () => {
+    expect(viaDisplay('Todoist v26.12.8 (iOS 27.3.0)')).toEqual({ label: 'Todoist iOS', full: 'Todoist v26.12.8 (iOS 27.3.0)' });
+    expect(viaDisplay('Todoist v26.12.8 (Android 15)').label).toBe('Todoist Android');
+    expect(viaDisplay('Todoist v10.2 (macOS 15.1)').label).toBe('Todoist macOS');
+    expect(viaDisplay('Todoist v26.12.8').label).toBe('Todoist');
+    expect(viaDisplay('Claude').label).toBe('Claude');
+    expect(viaDisplay('Todoist Automations').label).toBe('Todoist Automations');
+  });
+
+  it('cuts a long value to one line', () => {
+    expect(clip('a\n\nb')).toBe('a b');
+    expect(clip('x'.repeat(100))).toHaveLength(80);
   });
 });

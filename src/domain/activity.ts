@@ -8,7 +8,12 @@
 export type ActivityObjectType = 'task' | 'comment' | 'project';
 export type ActivityKind =
   | 'added' | 'updated' | 'deleted' | 'completed' | 'uncompleted'
-  | 'archived' | 'unarchived' | 'shared' | 'left';
+  | 'archived' | 'unarchived' | 'shared' | 'left' | 'moved';
+
+/** The event types the log has words for; anything else Todoist adds later reads as a plain edit. */
+export const KNOWN_KINDS: readonly string[] = [
+  'added', 'updated', 'deleted', 'completed', 'uncompleted', 'archived', 'unarchived', 'shared', 'left', 'moved',
+];
 
 /** What `GET /api/v1/activities` returns for each event. `extra_data` is free-form on Todoist's side. */
 export interface ActivityEvent {
@@ -48,7 +53,11 @@ export const NO_FILTERS: ActivityFilters = { kind: 'all', person: null, period: 
 /** The scope's query plus what the toolbar narrowed, in the terms of the API. */
 export function queryFor(scope: ActivityQuery, filters: ActivityFilters, now = Date.now()): ActivityQuery {
   const query: ActivityQuery = { ...scope };
-  if (filters.kind === 'comment') query.objectType = 'comment';
+  if (filters.kind === 'comment') {
+    query.objectType = 'comment';
+    // A task's comments are events of their own, tied to it by `parent_item_id`; the task's id is not theirs.
+    if (scope.objectType === 'task' && scope.objectId) { delete query.objectId; query.parentItemId = scope.objectId; }
+  }
   else if (filters.kind !== 'all') query.eventType = filters.kind;
   if (filters.person) query.initiatorId = filters.person;
   if (filters.period !== 'all') {
@@ -73,45 +82,91 @@ export function mergePages(shown: ActivityEvent[], next: ActivityEvent[]): Activ
 }
 
 export interface ActivityChange {
-  field: 'content' | 'due' | 'assignee' | 'description' | 'priority' | 'project';
+  field: 'content' | 'due' | 'assignee' | 'description' | 'priority' | 'project' | 'section';
   from: string | null;
   to: string | null;
 }
 
-/** A title can be a Markdown link; the log shows its words, not its address. */
-const text = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1') : null);
+/** A title can be a Markdown link; the log shows its words, not its address. Numbers (a priority) read as text. */
+const text = (value: unknown): string | null => {
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return typeof value === 'string' && value.trim() ? value.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1') : null;
+};
+
+/** Todoist's priority is 1 (normal) to 4 (urgent); people know it as P4 to P1. */
+export const priorityLabel = (value: string): string => (/^[1-4]$/.test(value) ? `P${5 - Number(value)}` : value);
+
+/** A long value (a description) is cut to a line, so a change stays one glance. */
+export function clip(value: string, max = 80): string {
+  const line = value.replace(/\s+/g, ' ').trim();
+  return line.length > max ? `${line.slice(0, max - 1).trimEnd()}…` : line;
+}
+
+/** How the log names what an id points to; each is optional and falls back to the id's absence. */
+export interface ChangeLookup {
+  person: (id: string) => string;
+  project?: (id: string) => string | null;
+  section?: (id: string) => string | null;
+}
 
 /**
- * What an "updated" event changed, when `extra_data` says. Todoist sends the
- * new value next to the old one (`content` and `last_content`, and so on);
- * an event with neither is shown as a plain update.
+ * What an "updated" or "moved" event changed, when `extra_data` says. Todoist
+ * sends the new value next to the old one (`content` and `last_content`, and
+ * so on); an event with neither is shown as a plain update.
  */
-export function changesOf(event: ActivityEvent, person: (id: string) => string): ActivityChange[] {
+export function changesOf(event: ActivityEvent, lookup: ChangeLookup | ((id: string) => string)): ActivityChange[] {
+  const find: ChangeLookup = typeof lookup === 'function' ? { person: lookup } : lookup;
   const data = event.extra_data ?? {};
   const out: ActivityChange[] = [];
   const pair = (field: ActivityChange['field'], now: string | null, before: string | null) => {
     if (now !== before && (now || before)) out.push({ field, from: before, to: now });
   };
+  const named = (id: string | null, by?: (id: string) => string | null) => (id ? by?.(id) ?? null : null);
   if ('last_content' in data) pair('content', text(data.content), text(data.last_content));
   if ('last_due_date' in data) pair('due', text(data.due_date), text(data.last_due_date));
   if ('last_responsible_uid' in data) {
     const now = text(data.responsible_uid); const before = text(data.last_responsible_uid);
-    pair('assignee', now ? person(now) : null, before ? person(before) : null);
+    pair('assignee', now ? find.person(now) : null, before ? find.person(before) : null);
   }
   if ('last_description' in data) pair('description', text(data.description), text(data.last_description));
-  if ('last_priority' in data) pair('priority', text(data.priority), text(data.last_priority));
+  if ('last_priority' in data) {
+    const now = text(data.priority); const before = text(data.last_priority);
+    pair('priority', now ? priorityLabel(now) : null, before ? priorityLabel(before) : null);
+  }
+  // A move shows only the places it can name; an id it cannot resolve is not shown as a code.
+  if ('last_project_id' in data) {
+    const now = named(text(data.project_id), find.project); const before = named(text(data.last_project_id), find.project);
+    if (now || before) pair('project', now, before);
+  }
+  if ('last_section_id' in data) {
+    const now = named(text(data.section_id), find.section); const before = named(text(data.last_section_id), find.section);
+    if (now || before) pair('section', now, before);
+  }
   return out;
 }
 
 /**
- * The app an action came from ("Claude", "Todoist Automations"), when Todoist says.
- *
- * UNCONFIRMED: this reads `extra_data.client`, the only field name of its kind
- * I know of. If Todoist names it differently the log simply shows nothing.
+ * The app an action came from ("Claude", "Todoist Automations", "Todoist
+ * v26.12.8 (iOS 27.3.0)"), as Todoist writes it in `extra_data.client`.
  */
 export function viaOf(event: ActivityEvent): string | null {
   const client = event.extra_data?.client;
   return typeof client === 'string' && client.trim() ? client.trim() : null;
+}
+
+/**
+ * A client string short enough for a line. "Todoist v26.12.8 (iOS 27.3.0)"
+ * becomes "Todoist iOS"; the whole string stays available for a tooltip.
+ */
+export function viaDisplay(raw: string): { label: string; full: string } {
+  const full = raw.trim();
+  const match = /^(.+?)\s+v?\d[\w.+-]*\s*\(([^)]*)\)$/.exec(full);
+  if (match) {
+    const platform = match[2].replace(/\s*v?\d[\w.+-]*$/, '').trim();
+    return { label: platform ? `${match[1]} ${platform}` : match[1], full };
+  }
+  const versioned = /^(.+?)\s+v?\d+(?:\.\d+)+[\w.+-]*$/.exec(full);
+  return { label: versioned ? versioned[1] : full, full };
 }
 
 /** The event's own name for its subject: a task's title, a comment's start, a project's name. */

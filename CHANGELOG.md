@@ -44,7 +44,7 @@ translation lives in CHANGELOG.fr.md.
 
 ## 2.47.0
 
-🆕 **See what happened to your tasks and projects.** Open Activity in a task, in a project's … menu or in the account menu: who added, changed, completed or commented, grouped by day and task, with filters for type, person and period.
+🆕 **See what happened to your tasks and projects.** Open Activity in a task, in a project's … menu or in the account menu: who added, changed, completed or commented, by day and task, with filters. A project also shows its comments, and each line says which app acted.
 
 🆕 **Drag cards between board columns.** On a board grouped by day, priority or assignee, drop a card on another column to give it that day, priority or person. Undo puts it back, and repeating tasks keep their repeat. Columns that take no drop, like tags, dim while you carry a card.
 

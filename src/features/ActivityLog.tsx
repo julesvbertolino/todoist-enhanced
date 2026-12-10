@@ -10,7 +10,7 @@ import { markerStyle } from '@/domain/colors';
 import { intlDate } from '@/lib/intl';
 import { projectPeople } from '@/domain/sharing';
 import {
-  changesOf, groupByDay, groupByObject, KIND_FILTERS, NO_FILTERS, PERIODS, queryFor, subjectOf, viaOf,
+  changesOf, clip, groupByDay, groupByObject, KIND_FILTERS, NO_FILTERS, PERIODS, queryFor, subjectOf, viaDisplay, viaOf, KNOWN_KINDS,
   type ActivityChange, type ActivityEvent, type ActivityFilters, type ActivityQuery,
 } from '@/domain/activity';
 import { activityText, type ActivityT } from './activityText';
@@ -30,17 +30,17 @@ interface Row {
 
 const ICON: Record<string, IconName> = {
   added: 'plus', completed: 'check', uncompleted: 'repeat', deleted: 'trash', updated: 'edit', comment: 'comment',
-  archived: 'export', unarchived: 'export', shared: 'user', left: 'logout',
+  archived: 'export', unarchived: 'export', shared: 'user', left: 'logout', moved: 'arrow-right',
 };
 const TONE: Record<string, Row['tone']> = {
   added: 'add', completed: 'done', uncompleted: 'info', deleted: 'del', updated: 'edit', comment: 'info',
-  archived: 'info', unarchived: 'info', shared: 'info', left: 'info',
+  archived: 'info', unarchived: 'info', shared: 'info', left: 'info', moved: 'edit',
 };
 
 function niceValue(change: ActivityChange, locale: 'en' | 'fr', t: ActivityT, value: string | null): string {
   if (!value) return change.field === 'assignee' ? t('to.nobody') : t('to.noDate');
   if (change.field === 'due' && /^\d{4}-\d{2}-\d{2}/.test(value)) return formatRelativeDay(new Date(`${value.slice(0, 10)}T12:00:00`), locale);
-  return value;
+  return clip(value);
 }
 
 function useRows(events: ActivityEvent[], t: ActivityT, locale: 'en' | 'fr'): Row[] {
@@ -48,16 +48,19 @@ function useRows(events: ActivityEvent[], t: ActivityT, locale: 'en' | 'fr'): Ro
   return useMemo(() => events.map((event): Row => {
     const person = (id: string) => (id === snapshot.user?.id ? t('you') : assigneeName(snapshot, id, t('someone')));
     const whoId = event.initiator_id ?? null;
-    const changes = event.event_type === 'updated' ? changesOf(event, person) : [];
+    const changes = event.event_type === 'updated' || event.event_type === 'moved'
+      ? changesOf(event, { person, project: (id) => snapshot.projects[id]?.name ?? null, section: (id) => snapshot.sections[id]?.name ?? null })
+      : [];
     const isComment = event.object_type === 'comment';
     const taskId = isComment ? event.parent_item_id ?? null : event.object_type === 'task' ? event.object_id : null;
     const live = taskId ? snapshot.items[taskId] : null;
     const subject = isComment ? (live?.content ?? t('aTask')) : subjectOf(event) ?? live?.content ?? (event.object_type === 'project' ? t('aProject') : t('aTask'));
     const projectId = event.parent_project_id ?? live?.project_id ?? null;
     const project = projectId ? snapshot.projects[projectId] : null;
-    const kind = isComment ? 'comment' : event.event_type;
+    // An event type this version has no words for reads as a plain edit, never as its raw key.
+    const kind = isComment ? 'comment' : KNOWN_KINDS.includes(event.event_type) ? event.event_type : 'updated';
     const verb = isComment ? t('verb.comment')
-      : kind === 'updated' ? t(changes.length === 1 ? (`verb.${changes[0].field}` as 'verb.due') : 'verb.updated')
+      : kind === 'updated' ? t(changes.length === 1 ? (`verb.${changes[0].field}` as 'verb.due') : KNOWN_KINDS.includes(event.event_type) ? 'verb.updated' : 'verb.other')
         : t(`verb.${kind}` as 'verb.added');
     return {
       event, whoId, who: whoId ? person(whoId) : t('someone'), verb, subject,
@@ -78,7 +81,10 @@ const clock = (d: Date, locale: 'en' | 'fr') =>
 
 /* localStorage.activityRaw = 1: hovering a line shows Todoist's raw event, to see which fields it really sends. */
 const RAW = (() => { try { return localStorage.getItem('activityRaw') === '1'; } catch { return false; } })();
-function Via({ name }: { name: string }) { return <span className="act-via"> (via {name})</span>; }
+function Via({ name }: { name: string }) {
+  const { label, full } = viaDisplay(name);
+  return <span className="act-via" title={label === full ? undefined : full}> (via {label})</span>;
+}
 function ProjectTag({ row }: { row: Row }) {
   if (!row.project) return null;
   return <span className="act-project"><span className="act-hash" style={markerStyle(row.project.color, false)}>#</span>{row.project.name}</span>;
@@ -105,14 +111,14 @@ function Grouped({ rows, t, locale, surface, onOpen }: DesignProps) {
   return <div className="act act-d">{dayRows(rows).map((g) => (
     <section key={g.day} className="act-day">
       <h4 className="act-dayhead">{formatDayHeading(g.date, locale)}</h4>
-      {groupByObject(g.rows.map((r) => r.event)).map((group, index) => {
+      {groupByObject(g.rows.map((r) => r.event)).map((group) => {
         const list = group.events.map((e) => byId.get(e.id)!);
         const first = list[0];
         const people = [...new Set(list.map((r) => r.whoId))];
         const single = list.length === 1;
         const title = list.find((r) => r.event.object_type !== 'comment')?.subject ?? first.subject;
         return (
-          <details key={group.key} className="act-group" open={index === 0 || single}>
+          <details key={group.key} className="act-group" open>
             <summary title={RAW ? JSON.stringify(list.map((r) => r.event)) : undefined}>
               <span className="act-people">{people.slice(0, 3).map((id) => <PersonAvatar key={id ?? 'none'} id={id} decorative />)}</span>
               <span className="act-grouptext">
