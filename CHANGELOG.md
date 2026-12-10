@@ -44,49 +44,43 @@ translation lives in CHANGELOG.fr.md.
 
 ## 2.47.0
 
-🎨 **The Logbook is now the Journal.** Same page, same completed tasks, now named like the rest of the app in the account menu, the sidebar and ⌘K, where typing Logbook still finds it.
+🆕 **Tags can be filtered out of a list.** The display button allowed you to filter specific tags, now you can also choose tags to exclude from a view. Perfect to combine with tab views within projects.
 
-🆕 **See what happened to your tasks and projects.** Open Activity from a task's … menu, a project's … menu, the account menu or search (⌘K). The Activity page filters by project, workspace, tag, person, action and period. A project's … menu also opens its Comments, to read, write, edit and delete.
+🆕 **Check the activity history (and comments) of your projects and tasks.** Clicking ··· on a project allows you to quickly access its comments and history. And opening a task also displays an activity history too. A full Activity page, in the account menu and in search, lets you filter it all.
 
-🆕 **Drag cards between board columns.** On a board grouped by day, priority or assignee, drop a card on another column to give it that day, priority or person. Undo puts it back, and repeating tasks keep their repeat. Columns that take no drop, like tags, dim while you carry a card.
+🆕 **“I have time” now can choose a random task for you.** The “I have time” button is praised by many of you, I made it even better. The new “surprise me” button can choose one random task from your list.
 
-🆕 **Filter out some tags.** In Display, choose the tags to include or exclude. Combine both to keep the tasks you need and hide the rest.
+🆕 **Open anything in its own window.** Choose Open in a new window in the ··· menu of a task or a project, or in a view's settings, and it opens in a separate window. Handy to work on two projects side by side.
 
-🆕 **Let I have time choose for you.** In the I have time panel, press Surprise me to light one task from the list. Not that one? Press Another one, and it never repeats a task you have just passed.
+🎨 **Dragging a task between columns can change its property.** On a board grouped by day, priority or assignee, drop a card on another column to give it that day, priority or person.
 
-🆕 **Open anything in its own window.** Choose Open in a new window in a task's … menu, a project's … menu or a view's settings, and it opens in a separate window, handy for working on two projects side by side.
+🎨 **Pomodoro timer can be disabled in the settings.** In Settings, under Features and planning, switch off Pomodoro timer to hide it everywhere.
 
-🎨 **Open a notification, find your filters.** Tap a notification to open its task or project, and a task named in Issues opens the same way. The list says when it stops at 100. Your saved filters now appear in search, deleted tags do not.
+🎨 **More consistent tasks menus.** The … button on a task now offers everything the right-click menu does, in the same order.
 
-🎨 **Turn the Pomodoro off.** In Settings, under Features and planning, switch off Pomodoro timer to hide it everywhere: the toolbar, open tasks, I have time and the full screen. Switch it back on whenever you like.
-
-🎨 **One menu for a task.** The … button on a task now offers everything the right-click menu does, in the same order: dates, deadline, priority, move and estimate, plus Next occurrence on a repeating task. Choose a submenu and Back returns to the list.
-
-🎨 **I have time is tidier.** The durations, This page or Everywhere and the order now sit together in one block above the list, with a free field for any other duration. The order button also offers longest first.
-
-🎨 **Quick tasks in the Display menu.** Switch the Quick tasks group on or off right from Display, on My week, projects, the Inbox, Someday and tags. It is the same setting as in Settings, so it applies to every page.
+🎨 **The Logbook is now the Journal.** Same page, same completed tasks, now named like the rest of the app. Typing Logbook in search still finds it.
 
 🎨 **A lighter task without subtasks.** An open task with no subtasks now shows a simple Add subtask link under its description. The grey block opens as soon as you add the first one.
 
-🎨 **Performance improvements.** My projects no longer reloads its figures every time your tasks sync, so it uses less data and stays light when left open. Opening a section from a link no longer keeps the page busy when the current layout has no sections. The app's styles are lighter too.
+🎨 **Design refinements for “I have time”.** The durations, This page or Everywhere and the order now sit together in one block above the list, with a free field for any other duration. The order button also offers longest first.
 
-🐛 **My week keeps its Quick tasks when you group.** Grouped by priority, project or tag, My week now still opens with Quick tasks instead of dropping them, and each task shows once.
+🎨 **Quick tasks toggle is now in the display menu instead of buried in settings.** The Quick tasks group can be switched on or off right from Display, on My week, projects, the Inbox, Someday and tags. It is the same setting as in Settings, so it applies to every page.
 
-🐛 **Menus close when you click elsewhere.** The right-click menu on a task, the … menus, Display and the Pomodoro timer close as soon as you click outside them, a cell of the Table view included.
+🎨 **Performance improvements.** My projects no longer reloads its figures every time your tasks sync, so it uses less data and stays light when left open. The app's styles are lighter too.
 
-🐛 **The update card is readable again.** With a coloured background, the card announcing a new version no longer shows white text on white, whatever accent colour you chose.
+🎨 **Changelog has a new look.** The changelog is now cleaner and easier to navigate.
 
-🐛 **Clearer names for the week.** The sidebar entry is now called My week, and a task with no day shows Anytime this week, in its row, its details, the date menu and the confirmation messages.
+🐛 **Menus close when you click outside of them.** Every menu that opens should be closed when you click outside of its window, as it’s a standard in many apps.
+
+🐛 **Quick tasks remain in My week when you change group options.** Grouped by priority, project or tag, My week now still opens with Quick tasks instead of dropping them, and each task shows once.
+
+🐛 **“Anytime this week” gets renamed “My week” back in sidebar.** The sidebar entry is now called My week, and a task with no day shows Anytime this week, in its row, its details, the date menu and the confirmation messages.
+
+🐛 **Update card was unreadable in some coloured designs.** With a coloured background, the card announcing a new version no longer shows white text on white, whatever accent colour you chose.
 
 🐛 **Full-screen focus keeps the keyboard.** While the Pomodoro fills the screen, shortcuts no longer act on the page behind it, Tab stays inside and Escape closes a menu before leaving. The description's formatting menus show on top, and an uncompletable task stays uncompletable.
 
-🐛 **Review keeps your place.** The list and your scroll stay put when your tasks sync. A task you complete then undo, or a repeating task you complete, can be ticked again, in Review and in I have time.
-
-🐛 **I have time follows your Quick tasks limit.** A task tagged quick with no estimate counts for the limit set in Settings. A wrong value there stays on screen with its message, so you can fix it.
-
-🐛 **The day picker stays in My Week.** On a day with no tasks to place, the button to go to another day stays visible, so you can always get back to today.
-
-🐛 **Long project names fit on board cards.** On a board, a project name too long for its column now ends with an ellipsis instead of running past the edge of the card.
+🐛 **Long project names don’t overflow anymore on board cards.** On a board, a project name too long for its column now ends with an ellipsis instead of running past the edge of the card.
 
 ## 2.46.1
 

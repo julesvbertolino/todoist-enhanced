@@ -10,6 +10,8 @@ import slashFormatting from '@/assets/changelog-slash.png';
 import uncompletableMenu from '@/assets/changelog-uncompletable.png';
 import yearInReview from '@/assets/changelog-year-in-review.png';
 import excludeTags from '@/assets/changelog-exclude-tags.png';
+import activityHistory from '@/assets/changelog-activity-history.png';
+import iHaveTimeSurprise from '@/assets/changelog-i-have-time-surprise.png';
 
 const PAD = 15;
 
@@ -68,6 +70,8 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
   switch (kind) {
     case null: return null;
     case 'excludeTags': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={excludeTags} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
+    case 'activityHistory': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={activityHistory} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
+    case 'iHaveTimeSurprise': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={iHaveTimeSurprise} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
     case 'textFormatting':
       content = <div className="cv-format-example">
         <div className="cv-format-toolbar">{(['bold', 'italic', 'strike', 'code', 'link'] as const).map((icon) => <span key={icon}><Icon name={icon} /></span>)}</div>
