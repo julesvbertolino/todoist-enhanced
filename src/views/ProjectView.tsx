@@ -38,7 +38,7 @@ import { newUuid } from '@/api/commands';
 import { viewPrefs } from '@/store/prefs';
 import { applyFilters, groupRoots, pullQuick, sortItems } from '@/store/selectors';
 import { summariseLoad } from '@/domain/load';
-import { readProjectIcon, stripProjectIcon, withProjectIcon } from '@/domain/projectIcons';
+import { projectIconFields, projectIconOf, readProjectIcon, stripProjectIcon, withProjectIcon } from '@/domain/projectIcons';
 import { bySectionOrder } from '@/domain/orderKey';
 import { ProjectViewTabs } from '@/components/ProjectViewTabs';
 import { useActiveViewKey, useProjectViews } from '@/hooks/useProjectViews';
@@ -341,8 +341,8 @@ function ProjectBody({
                 onClick={() => setIconOpen((open) => !open)}
               >
                 <span className="hash" style={markerStyle(project.color)}>
-                  {readProjectIcon(project.description)
-                    ? <ProjectIcon iconId={readProjectIcon(project.description)!} style={{ color: 'inherit' }} />
+                  {projectIconOf(project)
+                    ? <ProjectIcon iconId={projectIconOf(project)!} style={{ color: 'inherit' }} />
                     : '#'}
                 </span>
               </button>
@@ -350,11 +350,9 @@ function ProjectBody({
                 <div className="popover ptitle-icons" role="dialog" aria-label={t('project.icon')}>
                   <ProjectIconGrid
                     focusSearch
-                    value={readProjectIcon(project.description)}
+                    value={projectIconOf(project)}
                     onPick={(iconId) => {
-                      void updateProjectFields(projectId, {
-                        description: withProjectIcon(stripProjectIcon(project.description), iconId),
-                      });
+                      void updateProjectFields(projectId, projectIconFields(project, stripProjectIcon(project.description), iconId));
                       setIconOpen(false);
                     }}
                   />

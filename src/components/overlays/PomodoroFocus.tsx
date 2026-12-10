@@ -14,7 +14,7 @@ import { dueDate, formatRelativeDay } from '@/domain/dates';
 import { effectiveEstimate, formatDuration } from '@/domain/estimates';
 import { Icon } from '../Icon';
 import { ProjectIcon } from '../ProjectIcon';
-import { readProjectIcon } from '@/domain/projectIcons';
+import { projectIconOf } from '@/domain/projectIcons';
 import { editSurfaceKeys } from '../editSurfaceKeys';
 import { toggleItemAt } from '@/domain/checklist';
 import { DescriptionEditor, DescriptionView } from '../Checklist';
@@ -108,7 +108,7 @@ function TaskPanel({ item }: { item: Item }) {
   const updateTask = useStore((s) => s.updateTask);
   const toggleTask = useStore((s) => s.toggleTask);
   const project = useStore((s) => s.snapshot.projects[item.project_id]);
-  const projectIcon = project ? readProjectIcon(project.description) : null;
+  const projectIcon = project ? projectIconOf(project) : null;
   const [title, setTitle] = useState(displayTaskContent(item));
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const [editing, setEditing] = useState(false);

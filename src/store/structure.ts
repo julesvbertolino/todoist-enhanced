@@ -331,6 +331,7 @@ export const createStructureSlice: Slice<StructureSlice> = (_set, get) => ({
     /* A folder holds a project in place of a parent project (#463). */
     if (extra.folderId && workspaceId && !extra.parentId) args.folder_id = extra.folderId;
     if (extra.description) args.description = extra.description;
+    if (extra.icon) args.icon = extra.icon;
     if (extra.favourite) args.is_favorite = true;
     if (extra.viewStyle) args.view_style = extra.viewStyle;
     if (extra.access) args.access = { visibility: extra.access };
@@ -393,6 +394,7 @@ export const createStructureSlice: Slice<StructureSlice> = (_set, get) => ({
           child_order: childOrder,
           order_key: orderKey,
           description: extra.description ?? '',
+          ...(extra.icon ? { icon: extra.icon } : {}),
           is_archived: false, is_deleted: false,
           is_favorite: extra.favourite ?? false,
           ...(extra.viewStyle ? { view_style: extra.viewStyle } : {}),

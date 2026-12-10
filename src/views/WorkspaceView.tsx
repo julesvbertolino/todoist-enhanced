@@ -11,7 +11,7 @@ import { fetchCompleted } from '@/api/completed';
 import { elapsed, weeklyCompletions, weeksStart, workspaceRefreshDelay, workspaceSignature } from '@/domain/workspaceStats';
 import { WorkspaceAvatar } from '@/components/WorkspaceFilter';
 import { ProjectIcon } from '@/components/ProjectIcon';
-import { readProjectIcon } from '@/domain/projectIcons';
+import { projectIconOf } from '@/domain/projectIcons';
 import { loadPrefs, savePrefs } from '@/db/idb';
 import type { TranslationKey } from '@/i18n';
 import type { Project } from '@/domain/types';
@@ -133,7 +133,7 @@ export function WorkspaceView({ workspaceId }: { workspaceId: string }) {
   const openProject = (project: Project) => snapshot.projects[project.id] ? navigate('project', project.id) : window.open(`https://app.todoist.com/app/project/${encodeURIComponent(project.id)}`, '_blank', 'noopener,noreferrer');
   const title = personal ? t('nav.myProjects') : snapshot.workspaces[workspaceId]?.name ?? t('group.workspace');
   const marker = (project: Project) => {
-    const icon = readProjectIcon(project.description);
+    const icon = projectIconOf(project);
     return <span className="workspace-icon" style={markerStyle(project.color)} aria-hidden="true">
       {project.inbox_project ? <Icon name="inbox" size="sm" /> : icon ? <ProjectIcon iconId={icon} size="sm" /> : '#'}</span>;
   };

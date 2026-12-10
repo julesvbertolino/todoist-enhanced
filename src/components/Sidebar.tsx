@@ -24,7 +24,7 @@ import { projectCounts, projectTree, rootItems, type ProjectNode } from '@/store
 import { bucketOf, monthItems, somedayItems, weekItems } from '@/domain/views';
 import { markerStyle, avatarUrl } from '@/domain/colors';
 import { firstName, karmaStanding } from '@/domain/karma';
-import { readProjectIcon } from '@/domain/projectIcons';
+import { projectIconOf } from '@/domain/projectIcons';
 import { ProjectIcon } from './ProjectIcon';
 import type { GroupKey, ViewId } from '@/domain/types';
 import type { DropTarget } from '@/domain/dnd';
@@ -402,7 +402,7 @@ export function Sidebar({
     const folderLike = children.length > 0 && count === 0;
     const menuOpen = rowMenu?.key === rowKey;
     const childrenOpen = openFolders[project.id] ?? true;
-    const customIcon = readProjectIcon(project.description);
+    const customIcon = projectIconOf(project);
 
     const row = (
       <Droppable

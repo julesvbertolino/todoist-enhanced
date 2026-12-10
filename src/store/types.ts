@@ -319,7 +319,7 @@ export interface AppState {
     /** Places the new project next to an existing one instead of at the end. */
     anchor?: { siblingId: string; position: 'above' | 'below' } | null,
     /** The rest of what the sheet asks for, so creating and editing match. */
-    extra?: { description?: string; favourite?: boolean; parentId?: string | null; folderId?: string | null; viewStyle?: 'list' | 'board'; access?: string },
+    extra?: { description?: string; icon?: string | null; favourite?: boolean; parentId?: string | null; folderId?: string | null; viewStyle?: 'list' | 'board'; access?: string },
   ) => Promise<string>;
   /** Renames a team workspace folder (#463). */
   renameFolder: (id: string, name: string) => Promise<void>;
