@@ -177,7 +177,7 @@ export function ProjectMenu({
         visibility: position ? undefined : 'hidden',
       }}
     >
-      {!isTemporaryId(project.id) && (
+      {!isTemporaryId(project.id) && !project.inbox_project && (
         <button className="opt" role="menuitem" onClick={() => {
           onClose();
           if (!openInNewWindow(hashForProject(project.id))) toast(t('window.blocked'));
