@@ -70,7 +70,7 @@ export const fr: Record<TranslationKey, string> = {
 
   "search.hintAll": "pour voir tous les résultats",
   "search.resultsTitle": "Résultats pour « {query} »",
-  "search.places": "Projets, sections et étiquettes correspondants",
+  "search.places": "Projets, sections, étiquettes et filtres correspondants",
   "label.rename": "Renommer l’étiquette",
   "label.renameInvalid": "Choisis un nom non vide et unique. Les étiquettes système ne peuvent pas être renommées.",
   "estimate.accepted": "Saisie acceptée",
@@ -813,6 +813,7 @@ export const fr: Record<TranslationKey, string> = {
   'notif.todoist': 'Todoist',
   'notif.someone': 'Quelqu’un',
   'issues.tabConflicts': 'Conflits',
+  'issues.cut': 'Les 100 premières sur {count} sont affichées. Réglez-en pour voir la suite.',
   'issues.noEstimate': "Ajoutez une estimation pour régler ça.",
   'issues.tabToComplete': 'Sans estimation',
 

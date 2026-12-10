@@ -28,6 +28,8 @@ export function SearchView({ query, onOpen }: { query: string; onOpen: (id: stri
       .map((s) => ({ key: `s${s.id}`, title: `${s.name} · ${snapshot.projects[s.project_id].name}`, color: snapshot.projects[s.project_id].color, glyph: <Icon name="section" size="sm" />, rank: searchRank(query, s.name), run: () => navigate('project', s.project_id, { sectionId: s.id }) })) : []),
     ...Object.values(snapshot.labels).filter((l) => !l.is_deleted && !l.name.startsWith('est-'))
       .map((l) => ({ key: `l${l.id}`, title: l.name, color: l.color, glyph: <Icon name="tag" size="sm" />, rank: searchRank(query, l.name), run: () => navigate('label', l.name) })),
+    ...Object.values(snapshot.filters ?? {}).filter((f) => !f.is_deleted)
+      .map((f) => ({ key: `f${f.id}`, title: f.name, color: f.color, glyph: <Icon name="filter" size="sm" />, rank: searchRank(query, f.name), run: () => navigate('filter', f.id) })),
   ].filter((hit) => hit.rank >= 0).sort((a, b) => a.rank - b.rank);
   return <div className="page search-page">
     <PageHeader title={t('search.resultsTitle', { query })} load={summariseLoad(matches, childrenOf, null)} hireNote={false} />

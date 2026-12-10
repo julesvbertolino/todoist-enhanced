@@ -190,7 +190,7 @@ export function Search({ open, onClose, onOpen, seed = '' }: SearchProps) {
     }
 
     for (const label of Object.values(snapshot.labels)) {
-      if (label.name.startsWith('est-')) continue;
+      if (label.is_deleted || label.name.startsWith('est-')) continue;
       const score = rank(label.name);
       if (score < 0) continue;
       found.push({
@@ -200,6 +200,21 @@ export function Search({ open, onClose, onOpen, seed = '' }: SearchProps) {
           icon: 'tag',
           title: label.name,
           run: go(() => navigate('label', label.name)),
+        },
+      });
+    }
+
+    for (const filter of Object.values(snapshot.filters ?? {})) {
+      if (filter.is_deleted) continue;
+      const score = rank(filter.name);
+      if (score < 0) continue;
+      found.push({
+        score: score - 0.5,
+        hit: {
+          key: `filter-${filter.id}`,
+          icon: 'filter',
+          title: filter.name,
+          run: go(() => navigate('filter', filter.id)),
         },
       });
     }
