@@ -296,11 +296,11 @@ export function Walkthrough({
                         ))}
                       </div>
                     </div>
-                    <div>
+                    {prefs.pomodoroEnabled && <div>
                       <h3>{t('pomodoro.setupTitle')}</h3>
                       <p className="setup-hint">{t('pomodoro.intro')}</p>
                       <PomodoroDisplayChoice value={prefs.pomodoroDisplay} onChange={(pomodoroDisplay) => setPrefs({ pomodoroDisplay, pomodoroAsked: true })} />
-                    </div>
+                    </div>}
                     <div>
                       <h3>{t('setup.estimates.title')}</h3>
                       <EstimateStorageChoice

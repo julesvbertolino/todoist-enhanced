@@ -166,6 +166,8 @@ export const fr: Record<TranslationKey, string> = {
   'pomodoro.phase.done': 'Session terminée',
   'pomodoro.phase.breakDone': 'Pause terminée',
   'pomodoro.startFocus': 'Lancer le focus',
+  'pomodoro.enable': 'Minuteur Pomodoro',
+  'pomodoro.enableHint': 'Désactivez-le pour le masquer partout, par exemple si vous chronométrez votre travail avec un autre outil.',
   'pomodoro.title': 'Pomodoro',
   'pomodoro.setupTitle': 'Minuteur Pomodoro : comment doit-il s’ouvrir ?',
   'pomodoro.intro': 'Lancez une session de 25 minutes depuis n’importe quelle page, ou depuis une tâche pour la garder liée. Choisissez ce que vous voyez pendant la session.',

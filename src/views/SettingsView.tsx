@@ -346,9 +346,14 @@ export function SettingsView() {
           {/* Settings that shape the product rather than its formatting. */}
           <section className="setsection" id="features">
             <h2>{t('settings.features')}</h2>
-            <Row title={t('pomodoro.title')} hint={t('pomodoro.settingsIntro')} wide>
-              <PomodoroDisplayChoice value={prefs.pomodoroDisplay} onChange={(pomodoroDisplay) => setPrefs({ pomodoroDisplay, pomodoroAsked: true })} />
+            <Row title={t('pomodoro.enable')} hint={t('pomodoro.enableHint')}>
+              <Switch checked={prefs.pomodoroEnabled} onChange={() => setPrefs({ pomodoroEnabled: !prefs.pomodoroEnabled, pomodoroAsked: true })} label={t('pomodoro.enable')} />
             </Row>
+            {prefs.pomodoroEnabled && (
+              <Row title={t('pomodoro.title')} hint={t('pomodoro.settingsIntro')} wide>
+                <PomodoroDisplayChoice value={prefs.pomodoroDisplay} onChange={(pomodoroDisplay) => setPrefs({ pomodoroDisplay, pomodoroAsked: true })} />
+              </Row>
+            )}
             {/* How the pages are laid out, in one place, with a picture of it. */}
             <h3 className="setsubhead">{t('settings.groupOrganisation')}</h3>
             <p className="setgroup-hint">{t('settings.groupOrganisationHint')}</p>

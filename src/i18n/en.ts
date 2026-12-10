@@ -165,6 +165,8 @@ export const en = {
   'pomodoro.phase.breakDone': 'Break over',
   'pomodoro.startFocus': 'Start focus',
   'pomodoro.title': 'Pomodoro',
+  'pomodoro.enable': 'Pomodoro timer',
+  'pomodoro.enableHint': 'Turn it off to hide the timer everywhere, for example if you time your work with another tool.',
   'pomodoro.setupTitle': 'Pomodoro timer: how should it open?',
   'pomodoro.intro': 'Start a 25 minute session from any page, or from a task to keep that task attached. Pick what you see while it runs.',
   'pomodoro.settingsIntro': 'Choose what you see when a session starts. You can switch while it is running.',

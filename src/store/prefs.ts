@@ -375,6 +375,8 @@ export interface Preferences {
   sidebarSearch: boolean;
   /** The numbers beside each list. */
   sidebarCounts: boolean;
+  /** The Pomodoro timer is on: its buttons, its full screen and its question. Off hides all of it, for someone who times their work elsewhere. */
+  pomodoroEnabled: boolean;
   /** What a Pomodoro session shows when it starts: the toolbar's timer, or the full screen. */
   pomodoroDisplay: 'discreet' | 'fullscreen';
   /** The choice above was offered, in the setup or after What's new. */
@@ -503,6 +505,7 @@ export const defaultPreferences = (locale: Locale): Preferences => ({
   sidebarNav: defaultSidebarNav(),
   sidebarSearch: true,
   sidebarCounts: true,
+  pomodoroEnabled: true,
   pomodoroDisplay: 'discreet',
   pomodoroAsked: false,
   taskFields: defaultTaskFields(),
@@ -595,6 +598,7 @@ export function hydratePreferences(stored: unknown, locale: Locale): Preferences
     sidebarNav: readSidebarNav(s.sidebarNav),
     sidebarSearch: s.sidebarSearch !== false,
     sidebarCounts: s.sidebarCounts !== false,
+    pomodoroEnabled: s.pomodoroEnabled !== false,
     pomodoroDisplay: s.pomodoroDisplay === 'fullscreen' ? 'fullscreen' : 'discreet',
     pomodoroAsked: s.pomodoroAsked === true,
     taskFields: readTaskFields(s.taskFields),
