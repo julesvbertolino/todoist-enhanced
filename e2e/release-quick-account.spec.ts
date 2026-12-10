@@ -4,13 +4,13 @@ test('account menu offers hidden pages and supports keyboard navigation', async 
   const profile = page.locator('.sidebar:not(.sidebar-sheet) .profile');
   await profile.click();
   const menu = page.locator('.sidebar:not(.sidebar-sheet) .side-top .menu');
-  await expect(menu.getByRole('button', { name: 'Logbook' })).toBeVisible();
+  await expect(menu.getByRole('button', { name: 'Journal' })).toBeVisible();
   await expect(menu.getByRole('button', { name: 'Dashboard' })).toBeVisible();
   await expect(menu.getByRole('button', { name: 'Review' })).toBeVisible();
   await expect(menu.getByRole('button', { name: /What.s new/ })).toContainText('2.47.0');
   await expect(menu.getByRole('button', { name: 'Settings' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
-  await expect(menu.getByRole('button', { name: 'Logbook' })).toBeFocused();
+  await expect(menu.getByRole('button', { name: 'Journal' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(profile).toBeFocused();
 });
