@@ -123,25 +123,29 @@ test('#346 AMOLED turns the page and sidebar pure black, only while dark', async
   await expect(appearance.getByRole('radiogroup', { name: 'Dark style' })).toHaveCount(0);
 });
 
-test('#336 after an update, the missed releases are one list, pictures first then new things, each with its version', async ({ demo: page }) => {
+test('#336 after an update, the missed releases are grouped by category, each with its version', async ({ demo: page }) => {
   await go(page, '#/inbox');
   await page.evaluate(() => window.dispatchEvent(new CustomEvent('enhanced:changelog', { detail: { versions: ['2.20.0', '2.21.0'] } })));
   const dialog = page.getByRole('dialog', { name: 'What’s new since your last visit' });
   await expect(dialog.locator('.whatsnew-release')).toHaveCount(0);
   // The list is read from the changelog, which arrives a moment after the window.
   await expect(dialog.locator('.whatsnew-feed > li').first()).toBeVisible();
-  /* Pictures lead; inside the pictures and inside the rest, new, better, fixed. */
-  const entries = await dialog.locator('.whatsnew-feed > li').evaluateAll((items) => items.map((item) => ({
-    picture: item.classList.contains('whatsnew-illustrated'),
-    kind: item.classList.contains('new') ? 0 : item.classList.contains('design') ? 1 : 2,
-  })));
-  expect(entries.length).toBeGreaterThan(8);
-  const pictures = entries.filter((entry) => entry.picture);
-  expect(pictures.length).toBeGreaterThan(1);
-  expect(entries.slice(0, pictures.length).every((entry) => entry.picture)).toBe(true);
-  for (const group of [pictures, entries.filter((entry) => !entry.picture)]) {
-    expect(group.map((entry) => entry.kind)).toEqual(group.map((entry) => entry.kind).sort((a, b) => a - b));
+  // Categories lead the ordering, and illustrations come first within each category.
+  const groups = dialog.locator('.whatsnew-category');
+  const kinds = await groups.evaluateAll((items) => items.map((item) =>
+    item.classList.contains('new') ? 0 : item.classList.contains('design') ? 1 : 2));
+  expect(kinds).toEqual([...kinds].sort((a, b) => a - b));
+  let total = 0;
+  let pictures = 0;
+  for (const group of await groups.all()) {
+    const illustrated = await group.locator('.whatsnew-change').evaluateAll((items) =>
+      items.map((item) => item.classList.contains('whatsnew-illustrated')));
+    total += illustrated.length;
+    pictures += illustrated.filter(Boolean).length;
+    expect(illustrated).toEqual([...illustrated].sort((a, b) => Number(b) - Number(a)));
   }
+  expect(total).toBeGreaterThan(8);
+  expect(pictures).toBeGreaterThan(1);
   /* The newest release leads, with its own pure black picture. */
   await expect(dialog.locator('.whatsnew-feed > li').first()).toContainText('pure black');
   await expect(dialog.locator('.whatsnew-feed > li').first().locator('.changelog-preview')).toBeVisible();
