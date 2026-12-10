@@ -25,8 +25,11 @@
 .act-d .act-grouptitle{display:flex;align-items:center;gap:6px;min-width:0}
 .act-d .act-grouptitle .act-subject{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .act-mark{flex:none}
-.act-box{color:var(--faint)}
-.act-box.done{color:var(--ok)}
+.act-check{margin:0;width:15px;height:15px;pointer-events:none}
+.act-check.done{color:#fff;border-color:var(--p4);background:var(--p4)}
+.act-check.done.p1{border-color:var(--p1);background:var(--p1)}
+.act-check.done.p2{border-color:var(--p2);background:var(--p2)}
+.act-check.done.p3{border-color:var(--p3);background:var(--p3)}
 .act-sep{flex:none;color:var(--faint);font-weight:400}
 .act-grouptitle .act-project{flex:0 1 auto;min-width:0;font-weight:400}
 .act-hash{color:var(--marker,currentColor);font-weight:700;font-size:13px;line-height:1}

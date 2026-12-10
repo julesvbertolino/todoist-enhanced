@@ -6,6 +6,7 @@ import { Select, type SelectOption } from '@/components/Select';
 import { textDiff, withContext } from '@/domain/textDiff';
 import { useStore } from '@/store/store';
 import { useT } from '@/hooks/useT';
+import { toDisplayPriority } from '@/domain/types';
 import { assigneeName } from '@/domain/assignees';
 import { formatDayHeading, formatRelativeDay } from '@/domain/dates';
 import { markerStyle } from '@/domain/colors';
@@ -27,6 +28,8 @@ interface Row {
   taskId: string | null;
   /** The task is completed now. */
   done: boolean;
+  /** The task's priority as people read it, 1 (urgent) to 4. */
+  priority: number;
   project: { name: string; color: string } | null;
   changes: Change[]; quote: string | null; via: string | null;
   tone: 'add' | 'done' | 'edit' | 'del' | 'info'; icon: IconName; time: Date;
@@ -80,7 +83,7 @@ function useRows(events: ActivityEvent[], t: ActivityT, locale: 'en' | 'fr'): Ro
     return {
       event, whoId, who: whoId ? person(whoId) : t('someone'), verb, subject,
       taskId: live && !live.is_deleted ? taskId : null,
-      done: Boolean(live?.checked),
+      done: Boolean(live?.checked), priority: live ? toDisplayPriority(live.priority) : 4,
       project: project ? { name: project.name, color: project.color } : null,
       changes: changes.map((c): Change => (isBlock(c, isComment)
         ? { ...c, from: c.from?.trim() || null, to: c.to?.trim() || null, block: true }
@@ -196,7 +199,7 @@ function Grouped({ rows, t, locale, surface, onOpen }: DesignProps) {
                 <span className="act-grouptitle">
                   {first.event.object_type === 'project' && first.project
                     ? <span className="act-hash act-mark" style={markerStyle(first.project.color, false)} aria-hidden>#</span>
-                    : <Icon name={first.done ? 'check' : 'checkbox'} size="sm" className={`act-mark act-box${first.done ? ' done' : ''}`} />}
+                    : <span className={`check p${first.priority} act-mark act-check${first.done ? ' done' : ''}`} aria-hidden>{first.done && <Icon name="check" size="sm" />}</span>}
                   {first.taskId && onOpen
                   ? <button className="act-subject link" onClick={(e) => { e.preventDefault(); onOpen(first.taskId!); }}>{title}</button>
                   : <span className="act-subject">{title}</span>}
