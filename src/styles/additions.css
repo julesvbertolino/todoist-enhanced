@@ -1956,3 +1956,23 @@ html.desktop-app .macapp,html.desktop-app .macapp-line{display:none}
 .tl-more summary::before{content:'▸ '}
 .tl-more[open] summary::before{content:'▾ '}
 @media (max-width:720px){.tl-chip{min-height:40px}}
+
+/* 6. hybrid */
+.tl-nav{margin:var(--s2) var(--s4) 0;padding:var(--s3);display:grid;gap:var(--s3);border-radius:var(--r-lg);background:var(--subtle)}
+.tl-nav .tl-chip{background:var(--surface);border-color:transparent}
+.tl-nav .tl-chip.on{background:var(--accent);color:var(--accent-ink,#fff)}
+.tl-nav .tl-chip:hover:not(.on){background:var(--hover)}
+.tl-slide{display:flex;align-items:center;gap:var(--s3);padding:0 var(--s1)}
+.tl-slide input{flex:1;min-width:0;accent-color:var(--accent)}
+.tl-slide output{min-width:56px;text-align:right;font-size:var(--fs-14);font-weight:700;font-variant-numeric:tabular-nums}
+.tl-navrow{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);flex-wrap:wrap}
+.tl-nav .timescope{background:var(--surface)}
+.tl-nav .timescope button.on{background:var(--subtle)}
+.tl-nav .tl-sortbtn{color:var(--muted)}
+.tl-nav .tl-sortbtn:hover{color:var(--text)}
+.tl-countline{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+.tl-count.flat{border:0;padding:0}
+.tl-ghost{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:0 8px;border-radius:var(--r-full);color:var(--muted);font-size:var(--fs-12);font-weight:600;cursor:pointer}
+.tl-ghost:hover{background:var(--hover);color:var(--accent)}
+.tl-ghost:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tl-6 .tl-body{padding-top:var(--s3)}

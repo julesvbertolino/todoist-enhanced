@@ -91,6 +91,7 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
   const [refusedIds, setRefusedIds] = useState<Set<string>>(() => new Set());
   const [pickMode, setPickMode] = useState(false);
   const [exhausted, setExhausted] = useState(false);
+  const [sort6, setSort6] = useState<'short' | 'long' | 'priority'>('short');
   const drawn = ordered.find(({ item }) => item.id === drawnId)?.item ?? null;
   const draw = (skipCurrent: boolean, current: string | null = drawnId) => {
     const refusedNow = new Set(refusedIds);
@@ -113,8 +114,8 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [variant, pickMode, drawnId, exhausted, ordered.length]);
   useEffect(() => {
-    if (variant !== 'a' || !drawnId) return;
-    panelRef.current?.querySelector(`[data-task-id="${drawnId}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if ((variant !== 'a' && localStorage.getItem('ihtLayout') !== '6') || !drawnId) return;
+    panelRef.current?.querySelector(`[data-task-id="${drawnId}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }, [variant, drawnId]);
 
   /* The free field takes what the estimate field takes. It shows the value
@@ -361,6 +362,68 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
           </div>
         </>
       ); break;
+
+      /* 6. The hybrid asked for after review: a grey navigation block on top
+         (presets, slider, this page / everywhere, sort), the count with a
+         quiet "Surprise me" beside it, and the list scrolling beneath. */
+      case '6': {
+        const fr = locale === 'fr';
+        const time = (item: Item) => countedMinutes(item, childrenOf) ?? 0;
+        const list6 = [...ordered].sort((a, b) => (
+          sort6 === 'priority' ? b.item.priority - a.item.priority || time(a.item) - time(b.item)
+            : sort6 === 'long' ? time(b.item) - time(a.item) || b.item.priority - a.item.priority
+              : time(a.item) - time(b.item) || b.item.priority - a.item.priority));
+        const sortText = { short: fr ? 'Plus court d’abord' : 'Shortest first', long: fr ? 'Plus long d’abord' : 'Longest first', priority: fr ? 'Priorité d’abord' : 'Priority first' }[sort6];
+        const nextSort = { short: 'long', long: 'priority', priority: 'short' }[sort6] as 'short' | 'long' | 'priority';
+        body = (
+          <>
+            <div className="tl-head">
+              <h2><Icon name="clock" /> {t('time.title')}</h2>
+              {close}
+            </div>
+            <div className="tl-nav">
+              {chips}
+              <div className="tl-slide">
+                <input type="range" min={0} max={SLIDER.length - 1} step={1} value={at < 0 ? Math.max(0, SLIDER.findIndex((v) => v >= 30)) : at}
+                  aria-label={t('time.durations')} onChange={(e) => setTimeFilter({ minutes: SLIDER[Number(e.target.value)] ?? null })} />
+                <output>{minutes === null ? '—' : dur(minutes)}</output>
+              </div>
+              <div className="tl-navrow">
+                <div className="timescope" role="group" aria-label={t('time.where')}>
+                  {(['page', 'everywhere'] as const).map((choice) => (
+                    <button key={choice} aria-pressed={scope === choice} className={scope === choice ? 'on' : undefined} onClick={() => setTimeFilter({ scope: choice })}>
+                      {choice === 'page' ? (fr ? 'Cette page' : 'This page') : t('time.everywhere')}
+                    </button>
+                  ))}
+                </div>
+                <button type="button" className="tl-sortbtn" onClick={() => setSort6(nextSort)} title={t('time.sort')}>
+                  <Icon name="sort" /> {sortText}
+                </button>
+              </div>
+            </div>
+            <div className="tl-body">
+              {result && minutes !== null && result.count > 0 && (
+                <div className="tl-countline">
+                  <span className="tl-count flat">
+                    {fr ? `${result.count} tâche${result.count > 1 ? 's' : ''}` : `${result.count} task${result.count > 1 ? 's' : ''}`} · {dur(result.minutes)}
+                  </span>
+                  <button type="button" className="tl-ghost" onClick={() => draw(drawnId !== null)}>
+                    <HugeiconsIcon icon={DiceFaces01Icon} size={14} strokeWidth={1.7} aria-hidden="true" />
+                    {drawnId ? t('time.another') : t('time.surprise')}
+                  </button>
+                </div>
+              )}
+              {empty}
+              {list6.length > 0 && (
+                <div className="timelist">
+                  {list6.map(({ item, when }) => <TimeRow key={item.id} item={item} when={when} onOpen={onOpen} drawn={item.id === drawnId} />)}
+                </div>
+              )}
+              {foot}
+            </div>
+          </>
+        ); break;
+      }
 
       /* 5. One answer: the best fit as a card, the rest folded away. The
          settings live behind one button. */
