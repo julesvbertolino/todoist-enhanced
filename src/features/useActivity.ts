@@ -4,6 +4,9 @@ import { mergePages, type ActivityEvent, type ActivityQuery } from '@/domain/act
 import { demoActivity } from '@/demo/demoActivity';
 import { useStore } from '@/store/store';
 
+/** A skeleton that flashes is worse than none: it stays at least this long. */
+const MIN_SKELETON_MS = 450;
+
 export type ActivityStatus = 'loading' | 'ready' | 'more' | 'error' | 'limit';
 /** Prototype switch: forces a state so each one can be looked at without waiting for it. */
 export type ForcedState = 'live' | 'loading' | 'empty' | 'limit' | 'error';
@@ -49,19 +52,24 @@ export function useActivity(query: ActivityQuery, enabled: boolean, forced: Forc
         busy.current = false;
         const all = demoActivity(snapshotRef.current, JSON.parse(key) as ActivityQuery);
         setEvents(all.slice(0, PAGE_SIZE)); setNext(all.length > PAGE_SIZE ? String(PAGE_SIZE) : null); setPages(1); setStatus('ready');
-      }, 450);
+      }, 700);
       return () => { window.clearTimeout(timer); mine.abort(); };
     }
     if (!connected) { busy.current = false; return () => mine.abort(); }
 
-    fetchActivityPage(JSON.parse(key) as ActivityQuery, null, mine.signal).then((page) => {
-      if (mine.signal.aborted) return;
+    const started = Date.now();
+    const later = (apply: () => void) => {
+      const wait = Math.max(0, MIN_SKELETON_MS - (Date.now() - started));
+      timer = window.setTimeout(() => { if (!mine.signal.aborted) apply(); }, wait);
+    };
+    let timer = 0;
+    fetchActivityPage(JSON.parse(key) as ActivityQuery, null, mine.signal).then((page) => later(() => {
       busy.current = false; setEvents(page.events); setNext(page.next); setPages(1); setStatus('ready');
-    }).catch((error: unknown) => {
+    })).catch((error: unknown) => {
       if (mine.signal.aborted) return;
-      busy.current = false; setStatus(isPlanRefusal(error) ? 'limit' : 'error');
+      later(() => { busy.current = false; setStatus(isPlanRefusal(error) ? 'limit' : 'error'); });
     });
-    return () => mine.abort();
+    return () => { window.clearTimeout(timer); mine.abort(); };
   }, [enabled, key, forced, demo, connected, attempt]);
 
   const more = useCallback(() => {

@@ -83,21 +83,21 @@
 .act-c .tone-edit .act-to{color:var(--accent-dark,var(--accent))}
 
 /* D · Grouped: no frames; the day is a list, a group is a row that opens onto its own thin rail. */
-.act-d .act-group{margin:0 -8px 2px;border-radius:12px}
-.act-d summary{list-style:none;display:flex;align-items:center;gap:12px;padding:9px 8px;border-radius:12px;cursor:pointer;transition:background .14s}
+.act-d .act-group{margin:0 0 8px;border-radius:14px;background:var(--subtle)}
+.act-d summary{list-style:none;display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;cursor:pointer;transition:background .14s}
 .act-d summary::-webkit-details-marker{display:none}
-.act-d summary:hover{background:var(--row-hover,var(--hover))}
-.act-d details[open]>summary{background:transparent}
+.act-d summary:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
+.act-d details[open]>summary:hover{background:transparent}
 .act-d .act-people{display:flex;flex:none;width:30px;justify-content:center}
 .act-d .act-people .person-avatar{width:28px;height:28px;font-size:11px}
-.act-d .act-people .person-avatar+.person-avatar{margin-left:-10px;box-shadow:-2px 0 0 var(--surface)}
+.act-d .act-people .person-avatar+.person-avatar{margin-left:-10px;box-shadow:-2px 0 0 var(--subtle)}
 .act-d .act-grouptext{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .act-d .act-grouptitle{font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .act-d .act-groupsub{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;color:var(--muted);font-size:12px}
 .act-d .act-caret{flex:none;color:var(--faint);transition:transform .16s}
 .act-d details[open] .act-caret{transform:rotate(180deg)}
-.act-d .act-steps{list-style:none;margin:0 0 6px 21px;padding:2px 8px 4px 22px;display:flex;flex-direction:column;gap:9px;border-left:2px solid var(--border)}
-.act-d .act-steps.solo{display:block;margin:0 0 6px 21px;padding:0 8px 4px 22px;border-left:2px solid var(--border)}
+.act-d .act-steps{list-style:none;margin:0 14px 10px 28px;padding:2px 8px 2px 18px;display:flex;flex-direction:column;gap:9px;border-left:2px solid var(--border)}
+.act-d .act-steps.solo{display:block;margin:0 14px 10px 28px;padding:0 8px 0 18px;border-left:2px solid var(--border)}
 .act-d .act-steps li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start}
 .act-d .act-steps .act-chip{background:transparent;color:var(--faint);width:18px;height:18px}
 .act-d .act-text{min-width:0;line-height:1.5}
