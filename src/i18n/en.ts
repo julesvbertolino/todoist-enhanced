@@ -563,6 +563,8 @@ export const en = {
   'filter.includeScheduled': 'Include scheduled tasks',
   'filter.showSubtasks': 'Show subtasks',
   'filter.showCompleted': 'Show completed tasks',
+  'display.quickTasks': 'Quick tasks',
+  'display.quickTasksHint': 'Applies to every page. Also in Settings.',
   'filter.clear': 'Clear filters',
   'filter.active': '{count} filters',
   'filter.active_one': '{count} filter',

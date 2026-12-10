@@ -405,6 +405,7 @@ function ProjectBody({
               modes={['list', 'board', 'table', 'calendar', 'matrix']}
               groups={PROJECT_GROUPS}
               completedToggle
+              quickToggle={current.mode === 'list' || (current.mode === 'board' && current.group === 'none')}
               showWorkspaces={false}
               scope={projectViews.tabs.length > 1 ? t('views.displayScope', { name: projectViews.active.name }) : undefined}
             />

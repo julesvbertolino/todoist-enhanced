@@ -289,6 +289,7 @@ function SimpleListBody({
               pageItems={pool0}
               modes={kind === 'label' || kind === 'filter' || kind === 'inbox' ? ['list', 'board', 'table', 'calendar', 'matrix'] : ['list', 'board', 'table', 'calendar']}
               groups={['none', 'project', 'priority', 'label', 'step', 'estimate', 'day', 'month', 'year']}
+              quickToggle={kind !== 'filter' && (current.mode === 'list' || (current.mode === 'board' && current.group === 'none'))}
             />
             <InsightsButton onClick={onInsights} />
             {label && <PageMenu label={t('labels.actions')} items={[
