@@ -5,7 +5,7 @@ import { navigate } from '@/hooks/useRoute';
 import { useStore } from '@/store/store';
 import { searchRank } from '@/domain/search';
 import { markerStyle } from '@/domain/colors';
-import { readProjectIcon } from '@/domain/projectIcons';
+import { projectIconOf } from '@/domain/projectIcons';
 import { Icon } from '@/components/Icon';
 import { ProjectIcon } from '@/components/ProjectIcon';
 import { TaskGroup } from '@/components/TaskGroup';
@@ -21,7 +21,7 @@ export function SearchView({ query, onOpen }: { query: string; onOpen: (id: stri
   const links = [
     ...Object.values(snapshot.projects).filter((p) => !p.is_archived && !p.is_deleted)
       .map((p) => {
-        const icon = readProjectIcon(p.description);
+        const icon = projectIconOf(p);
         return { key: `p${p.id}`, title: p.name, color: p.color, glyph: p.inbox_project ? <Icon name="inbox" size="sm" /> : icon ? <ProjectIcon iconId={icon} size="sm" /> : <span className="hash">#</span>, rank: searchRank(query, p.name), run: () => navigate('project', p.id) };
       }),
     ...(sections ? Object.values(snapshot.sections).filter((s) => !s.is_archived && !s.is_deleted && snapshot.projects[s.project_id] && !snapshot.projects[s.project_id].is_archived && !snapshot.projects[s.project_id].is_deleted)

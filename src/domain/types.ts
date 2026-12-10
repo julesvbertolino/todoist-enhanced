@@ -81,6 +81,8 @@ export interface Project {
   id: string;
   name: string;
   description?: string;
+  /** Todoist's own project icon (one of its 49 names), absent or null for the default #. */
+  icon?: string | null;
   color: string;
   parent_id: string | null;
   child_order: number;

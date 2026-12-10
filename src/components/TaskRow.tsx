@@ -9,7 +9,7 @@ import { Fragment, createContext, useContext, memo, useEffect, useMemo, useRef, 
 import { Icon } from './Icon';
 import { ProgressRing } from './ProgressRing';
 import { ProjectIcon } from './ProjectIcon';
-import { readProjectIcon } from '@/domain/projectIcons';
+import { projectIconOf } from '@/domain/projectIcons';
 import { checklistPreview } from '@/domain/checklist';
 import { useRowTarget } from './dnd/useRowTarget';
 import {
@@ -265,7 +265,7 @@ function TaskRowView({
   const titleAt = table ? Math.max(0, table.columns.indexOf('title')) : 0;
   const columnsBefore = table ? table.columns.slice(0, titleAt) : [];
   const columnsAfter = table ? table.columns.slice(titleAt + 1) : [];
-  const projectIcon = project ? readProjectIcon(project.description) : null;
+  const projectIcon = project ? projectIconOf(project) : null;
   const preview = useMemo(() => checklistPreview(item.description), [item.description]);
 
   /**

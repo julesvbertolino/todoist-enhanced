@@ -10,7 +10,7 @@ import { markerStyle } from '@/domain/colors';
 import { toDisplayPriority } from '@/domain/types';
 import { foldSearch as fold, searchRank } from '@/domain/search';
 import { useStore } from '@/store/store';
-import { readProjectIcon } from '@/domain/projectIcons';
+import { projectIconOf } from '@/domain/projectIcons';
 import { ProjectIcon } from '../ProjectIcon';
 
 interface SearchProps {
@@ -187,7 +187,7 @@ export function Search({ open, onClose, onOpen, seed = '' }: SearchProps) {
         hit: {
           key: `project-${project.id}`,
           /* The project's own picture, as in the sidebar and the results page. */
-          marker: <span className="hash" style={markerStyle(project.color)}>{project.inbox_project ? <Icon name="inbox" size="sm" /> : readProjectIcon(project.description) ? <ProjectIcon iconId={readProjectIcon(project.description)!} size="sm" /> : '#'}</span>,
+          marker: <span className="hash" style={markerStyle(project.color)}>{project.inbox_project ? <Icon name="inbox" size="sm" /> : projectIconOf(project) ? <ProjectIcon iconId={projectIconOf(project)!} size="sm" /> : '#'}</span>,
           title: project.name,
           run: go(() => navigate('project', project.id)),
         },

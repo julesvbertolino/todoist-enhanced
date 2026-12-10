@@ -18,7 +18,7 @@ import { ProjectIcon } from './ProjectIcon';
 import { AssigneeField } from './AssigneeField';
 import { PersonAvatar } from './PersonAvatar';
 import { assignees } from '@/domain/sharing';
-import { readProjectIcon } from '@/domain/projectIcons';
+import { projectIconOf } from '@/domain/projectIcons';
 import { dropMutation, type DropTarget } from '@/domain/dnd';
 
 /** Inline values use the same controls and store commands as task details. */
@@ -88,7 +88,7 @@ export function TableCells({ item, columns, childrenOf, hideProject = false }: {
     else if (column === 'project') {
       const project = allProjects[item.project_id];
       const section = item.section_id ? allSections[item.section_id] : undefined;
-      const projectIcon = project ? readProjectIcon(project.description) : null;
+      const projectIcon = project ? projectIconOf(project) : null;
       content = project && !hideProject ? (
         <span className="meta"><span className="proj" style={markerStyle(project.color)} title={section ? `${project.name} / ${section.name}` : project.name}>
           {project.inbox_project ? <Icon name="inbox" size="sm" /> : projectIcon ? <ProjectIcon iconId={projectIcon} size="sm" /> : '#'}
