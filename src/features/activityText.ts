@@ -8,6 +8,9 @@
 type Lang = 'en' | 'fr';
 const words = {
   en: {
+    'name.kind': 'Action', 'name.project': 'Project', 'name.workspace': 'Workspace', 'name.tag': 'Tag', 'name.person': 'Person', 'name.period': 'Date',
+    clearOne: 'Clear this filter', filtersBtn: 'Filters', noFilter: 'No filter: everything is shown.', 'tab.all': 'Everything', 'tab.completed': 'Completed', 'tab.comments': 'Comments', 'tab.mine': 'My actions',
+    saveView: 'Save this view', viewName: 'Name of the view', saveName: 'Save', removeView: 'Remove this view', views: 'Views', cancel: 'Cancel',
     title: 'Activity', history: 'History', comments: 'Comments',
     close: 'Close', thisTask: 'this task', you: 'You', someone: 'Someone', aTask: 'a task', aProject: 'a project',
     'kind.all': 'All actions', 'kind.added': 'Added', 'kind.updated': 'Edited', 'kind.completed': 'Completed', 'kind.uncompleted': 'Reopened', 'kind.moved': 'Moved', 'kind.deleted': 'Deleted', 'kind.comment': 'Comments',
@@ -31,6 +34,9 @@ const words = {
     activityOf: 'Activity of {name}', eventsMenu: 'Comments', 'nav.activity': 'Activity', allProjects: 'All projects', global: 'Everything in your account', on: 'on', in: 'in', historyHint: 'Opened on demand: nothing is read until you open it.',
   },
   fr: {
+    'name.kind': 'Action', 'name.project': 'Projet', 'name.workspace': 'Espace', 'name.tag': 'Tag', 'name.person': 'Personne', 'name.period': 'Date',
+    clearOne: 'Retirer ce filtre', filtersBtn: 'Filtres', noFilter: 'Aucun filtre : tout est affiché.', 'tab.all': 'Tout', 'tab.completed': 'Terminées', 'tab.comments': 'Commentaires', 'tab.mine': 'Mes actions',
+    saveView: 'Enregistrer cette vue', viewName: 'Nom de la vue', saveName: 'Enregistrer', removeView: 'Retirer cette vue', views: 'Vues', cancel: 'Annuler',
     title: 'Activité', history: 'Historique', comments: 'Commentaires',
     close: 'Fermer', thisTask: 'cette tâche', you: 'Vous', someone: 'Quelqu’un', aTask: 'une tâche', aProject: 'un projet',
     'kind.all': 'Toutes les actions', 'kind.added': 'Ajouts', 'kind.updated': 'Modifications', 'kind.completed': 'Terminées', 'kind.uncompleted': 'Rouvertes', 'kind.moved': 'Déplacements', 'kind.deleted': 'Suppressions', 'kind.comment': 'Commentaires',

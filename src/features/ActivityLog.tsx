@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './activity.css';
 import { Icon, type IconName } from '@/components/Icon';
 import { PersonAvatar } from '@/components/PersonAvatar';
-import { Select, type SelectOption } from '@/components/Select';
 import { textDiff, withContext } from '@/domain/textDiff';
 import { useStore } from '@/store/store';
 import { useT } from '@/hooks/useT';
@@ -13,10 +12,11 @@ import { markerStyle } from '@/domain/colors';
 import { intlDate } from '@/lib/intl';
 import { projectPeople } from '@/domain/sharing';
 import {
-  changesOf, clip, groupByDay, groupByObject, isFiltered, KIND_FILTERS, matchesPlace, NO_FILTERS, PERIODS, PERSONAL_WORKSPACE, queryFor, subjectOf, viaDisplay, viaOf, KNOWN_KINDS,
+  changesOf, clip, groupByDay, groupByObject, isFiltered, matchesPlace, NO_FILTERS, queryFor, subjectOf, viaDisplay, viaOf, KNOWN_KINDS,
   type ActivityChange, type ActivityEvent, type ActivityFilters, type ActivityQuery,
 } from '@/domain/activity';
 import { activityText, type ActivityT } from './activityText';
+import { ActivityFilterBar } from './ActivityFilterBar';
 import { useActivity } from './useActivity';
 
 export type Surface = 'task' | 'project' | 'global';
@@ -38,8 +38,6 @@ interface Row {
 /** A change too long for a line (a description, a long title) is shown as a diff, not as before → after. */
 type Change = ActivityChange & { block?: boolean };
 const isBlock = (c: ActivityChange, comment = false) => c.field === 'description' || (comment && c.field === 'content') || (c.field === 'content' && Math.max(c.from?.length ?? 0, c.to?.length ?? 0) > 60);
-
-const KIND_ICON: Record<string, IconName> = { all: 'list', added: 'plus', updated: 'edit', completed: 'check', uncompleted: 'repeat', moved: 'arrow-right', deleted: 'trash', comment: 'comment' };
 
 /** What each edited field looks like in a change line: date, priority, person, place. */
 const FIELD_ICON: Record<string, IconName> = {
@@ -266,22 +264,6 @@ export function ActivityLog({ surface, scope, projectId, onOpen, active = true }
   }, [log.events, filters, snapshot.projects, snapshot.items]);
   const rows = useRows(events, t, locale);
   const filtered = isFiltered(filters);
-  const global = surface === 'global';
-  const projectOptions = useMemo<SelectOption[]>(() => [
-    { value: '', label: t('allProjects') },
-    ...Object.values(snapshot.projects).filter((p) => !p.is_deleted && !p.is_archived && !p.inbox_project)
-      .sort((a, b) => a.name.localeCompare(b.name)).map((p) => ({ value: p.id, label: p.name, marker: p.color })),
-  ], [snapshot.projects, t]);
-  const workspaceOptions = useMemo<SelectOption[]>(() => {
-    const spaces = Object.values(snapshot.workspaces).filter((w) => !w.is_deleted && !w.is_archived);
-    return spaces.length ? [{ value: '', label: t('allWorkspaces') }, { value: PERSONAL_WORKSPACE, label: t('personal') },
-      ...spaces.map((w) => ({ value: w.id, label: w.name }))] : [];
-  }, [snapshot.workspaces, t]);
-  const tagOptions = useMemo<SelectOption[]>(() => {
-    const labels = Object.values(snapshot.labels).filter((l) => !l.is_deleted);
-    return labels.length ? [{ value: '', label: t('allTags') }, ...labels.sort((a, b) => a.name.localeCompare(b.name)).map((l) => ({ value: l.name, label: l.name }))] : [];
-  }, [snapshot.labels, t]);
-  const periodOptions = useMemo<SelectOption[]>(() => PERIODS.map((p) => ({ value: p, label: t(`period.${p}` as 'period.7d') })), [t]);
   const free = snapshot.user?.is_premium === false;
 
   // A task's own log has no use for the person filter unless the project is shared.
@@ -297,39 +279,7 @@ export function ActivityLog({ surface, scope, projectId, onOpen, active = true }
 
   return (
     <div className={`activitylog surface-${surface}`}>
-      <div className="act-toolbar">
-        <div className="act-kinds" role="group" aria-label={t('filters')}>
-          {KIND_FILTERS.map((k) => (
-            <button key={k} type="button" className="chip" aria-pressed={filters.kind === k} onClick={() => setFilters({ ...filters, kind: k })}>
-              <Icon name={KIND_ICON[k]} size="sm" />{t(`kind.${k}` as 'kind.all')}
-            </button>
-          ))}
-        </div>
-        <div className="act-selects">
-          {global && (
-            <Select variant="chip" ariaLabel={t('allProjects')} matchWidth value={filters.project ?? ''} chipIcon={<Icon name="project" size="sm" />}
-              onChange={(v) => setFilters({ ...filters, project: v || null })} options={projectOptions} />
-          )}
-          {global && workspaceOptions.length > 0 && (
-            <Select variant="chip" ariaLabel={t('allWorkspaces')} matchWidth value={filters.workspace ?? ''} chipIcon={<Icon name="group" size="sm" />}
-              onChange={(v) => setFilters({ ...filters, workspace: v || null })} options={workspaceOptions} />
-          )}
-          {global && tagOptions.length > 0 && (
-            <Select variant="chip" ariaLabel={t('allTags')} matchWidth value={filters.tag ?? ''} chipIcon={<Icon name="tag" size="sm" />}
-              onChange={(v) => setFilters({ ...filters, tag: v || null })} options={tagOptions} />
-          )}
-          {showPeople && (
-            <Select variant="chip" ariaLabel={t('everyone')} matchWidth value={filters.person ?? ''} chipIcon={<Icon name="user" size="sm" />}
-              onChange={(person) => setFilters({ ...filters, person: person || null })}
-              options={[{ value: '', label: t('everyone') }, ...personOptions.map((id) => ({ value: id, label: id === snapshot.user?.id ? t('you') : assigneeName(snapshot, id, t('someone')) }))]} />
-          )}
-          <Select variant="chip" ariaLabel={t('periodLabel')} matchWidth value={filters.period} chipIcon={<Icon name="calendar" size="sm" />}
-            onChange={(period) => setFilters({ ...filters, period: period as ActivityFilters['period'] })} options={periodOptions} />
-          {filtered && <button type="button" className="chip act-clear" onClick={() => setFilters(NO_FILTERS)}>{t('clear')}</button>}
-        </div>
-      </div>
-      {(filters.workspace || filters.tag) && <p className="act-note act-scopenote">{t('moreFilters')}</p>}
-
+      <ActivityFilterBar surface={surface} filters={filters} setFilters={setFilters} t={t} showPeople={showPeople} personIds={personOptions} />
       {first && (
         <div className="act-state loading" role="status" aria-live="polite">
           <span className="sr-only">{t('loading')}</span>
@@ -363,6 +313,7 @@ export function ActivityLog({ surface, scope, projectId, onOpen, active = true }
           {log.status === 'error' && <button className="btn sm" onClick={log.more}>{t('retry')}</button>}
           {!log.hasMore && free && <p className="act-note"><Icon name="lock" size="sm" /> {t('freeNote')}</p>}
           <p className="act-count-note">{t('shown', { n: rows.length })}</p>
+          {(filters.workspace || filters.tag) && <p className="act-note">{t('moreFilters')}</p>}
         </div>
       )}
     </div>
