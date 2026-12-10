@@ -238,6 +238,8 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .col .task .meta{margin-top:6px}
 .col .task .meta > .est{top:0;right:0}
 .col .task .meta > *{flex:0 0 auto}
+/* A narrow column cannot hold a long project name: it shrinks and ends in an ellipsis. */
+.col .task .meta > .proj{flex:0 1 auto;min-width:0;max-width:100%}
 .trow-title{display:flex;align-items:flex-start;gap:2px;min-width:0}
 .trow-title .ttitle{min-width:0}
 :root[data-dark="amoled"] :is(.detail-top, .popover, .sheet, .card, .menu, .updatecard, .comment-box, .emojipalette, .datepanel, .timepanel, .quadrant .taskwrap, .grouppreview, .shareinvite input, input:not([type="checkbox"]):not([type="radio"]), select, textarea){

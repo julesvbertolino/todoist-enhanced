@@ -66,6 +66,8 @@ translation lives in CHANGELOG.fr.md.
 
 🐛 **The day picker stays in My Week.** On a day with no tasks to place, the button to go to another day stays visible, so you can always get back to today.
 
+🐛 **Long project names fit on board cards.** On a board, a project name too long for its column now ends with an ellipsis instead of running past the edge of the card.
+
 ## 2.46.1
 
 🐛 **A more accurate year in review.** The comparison with last year covers the same dates in both years and says which. Deleted tasks, tasks that no longer repeat and archived projects count. Your goal streak keeps its full length, goal days skip ignored days, and if you joined this year, averages start that day.
