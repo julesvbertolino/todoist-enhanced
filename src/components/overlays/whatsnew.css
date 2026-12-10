@@ -41,21 +41,27 @@
 /* #336 The feed: the version is a quiet label beside the badge, never a heading. */
 .whatsnew-refresh .whatsnew-feed{display:grid;gap:15px;margin:0;padding:0;list-style:none}
 .whatsnew-refresh .whatsnew-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.whatsnew-refresh .whatsnew-version{font-size:var(--fs-12);font-weight:500;color:var(--faint)}
+.whatsnew-refresh .whatsnew-version{font-size:var(--fs-12);font-weight:600;color:var(--muted)}
 
 /* Release history and update categories share the same reading rhythm. */
-.whatsnew-refresh .whatsnew-release{display:grid;grid-template-columns:125px minmax(0,1fr);gap:22px}
+.whatsnew-refresh .whatsnew-release{display:grid;grid-template-columns:170px minmax(0,1fr);gap:22px}
 .whatsnew-refresh .whatsnew-release-meta{position:sticky;top:0;align-self:start}
-.whatsnew-refresh .whatsnew-release-meta h3{display:block;color:var(--accent-dark);font-size:26px;line-height:1.15;letter-spacing:-.7px;margin:0 0 5px}
+.whatsnew-refresh .whatsnew-release-meta h3{display:block;color:var(--text);font-size:23px;line-height:1.15;letter-spacing:-.7px;white-space:nowrap;margin:0 0 5px}
 .whatsnew-refresh .whatsnew-release-meta .whatsnew-count,.whatsnew-refresh .whatsnew-release-meta .whatsnew-lang{display:block;margin:0;color:var(--muted)}
 .whatsnew-refresh .whatsnew-release-content{min-width:0}
 .whatsnew-refresh .whatsnew-category + .whatsnew-category{margin-top:24px}
-.whatsnew-refresh .whatsnew-category-heading{display:block;font-size:14px;line-height:1.4;font-weight:650;letter-spacing:0;margin:0;padding:8px 12px;border-radius:var(--r-sm);color:var(--text);background:var(--subtle)}
-.whatsnew-refresh .whatsnew-category.new .whatsnew-category-heading{color:var(--accent-dark);background:var(--accent-tint)}
-.whatsnew-refresh .whatsnew-category.design .whatsnew-category-heading{color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--surface))}
-.whatsnew-refresh .whatsnew-category.fix .whatsnew-category-heading{color:var(--dust-dark);background:var(--dust-wash)}
+/* Soft category surfaces remain consistent across the user's accent colours. */
+.whatsnew-refresh .whatsnew-category{border-radius:12px;padding:13px 15px 3px}
+.whatsnew-refresh .whatsnew-category.new{--category-ink:#613a94;--category-surface:#f4effa}
+.whatsnew-refresh .whatsnew-category.design{--category-ink:#235c91;--category-surface:#edf5fc}
+.whatsnew-refresh .whatsnew-category.fix{--category-ink:#765400;--category-surface:#fcf7e5}
+:root[data-theme="dark"] .whatsnew-refresh .whatsnew-category.new{--category-ink:#dfcbff;--category-surface:#302838}
+:root[data-theme="dark"] .whatsnew-refresh .whatsnew-category.design{--category-ink:#badcff;--category-surface:#222e3a}
+:root[data-theme="dark"] .whatsnew-refresh .whatsnew-category.fix{--category-ink:#f5d983;--category-surface:#373121}
+.whatsnew-refresh .whatsnew-category{background:var(--category-surface)}
+.whatsnew-refresh .whatsnew-category-heading{display:block;font-size:14px;line-height:1.4;font-weight:650;letter-spacing:0;margin:0;padding:0 0 4px;color:var(--category-ink)}
 .whatsnew-refresh .whatsnew-category ul{gap:0}
-.whatsnew-refresh .whatsnew-change{border-bottom:1px solid color-mix(in srgb,var(--border) 65%,transparent)}
+.whatsnew-refresh .whatsnew-change{border-bottom:1px solid color-mix(in srgb,var(--category-ink) 8%,transparent)}
 .whatsnew-refresh .whatsnew-category .whatsnew-change:last-child{border-bottom:0}
 .whatsnew-refresh .whatsnew-release + .whatsnew-release{padding-top:25px;border-top:1px solid var(--border)}
 @media(max-width:620px){
