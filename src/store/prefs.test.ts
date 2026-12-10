@@ -87,6 +87,17 @@ describe('mergeSynced', () => {
   });
 });
 
+describe('a layout that no longer exists', () => {
+  it('reads a stored Timeline as the list, locally and from the account', () => {
+    const stored = { ...defaultViewPrefs('project:site'), mode: 'timeline' } as unknown as ReturnType<typeof defaultViewPrefs>;
+    expect(viewPrefs(prefs({ views: { 'project:site': stored } }), 'project:site').mode).toBe('list');
+    const merged = mergeSynced(prefs(), {
+      views: { 'project:site': { mode: 'timeline', group: 'none', sort: stored.sort, showSubtasks: true, showCompleted: false } as never },
+    }, 'en');
+    expect(viewPrefs(merged, 'project:site').mode).toBe('list');
+  });
+});
+
 describe('the completion sound (#282)', () => {
   it('starts on none, and keeps a chosen sound', () => {
     expect(defaultPreferences('en').completionSoundChoice).toBe('none');

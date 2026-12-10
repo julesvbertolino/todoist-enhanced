@@ -253,25 +253,3 @@
 .cv-format-toolbar span{display:grid;place-items:center;width:25px;height:25px}
 .cv-format-toolbar .ic{width:14px;height:14px}
 .cv-format-example mark{background:var(--accent-soft);color:var(--text);border-radius:var(--r-xs)}
-/* Timeline (2.47) */
-.cv-tl{display:flex;flex-direction:column;font-size:9px}
-.cv-tl-head,.cv-tl-row{display:grid;grid-template-columns:30% 1fr}
-.cv-tl-head span{white-space:nowrap}
-.cv-tl-head{grid-template-columns:30% repeat(9,1fr);border-bottom:1px solid var(--border);padding-bottom:4px;color:var(--muted);font-size:8px;text-align:center}
-.cv-tl-head .today{color:var(--accent-dark);font-weight:700}
-.cv-tl-body{position:relative}
-.cv-tl-now{position:absolute;top:0;bottom:0;width:1.5px;background:var(--accent);z-index:2}
-.cv-tl-row{align-items:center;height:24px;border-bottom:1px solid var(--border)}
-.cv-tl-row:last-child{border-bottom:0}
-.cv-tl-name{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px;border-right:1px solid var(--border);height:100%}
-.cv-tl-name i{flex:none;width:9px;height:9px;border:1.2px solid var(--muted);border-radius:50%}
-.cv-tl-name small{margin-left:auto;color:var(--muted)}
-.cv-tl-lane{position:relative;height:100%;display:block}
-.cv-tl-lane small{position:absolute;right:4px;top:6px;color:var(--muted);font-size:8px}
-.cv-tl-bar{position:absolute;top:4px;height:16px;border-radius:5px;padding:0 6px;font-size:8px;font-weight:600;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:2px;box-sizing:border-box}
-.cv-tl-bar.red{background:#fde4e1;box-shadow:inset 2px 0 0 var(--p1);color:#9b2c22}
-.cv-tl-bar.orange{background:#fdebd3;box-shadow:inset 2px 0 0 var(--p2);color:#8a4b0b}
-.cv-tl-bar.grey{background:var(--hover);box-shadow:inset 2px 0 0 var(--muted)}
-.cv-tl-bar.late{box-shadow:inset 2px 0 0 var(--p1),inset 0 0 0 1px #e3786d}
-.cv-tl-bar.progress{background:linear-gradient(90deg,#f8d6a9 33%,#fdebd3 33%)}
-.cv-tl-row:has(.late) small{color:var(--late,#c0392b);font-weight:600;left:calc(2 / 9 * 100% + 6px);right:auto}

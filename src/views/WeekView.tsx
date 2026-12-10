@@ -1,6 +1,6 @@
-import { LazyCalendar, LazyTimeline } from '@/components/LazySurfaces';
 import { EmptyState } from '@/components/EmptyState';
 import { stepLabel, type Step } from '@/domain/steps';
+import { LazyCalendar } from '@/components/LazySurfaces';
 import { pageClass } from '@/domain/pageLayout';
 import { InsightsButton } from '@/components/InsightsButton';
 import { HireNote } from '@/components/HireNote';
@@ -237,15 +237,15 @@ function WeekBody({
             <PomodoroButton />
             <DisplayMenu
               viewKey={viewKey}
-              pageItems={current.mode === 'calendar' || current.mode === 'timeline' ? items : pool}
-              modes={['list', 'board', 'table', 'calendar', 'timeline']}
+              pageItems={current.mode === 'calendar' ? items : pool}
+              modes={['list', 'board', 'table', 'calendar']}
               groups={['none', 'project', 'priority', 'label', 'step', 'estimate', 'day', 'month', 'year']}
             />
             <InsightsButton onClick={onInsights} />
           </>
         }
         load={load}
-        hideMetrics={current.mode === 'calendar' || current.mode === 'timeline'}
+        hideMetrics={current.mode === 'calendar'}
         onOpenUnestimated={load.unestimatedCount > 0 ? onUnestimated : undefined}
         time={timePill}
       />
@@ -258,8 +258,6 @@ function WeekBody({
 
       {current.mode === 'list' && scoped.length === 0 && !hireNoteOpen ? (
         <EmptyState view={scope === 'today' ? 'today' : 'week'} onAdd={() => onAddTaskTo(placementFor(scope === 'today' ? here : { kind: 'anytime' }))} />
-      ) : current.mode === 'timeline' ? (
-        <LazyTimeline key={viewKey} viewKey={viewKey} items={items} childrenOf={childrenOf} onOpen={onOpen} groupBy="project" onAddTaskTo={onAddTaskTo} />
       ) : current.mode === 'calendar' ? (
         <LazyCalendar key={viewKey} viewKey={viewKey} items={items} onOpen={onOpen} onAddTaskTo={onAddTaskTo} />
       ) : current.mode === 'list' && current.group === 'none' ? (

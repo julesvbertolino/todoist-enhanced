@@ -2,7 +2,6 @@ import type { CSSProperties } from 'react';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
   Alert02Icon,
-  ChartNoAxesGanttIcon,
   Analytics01Icon,
   ChartNoAxesColumnDecreasingIcon,
   ArrowDown01Icon,
@@ -97,7 +96,7 @@ export type IconName =
   | 'section' | 'sliders' | 'someday' | 'sort' | 'stack' | 'star' | 'subtask'
   | 'table' | 'tag' | 'tasks' | 'user' | 'eye' | 'sparkles' | 'info' | 'palette'
   | 'checkbox' | 'paperclip' | 'react' | 'copy' | 'trash' | 'arrow-up' | 'file' | 'image' | 'download'
-  | 'timeline' | 'trend' | 'upcoming' | 'warning' | 'week' | 'lock' | 'globe'
+  | 'trend' | 'upcoming' | 'warning' | 'week' | 'lock' | 'globe'
   | 'bold' | 'italic' | 'strike' | 'heading1' | 'heading2' | 'quote' | 'code' | 'list-ordered';
 
 /** Hugeicons Free (Stroke Rounded), picked to stay close to the Lucide drawings they replace. */
@@ -116,7 +115,6 @@ const ICONS: Record<IconName, IconSvgElement> = {
   volume: VolumeHighIcon,
   reset: Refresh03Icon,
   table: TableIcon,
-  timeline: ChartNoAxesGanttIcon,
   checkbox: CheckmarkSquare02Icon,
   paperclip: AttachmentIcon,
   react: SmilePlusIcon,

@@ -435,7 +435,7 @@ export type ViewId =
   | 'insights'
   | 'search';
 
-export type DisplayMode = 'list' | 'board' | 'focus' | 'calendar' | 'table' | 'matrix' | 'timeline';
+export type DisplayMode = 'list' | 'board' | 'focus' | 'calendar' | 'table' | 'matrix';
 
 export interface CalendarPrefs {
   presentation: '3-days' | 'week' | 'month';
@@ -447,8 +447,6 @@ export interface CalendarPrefs {
    * calendar belongs to (`view`) or `all`. Kept per view, like the rest.
    */
   undatedSource?: 'view' | 'all';
-  /** The Timeline's scale, kept per view with the rest of its display. */
-  timelineScale?: 'weeks' | 'month' | 'quarter';
 }
 
 export type GroupKey =

@@ -10,8 +10,6 @@ Chaque ligne est marquée :
 
 ## 2.47.0
 
-🆕 **Planifiez vos tâches sur une timeline.** Choisissez Timeline dans Affichage : chaque tâche devient une barre, de sa date à son échéance, par semaine, mois ou trimestre. Glissez une barre pour la déplacer, étirez sa fin pour fixer l’échéance, et ouvrez une tâche pour voir ses sous-tâches.
-
 🆕 **Glissez les cartes entre colonnes.** Sur un tableau regroupé par jour, priorité ou personne, déposez une carte sur une autre colonne pour lui donner ce jour, cette priorité ou cette personne. Annuler la remet en place, et une tâche récurrente garde sa répétition. Les colonnes sans dépôt possible, comme les étiquettes, s’estompent.
 
 🎨 **Amélioration des performances.** Mes projets ne recharge plus ses chiffres à chaque synchronisation : la page consomme moins de données, même ouverte longtemps. Ouvrir une section depuis un lien n’occupe plus la page si la disposition n’a pas de sections. Les styles de l’app sont aussi plus légers.

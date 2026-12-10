@@ -1,4 +1,4 @@
-import { LazyCalendar, LazyTimeline } from '@/components/LazySurfaces';
+import { LazyCalendar } from '@/components/LazySurfaces';
 import { pageClass } from '@/domain/pageLayout';
 import { InsightsButton } from '@/components/InsightsButton';
 import { HireNote } from '@/components/HireNote';
@@ -189,9 +189,9 @@ function UpcomingBody({ onOpen, onInsights, onUnestimated, onAddTaskTo }: Upcomi
           <>
             <PomodoroButton />
             <DisplayMenu
-              pageItems={current.mode === 'calendar' || current.mode === 'timeline' ? items : pool}
+              pageItems={current.mode === 'calendar' ? items : pool}
               viewKey="upcoming"
-              modes={['list', 'board', 'table', 'calendar', 'timeline']}
+              modes={['list', 'board', 'table', 'calendar']}
               groups={UPCOMING_GROUPS}
             />
             <InsightsButton onClick={onInsights} />
@@ -206,7 +206,7 @@ function UpcomingBody({ onOpen, onInsights, onUnestimated, onAddTaskTo }: Upcomi
           </>
         }
         load={load}
-        hideMetrics={current.mode === 'calendar' || current.mode === 'timeline'}
+        hideMetrics={current.mode === 'calendar'}
         onOpenUnestimated={load.unestimatedCount > 0 ? () => {
           const ids = new Set(scoped.map((item) => item.projection?.sourceId ?? item.id));
           onUnestimated(items.filter((item) => ids.has(item.id)));
@@ -214,9 +214,7 @@ function UpcomingBody({ onOpen, onInsights, onUnestimated, onAddTaskTo }: Upcomi
       />
 
 
-      {current.mode === 'timeline' ? (
-        <LazyTimeline viewKey="upcoming" items={items} childrenOf={childrenOf} onOpen={onOpen} groupBy="project" onAddTaskTo={onAddTaskTo} />
-      ) : current.mode === 'calendar' ? (
+      {current.mode === 'calendar' ? (
         <LazyCalendar viewKey="upcoming" items={items} onOpen={onOpen} onAddTaskTo={onAddTaskTo} />
       ) : current.mode === 'table' ? (
         <TableSurface viewKey="upcoming" childrenOf={childrenOf} onOpen={onOpen}

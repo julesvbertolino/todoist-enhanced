@@ -14,7 +14,6 @@
 /* Section titles, "Add task" and the total stay in sight instead of sliding away with the columns. */
 .app:has(.sidebar-resize:active),.app:has(.sidebar-resize:active) .workspace{transition:none}
 :is(.displaypanel,.dfields) .display-modes button{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;min-height:64px;padding:8px 3px}
-/* Six modes sit on two rows of three, each icon still above its name. */
 
 /* The table scrolls inside itself and its header row stays in view. */
 

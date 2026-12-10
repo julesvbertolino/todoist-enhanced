@@ -1,9 +1,9 @@
 import { pollFor } from '@/lib/pollFor';
-import { LazyCalendar, LazyTimeline } from '@/components/LazySurfaces';
 import { EmptyState } from '@/components/EmptyState';
 import { stepLabel, type Step } from '@/domain/steps';
 import { TableSurface } from '@/components/TableSurface';
 import { pageClass } from '@/domain/pageLayout';
+import { LazyCalendar } from '@/components/LazySurfaces';
 import { useProjectPeople } from '@/hooks/useProjectPeople';
 import { useProjectCompleted } from '@/hooks/useProjectCompleted';
 import { InsightsButton } from '@/components/InsightsButton';
@@ -402,7 +402,7 @@ function ProjectBody({
             <DisplayMenu
               viewKey={viewKey}
               pageItems={pool0}
-              modes={['list', 'board', 'table', 'calendar', 'timeline', 'matrix']}
+              modes={['list', 'board', 'table', 'calendar', 'matrix']}
               groups={PROJECT_GROUPS}
               completedToggle
               showWorkspaces={false}
@@ -468,8 +468,6 @@ function ProjectBody({
           ]} />
       ) : current.mode === 'matrix' ? (
         <MatrixSurface items={scoped} childrenOf={childrenOf} sort={current.sort} showSubtasks={current.filters.showSubtasks} matrix={current.matrix} onOpen={onOpen} />
-      ) : current.mode === 'timeline' ? (
-        <LazyTimeline key={viewKey} viewKey={viewKey} items={pool0} childrenOf={childrenOf} onOpen={onOpen} groupBy="section" onAddTaskTo={onAddTaskTo} />
       ) : current.mode === 'calendar' ? (
         <LazyCalendar key={viewKey} viewKey={viewKey} items={pool0} onOpen={onOpen} onAddTaskTo={onAddTaskTo} />
       ) : current.mode === 'board' ? (

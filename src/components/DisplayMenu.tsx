@@ -84,7 +84,7 @@ export function DisplayMenu({
      and the reset both mean "back to how this view starts", and a view that
      starts grouped by project has to be able to say so. */
   const base = defaultViewPrefs(viewKey);
-  const isCalendar = current.mode === 'calendar' || current.mode === 'timeline';
+  const isCalendar = current.mode === 'calendar';
   const scheduledToggle = !isCalendar && viewKey !== 'today' && viewKey !== 'upcoming';
   const scheduledLabel = viewKey === 'week' ? 'filter.showToday' : 'filter.includeScheduled';
   const [open, setOpen] = useState(false);
