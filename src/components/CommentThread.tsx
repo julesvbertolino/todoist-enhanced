@@ -309,7 +309,7 @@ function CommentRow({ note, itemId, onReply }: { note: Note; itemId: string; onR
               >
                 <span><Icon name="copy" size="sm" /> {t('comment.copyText')}</span>
               </button>
-              {!demo && !isTemporaryId(itemId) && (
+              {!demo && itemId && !isTemporaryId(itemId) && (
                 <button
                   className="opt" role="menuitem"
                   onClick={() => {
@@ -357,12 +357,13 @@ function pasteLink(event: React.ClipboardEvent<HTMLTextAreaElement>, set: (value
 }
 
 /** `titled` false: a switch above already says "Comments" and counts them, so the header keeps only the order button. */
-export function CommentThread({ itemId, titled = true }: { itemId: string; titled?: boolean }) {
+export function CommentThread({ itemId = '', projectId, titled = true }: { itemId?: string; projectId?: string; titled?: boolean }) {
   const { t } = useT();
   const notes = useStore((s) => s.snapshot.notes);
   const me = useStore((s) => s.snapshot.user);
   const demo = useStore((s) => s.demo);
-  const addComment = useStore((s) => s.addComment);
+  const addTaskComment = useStore((s) => s.addComment);
+  const addProjectComment = useStore((s) => s.addProjectComment);
   const toast = useStore((s) => s.toast);
 
   /* Oldest first is the thread as written. A long thread can be turned over
@@ -371,9 +372,9 @@ export function CommentThread({ itemId, titled = true }: { itemId: string; title
   const [newestFirst, setNewestFirst] = useState(false);
   const comments = useMemo(
     () => Object.values(notes)
-      .filter((n) => n.item_id === itemId && !n.is_deleted)
+      .filter((n) => !n.is_deleted && (projectId ? n.project_id === projectId && !n.item_id : n.item_id === itemId))
       .sort((a, b) => a.posted_at.localeCompare(b.posted_at)),
-    [notes, itemId],
+    [notes, itemId, projectId],
   );
   const shown = newestFirst ? [...comments].reverse() : comments;
 
@@ -385,8 +386,11 @@ export function CommentThread({ itemId, titled = true }: { itemId: string; title
   const item = useStore((s) => s.snapshot.items[itemId]);
   const snapshot = useDataSnapshot();
   const people = useMemo(
-    () => item ? assignees(snapshot, item.project_id).filter((p) => p.id !== me?.id) : [],
-    [snapshot, item, me?.id],
+    () => {
+      const owner = projectId ?? item?.project_id;
+      return owner ? assignees(snapshot, owner).filter((p) => p.id !== me?.id) : [];
+    },
+    [snapshot, item, projectId, me?.id],
   );
   /* Todoist's own default, as far as it shows: the people already in the
      task — whoever it is assigned to and whoever commented — or everyone when
@@ -440,7 +444,7 @@ export function CommentThread({ itemId, titled = true }: { itemId: string; title
   const commentSlash = useCommentSlash(field, setDraft);
 
   /* A different task is a different conversation. */
-  useEffect(() => { setNewestFirst(false); setDraft(''); setAttachments([]); setPicked([]); setNotifyChoice(undefined); setMention(null); }, [itemId]);
+  useEffect(() => { setNewestFirst(false); setDraft(''); setAttachments([]); setPicked([]); setNotifyChoice(undefined); setMention(null); }, [itemId, projectId]);
 
   const ready = Boolean(draft.trim() || attachments.length > 0);
 
@@ -458,7 +462,10 @@ export function CommentThread({ itemId, titled = true }: { itemId: string; title
     void (async () => {
       const batch: Array<NoteAttachment | null> = files.length > 0 ? files : [null];
       for (let at = 0; at < batch.length; at += 1) {
-        const saved = await addComment(itemId, at === 0 ? stored : '', batch[at], at === 0 ? notify : []);
+        const words = at === 0 ? stored : '';
+        const saved = projectId
+          ? await addProjectComment(projectId, words, batch[at], at === 0 ? notify : [])
+          : await addTaskComment(itemId, words, batch[at], at === 0 ? notify : []);
         if (saved) continue;
         if (at === 0) setDraft((now) => now || text);
         setAttachments((now) => [...batch.slice(at).filter((file): file is NoteAttachment => file !== null), ...now]);
@@ -527,7 +534,7 @@ export function CommentThread({ itemId, titled = true }: { itemId: string; title
 
       {shown.map((note) => {
         const person = people.find((p) => p.id === note.posted_uid);
-        return <CommentRow key={note.id} note={note} itemId={itemId} onReply={person ? () => {
+        return <CommentRow key={note.id} note={note} itemId={projectId ? '' : itemId} onReply={person ? () => {
           const prefix = `@${person.name} `;
           setDraft((current) => prefix + current);
           setPicked((all) => all.some((p) => p.id === person.id) ? all : [...all, person]);

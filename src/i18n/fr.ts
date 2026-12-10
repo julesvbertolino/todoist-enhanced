@@ -625,6 +625,7 @@ export const fr: Record<TranslationKey, string> = {
   'comment.removeFile': 'Retirer le fichier',
   'comment.uploadFailed': 'Le fichier n’a pas pu être envoyé.',
   'comment.reactionFailed': 'Todoist n’a pas enregistré cette réaction. Réessayez dans un instant.',
+  'comment.saveFailed': 'Todoist n’a pas enregistré ce changement. Réessayez dans un instant.',
   'composer.searchProjects': 'Projet ou section…',
   'composer.searchPeople': "Tapez pour chercher une personne",
   'composer.searchTags': 'Tapez pour chercher une étiquette',

@@ -1,6 +1,6 @@
 import { CursorGuard } from './pagination';
 import { ApiError, request } from './client';
-import type { CompletedItem, Item, Note } from '@/domain/types';
+import type { CompletedItem, Item, Note, NoteAttachment } from '@/domain/types';
 
 /**
  * One task read straight from Todoist, completed ones included.
@@ -105,4 +105,36 @@ export async function setCommentReaction(
   const path = `/comments/${encodeURIComponent(commentId)}/reactions${on ? '' : '/remove'}`;
   const answer = await request<Partial<Note> | null>(path, { method: 'POST', json: { reaction }, retries: 1 });
   return answer && typeof answer === 'object' ? answer.reactions : undefined;
+}
+
+/**
+ * A project's own comments are written through the REST comments endpoints
+ * (API v1: `POST /comments` with `project_id`, `POST /comments/{id}` to
+ * rewrite, `DELETE /comments/{id}`), one request per action, never repeated
+ * by themselves: the sync queue's commands for task comments do not name a
+ * project (#666).
+ */
+export async function createProjectComment(
+  projectId: string, content: string, attachment: NoteAttachment | null, notify: string[],
+): Promise<Note> {
+  const saved = await request<Partial<Note>>('/comments', {
+    method: 'POST', retries: 0,
+    json: {
+      project_id: projectId, content,
+      ...(attachment ? { attachment } : {}),
+      ...(notify.length > 0 ? { uids_to_notify: notify } : {}),
+    },
+  });
+  return {
+    ...saved, project_id: saved.project_id ?? projectId, item_id: null,
+    content: saved.content ?? content, is_deleted: false, file_attachment: saved.file_attachment ?? attachment,
+  } as Note;
+}
+
+export async function rewriteComment(id: string, content: string): Promise<void> {
+  await request(`/comments/${encodeURIComponent(id)}`, { method: 'POST', json: { content }, retries: 0 });
+}
+
+export async function eraseComment(id: string): Promise<void> {
+  await request(`/comments/${encodeURIComponent(id)}`, { method: 'DELETE', retries: 0 });
 }

@@ -27,7 +27,6 @@ const words = {
     more: 'Show 30 more', moreLoading: 'Loading…', capped: 'That is as far back as this list goes. Narrow it with the filters to look further.',
     freeNote: 'Free plan: the log covers the last 7 days.',
     shown: '{n} events', reopen: 'Reopen', open: 'Open',
-    emptyComments: 'No comments on this project yet.', commentsReadOnly: 'Project comments are shown here for reading. Write them in Todoist for now.',
     activityOf: 'Activity of {name}', eventsMenu: 'Comments', 'nav.activity': 'Activity', allProjects: 'All projects', global: 'Everything in your account', on: 'on', in: 'in', historyHint: 'Opened on demand: nothing is read until you open it.',
   },
   fr: {
@@ -50,7 +49,6 @@ const words = {
     more: 'Afficher 30 de plus', moreLoading: 'Chargement…', capped: 'La liste ne remonte pas plus loin. Affinez avec les filtres pour chercher plus loin.',
     freeNote: 'Offre gratuite : le journal couvre les 7 derniers jours.',
     shown: '{n} événements', reopen: 'Rouvrir', open: 'Ouvrir',
-    emptyComments: 'Aucun commentaire sur ce projet pour l’instant.', commentsReadOnly: 'Les commentaires du projet sont affichés ici en lecture. Pour en écrire, passez par Todoist pour l’instant.',
     activityOf: 'Activité de {name}', eventsMenu: 'Commentaires', 'nav.activity': 'Activité', allProjects: 'Tous les projets', global: 'Tout votre compte', on: 'sur', in: 'dans', historyHint: 'Ouvert à la demande : rien n’est lu avant que vous l’ouvriez.',
   },
 } as const;

@@ -125,10 +125,4 @@
 .act-foot{margin-top:10px;padding-top:12px}
 .detail-section.comments>.sectionlabel.untitled{justify-content:flex-end;margin-top:0;min-height:0}
 .detail-section.comments>.sectionlabel.untitled:not(:has(*)){display:none}
-.projectcomments{display:flex;flex-direction:column;gap:6px}
-.pc-note{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:14px;background:var(--act-card,var(--subtle))}
-.pc-note .person-avatar{width:28px;height:28px;font-size:11px}
-.pc-note header{display:flex;gap:8px;align-items:baseline;margin-bottom:2px}
-.pc-note time{font-size:12px;color:var(--faint)}
-.pc-note .md{overflow-wrap:anywhere}
 @media (max-width:720px){.projectlog-body{height:auto;min-height:50vh}.activitypage .activitylog,.surface-global{min-height:60vh}}

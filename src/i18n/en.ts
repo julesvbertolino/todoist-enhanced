@@ -623,6 +623,7 @@ export const en = {
   'comment.removeFile': 'Remove the file',
   'comment.uploadFailed': 'The file could not be sent.',
   'comment.reactionFailed': 'Todoist did not save this reaction. Try again in a moment.',
+  'comment.saveFailed': 'Todoist did not save this change. Try again in a moment.',
   'composer.searchProjects': 'Project or section…',
   'composer.searchPeople': "Type to search people",
   'composer.searchTags': 'Type to search tags',

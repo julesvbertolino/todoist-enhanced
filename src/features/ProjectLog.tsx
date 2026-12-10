@@ -1,27 +1,26 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Overlay } from '@/components/overlays/Overlay';
 import { Icon } from '@/components/Icon';
 import { useStore } from '@/store/store';
 import { useT } from '@/hooks/useT';
+import { CommentThread } from '@/components/CommentThread';
 import { ActivityLog } from './ActivityLog';
 import { activityText } from './activityText';
 
-const ProjectComments = lazy(() => import('./ProjectComments').then((m) => ({ default: m.ProjectComments })));
-
 /**
  * A project's dialog: its own comments or its activity (#440, #666), one at a
- * time. It opens on the activity, which is what its menu entry asks for. The
+ * time. It opens on the side its menu entry asks for. The
  * body keeps one height, so switching never moves the window.
  */
-export function ProjectLog({ projectId, onClose, onOpen }: {
-  projectId: string; onClose: () => void; onOpen?: (id: string) => void;
+export function ProjectLog({ projectId, tab: first = 'activity', onClose, onOpen }: {
+  projectId: string; tab?: 'comments' | 'activity'; onClose: () => void; onOpen?: (id: string) => void;
 }) {
   const { locale } = useT();
   const t = useMemo(() => activityText(locale), [locale]);
   const project = useStore((s) => s.snapshot.projects[projectId]);
-  const [tab, setTab] = useState<'comments' | 'activity'>('activity');
+  const [tab, setTab] = useState<'comments' | 'activity'>(first);
   const scope = useMemo(() => ({ parentProjectId: projectId }), [projectId]);
-  useEffect(() => { setTab('activity'); }, [projectId]);
+  useEffect(() => { setTab(first); }, [projectId, first]);
   if (!project) return null;
   const heading = tab === 'activity' ? t('activityOf', { name: project.name }) : project.name;
   return (
@@ -41,7 +40,7 @@ export function ProjectLog({ projectId, onClose, onOpen }: {
         </div>
         <div className="projectlog-body">
           {tab === 'comments'
-            ? <Suspense fallback={null}><ProjectComments projectId={projectId} /></Suspense>
+            ? <CommentThread projectId={projectId} titled={false} />
             : <ActivityLog surface="project" scope={scope} projectId={projectId} onOpen={onOpen ? (id) => { onClose(); onOpen(id); } : undefined} />}
         </div>
       </div>
