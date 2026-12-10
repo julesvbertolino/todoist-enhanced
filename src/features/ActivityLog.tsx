@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './activity.css';
 import { Icon, type IconName } from '@/components/Icon';
 import { PersonAvatar } from '@/components/PersonAvatar';
+import { Select } from '@/components/Select';
+import { textDiff, withContext } from '@/domain/textDiff';
 import { useStore } from '@/store/store';
 import { useT } from '@/hooks/useT';
 import { assigneeName } from '@/domain/assignees';
@@ -24,9 +26,15 @@ interface Row {
   /** The task to open, when it still exists. */
   taskId: string | null;
   project: { name: string; color: string } | null;
-  changes: ActivityChange[]; quote: string | null; via: string | null;
+  changes: Change[]; quote: string | null; via: string | null;
   tone: 'add' | 'done' | 'edit' | 'del' | 'info'; icon: IconName; time: Date;
 }
+
+/** A change too long for a line (a description, a long title) is shown as a diff, not as before → after. */
+type Change = ActivityChange & { block?: boolean };
+const isBlock = (c: ActivityChange) => c.field === 'description' || (c.field === 'content' && Math.max(c.from?.length ?? 0, c.to?.length ?? 0) > 60);
+
+const KIND_ICON: Record<string, IconName> = { all: 'list', added: 'plus', updated: 'edit', completed: 'check', deleted: 'trash', comment: 'comment' };
 
 const ICON: Record<string, IconName> = {
   added: 'plus', completed: 'check', uncompleted: 'repeat', deleted: 'trash', updated: 'edit', comment: 'comment',
@@ -66,7 +74,9 @@ function useRows(events: ActivityEvent[], t: ActivityT, locale: 'en' | 'fr'): Ro
       event, whoId, who: whoId ? person(whoId) : t('someone'), verb, subject,
       taskId: live && !live.is_deleted ? taskId : null,
       project: project ? { name: project.name, color: project.color } : null,
-      changes: changes.map((c) => ({ ...c, from: c.from ? niceValue(c, locale, t, c.from) : niceValue(c, locale, t, null), to: c.to ? niceValue(c, locale, t, c.to) : niceValue(c, locale, t, null) })),
+      changes: changes.map((c): Change => (isBlock(c)
+        ? { ...c, from: c.from?.trim() || null, to: c.to?.trim() || null, block: true }
+        : { ...c, from: niceValue(c, locale, t, c.from), to: niceValue(c, locale, t, c.to) })),
       via: viaOf(event),
       quote: isComment ? (typeof event.extra_data?.content === 'string' ? event.extra_data.content : null) : null,
       tone: TONE[kind] ?? 'info', icon: ICON[kind] ?? 'edit', time: new Date(event.event_date),
@@ -89,14 +99,61 @@ function ProjectTag({ row }: { row: Row }) {
   if (!row.project) return null;
   return <span className="act-project"><span className="act-hash" style={markerStyle(row.project.color, false)}>#</span>{row.project.name}</span>;
 }
+/** A text of a few lines: two are shown, and a button opens the rest, only when there is a rest. */
+function Clamped({ text, className, t }: { text: string; className: string; t: ActivityT }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [open, setOpen] = useState(false);
+  const [over, setOver] = useState(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || open) return undefined;
+    const measure = () => setOver(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [text, open]);
+  return (
+    <div className="act-clamp">
+      <p ref={ref} className={`${className}${open ? ' open' : ''}`}>{text}</p>
+      {(over || open) && <button type="button" className="act-more" aria-expanded={open} onClick={(e) => { e.preventDefault(); setOpen(!open); }}>{open ? t('showLess') : t('showMore')}</button>}
+    </div>
+  );
+}
+
+/** − before, + after, with the changed words marked; two lines each until opened. */
+function DiffBlock({ change, t }: { change: Change; t: ActivityT }) {
+  const [open, setOpen] = useState(false);
+  const full = useMemo(() => textDiff(change.from ?? '', change.to ?? ''), [change.from, change.to]);
+  const cut = useMemo(() => withContext(full), [full]);
+  const lines = (change.from ?? '').split('\n').length > 1 || (change.to ?? '').split('\n').length > 1;
+  const long = lines || Math.max(change.from?.length ?? 0, change.to?.length ?? 0) > 120;
+  const d = open || !long ? full : cut;
+  const line = (sign: '-' | '+', body: string) => (
+    <div className={`act-diffline ${sign === '-' ? 'del' : 'add'}`}>
+      <span className="act-sign" aria-hidden>{sign === '-' ? '−' : '+'}</span>
+      <span className="sr-only">{sign === '-' ? t('removed') : t('added')}</span>
+      <span className={`act-difftext${open || !long ? ' open' : ''}`}>{d.pre}{body && <mark>{body}</mark>}{d.post}</span>
+    </div>
+  );
+  return (
+    <div className="act-diff">
+      {change.from ? line('-', d.del) : null}
+      {change.to ? line('+', d.ins) : null}
+      {long && <button type="button" className="act-more" aria-expanded={open} onClick={(e) => { e.preventDefault(); setOpen(!open); }}>{open ? t('showLess') : t('showMore')}</button>}
+    </div>
+  );
+}
 function Changes({ row, t, diff }: { row: Row; t: ActivityT; diff?: boolean }) {
   if (!row.changes.length) return null;
-  return <div className={`act-changes${diff ? ' diff' : ''}`}>{row.changes.map((c) => (
-    <span className="act-change" key={c.field}>
-      {diff && <span className="act-field">{t(`field.${c.field}` as 'field.due')}</span>}
-      <s className="act-from">{c.from}</s><Icon name="arrow-right" size="sm" /><span className="act-to">{c.to}</span>
-    </span>
-  ))}</div>;
+  return <div className={`act-changes${diff ? ' diff' : ''}`}>{row.changes.map((c) => (c.block
+    ? <DiffBlock key={c.field} change={c} t={t} />
+    : (
+      <span className="act-change" key={c.field}>
+        {diff && <span className="act-field">{t(`field.${c.field}` as 'field.due')}</span>}
+        <s className="act-from">{c.from}</s><Icon name="arrow-right" size="sm" /><span className="act-to">{c.to}</span>
+      </span>
+    )))}</div>;
 }
 interface DesignProps { rows: Row[]; t: ActivityT; locale: 'en' | 'fr'; surface: Surface; onOpen?: (id: string) => void }
 
@@ -136,11 +193,11 @@ function Grouped({ rows, t, locale, surface, onOpen }: DesignProps) {
             {!single && <ul className="act-steps">{list.map((row) => (
               <li key={row.event.id} className={`tone-${row.tone}`}>
                 <span className="act-chip"><Icon name={row.icon} size="sm" /></span>
-                <span className="act-text"><b className="act-who">{row.who}</b> {row.event.object_type === 'comment' ? t('verb.commented') : row.verb}{row.via && <Via name={row.via} />}{row.changes.length > 0 && <Changes row={row} t={t} />}{row.quote && <span className="act-inlinequote">“{row.quote}”</span>}</span>
+                <div className="act-text"><b className="act-who">{row.who}</b> {row.event.object_type === 'comment' ? t('verb.commented') : row.verb}{row.via && <Via name={row.via} />}{row.changes.length > 0 && <Changes row={row} t={t} />}{row.quote && <Clamped text={row.quote} className="act-inlinequote" t={t} />}</div>
                 <time className="act-time">{clock(row.time, locale)}</time>
               </li>
             ))}</ul>}
-            {single && (first.changes.length > 0 || first.quote) && <div className="act-steps solo"><Changes row={first} t={t} />{first.quote && <blockquote className="act-quote">{first.quote}</blockquote>}</div>}
+            {single && (first.changes.length > 0 || first.quote) && <div className="act-steps solo"><Changes row={first} t={t} />{first.quote && <Clamped text={first.quote} className="act-quote" t={t} />}</div>}
           </details>
         );
       })}
@@ -189,19 +246,20 @@ export function ActivityLog({ surface, scope, projectId, onOpen, active = true }
       <div className="act-toolbar">
         <div className="act-kinds" role="group" aria-label={t('filters')}>
           {KIND_FILTERS.map((k) => (
-            <button key={k} className="act-pill" aria-pressed={filters.kind === k} onClick={() => setFilters({ ...filters, kind: k })}>{t(`kind.${k}` as 'kind.all')}</button>
+            <button key={k} type="button" className="chip" aria-pressed={filters.kind === k} onClick={() => setFilters({ ...filters, kind: k })}>
+              <Icon name={KIND_ICON[k]} size="sm" />{t(`kind.${k}` as 'kind.all')}
+            </button>
           ))}
         </div>
         <div className="act-selects">
           {showPeople && (
-            <select className="act-select" aria-label={t('everyone')} value={filters.person ?? ''} onChange={(e) => setFilters({ ...filters, person: e.target.value || null })}>
-              <option value="">{t('everyone')}</option>
-              {personOptions.map((id) => <option key={id} value={id}>{id === snapshot.user?.id ? t('you') : assigneeName(snapshot, id, t('someone'))}</option>)}
-            </select>
+            <Select variant="chip" ariaLabel={t('everyone')} matchWidth value={filters.person ?? ''} chipIcon={<Icon name="user" size="sm" />}
+              onChange={(person) => setFilters({ ...filters, person: person || null })}
+              options={[{ value: '', label: t('everyone') }, ...personOptions.map((id) => ({ value: id, label: id === snapshot.user?.id ? t('you') : assigneeName(snapshot, id, t('someone')) }))]} />
           )}
-          <select className="act-select" aria-label={t('period.30d')} value={filters.period} onChange={(e) => setFilters({ ...filters, period: e.target.value as ActivityFilters['period'] })}>
-            {PERIODS.map((p) => <option key={p} value={p}>{t(`period.${p}` as 'period.7d')}</option>)}
-          </select>
+          <Select variant="chip" ariaLabel={t('periodLabel')} matchWidth value={filters.period} chipIcon={<Icon name="calendar" size="sm" />}
+            onChange={(period) => setFilters({ ...filters, period: period as ActivityFilters['period'] })}
+            options={PERIODS.map((p) => ({ value: p, label: t(`period.${p}` as 'period.7d') }))} />
         </div>
       </div>
 

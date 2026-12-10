@@ -39,6 +39,13 @@ function dayText(offset: number, now: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+const DESCRIPTIONS: Array<[string, string]> = [
+  ['Check the quotes and book before the end of the month.', 'Check the three quotes, compare the delivery times and book before the end of the month.'],
+  ['Ask for the invoice, then send it to the accountant with the receipts from March and April, and keep a copy in the shared folder so nobody has to ask again next quarter.', 'Ask for the invoice, then send it to the accountant with the receipts from March, April and May, and keep a copy in the shared folder so nobody has to ask again next quarter.'],
+  ['', 'Bring the signed form and a photo ID.'],
+];
+const LONG_COMMENT = 'I went through the options this morning. The first one is cheaper but takes three weeks, the second is faster but needs a deposit, and the third depends on whether Alex can free up Friday afternoon. My suggestion is to go with the second one, and to confirm the deposit with the team before we commit anything.\n\nLet me know if you would rather wait for the other quotes.';
+
 /** One task's history: added, reworded, rescheduled, discussed, finished. */
 function taskEvents(snapshot: Snapshot, id: string, now: number): ActivityEvent[] {
   const item = snapshot.items[id];
@@ -61,6 +68,10 @@ function taskEvents(snapshot: Snapshot, id: string, now: number): ActivityEvent[
     if (roll < 0.3) push('updated', { last_content: earlierTitle(item.content) });
     else if (roll < 0.6) push('updated', { due_date: dayText(Math.floor(rnd() * 12), now), last_due_date: dayText(-Math.floor(rnd() * 5), now) });
     else if (roll < 0.75 && people.length > 1) push('updated', { responsible_uid: who(), last_responsible_uid: people[0] });
+    else if (roll < 0.82) {
+      const [before, after] = DESCRIPTIONS[Math.floor(rnd() * DESCRIPTIONS.length)];
+      push('updated', { last_description: before, description: after });
+    } else if (roll < 0.9) push('added', { content: LONG_COMMENT }, { object_type: 'comment', object_id: `${id}-c${i}`, parent_item_id: id });
     else push('added', { content: 'Looks good to me, going ahead.' }, { object_type: 'comment', object_id: `${id}-c${i}`, parent_item_id: id });
   }
   if (item.checked && at < now) push('completed');

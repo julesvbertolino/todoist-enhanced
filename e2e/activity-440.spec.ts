@@ -15,7 +15,7 @@ test.describe('activity log prototype (#440)', () => {
   test('the project menu opens its activity', async ({ demo }) => {
     await demo.goto('/#/project/personal');
     await demo.locator('.pmenu-wrap button').first().click();
-    await demo.getByRole('menuitem', { name: 'Show activity' }).click();
+    await demo.getByRole('menuitem', { name: 'Activity', exact: true }).click();
     const dialog = demo.locator('.projectlog');
     await expect(dialog.locator('.activitylog .act-group').first()).toBeVisible();
   });
@@ -44,5 +44,37 @@ test.describe('project comments and activity (#666)', () => {
     await dialog.getByRole('tab', { name: 'Activity' }).click();
     await expect(dialog.locator('.activitylog')).toBeVisible();
     await expect(dialog).toBeVisible();
+  });
+});
+
+test.describe('the activity page, refined', () => {
+  test('filters are the app\'s own chips and menus, and the page is centred', async ({ demo }) => {
+    await demo.goto('/#/activity');
+    const log = demo.locator('.activitylog');
+    await expect(log.locator('.act-group').first()).toBeVisible();
+    await expect(log.locator('select')).toHaveCount(0);
+    await expect(log.locator('.act-kinds .chip svg')).toHaveCount(6);
+    await log.getByRole('button', { name: 'Added' }).click();
+    await expect(log.getByRole('button', { name: 'Added' })).toHaveAttribute('aria-pressed', 'true');
+    const box = await demo.locator('.activitypage').boundingBox();
+    const frame = await demo.locator('.screen.active').boundingBox();
+    expect(box && frame && Math.abs((box.x - frame.x) - (frame.x + frame.width - box.x - box.width))).toBeLessThan(16);
+    await log.getByRole('button', { name: 'Period' }).click();
+    await demo.getByRole('option', { name: 'Last 7 days' }).click();
+    await expect(log.getByRole('button', { name: 'Period' })).toContainText('Last 7 days');
+  });
+
+  test('a long description change is a two-line diff that opens on request', async ({ demo }) => {
+    await demo.goto('/#/activity');
+    const more = demo.getByRole('button', { name: 'Show 30 more' });
+    const diff = demo.locator('.act-diff:has(.act-more)').first();
+    for (let i = 0; i < 4 && !(await diff.count()); i += 1) { await more.click(); await demo.waitForTimeout(300); }
+    await expect(diff.locator('.act-diffline.del')).toBeVisible();
+    await expect(diff.locator('.act-diffline.add mark')).toBeVisible();
+    const text = diff.locator('.act-diffline.add .act-difftext');
+    const closed = (await text.boundingBox())!.height;
+    await diff.getByRole('button', { name: 'Show more' }).click();
+    await expect(diff.getByRole('button', { name: 'Show less' })).toBeVisible();
+    expect((await text.boundingBox())!.height).toBeGreaterThanOrEqual(closed);
   });
 });
