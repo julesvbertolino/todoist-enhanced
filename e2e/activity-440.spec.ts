@@ -30,3 +30,19 @@ test.describe('activity log prototype (#440)', () => {
     await expect(demo.getByText(/^(?!30 )\d+ events$/)).toBeVisible();
   });
 });
+
+test.describe('project comments and activity (#666)', () => {
+  test('the project menu offers Comments, writes one, and switches to the activity in place', async ({ demo }) => {
+    await demo.goto('/#/project/personal');
+    await demo.locator('.pmenu-wrap button').first().click();
+    await demo.getByRole('menuitem', { name: 'Comments' }).click();
+    const dialog = demo.locator('.projectlog');
+    await expect(dialog.getByRole('tab', { name: 'Comments' })).toHaveAttribute('aria-selected', 'true');
+    await dialog.locator('.comment-new textarea').fill('A note for the whole project');
+    await dialog.locator('.comment-new textarea').press('Control+Enter');
+    await expect(dialog.getByText('A note for the whole project')).toBeVisible();
+    await dialog.getByRole('tab', { name: 'Activity' }).click();
+    await expect(dialog.locator('.activitylog')).toBeVisible();
+    await expect(dialog).toBeVisible();
+  });
+});

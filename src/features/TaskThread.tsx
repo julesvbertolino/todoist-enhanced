@@ -44,7 +44,7 @@ export function TaskThread({ itemId, projectId }: { itemId: string; projectId: s
         </button>
       </div>
       {tab === 'comments'
-        ? <Suspense fallback={null}><CommentThread itemId={itemId} /></Suspense>
+        ? <Suspense fallback={null}><CommentThread itemId={itemId} titled={false} /></Suspense>
         : <div className="taskthread-activity"><ActivityLog surface="task" scope={scope} projectId={projectId} /></div>}
     </div>
   );

@@ -10,7 +10,7 @@ Chaque ligne est marquée :
 
 ## 2.47.0
 
-🆕 **Retrouvez ce qui s’est passé sur vos tâches et projets.** Ouvrez Activité dans une tâche, dans le menu … d’un projet ou dans le menu du compte : qui a ajouté, modifié, terminé ou commenté, groupé par jour et par tâche, avec des filtres par type, personne et période.
+🆕 **Retrouvez ce qui s’est passé sur vos tâches et projets.** Ouvrez Activité dans une tâche, le menu … d’un projet ou le menu du compte : qui a ajouté, modifié, terminé ou commenté, avec des filtres. Un projet a aussi ses Commentaires : lisez, écrivez, modifiez, supprimez.
 
 🆕 **Glissez les cartes entre colonnes.** Sur un tableau regroupé par jour, priorité ou personne, déposez une carte sur une autre colonne pour lui donner ce jour, cette priorité ou cette personne. Annuler la remet en place, et une tâche récurrente garde sa répétition. Les colonnes sans dépôt possible, comme les étiquettes, s’estompent.
 

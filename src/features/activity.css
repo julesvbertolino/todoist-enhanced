@@ -86,7 +86,7 @@
 .history-body{margin-top:10px}
 .projectlog .sheet-head{align-items:flex-start}
 .projectlog{padding-bottom:18px}
-.projectlog-body{margin:0 20px;max-height:min(66vh,680px);overflow:auto;padding:2px 4px 4px 2px}
+.projectlog-body{margin:0 20px;overflow:auto;padding:2px 4px 4px 2px}
 .activitypage{max-width:760px}
 .activitypage .activitylog{margin-top:6px}
 
@@ -115,3 +115,14 @@
 .taskthread-switch{order:3}
 .taskthread-activity{order:5}
 @media (max-width:720px){.taskthread-switch{margin:16px 0 6px}.taskthread-activity{padding-left:0}}
+
+/* One height for the dialog, the page and the task's lower half, so a short list or a skeleton never makes them jump when switching. */
+.projectlog-switch{margin:14px 20px 12px;max-width:320px}
+.projectlog-body{height:min(62vh,640px);margin-top:0;padding-top:4px}
+.activitypage .activitylog,.surface-global{min-height:70vh}
+.taskthread-activity .activitylog,.taskthread .detail-section.comments{min-height:340px}
+.surface-project .act-toolbar{padding-top:2px}
+.act-foot{margin-top:10px;padding-top:12px}
+.detail-section.comments>.sectionlabel.untitled{justify-content:flex-end;margin-top:0;min-height:0}
+.detail-section.comments>.sectionlabel.untitled:not(:has(*)){display:none}
+@media (max-width:720px){.projectlog-body{height:auto;min-height:50vh}.activitypage .activitylog,.surface-global{min-height:60vh}}
