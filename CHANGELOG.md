@@ -52,6 +52,8 @@ translation lives in CHANGELOG.fr.md.
 
 🆕 **Let I have time choose for you.** In the I have time panel, press Surprise me to light one task from the list. Not that one? Press Another one, and it never repeats a task you have just passed.
 
+🆕 **Open anything in its own window.** Choose Open in a new window in a task's … menu, a project's … menu or a view's settings, and it opens in a separate window, handy for working on two projects side by side.
+
 🎨 **Open a notification, find your filters.** Tap a notification to open its task or project, and a task named in Issues opens the same way. The list says when it stops at 100. Your saved filters now appear in search, deleted tags do not.
 
 🎨 **Turn the Pomodoro off.** In Settings, under Features and planning, switch off Pomodoro timer to hide it everywhere: the toolbar, open tasks, I have time and the full screen. Switch it back on whenever you like.

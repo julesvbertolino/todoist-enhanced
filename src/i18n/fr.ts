@@ -609,6 +609,8 @@ export const fr: Record<TranslationKey, string> = {
   'task.noTasks': 'Rien à afficher ici.',
   'task.unnest': 'En faire une tâche à part entière',
   'task.openInTodoist': 'Ouvrir dans Todoist',
+  'window.open': 'Ouvrir dans une nouvelle fenêtre',
+  'window.blocked': 'Le navigateur a bloqué la nouvelle fenêtre. Autorisez les fenêtres surgissantes pour ce site, puis réessayez.',
   'task.copyLink': 'Copier le lien',
   'task.linkCopied': 'Lien copié',
   'task.linkNotCopied': 'Impossible de copier le lien',

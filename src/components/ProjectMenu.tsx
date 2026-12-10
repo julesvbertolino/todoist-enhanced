@@ -12,6 +12,7 @@ import { ApiError } from '@/api/client';
 import { isSharedWithMe } from '@/domain/sharing';
 import { menuLabel, openProjectLog } from '@/features/projectLogEvent';
 import { useOutsidePress } from '@/hooks/useOutsidePress';
+import { hashForProject, openInNewWindow } from '@/lib/newWindow';
 
 export interface ProjectMenuProps {
   project: Project;
@@ -176,6 +177,14 @@ export function ProjectMenu({
         visibility: position ? undefined : 'hidden',
       }}
     >
+      {!isTemporaryId(project.id) && !project.inbox_project && (
+        <button className="opt" role="menuitem" onClick={() => {
+          onClose();
+          if (!openInNewWindow(hashForProject(project.id))) toast(t('window.blocked'));
+        }}>
+          <Icon name="external" size="sm" /><span>{t('window.open')}</span>
+        </button>
+      )}
       {!project.inbox_project && <button className="opt" role="menuitem" onClick={() => {
         onClose();
         const projectHash = `#/project/${encodeURIComponent(project.id)}`;

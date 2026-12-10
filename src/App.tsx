@@ -189,6 +189,22 @@ export function App() {
       navigate(route.view, id || route.id, { sectionId: sectionId || route.sectionId });
     }
   }, [route.view, route.id, route.sectionId, resolvedIds]);
+  /* A window opened with "Open in a new window" arrives with the task or the
+     project view in its address (#667). Take it once, then drop it from the
+     address so a reload or Back does not reopen it. The task waits for the
+     local copy to have it. */
+  const arrivalItem = useStore((s) => (route.taskId ? s.snapshot.items[route.taskId] : undefined));
+  const setActiveView = useStore((s) => s.setActiveView);
+  useEffect(() => {
+    if (!route.taskId || !arrivalItem) return;
+    setOpenTaskId(route.taskId);
+    navigate(route.view, route.id);
+  }, [route.taskId, route.view, route.id, arrivalItem]);
+  useEffect(() => {
+    if (!route.viewId || !route.id) return;
+    setActiveView(route.id, route.viewId);
+    navigate(route.view, route.id);
+  }, [route.viewId, route.view, route.id, setActiveView]);
   useEffect(() => {
     if (!tourOpen) return;
     beginTourPreview();

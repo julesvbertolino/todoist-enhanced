@@ -10,6 +10,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { isUncompletable, toggleUncompletableContent, toTodoistPriority } from '@/domain/types';
 import { Icon } from './Icon';
+import { hashForTask, openInNewWindow } from '@/lib/newWindow';
 import { useT } from '@/hooks/useT';
 import { useMenuKeys } from '@/hooks/useMenuKeys';
 import { usePhoneBehaviour } from '@/hooks/useTouchLayout';
@@ -744,6 +745,11 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
             >
               <span><TodoistMark className="ic ic-sm menu-mark" /> {t('task.openInTodoist')}</span>
             </button>
+            {!isTemporaryId(item.id) && (
+              <button className="opt" onClick={() => { setMenu('none'); if (!openInNewWindow(hashForTask(item.id))) toast(t('window.blocked')); }}>
+                <span><Icon name="external" size="sm" /> {t('window.open')}</span>
+              </button>
+            )}
             {!isTemporaryId(item.id) && (
               <button
                 className="opt"

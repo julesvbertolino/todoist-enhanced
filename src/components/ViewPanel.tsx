@@ -12,6 +12,7 @@ import { cloneSettings } from '@/domain/projectViews';
 import { defaultViewPrefs, type ViewPrefs } from '@/domain/types';
 import type { TranslationKey } from '@/i18n';
 import type { ProjectViewsApi } from '@/hooks/useProjectViews';
+import { hashForProject, openInNewWindow } from '@/lib/newWindow';
 
 /** A round button with an icon and nothing else: its name is its tooltip. */
 function RoundAction({ icon, label, kind, disabled, onClick }: {
@@ -83,6 +84,7 @@ export function EditViewPanel({ api, id, anchor, onClose }: { api: ProjectViewsA
   const confirm = useConfirm();
   const prefs = useStore((s) => s.prefs);
   const setView = useStore((s) => s.setViewPrefs);
+  const toast = useStore((s) => s.toast);
   const tab = api.tabs.find((one) => one.id === id);
   const [name, setName] = useState(tab?.name ?? '');
   if (!tab) return null;
@@ -104,6 +106,7 @@ export function EditViewPanel({ api, id, anchor, onClose }: { api: ProjectViewsA
         <h5>{t('views.panel')}</h5>
         <div className="vactions">
           <RoundAction icon="reset" label={t('views.reset')} onClick={() => api.reset(id)} />
+          <RoundAction icon="external" label={t('window.open')} onClick={() => { if (!openInNewWindow(hashForProject(api.projectId, id))) toast(t('window.blocked')); onClose(); }} />
           <RoundAction icon="copy" label={t('views.duplicate')} disabled={api.full} onClick={() => { api.duplicate(id); onClose(); }} />
           <RoundAction icon="trash" label={last ? t('views.deleteLast') : t('views.delete')} kind="danger" disabled={last} onClick={() => void ask()} />
           <RoundAction icon="check" label={t('views.done')} kind="primary" onClick={close} />
