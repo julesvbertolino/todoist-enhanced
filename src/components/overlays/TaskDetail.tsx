@@ -1056,7 +1056,16 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
             </div>
           </div>
 
-          <section className="detail-section boxed">
+          {/* No subtask yet: a plain link, under the description. The grey block appears when one is being added (#599). */}
+          {subtasks.length === 0 && !addingSubtask ? (
+            <section className="detail-section boxed subtasks-empty">
+              <button className="addline" onClick={() => setAddingSubtask(true)}>
+                <Icon name="plus" size="sm" />
+                {t('detail.addSubtask')}
+              </button>
+            </section>
+          ) : (
+          <section className={`detail-section boxed${subtasks.length === 0 ? ' opening' : ''}`}>
             <h3 className="sectionlabel">
               {t('detail.subtasks')}
               {countableSubtasks.length > 0 && (
@@ -1095,6 +1104,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
               </button>
             )}
           </section>
+          )}
 
 
           {(demo || !isTemporaryId(item.id))
