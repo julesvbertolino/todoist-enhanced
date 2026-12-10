@@ -36,6 +36,8 @@ Chaque ligne est marquée :
 
 🐛 **Le sélecteur de jour reste dans Ma semaine.** Un jour sans tâche à placer, le bouton pour changer de jour reste visible : vous pouvez toujours revenir à aujourd’hui.
 
+🐛 **Les longs noms de projet tiennent dans les cartes.** Sur un tableau, un nom de projet trop long pour sa colonne se termine par des points de suspension au lieu de dépasser du bord de la carte.
+
 ## 2.46.1
 
 🐛 **Une année en revue plus juste.** La comparaison avec l’an dernier porte sur les mêmes dates, précisées. Tâches supprimées, tâches qui ne se répètent plus et projets archivés comptent. Votre série d’objectif garde toute sa durée, les jours exclus de l’objectif sont ignorés et, pour un compte créé cette année, les moyennes partent de sa création.
