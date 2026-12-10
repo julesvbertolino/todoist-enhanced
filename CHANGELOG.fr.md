@@ -50,6 +50,8 @@ Chaque ligne est marquée :
 
 🐛 **Les longs noms de projet ne débordent plus sur les cartes du tableau.** Sur un tableau, un nom de projet trop long pour sa colonne se termine maintenant par des points de suspension au lieu de dépasser du bord de la carte.
 
+🐛 **Menu du compte corrigé.** Avec une barre latérale colorée, Déconnecter était invisible dans le menu du compte et revient. Signaler un bug ou donner son avis s’aligne enfin sur les autres entrées.
+
 ## 2.46.1
 
 🐛 **Une année en revue plus juste.** La comparaison avec l’an dernier porte sur les mêmes dates, précisées. Tâches supprimées, tâches qui ne se répètent plus et projets archivés comptent. Votre série d’objectif garde toute sa durée, les jours exclus de l’objectif sont ignorés et, pour un compte créé cette année, les moyennes partent de sa création.

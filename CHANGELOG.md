@@ -84,6 +84,8 @@ translation lives in CHANGELOG.fr.md.
 
 🐛 **Long project names don’t overflow anymore on board cards.** On a board, a project name too long for its column now ends with an ellipsis instead of running past the edge of the card.
 
+🐛 **Account menu fixed.** In a coloured sidebar, Disconnect was invisible in the account menu and is back. Report a bug or feedback now lines up with the other entries.
+
 ## 2.46.1
 
 🐛 **A more accurate year in review.** The comparison with last year covers the same dates in both years and says which. Deleted tasks, tasks that no longer repeat and archived projects count. Your goal streak keeps its full length, goal days skip ignored days, and if you joined this year, averages start that day.

@@ -179,6 +179,8 @@
     --text:#202020;--muted:#666;--faint:#6b6b6b;--hover:#f0efee;--subtle:#f9f8f7;--border:#f0f0f0;
     --border-strong:#dcdcdc;color:var(--text);
   }
+/* The sidebar turns --accent-dark white; this menu stays light, so sign out would vanish. */
+:root[data-background="colored"] .sidebar .menu{--accent-dark:#b03830;--accent-soft:rgba(209,69,59,.12)}
 }
 .sectionmenu .opt.danger{color:var(--late-dark)}
 .sectionmenu .opt.danger .ic{color:var(--late-dark)}
