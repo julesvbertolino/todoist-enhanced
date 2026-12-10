@@ -247,14 +247,14 @@ export function groupByDay(events: ActivityEvent[]): DayGroup[] {
 
 export interface ObjectGroup { key: string; object_id: string; object_type: ActivityObjectType; events: ActivityEvent[] }
 
-/** Inside one day, the events of the same task side by side: "four changes to one task" reads as one thing. */
+/** Inside one day, one person's events on the same task side by side: "four changes to one task" reads as one thing, and a card has one author. */
 export function groupByObject(events: ActivityEvent[]): ObjectGroup[] {
   const order: string[] = [];
   const map = new Map<string, ObjectGroup>();
   for (const event of events) {
     const task = event.object_type === 'comment' && event.parent_item_id ? event.parent_item_id : event.object_id;
     const type: ActivityObjectType = event.object_type === 'comment' ? 'task' : event.object_type;
-    const key = `${type}:${task}`;
+    const key = `${type}:${task}:${event.initiator_id ?? ''}`;
     let group = map.get(key);
     if (!group) { group = { key, object_id: task, object_type: type, events: [] }; map.set(key, group); order.push(key); }
     group.events.push(event);

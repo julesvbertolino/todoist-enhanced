@@ -70,6 +70,9 @@ describe('activity log domain', () => {
     const groups = groupByObject(days[0].events);
     expect(groups).toHaveLength(1);
     expect(groups[0].events.map((e) => e.id)).toEqual(['1', '2']);
+    // Two people on the same task are two cards: a card has one author.
+    const two = groupByObject([event({ id: 'a', initiator_id: 'u1' }), event({ id: 'b', initiator_id: 'u2' }), event({ id: 'c', initiator_id: 'u1' })]);
+    expect(two.map((g) => g.events.map((e) => e.id))).toEqual([['a', 'c'], ['b']]);
   });
 
   it('reads a move and an edit of the priority, naming places rather than showing ids', () => {
