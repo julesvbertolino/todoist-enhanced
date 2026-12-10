@@ -46,6 +46,8 @@ translation lives in CHANGELOG.fr.md.
 
 🆕 **Drag cards between board columns.** On a board grouped by day, priority or assignee, drop a card on another column to give it that day, priority or person. Undo puts it back, and repeating tasks keep their repeat. Columns that take no drop, like tags, dim while you carry a card.
 
+🆕 **Filter out some tags.** In Display, choose the tags to include or exclude. Combine both to keep the tasks you need and hide the rest.
+
 🎨 **Turn the Pomodoro off.** In Settings, under Features and planning, switch off Pomodoro timer to hide it everywhere: the toolbar, open tasks, I have time and the full screen. Switch it back on whenever you like.
 
 🎨 **Performance improvements.** My projects no longer reloads its figures every time your tasks sync, so it uses less data and stays light when left open. Opening a section from a link no longer keeps the page busy when the current layout has no sections. The app's styles are lighter too.

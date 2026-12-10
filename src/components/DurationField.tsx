@@ -145,7 +145,9 @@ export function DurationChooser({ minutes, onChoose, onType, onCancel, cancelOnB
       event.preventDefault();
     },
     onPointerUp: (event: React.PointerEvent<HTMLButtonElement>) => {
-      if (event.pointerType === 'touch') onChoose(value);
+      // Keep the choice mounted until the touch's synthetic click has landed.
+      // Closing it during pointerup can send that click to a project link beneath it.
+      if (event.pointerType === 'touch') window.setTimeout(() => onChoose(value), 0);
     },
     onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
       // WebKit can suppress the click after pointerdown is prevented; other

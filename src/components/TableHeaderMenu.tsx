@@ -51,12 +51,14 @@ export function TableHeaderMenu({ column, anchor, current, pageItems, onChange, 
     return () => { window.removeEventListener('resize', measure); window.removeEventListener('scroll', measure, true); };
   }, [anchor, menu]);
 
+  /* The Tags menu filters one way at a time: keep only these, or hide these (#606). */
+  const [tagMode, setTagMode] = useState<'include' | 'exclude'>(filters.excludeLabels?.length && !filters.labels.length ? 'exclude' : 'include');
   const assigneeOptions = useAssigneeOptions(filters.assignees ?? null);
   /* The tags the page has, plus any already chosen so a filter can always be turned off. */
   const tags = useMemo(() => {
-    const used = new Set([...filters.labels, ...pageItems.flatMap((item) => item.labels)].map((name) => name.toLowerCase()));
+    const used = new Set([...filters.labels, ...(filters.excludeLabels ?? []), ...pageItems.flatMap((item) => item.labels)].map((name) => name.toLowerCase()));
     return Object.values(labels).filter((label) => !label.is_deleted && !label.name.startsWith('est-') && used.has(label.name.toLowerCase()));
-  }, [labels, pageItems, filters.labels]);
+  }, [labels, pageItems, filters.labels, filters.excludeLabels]);
 
   const choice = (key: string | number, checked: boolean, label: React.ReactNode, onClick: () => void) => (
     <button key={key} type="button" role="menuitemcheckbox" aria-checked={checked} className="opt tablemenu-check" onClick={onClick}>
@@ -73,10 +75,27 @@ export function TableHeaderMenu({ column, anchor, current, pageItems, onChange, 
       <><Icon name="flag" size="sm" style={{ color: `var(--p${p})` }} /> P{p}</>,
       () => set({ filters: { ...filters, priorities: filters.priorities.includes(p) ? filters.priorities.filter((one) => one !== p) : [...filters.priorities, p].sort() } })));
   } else if (column === 'labels') {
-    filtering = filters.labels.length > 0;
-    filter = tags.length === 0 ? <p className="tablemenu-empty">{t('table.menu.noTags')}</p> : tags.map((label) => choice(label.name, filters.labels.includes(label.name),
-      <><Icon name="tag" size="sm" className="taglabel" style={markerStyle(label.color, false)} /> {label.name}</>,
-      () => set({ filters: { ...filters, labels: filters.labels.includes(label.name) ? filters.labels.filter((one) => one !== label.name) : [...filters.labels, label.name] } })));
+    filtering = filters.labels.length > 0 || (filters.excludeLabels?.length ?? 0) > 0;
+    const key = tagMode === 'exclude' ? 'excludeLabels' : 'labels';
+    const other = tagMode === 'exclude' ? 'labels' : 'excludeLabels';
+    const chosen = filters[key] ?? [];
+    const toggle = (name: string) => {
+      const next = chosen.includes(name) ? chosen.filter((one) => one !== name) : [...chosen, name];
+      /* A tag is either kept or hidden, never both: choosing it here takes it off the other list. */
+      set({ filters: { ...filters, [key]: next, [other]: (filters[other] ?? []).filter((one) => one !== name) } });
+    };
+    filter = <>
+      <div className="segmented small tablemenu-mode" role="group" aria-label={t('table.menu.tagMode')}>
+        {(['include', 'exclude'] as const).map((mode) => (
+          <button key={mode} type="button" aria-pressed={tagMode === mode} className={tagMode === mode ? 'on' : ''} onClick={() => setTagMode(mode)}>
+            {t(mode === 'include' ? 'table.menu.tagsInclude' : 'table.menu.tagsExclude')}
+          </button>
+        ))}
+      </div>
+      {tags.length === 0 ? <p className="tablemenu-empty">{t('table.menu.noTags')}</p> : tags.map((label) => choice(label.name, chosen.includes(label.name),
+        <><Icon name="tag" size="sm" className="taglabel" style={markerStyle(label.color, false)} /> {label.name}</>,
+        () => toggle(label.name)))}
+    </>;
   } else if (column === 'assignee') {
     /* null is everyone; a list is just those. Ticking the last unticked one is everyone again. */
     const all = assigneeOptions.map((option) => option.value);
@@ -93,7 +112,7 @@ export function TableHeaderMenu({ column, anchor, current, pageItems, onChange, 
 
   const clear = () => set({ filters: {
     ...filters,
-    ...(column === 'priority' ? { priorities: [] } : column === 'labels' ? { labels: [] } : { assignees: null }),
+    ...(column === 'priority' ? { priorities: [] } : column === 'labels' ? { labels: [], excludeLabels: [] } : { assignees: null }),
   } });
   const act = (patch: Partial<ViewPrefs> | null) => { if (patch) { set(patch); onClose(); } };
   return createPortal(
