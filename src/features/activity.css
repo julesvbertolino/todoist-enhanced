@@ -18,10 +18,14 @@
 .act-subject.link{background:none;border:0;padding:0;font:inherit;font-weight:500;color:var(--text);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--border-strong,var(--border));text-underline-offset:3px}
 .act-subject.link:hover{text-decoration-color:currentColor}
 .act-time{flex:none;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
-.act-dayhead{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--faint);display:flex;align-items:center;gap:8px}
+.act-dayhead{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
 .act-day+.act-day{margin-top:18px}
 .act-count{font-weight:400;font-variant-numeric:tabular-nums}
 .act-project{display:inline-flex;align-items:center;gap:5px;max-width:100%;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-d .act-grouptitle{display:flex;align-items:center;gap:6px;min-width:0}
+.act-d .act-grouptitle .act-subject{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act-sep{flex:none;color:var(--faint);font-weight:400}
+.act-grouptitle .act-project{flex:0 1 auto;min-width:0;font-weight:400}
 .act-hash{font-weight:700;font-size:13px;line-height:1}
 .act-quote{margin:6px 0 0;padding:6px 10px;border-left:2px solid var(--border-strong,var(--border));color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .act-inlinequote{margin:2px 0 0;color:var(--muted);overflow-wrap:anywhere}

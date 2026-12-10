@@ -155,7 +155,7 @@ function Changes({ row, t, diff }: { row: Row; t: ActivityT; diff?: boolean }) {
     ? <DiffBlock key={c.field} change={c} t={t} />
     : (
       <span className="act-change" key={c.field} title={t(`field.${c.field}` as 'field.due')}>
-        {c.field !== 'due' && <Icon name={FIELD_ICON[c.field] ?? 'edit'} size="sm" className="act-fieldicon" />}
+        {c.field !== 'due' && c.field !== 'assignee' && <Icon name={FIELD_ICON[c.field] ?? 'edit'} size="sm" className="act-fieldicon" />}
         {diff && <span className="act-field">{t(`field.${c.field}` as 'field.due')}</span>}
         {c.field === 'assignee' && <PersonAvatar id={c.fromId ?? null} decorative />}
         {c.field === 'due' && <Icon name="calendar" size="sm" className="act-fieldicon" />}
@@ -192,10 +192,10 @@ function Grouped({ rows, t, locale, surface, onOpen }: DesignProps) {
               <span className="act-grouptext">
                 <span className="act-grouptitle">{first.taskId && onOpen
                   ? <button className="act-subject link" onClick={(e) => { e.preventDefault(); onOpen(first.taskId!); }}>{title}</button>
-                  : <span className="act-subject">{title}</span>}</span>
+                  : <span className="act-subject">{title}</span>}
+                  {surface === 'global' && first.event.object_type !== 'project' && first.project && <><span className="act-sep" aria-hidden>·</span><ProjectTag row={first} /></>}</span>
                 <span className="act-groupsub">
                   {single ? <><b className="act-who">{first.who}</b> {first.event.object_type === 'comment' ? t(first.event.event_type === 'updated' ? 'verb.commentEdited' : 'verb.commented') : first.verb}{first.via && <Via name={first.via} />}</> : <>{t('changes', { n: list.length })}{people.length > 1 ? ` · ${t('people', { n: people.length })}` : ''}</>}
-                  {surface === 'global' && <ProjectTag row={first} />}
                 </span>
               </span>
               <time className="act-time">{clock(first.time, locale)}</time>

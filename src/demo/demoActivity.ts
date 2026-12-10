@@ -91,6 +91,13 @@ function allEvents(snapshot: Snapshot, now: number): ActivityEvent[] {
         event_date: new Date(now - (6 + (hash(project.id) % 20)) * DAY).toISOString(), initiator_id: people[0], extra_data: { name: project.name, collaborator_id: people[1] } });
     }
   }
+  Object.values(snapshot.projects).filter((p) => !p.is_deleted && !p.inbox_project).sort((a, b) => a.id.localeCompare(b.id)).forEach((project, i) => {
+    const people = peopleOf(snapshot, project.id);
+    const base = { object_type: 'project' as const, object_id: project.id, parent_project_id: project.id, extra_data: { name: project.name } };
+    if (i % 3 === 0) events.push({ ...base, id: `${project.id}-added`, event_type: 'added', event_date: new Date(now - (1 + (hash(project.id) % 3)) * DAY - 5 * 3_600_000).toISOString(), initiator_id: people[0] });
+    if (people.length > 1) events.push({ ...base, id: `${project.id}-left`, event_type: 'left', event_date: new Date(now - (1 + (hash(project.id) % 2)) * DAY - 9 * 3_600_000).toISOString(), initiator_id: people[1] });
+    if (i % 4 === 1) events.push({ ...base, id: `${project.id}-archived`, event_type: 'archived', event_date: new Date(now - 2 * DAY - 3 * 3_600_000).toISOString(), initiator_id: people[0] });
+  });
   return events;
 }
 
