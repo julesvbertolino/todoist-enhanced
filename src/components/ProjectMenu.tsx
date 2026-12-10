@@ -10,6 +10,7 @@ import type { Project } from '@/domain/types';
 import { copyPending, copyText, isTemporaryId, projectEmail, todoistProjectUrl } from '@/api/links';
 import { ApiError } from '@/api/client';
 import { isSharedWithMe } from '@/domain/sharing';
+import { menuLabel, openProjectLog } from '@/features/projectLogEvent';
 
 export interface ProjectMenuProps {
   project: Project;
@@ -38,7 +39,8 @@ export interface ProjectMenuProps {
 export function ProjectMenu({
   project, onClose, onEdit, onAddAbove, onAddBelow, align = 'left', anchor,
 }: ProjectMenuProps) {
-  const { t } = useT();
+  const { t, locale } = useT();
+  const log = menuLabel(locale);
   const confirm = useConfirm();
   const choose = useChoice();
   const items = useStore((s) => s.snapshot.items);
@@ -221,6 +223,16 @@ export function ProjectMenu({
       <button className="opt" role="menuitem" onClick={() => { onClose(); onEdit(); }}>
         <Icon name="edit" size="sm" /><span>{t('project.edit')}</span>
       </button>
+      {(demo || !isTemporaryId(project.id)) && (
+        <>
+          <button className="opt" role="menuitem" onClick={() => { onClose(); openProjectLog(project.id, 'comments'); }}>
+            <Icon name="comment" size="sm" /><span>{log.comments}</span>
+          </button>
+          <button className="opt" role="menuitem" onClick={() => { onClose(); openProjectLog(project.id, 'activity'); }}>
+            <Icon name="clock" size="sm" /><span>{log.activity}</span>
+          </button>
+        </>
+      )}
       {!isTemporaryId(project.id) && !project.inbox_project && (
         <button
           className="opt"

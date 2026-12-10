@@ -1,0 +1,147 @@
+/**
+ * The activity log, as Todoist reports it (#440).
+ *
+ * Pure: no network and no React, so the same events can be read by every
+ * design of the log and by the tests.
+ */
+
+export type ActivityObjectType = 'task' | 'comment' | 'project';
+export type ActivityKind =
+  | 'added' | 'updated' | 'deleted' | 'completed' | 'uncompleted'
+  | 'archived' | 'unarchived' | 'shared' | 'left';
+
+/** What `GET /api/v1/activities` returns for each event. `extra_data` is free-form on Todoist's side. */
+export interface ActivityEvent {
+  id: string;
+  object_type: ActivityObjectType;
+  object_id: string;
+  event_type: ActivityKind;
+  event_date: string;
+  parent_project_id?: string | null;
+  parent_item_id?: string | null;
+  initiator_id?: string | null;
+  extra_data?: Record<string, unknown> | null;
+}
+
+/** What a person can narrow the log by. Every field maps to a query parameter, so Todoist does the filtering. */
+export interface ActivityQuery {
+  objectType?: ActivityObjectType;
+  objectId?: string;
+  parentProjectId?: string;
+  parentItemId?: string;
+  eventType?: ActivityKind;
+  initiatorId?: string;
+  /** ISO instant; the log starts here. */
+  since?: string;
+}
+
+/** The filter the toolbar offers for "what happened". */
+export type KindFilter = 'all' | 'added' | 'updated' | 'completed' | 'deleted' | 'comment';
+export const KIND_FILTERS: KindFilter[] = ['all', 'added', 'updated', 'completed', 'deleted', 'comment'];
+
+export type Period = '7d' | '30d' | 'all';
+export const PERIODS: Period[] = ['7d', '30d', 'all'];
+
+export interface ActivityFilters { kind: KindFilter; person: string | null; period: Period }
+export const NO_FILTERS: ActivityFilters = { kind: 'all', person: null, period: '30d' };
+
+/** The scope's query plus what the toolbar narrowed, in the terms of the API. */
+export function queryFor(scope: ActivityQuery, filters: ActivityFilters, now = Date.now()): ActivityQuery {
+  const query: ActivityQuery = { ...scope };
+  if (filters.kind === 'comment') query.objectType = 'comment';
+  else if (filters.kind !== 'all') query.eventType = filters.kind;
+  if (filters.person) query.initiatorId = filters.person;
+  if (filters.period !== 'all') {
+    const days = filters.period === '7d' ? 7 : 30;
+    // Rounded to the hour so a re-render never changes the key of a request.
+    const hour = 3_600_000;
+    query.since = new Date(Math.floor((now - days * 86_400_000) / hour) * hour).toISOString();
+  }
+  return query;
+}
+
+/** Todoist's older vocabulary (item, note) read as the newer one (task, comment). */
+export function normalise(raw: ActivityEvent): ActivityEvent {
+  const type = String(raw.object_type);
+  return { ...raw, object_type: type === 'item' ? 'task' : type === 'note' ? 'comment' : (type as ActivityObjectType) };
+}
+
+/** A page's events added to those already shown, each event once. */
+export function mergePages(shown: ActivityEvent[], next: ActivityEvent[]): ActivityEvent[] {
+  const seen = new Set(shown.map((event) => event.id));
+  return [...shown, ...next.filter((event) => !seen.has(event.id))];
+}
+
+export interface ActivityChange {
+  field: 'content' | 'due' | 'assignee' | 'description' | 'priority' | 'project';
+  from: string | null;
+  to: string | null;
+}
+
+const text = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value : null);
+
+/**
+ * What an "updated" event changed, when `extra_data` says. Todoist sends the
+ * new value next to the old one (`content` and `last_content`, and so on);
+ * an event with neither is shown as a plain update.
+ */
+export function changesOf(event: ActivityEvent, person: (id: string) => string): ActivityChange[] {
+  const data = event.extra_data ?? {};
+  const out: ActivityChange[] = [];
+  const pair = (field: ActivityChange['field'], now: string | null, before: string | null) => {
+    if (now !== before && (now || before)) out.push({ field, from: before, to: now });
+  };
+  if ('last_content' in data) pair('content', text(data.content), text(data.last_content));
+  if ('last_due_date' in data) pair('due', text(data.due_date), text(data.last_due_date));
+  if ('last_responsible_uid' in data) {
+    const now = text(data.responsible_uid); const before = text(data.last_responsible_uid);
+    pair('assignee', now ? person(now) : null, before ? person(before) : null);
+  }
+  if ('last_description' in data) pair('description', text(data.description), text(data.last_description));
+  if ('last_priority' in data) pair('priority', text(data.priority), text(data.last_priority));
+  return out;
+}
+
+/** The event's own name for its subject: a task's title, a comment's start, a project's name. */
+export function subjectOf(event: ActivityEvent): string | null {
+  const data = event.extra_data ?? {};
+  return text(data.content) ?? text(data.name) ?? text(data.last_content) ?? null;
+}
+
+/** "2026-12-10", in the local zone: the day a person would say it happened. */
+export function dayKey(iso: string): string {
+  const date = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+export interface DayGroup { day: string; events: ActivityEvent[] }
+
+/** Events as they come (newest first), cut into days. */
+export function groupByDay(events: ActivityEvent[]): DayGroup[] {
+  const groups: DayGroup[] = [];
+  for (const event of events) {
+    const day = dayKey(event.event_date);
+    const last = groups[groups.length - 1];
+    if (last && last.day === day) last.events.push(event);
+    else groups.push({ day, events: [event] });
+  }
+  return groups;
+}
+
+export interface ObjectGroup { key: string; object_id: string; object_type: ActivityObjectType; events: ActivityEvent[] }
+
+/** Inside one day, the events of the same task side by side: "four changes to one task" reads as one thing. */
+export function groupByObject(events: ActivityEvent[]): ObjectGroup[] {
+  const order: string[] = [];
+  const map = new Map<string, ObjectGroup>();
+  for (const event of events) {
+    const task = event.object_type === 'comment' && event.parent_item_id ? event.parent_item_id : event.object_id;
+    const type: ActivityObjectType = event.object_type === 'comment' ? 'task' : event.object_type;
+    const key = `${type}:${task}`;
+    let group = map.get(key);
+    if (!group) { group = { key, object_id: task, object_type: type, events: [] }; map.set(key, group); order.push(key); }
+    group.events.push(event);
+  }
+  return order.map((key) => map.get(key)!);
+}

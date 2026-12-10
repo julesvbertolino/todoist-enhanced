@@ -414,6 +414,8 @@ export type ViewId =
   | 'someday'
   | 'review'
   | 'dashboard'
+  /** The activity log of the whole account (#440). */
+  | 'activity'
   | 'settings'
   | 'project'
   | 'workspace'

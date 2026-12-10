@@ -41,6 +41,7 @@ import { dueForDate } from '@/domain/recurrence';
 import { DurationField } from '../DurationField';
 import { TaskNameField } from '../TaskNameField';
 import { PlacementField } from '../PlacementField';
+const TaskHistory = lazy(() => import('@/features/TaskHistory').then((module) => ({ default: module.TaskHistory })));
 const CommentThread = lazy(() => import('../CommentThread').then((module) => ({ default: module.CommentThread })));
 import { DateField } from '../DateField';
 import { markerStyle } from '@/domain/colors';
@@ -1091,6 +1092,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
 
 
           <Suspense fallback={null}><CommentThread itemId={item.id} /></Suspense>
+          {(demo || !isTemporaryId(item.id)) && <Suspense fallback={null}><TaskHistory itemId={item.id} projectId={item.project_id} /></Suspense>}
         </div>
 
         <aside className="detail-side">
