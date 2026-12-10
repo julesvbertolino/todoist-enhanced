@@ -313,7 +313,7 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
     case 'paste':
       content = <><div className="cv-field">{say('Prepare the brief', 'Préparer le brief')}<br />{review}<br />{say('Choose photos', 'Choisir les photos')}</div><div className="cv-footnote">↓ {say('Create 3 tasks', 'Créer 3 tâches')}</div></>; break;
     case 'upcomingGroups': case 'logbook':
-      content = <>{title(say(kind === 'logbook' ? 'Logbook' : 'Group by', kind === 'logbook' ? 'Journal' : 'Grouper par'))}<div className="cv-chips">{chip(say('Day', 'Jour'))}{chip(say('Week', 'Semaine'), 'accent')}{chip(say('Month', 'Mois'))}</div>{row(say('This week', 'Cette semaine'), 'calendar', kind === 'logbook' ? '12 h 30' : '8')}{row(say('Last week', 'Semaine dernière'), 'calendar', kind === 'logbook' ? '18 h' : '4')}</>; break;
+      content = <>{title(say(kind === 'logbook' ? 'Journal' : 'Group by', kind === 'logbook' ? 'Journal' : 'Grouper par'))}<div className="cv-chips">{chip(say('Day', 'Jour'))}{chip(say('Week', 'Semaine'), 'accent')}{chip(say('Month', 'Mois'))}</div>{row(say('This week', 'Cette semaine'), 'calendar', kind === 'logbook' ? '12 h 30' : '8')}{row(say('Last week', 'Semaine dernière'), 'calendar', kind === 'logbook' ? '18 h' : '4')}</>; break;
     case 'bulk':
       content = <><div className="cv-selected">{row(task, 'checkbox', '✓', true)}{row(review, 'checkbox', '✓', true)}</div><div className="cv-chips">{chip(say('Date', 'Date'))}{chip(say('Move', 'Déplacer'))}{chip(say('Tags', 'Tags'))}{chip('P1')}</div></>; break;
     case 'keyboard':

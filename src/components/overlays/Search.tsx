@@ -33,6 +33,8 @@ interface Hit {
   marker?: ReactNode;
   title: string;
   detail?: string;
+  /** Other names it answers to, so a renamed page is still found by its old one. */
+  aliases?: string[];
   assigneeId?: string | null;
   run: () => void;
 }
@@ -96,7 +98,7 @@ export function Search({ open, onClose, onOpen, seed = '' }: SearchProps) {
         run: go(() => navigate('filters')) },
       { key: 'go-dashboard', icon: 'trend', title: t('nav.dashboard'),
         run: go(() => navigate('insights')) },
-      { key: 'go-logbook', icon: 'tasks', title: t('insights.logbook'),
+      { key: 'go-logbook', icon: 'tasks', title: t('insights.logbook'), aliases: ['Logbook'],
         run: go(() => navigate('insights', 'logbook')) },
       { key: 'go-settings', icon: 'settings', title: t('nav.settings'),
         run: go(() => navigate('settings')) },
@@ -122,7 +124,7 @@ export function Search({ open, onClose, onOpen, seed = '' }: SearchProps) {
        palette is reached for to go somewhere more often than to find one task
        among four hundred. */
     for (const hit of destinations) {
-      const score = rank(hit.title);
+      const score = rank(hit.title, ...(hit.aliases ?? []));
       if (score >= 0) found.push({ hit, score: score - 0.5 });
     }
 

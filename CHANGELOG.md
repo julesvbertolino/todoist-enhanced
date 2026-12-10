@@ -44,6 +44,8 @@ translation lives in CHANGELOG.fr.md.
 
 ## 2.47.0
 
+🎨 **The Logbook is now the Journal.** Same page, same completed tasks, now named like the rest of the app in the account menu, the sidebar and ⌘K, where typing Logbook still finds it.
+
 🆕 **See what happened to your tasks and projects.** Open Activity in a task, in a project's … menu or in the account menu: who added, changed, completed or commented, with filters. A project's … menu also opens its Comments, where you read, write, edit and delete the notes of the project itself. Each line says which app acted.
 
 🆕 **Drag cards between board columns.** On a board grouped by day, priority or assignee, drop a card on another column to give it that day, priority or person. Undo puts it back, and repeating tasks keep their repeat. Columns that take no drop, like tags, dim while you carry a card.
