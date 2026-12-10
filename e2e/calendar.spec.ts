@@ -353,32 +353,34 @@ test('sidebar contains title and duration; sort stays on one line and forecasts 
   await expect(forecast.getByRole('checkbox')).toHaveCount(0);
 });
 
-test('full changelog keeps its history visible and current footer actions', async ({ demo: page }) => {
+test('full changelog keeps its history visible and current footer actions', async ({ demo: page }, testInfo) => {
   await go(page, '#/settings');
   await page.getByRole('button', { name: 'Changelog', exact: true }).click();
   const dialog = page.locator('.whatsnew');
   await expect(dialog.locator('[data-changelog-preview="calendar"]')).toBeVisible();
   expect(await dialog.locator('.whatsnew-release').count()).toBeGreaterThan(20);
-  expect(await dialog.locator('.whatsnew-badge').count()).toBe(await dialog.locator('.whatsnew-change').count());
+  const ungrouped = dialog.locator('.whatsnew-release .whatsnew-change:not(.whatsnew-category .whatsnew-change)');
+  await expect(ungrouped).toHaveCount(0);
+  expect(await dialog.locator('.whatsnew-category-heading').count()).toBeGreaterThan(20);
   await expect(dialog.locator('[data-changelog-preview="assign"]')).toHaveCount(1);
   await expect(dialog.locator('[data-changelog-preview="subtasks"]')).toHaveCount(1);
   await expect(dialog.locator('details')).toHaveCount(0);
   await expect(dialog.getByRole('link', { name: 'Buy me a coffee' })).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Got it' })).toBeVisible();
-  await page.screenshot({ path: '../../outputs/changelog-complet-2.10.0.png', fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath('changelog-complet-2.10.0.png'), fullPage: true });
   await dialog.locator('.whatsnew-body').evaluate((el) => { el.scrollTop = 370; });
-  await page.screenshot({ path: '../../outputs/changelog-historique-2.10.0.png', fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath('changelog-historique-2.10.0.png'), fullPage: true });
   await page.evaluate(() => { const s = (window as any).__store; s.getState().setLocale('fr'); }); // eslint-disable-line @typescript-eslint/no-explicit-any
   await expect(dialog.locator('.whatsnew-illustrated').filter({ hasText: 'Vue Calendrier' }).first()).toBeVisible();
   await dialog.locator('.whatsnew-body').evaluate((el) => { el.scrollTop = 0; });
-  await page.screenshot({ path: '../../outputs/changelog-complet-fr-2.10.0.png', fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: testInfo.outputPath('changelog-complet-fr-2.10.0.png'), fullPage: true, animations: 'disabled' });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(dialog.getByRole('button', { name: 'Compris', exact: true })).toBeVisible();
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-  await page.screenshot({ path: '../../outputs/changelog-mobile-2.10.0.png', fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: testInfo.outputPath('changelog-mobile-2.10.0.png'), fullPage: true, animations: 'disabled' });
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.evaluate(() => { const s = (window as any).__store; s.setState({ prefs: { ...s.getState().prefs, theme: 'dark' } }); }); // eslint-disable-line @typescript-eslint/no-explicit-any
-  await page.screenshot({ path: '../../outputs/changelog-sombre-2.10.0.png', fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: testInfo.outputPath('changelog-sombre-2.10.0.png'), fullPage: true, animations: 'disabled' });
 });
 
 test('calendar cards open from title and body without confusing clicks with drags', async ({ demo: page }) => {
