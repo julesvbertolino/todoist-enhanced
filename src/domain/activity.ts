@@ -78,7 +78,8 @@ export interface ActivityChange {
   to: string | null;
 }
 
-const text = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value : null);
+/** A title can be a Markdown link; the log shows its words, not its address. */
+const text = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1') : null);
 
 /**
  * What an "updated" event changed, when `extra_data` says. Todoist sends the

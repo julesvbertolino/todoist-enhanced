@@ -37,6 +37,7 @@ describe('activity log domain', () => {
     ]);
     expect(changesOf(event({ id: 'y', extra_data: { content: 'Same', last_content: 'Same' } }), String)).toEqual([]);
     expect(subjectOf(e)).toBe('New');
+    expect(subjectOf(event({ id: 'z', extra_data: { content: '[Systemist](https://example.com/x)' } }))).toBe('Systemist');
   });
 
   it('cuts events into local days and a day into tasks, a comment going with its task', () => {
