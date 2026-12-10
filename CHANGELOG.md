@@ -54,6 +54,8 @@ translation lives in CHANGELOG.fr.md.
 
 🎨 **Turn the Pomodoro off.** In Settings, under Features and planning, switch off Pomodoro timer to hide it everywhere: the toolbar, open tasks, I have time and the full screen. Switch it back on whenever you like.
 
+🎨 **One menu for a task.** The … button on a task now offers everything the right-click menu does, in the same order: dates, deadline, priority, move and estimate, plus Next occurrence on a repeating task. Choose a submenu and Back returns to the list.
+
 🎨 **I have time is tidier.** The durations, This page or Everywhere and the order now sit together in one block above the list, with a free field for any other duration. The order button also offers longest first.
 
 🎨 **Quick tasks in the Display menu.** Switch the Quick tasks group on or off right from Display, on My week, projects, the Inbox, Someday and tags. It is the same setting as in Settings, so it applies to every page.
