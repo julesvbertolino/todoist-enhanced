@@ -14,7 +14,11 @@ Chaque ligne est marquée :
 
 🆕 **Masquez certains tags.** Dans Affichage, choisissez les tags à inclure ou à exclure. Combinez les deux pour garder les tâches qui vous intéressent et masquer les autres.
 
+🆕 **Laissez J’ai du temps choisir pour vous.** Dans le panneau J’ai du temps, appuyez sur Surprends-moi pour mettre une tâche en avant dans la liste. Pas celle-ci ? Appuyez sur Une autre : elle ne repasse pas par une tâche que vous venez d’écarter.
+
 🎨 **Désactivez le Pomodoro.** Dans Réglages, sous Fonctionnalités et organisation, désactivez Minuteur Pomodoro pour le masquer partout : barre d’outils, tâches ouvertes, J’ai du temps et plein écran. Réactivez-le quand vous voulez.
+
+🎨 **J’ai du temps est plus net.** Les durées, Cette page ou Partout et l’ordre se retrouvent dans un seul bloc au-dessus de la liste, avec un champ libre pour toute autre durée. Le bouton d’ordre propose aussi le plus long d’abord.
 
 🎨 **Amélioration des performances.** Mes projets ne recharge plus ses chiffres à chaque synchronisation : la page consomme moins de données, même ouverte longtemps. Ouvrir une section depuis un lien n’occupe plus la page si la disposition n’a pas de sections. Les styles de l’app sont aussi plus légers.
 

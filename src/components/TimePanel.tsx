@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Timer01Icon } from '@hugeicons/core-free-icons';
+import { DiceFaces01Icon, Timer01Icon } from '@hugeicons/core-free-icons';
 import { COMPLETION_LINGER_MS } from './TaskRow';
 import { useT } from '@/hooks/useT';
 import { useData } from '@/hooks/useData';
@@ -13,7 +13,7 @@ import { completionTick } from '@/store/tick';
 import { rootItems } from '@/store/selectors';
 import { effectiveEstimate, formatDuration, parseDurationInput } from '@/domain/estimates';
 import {
-  FIT_CHOICES, countedMinutes, fitsIn, suggestDuration, type FitBucketKey,
+  FIT_CHOICES, countedMinutes, drawOne, fitsIn, suggestDuration, type FitBucketKey,
 } from '@/domain/fits';
 import { displayTaskContent, toDisplayPriority, type Item } from '@/domain/types';
 import { renderTitle } from '@/domain/markdown';
@@ -67,8 +67,8 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
     [pool, minutes, childrenOf, quickThreshold],
   );
 
-  /* One list, in the order the question is about: the shortest first, or the
-     most important first, the other breaking a tie. Each row says when it is
+  /* One list, in the order the question is about: the shortest first, the
+     longest first, or the most important first, the others breaking a tie. Each row says when it is
      due, so nothing is hidden by sorting the days together. */
   const ordered = useMemo(() => {
     if (!result) return [];
@@ -77,11 +77,37 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
     const byPriority = (a: Item, b: Item) => b.priority - a.priority;
     const compare = sort === 'priority'
       ? (a: Item, b: Item) => byPriority(a, b) || byTime(a, b)
-      : (a: Item, b: Item) => byTime(a, b) || byPriority(a, b);
+      : sort === 'longest'
+        ? (a: Item, b: Item) => byTime(b, a) || byPriority(a, b)
+        : (a: Item, b: Item) => byTime(a, b) || byPriority(a, b);
     return result.buckets
       .flatMap((bucket) => bucket.items.map((item) => ({ item, when: bucket.key })))
       .sort((a, b) => compare(a.item, b.item));
   }, [result, sort, childrenOf, quickThreshold]);
+
+  /* "Surprise me": one task of those listed, picked at random and lit in the
+     list, so nobody has to choose among a dozen small chores. The ones turned
+     down with "Another one" are not drawn again until the question changes. */
+  const [drawnId, setDrawnId] = useState<string | null>(null);
+  const [turnedDown, setTurnedDown] = useState<Set<string>>(() => new Set());
+  const drawn = drawnId !== null && ordered.some(({ item }) => item.id === drawnId) ? drawnId : null;
+  const draw = () => {
+    const seen = new Set(turnedDown);
+    if (drawn) seen.add(drawn);
+    let item = drawOne(ordered, seen);
+    if (!item) {
+      /* Every one has had its turn: start again, without repeating the last. */
+      seen.clear();
+      if (drawn && ordered.length > 1) seen.add(drawn);
+      item = drawOne(ordered, seen);
+    }
+    setTurnedDown(seen);
+    setDrawnId(item?.id ?? null);
+  };
+  useEffect(() => { setDrawnId(null); setTurnedDown(new Set()); }, [minutes, scope]);
+  useEffect(() => {
+    if (drawn) panelRef.current?.querySelector(`[data-task-id="${CSS.escape(drawn)}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [drawn]);
 
   /* The free field takes what the estimate field takes. It shows the value
      when that is not one of the choices, and is empty when a choice is it. */
@@ -151,6 +177,9 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
 
   const next = result && result.count === 0 ? suggestDuration(result.next) : null;
 
+  const sortLabel = t(sort === 'duration' ? 'time.sortDuration' : sort === 'longest' ? 'time.sortLongest' : 'time.sortPriority');
+  const nextSort = sort === 'duration' ? 'longest' : sort === 'longest' ? 'priority' : 'duration';
+
   return createPortal(
     <aside
       className={`timepanel${open ? '' : ' leaving'}`}
@@ -164,15 +193,15 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
         </button>
       </div>
 
-      <div className="timebody">
-        <div className="timecard">
-        <p className="timelabel" id="time-question">{t('time.question')}</p>
-        <div className="timechoices" role="group" aria-labelledby="time-question">
+      {/* The question, set apart from its answer: a grey block that is only
+          controls, so the list below reads as the result. */}
+      <div className="timenav">
+        <div className="timechips" role="group" aria-label={t('time.durations')}>
           {FIT_CHOICES.map((choice, at) => (
             <button
               key={choice}
               aria-pressed={minutes === choice}
-              className={`timechoice${minutes === choice ? ' on' : ''}`}
+              className={`timechip${minutes === choice ? ' on' : ''}`}
               data-autofocus={at === 0 ? '' : undefined}
               onClick={() => setTimeFilter({ minutes: choice })}
             >
@@ -180,9 +209,10 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
             </button>
           ))}
           <input
-            className={`timecustom${!isChoice && minutes !== null ? ' on' : ''}${refused ? ' refused' : ''}`}
+            className={`timechip timecustom${!isChoice && minutes !== null ? ' on' : ''}${refused ? ' refused' : ''}`}
             value={draft}
-            placeholder={t('time.customPlaceholder')}
+            placeholder="…"
+            title={t('time.customPlaceholder')}
             aria-label={t('time.custom')}
             aria-invalid={refused || undefined}
             inputMode="text"
@@ -199,54 +229,45 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
             }}
           />
         </div>
-
-        <div className="timeoptions">
+        <div className="timenavrow">
           <div className="timescope" role="group" aria-label={t('time.where')}>
             {(['page', 'everywhere'] as const).map((choice) => (
               <button
                 key={choice}
                 aria-pressed={scope === choice}
                 className={scope === choice ? 'on' : undefined}
+                title={choice === 'page' ? pageLabel : undefined}
                 onClick={() => setTimeFilter({ scope: choice })}
               >
-                {choice === 'page' ? t('time.inPage', { page: pageLabel }) : t('time.everywhere')}
+                {t(choice === 'page' ? 'time.thisPage' : 'time.everywhere')}
               </button>
             ))}
           </div>
-          <div className="timescope" role="group" aria-label={t('time.sort')}>
-            {(['duration', 'priority'] as const).map((choice) => (
-              <button
-                key={choice}
-                aria-pressed={sort === choice}
-                className={sort === choice ? 'on' : undefined}
-                onClick={() => setTimeFilter({ sort: choice })}
-              >
-                {t(choice === 'duration' ? 'time.sortDuration' : 'time.sortPriority')}
-              </button>
-            ))}
-          </div>
+          <button type="button" className="timesort" title={t('time.sort')} onClick={() => setTimeFilter({ sort: nextSort })}>
+            <Icon name="sort" /> {sortLabel}
+          </button>
         </div>
+      </div>
 
-        </div>
-
+      <div className="timebody">
         {result === null || minutes === null ? (
           <p className="timehint">{t('time.pick')}</p>
         ) : (
           <>
             {result.count > 0 && (
-              <p className="timesummary" aria-live="polite">
-                {t('time.summary', {
-                  count: result.count,
-                  duration: formatDuration(minutes, locale),
-                  total: formatDuration(result.minutes, locale),
-                })}
-              </p>
+              <div className="timecountline">
+                <span className="timecount" aria-live="polite">{t('time.count', { count: result.count })}</span>
+                <button type="button" className="timesurprise" onClick={draw}>
+                  <HugeiconsIcon icon={DiceFaces01Icon} size={14} strokeWidth={1.7} aria-hidden="true" />
+                  {t(drawn ? 'time.another' : 'time.surprise')}
+                </button>
+              </div>
             )}
 
             {ordered.length > 0 && (
               <div className="timelist">
                 {ordered.map(({ item, when }) => (
-                  <TimeRow key={item.id} item={item} when={when} onOpen={onOpen} />
+                  <TimeRow key={item.id} item={item} when={when} onOpen={onOpen} drawn={item.id === drawn} />
                 ))}
               </div>
             )}
@@ -283,7 +304,7 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
  * picking it with Cmd or Shift, and walking the list with the arrow keys all
  * work, because the keyboard finds rows by `data-task-id` and this one has it.
  */
-function TimeRow({ item, when, onOpen }: { item: Item; when: FitBucketKey; onOpen: (id: string) => void }) {
+function TimeRow({ item, when, onOpen, drawn = false }: { item: Item; when: FitBucketKey; onOpen: (id: string) => void; drawn?: boolean }) {
   const { t, locale } = useT();
   const { childrenOf } = useData();
   const snapshot = useDataSnapshot();
@@ -338,7 +359,8 @@ function TimeRow({ item, when, onOpen }: { item: Item; when: FitBucketKey; onOpe
 
   return (
     <div
-      className={`timerow${settling ? ' done settling' : ''}${picked ? ' picked' : ''}`}
+      className={`timerow${settling ? ' done settling' : ''}${picked ? ' picked' : ''}${drawn ? ' drawn' : ''}`}
+      aria-current={drawn || undefined}
       role="button"
       tabIndex={-1}
       data-task-id={item.id}

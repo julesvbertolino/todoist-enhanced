@@ -491,22 +491,11 @@ input:focus,input:focus-visible,textarea:focus,textarea:focus-visible,select:foc
 .timepanel .timehead{padding:16px 14px 8px 20px}
 .timehead h2{font-size:16px}
 .timepanel .timebody{padding:4px 12px 16px;display:grid;gap:10px;align-content:start;overflow:auto}
-.timecard{background:var(--subtle);border-radius:18px;padding:14px 16px;display:grid;gap:12px}
-.timelabel{margin:0;font-size:12.5px;color:var(--muted)}
-.timechoices{border-radius:999px}
-.timechoice,.timecustom{border-radius:999px;font-size:12.5px}
-.timechoice.on,.timecustom.on{background:var(--accent);color:var(--on-accent,#fff);box-shadow:none}
-.timechoices.seg-slide::before{background:var(--accent);box-shadow:none}
-.timechoices.seg-slide > .timechoice.on{color:var(--on-accent,#fff);background:transparent}
-.timecustom{grid-column:1 / -1;margin-top:4px;background:transparent;border:1px solid var(--border)}
-.timecustom:focus{border-color:var(--border-strong)}
-.timeoptions{display:grid;gap:8px;margin:0}
 .timescope{display:grid;grid-template-columns:1fr 1fr;width:100%;padding:3px;border-radius:999px;background:var(--surface)}
 .timescope button{border-radius:999px;text-align:center;min-height:30px}
 .timescope button.on{background:transparent;box-shadow:none;color:var(--on-accent,#fff);font-weight:600}
 .timescope.seg-slide::before{background:var(--accent);box-shadow:none}
 .timescope.seg-slide > button[aria-pressed="true"],.timescope.seg-slide > button[aria-checked="true"]{color:var(--on-accent,#fff)}
-.timesummary{margin:0;border-radius:14px}
 .timelist{display:grid;background:var(--subtle);border-radius:18px;padding:4px 12px}
 .timelist .timerow{margin-inline:0;padding:10px 8px 10px 10px}
 .timehint,.timenothing,.timefoot{margin:0 8px;color:var(--muted);font-size:13px;line-height:1.5}
@@ -582,7 +571,6 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
   box-shadow:0 0 0 1px rgba(0,0,0,.05),0 18px 50px rgba(0,0,0,.18);
 }
 :root[data-layout="page-float"] .timepanel{background:transparent;box-shadow:none}
-:root[data-layout="page-float"] .timecard,
 :root[data-layout="page-float"] .timelist{background:var(--surface)}
 :root[data-layout="page-float"][data-sidepanel="time"] .app{padding-right:412px;box-sizing:border-box}
 :root[data-layout="page-float"][data-sidepanel="time"] .workspace{margin-right:0}
@@ -774,12 +762,9 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
    it, the choices and the list are sections, not cards of their own. */
 .timepanel,:root[data-layout="page-float"] .timepanel{background:var(--surface);box-shadow:0 0 0 1px rgba(0,0,0,.05),0 18px 50px rgba(0,0,0,.18)}
 :root[data-layout="page-float"] .timepanel{box-shadow:var(--frame-shadow,0 14px 44px rgba(0,0,0,.14))}
-.timecard,.timelist,:root[data-layout="page-float"] .timecard,:root[data-layout="page-float"] .timelist{background:transparent;border-radius:0;padding-inline:8px}
+.timelist,:root[data-layout="page-float"] .timelist{background:transparent;border-radius:0;padding-inline:8px}
 .timelist{border-top:1px solid var(--border);padding-top:6px}
 .timescope{background:var(--btn-soft)}
-.timechoices{background:transparent;padding:0;gap:6px}
-.timechoice:not(.on){background:var(--btn-soft)}
-.timechoices .timecustom{background:var(--btn-soft);border-radius:999px;grid-column:1 / -1}
 .timepanel .timehead h2{color:var(--text)}
 
 /* #29 Right panels (Insights, I have time, a task as a panel) make room in

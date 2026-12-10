@@ -1065,20 +1065,36 @@
   letter-spacing:-.015em}
 .timehead h2 .ic{color:var(--info)}
 .timebody{flex:1;overflow:auto;padding:0 var(--s5) var(--s6)}
-.timelabel{color:var(--muted)}
-/* The durations are one control, not five buttons: a track with the chosen one
-   lifted out of it, and the free field as its last cell. */
-.timechoices{display:grid;grid-template-columns:repeat(5,1fr)}
-.timechoice,.timecustom{min-height:var(--ctl-h);padding:0 var(--s2);border:1px solid transparent;background:transparent;color:var(--muted);
-  font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.timechoice:hover{color:var(--text);background:var(--hover)}
-.timechoice.on,.timecustom.on{background:var(--surface);color:var(--info)}
-.timecustom{min-width:0;width:100%;text-align:left;padding-inline:var(--s3)}
-.timecustom::placeholder{color:var(--placeholder);font-weight:400}
-.timecustom:focus{background:var(--surface);color:var(--text);border-color:var(--accent);outline:0}
+/* The question is a grey block of controls above the answer: the durations
+   (a free field after the presets), then where to look and how to order. The
+   list below is the only thing that scrolls. */
+.timenav{margin:var(--s2) var(--s4) 0;padding:var(--s3);display:grid;gap:var(--s3);border-radius:var(--r-lg);
+  background:var(--subtle)}
+.timechips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.timechip{min-height:32px;min-width:0;padding:0 4px;border:1px solid transparent;border-radius:var(--r-full);
+  background:var(--surface);color:var(--text);font-size:var(--fs-13);font-weight:600;font-variant-numeric:tabular-nums;
+  white-space:nowrap;cursor:pointer}
+.timechip:hover:not(.on){background:var(--hover)}
+.timechip.on{background:var(--accent);color:var(--on-accent,#fff)}
+.timechip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.timecustom{width:100%;text-align:center;font-weight:500}
+.timecustom::placeholder{color:var(--placeholder)}
+.timecustom:focus{border-color:var(--accent);outline:0}
 .timecustom.refused{border-color:var(--late);color:var(--late)}
-.timechoice:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.timeoptions{flex-wrap:wrap;margin-top:var(--s4)}
+.timenavrow{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);flex-wrap:wrap}
+.timenav .timescope{background:var(--surface)}
+.timesort{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 var(--s1);color:var(--muted);
+  font-size:var(--fs-12);font-weight:600;cursor:pointer}
+.timesort:hover{color:var(--text)}
+.timesort:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-sm)}
+.timecountline{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding-inline:var(--s2)}
+.timecount{color:var(--muted);font-size:var(--fs-12);font-weight:600;font-variant-numeric:tabular-nums}
+/* Discreet on purpose: a way out of choosing, not the point of the panel. */
+.timesurprise{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:0 var(--s2);
+  border-radius:var(--r-full);color:var(--muted);font-size:var(--fs-12);font-weight:600;cursor:pointer}
+.timesurprise:hover{background:var(--hover);color:var(--accent)}
+.timesurprise:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.timerow.drawn{background:color-mix(in srgb,var(--accent) 12%,var(--surface));box-shadow:inset 0 0 0 1.5px var(--accent)}
 .timescope{max-width:100%;min-width:0;
   background:var(--subtle)}
 .timescope button{padding:0 var(--s3);color:var(--muted);
@@ -1086,9 +1102,6 @@
 .timescope button.on{color:var(--text)}
 .timescope button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .timehint,.timenothing{margin-top:var(--s6);color:var(--muted);font-size:var(--fs-13);line-height:1.5}
-.timesummary{padding:var(--s3) var(--s4);
-  background:color-mix(in srgb,var(--info) 9%,transparent);color:var(--text);font-size:var(--fs-13);
-  font-weight:600;font-variant-numeric:tabular-nums}
 .timegroup{margin-top:var(--s5)}
 .timegroup > header{display:flex;align-items:center;gap:var(--s2);padding-bottom:var(--s1)}
 .timegroup h3{color:var(--muted);font-size:var(--fs-12);font-weight:700;letter-spacing:.04em;
@@ -1117,7 +1130,7 @@
 /* A phone has no room beside a page: the panel is the page. */
 @media (max-width:720px){
   .timepanel{z-index:var(--z-side-panel-raised)}
-  .timechoice,.timecustom,.timescope button{min-height:var(--ctl-h-touch)}
+  .timechip,.timescope button{min-height:var(--ctl-h-touch)}
   .timerow{padding-block:12px}
 }
 
