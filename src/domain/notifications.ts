@@ -32,6 +32,10 @@ export interface NotificationView {
   level: string | null;
   /** Todoist's own words, for the kinds that are announcements rather than events. */
   message: string | null;
+  /** The task it is about, when Todoist names one. */
+  itemId: string | null;
+  /** The project it is about, when Todoist names one. */
+  projectId: string | null;
 }
 
 const text = (value: unknown): string | null =>
@@ -105,6 +109,8 @@ export function readNotification(
     aboutMe,
     level,
     message: text(n.message) ?? text(n.title) ?? text(n.body) ?? null,
+    itemId: text(n.item_id),
+    projectId: text(n.project_id),
   };
 }
 
@@ -120,6 +126,22 @@ export function sentenceKey(n: NotificationView): string | null {
   if (n.type === 'workspace_invitation_created' && n.answered === 'rejected') return 'notif.type.workspace_declined_you';
   if (n.type === 'karma_level' && n.level) return 'notif.type.karma_level_named';
   return NOTIFICATION_SENTENCES[n.type] ?? null;
+}
+
+/**
+ * Where a notification leads: its task when that task is still here, else its
+ * project when that one is. Nothing when what it names is gone, so the
+ * notification stays readable and simply does not open anything.
+ */
+export function notificationTarget(
+  n: Pick<NotificationView, 'itemId' | 'projectId'>,
+  snapshot: Pick<Snapshot, 'items' | 'projects'>,
+): { kind: 'task' | 'project'; id: string } | null {
+  const item = n.itemId ? snapshot.items[n.itemId] : undefined;
+  if (item && !item.is_deleted) return { kind: 'task', id: item.id };
+  const project = n.projectId ? snapshot.projects[n.projectId] : undefined;
+  if (project && !project.is_deleted) return { kind: 'project', id: project.id };
+  return null;
 }
 
 /** Newest first, the ones removed by Todoist left out. */

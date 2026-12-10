@@ -68,7 +68,7 @@ export const en = {
 
   "search.hintAll": "to see all results",
   "search.resultsTitle": "Results for “{query}”",
-  "search.places": "Matching projects, sections and tags",
+  "search.places": "Matching projects, sections, tags and filters",
   "label.rename": "Rename tag",
   "label.renameInvalid": "Choose a non-empty, unique name. System tags cannot be renamed.",
   "estimate.accepted": "Input accepted",
@@ -810,6 +810,7 @@ export const en = {
   'notif.todoist': 'Todoist',
   'notif.someone': 'Someone',
   'issues.tabConflicts': 'Conflicts',
+  'issues.cut': 'Showing the first 100 of {count}. Settle some to see the rest.',
   'issues.noEstimate': 'Add an estimate to settle it.',
   'issues.tabToComplete': 'No time estimate',
 
