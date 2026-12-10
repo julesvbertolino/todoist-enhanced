@@ -101,7 +101,7 @@ test.describe('bottom sheets (#293)', () => {
     expect(outside).toBe(0);
   });
 
-  test('What\'s new is a sheet with its buttons on a band of their own, the badge above the title', async ({ demo: page }) => {
+  test('What\'s new is a sheet with its buttons on a band of their own, the category above the title', async ({ demo: page }) => {
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('enhanced:changelog')));
     const sheet = page.locator('.sheet:has(> .whatsnew)');
     await expect(sheet).toBeVisible();
@@ -109,7 +109,7 @@ test.describe('bottom sheets (#293)', () => {
     const body = (await sheet.locator('.whatsnew-body').boundingBox())!;
     const foot = (await sheet.locator('.whatsnew-foot').boundingBox())!;
     expect(foot.y).toBeGreaterThanOrEqual(body.y + body.height - 1);
-    const badge = (await sheet.locator('.whatsnew-badge').first().boundingBox())!;
+    const badge = (await sheet.locator('.whatsnew-category-heading').first().boundingBox())!;
     const title = (await sheet.locator('.whatsnew-title').first().boundingBox())!;
     expect(badge.y + badge.height).toBeLessThanOrEqual(title.y + 1);
     await expect(sheet.locator('.whatsnew-foot .coffee-short')).toBeVisible();

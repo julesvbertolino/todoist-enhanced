@@ -58,6 +58,8 @@ function useChangelog(open: boolean, locale: string) {
   return releases;
 }
 
+const KIND_ORDER: ChangeKind[] = ['new', 'design', 'fix'];
+
 const KIND_LABEL: Record<ChangeKind, TranslationKey> = {
   new: 'whatsNew.kind.new',
   design: 'whatsNew.kind.design',
@@ -77,8 +79,7 @@ const anchorOf = (version: string) => `whatsnew-${version.replace(/\./g, '-')}`;
  * the list scrolls between them.
  *
  * After an update the title says "since your last visit" and the unseen
- * releases are one list, the most important first, each tagged with its
- * version (#336; before, every release had its own heading, #227). The whole
+ * releases are grouped by category, each tagged with its version when needed. The whole
  * history, from Settings, keeps its sections and adds a version selector to
  * jump from one release to the next.
  */
@@ -105,8 +106,7 @@ export function WhatsNew({ scope, onClose, onShowMe, onSeeChangelog }: WhatsNewP
   }, [all, scope]);
 
   const history = scope === 'all';
-  /* After an update the unseen releases are one list, the most important first;
-     the history keeps its sections (#336). */
+  /* Keep the unseen feed order within each category. */
   const feed = useMemo(
     () => (history ? null : unseenFeed(shown, changelogVisual)),
     [history, shown],
@@ -122,7 +122,6 @@ export function WhatsNew({ scope, onClose, onShowMe, onSeeChangelog }: WhatsNewP
           <span className="whatsnew-text">
             <span className="whatsnew-titleline">
               <span className="whatsnew-meta">
-                <span className="whatsnew-badge">{t(KIND_LABEL[change.kind])}</span>
                 {provenance}
               </span>
               <strong className="whatsnew-title" dangerouslySetInnerHTML={{ __html: renderTitle(title) }} />
@@ -198,45 +197,56 @@ export function WhatsNew({ scope, onClose, onShowMe, onSeeChangelog }: WhatsNewP
 
         <div className="whatsnew-body" ref={bodyRef}>
           {all === null && <p className="whatsnew-loading">{t('common.loading')}</p>}
-          {feed && (
-            <ul className="whatsnew-feed">
-              {feed.map((entry) => (
-                <li
-                  className={`whatsnew-change ${entry.change.kind}${entry.visual ? ' whatsnew-illustrated' : ''}`}
-                  key={`${entry.version}:${entry.index}`}
-                >
-                  {renderChange(entry.change, entry.visual, <>
-                    <small className="whatsnew-version">{t('whatsNew.version', { version: entry.version })}</small>
-                    {entry.untranslated && <small className="whatsnew-lang">{t('whatsNew.untranslated')}</small>}
-                  </>)}
-                </li>
-              ))}
-            </ul>
-          )}
-          {!feed && shown.map((release) => (
-            <section
-              className="whatsnew-release"
-              key={release.version}
-              id={anchorOf(release.version)}
-              aria-label={t('whatsNew.version', { version: release.version })}
-            >
-              <h3>
-                {t('whatsNew.version', { version: release.version })}
-                {/* How much is in the release, before reading it. */}
-                <small className="whatsnew-count">{t('whatsNew.changes', { count: release.changes.length })}</small>
-                {release.untranslated && (
-                  <small className="whatsnew-lang">{t('whatsNew.untranslated')}</small>
-                )}
-              </h3>
-              <ul>
-                {releaseDisplay(release, changelogVisual).map(({ index, change, visual }) => (
-                  <li className={`whatsnew-change ${change.kind}${visual ? ' whatsnew-illustrated' : ''}`} key={index}>
-                    {renderChange(change, visual)}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+          {feed && KIND_ORDER.map((kind) => {
+            const entries = feed.filter((entry) => entry.change.kind === kind);
+            if (!entries.length) return null;
+            return (
+              <section className={`whatsnew-category ${kind}`} key={kind}>
+                <h3 className="whatsnew-category-heading">{t(KIND_LABEL[kind])}</h3>
+                <ul className="whatsnew-feed">
+                  {entries.map((entry) => (
+                    <li className={`whatsnew-change ${entry.change.kind}${entry.visual ? ' whatsnew-illustrated' : ''}`} key={`${entry.version}:${entry.index}`}>
+                      {renderChange(entry.change, entry.visual, <>
+                        <small className="whatsnew-version">{t('whatsNew.version', { version: entry.version })}</small>
+                        {entry.untranslated && <small className="whatsnew-lang">{t('whatsNew.untranslated')}</small>}
+                      </>)}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+          {!feed && shown.map((release) => {
+            const entries = releaseDisplay(release, changelogVisual);
+            return (
+              <section className="whatsnew-release" key={release.version} id={anchorOf(release.version)}
+                aria-label={t('whatsNew.version', { version: release.version })}>
+                <div className="whatsnew-release-meta">
+                  <h3>{t('whatsNew.version', { version: release.version })}</h3>
+                  <small className="whatsnew-count">{t('whatsNew.changes', { count: release.changes.length })}</small>
+                  {release.untranslated && <small className="whatsnew-lang">{t('whatsNew.untranslated')}</small>}
+                </div>
+                <div className="whatsnew-release-content">
+                  {KIND_ORDER.map((kind) => {
+                    const group = entries.filter((entry) => entry.change.kind === kind);
+                    if (!group.length) return null;
+                    return (
+                      <section className={`whatsnew-category ${kind}`} key={kind}>
+                        <h4 className="whatsnew-category-heading">{t(KIND_LABEL[kind])}</h4>
+                        <ul>
+                          {group.map(({ index, change, visual }) => (
+                            <li className={`whatsnew-change ${change.kind}${visual ? ' whatsnew-illustrated' : ''}`} key={index}>
+                              {renderChange(change, visual)}
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
         </div>
 
         <div className="sheet-foot whatsnew-foot" ref={footerRef}>

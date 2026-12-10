@@ -42,3 +42,24 @@
 .whatsnew-refresh .whatsnew-feed{display:grid;gap:15px;margin:0;padding:0;list-style:none}
 .whatsnew-refresh .whatsnew-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .whatsnew-refresh .whatsnew-version{font-size:var(--fs-12);font-weight:500;color:var(--faint)}
+
+/* Release history and update categories share the same reading rhythm. */
+.whatsnew-refresh .whatsnew-release{display:grid;grid-template-columns:125px minmax(0,1fr);gap:22px}
+.whatsnew-refresh .whatsnew-release-meta{position:sticky;top:0;align-self:start}
+.whatsnew-refresh .whatsnew-release-meta h3{display:block;color:var(--accent-dark);font-size:26px;line-height:1.15;letter-spacing:-.7px;margin:0 0 5px}
+.whatsnew-refresh .whatsnew-release-meta .whatsnew-count,.whatsnew-refresh .whatsnew-release-meta .whatsnew-lang{display:block;margin:0;color:var(--muted)}
+.whatsnew-refresh .whatsnew-release-content{min-width:0}
+.whatsnew-refresh .whatsnew-category + .whatsnew-category{margin-top:24px}
+.whatsnew-refresh .whatsnew-category-heading{display:block;font-size:14px;line-height:1.4;font-weight:650;letter-spacing:0;margin:0;padding:8px 12px;border-radius:var(--r-sm);color:var(--text);background:var(--subtle)}
+.whatsnew-refresh .whatsnew-category.new .whatsnew-category-heading{color:var(--accent-dark);background:var(--accent-tint)}
+.whatsnew-refresh .whatsnew-category.design .whatsnew-category-heading{color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--surface))}
+.whatsnew-refresh .whatsnew-category.fix .whatsnew-category-heading{color:var(--dust-dark);background:var(--dust-wash)}
+.whatsnew-refresh .whatsnew-category ul{gap:0}
+.whatsnew-refresh .whatsnew-change{border-bottom:1px solid color-mix(in srgb,var(--border) 65%,transparent)}
+.whatsnew-refresh .whatsnew-category .whatsnew-change:last-child{border-bottom:0}
+.whatsnew-refresh .whatsnew-release + .whatsnew-release{padding-top:25px;border-top:1px solid var(--border)}
+@media(max-width:620px){
+  .whatsnew-refresh .whatsnew-release{grid-template-columns:1fr;gap:12px}
+  .whatsnew-refresh .whatsnew-release-meta{position:static;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+  .whatsnew-refresh .whatsnew-release-meta h3{font-size:23px;margin:0}
+}
