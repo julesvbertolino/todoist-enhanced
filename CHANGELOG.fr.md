@@ -28,6 +28,8 @@ Chaque ligne est marquée :
 
 🎨 **Tâches rapides dans le menu Affichage.** Activez ou désactivez le groupe Tâches rapides directement depuis Affichage, sur Ma semaine, les projets, la Boîte de réception, Un jour et les étiquettes. C’est le même réglage que dans Réglages : il s’applique à toutes les pages.
 
+🎨 **Une tâche plus légère sans sous-tâches.** Une tâche ouverte sans sous-tâche affiche un simple lien Ajouter une sous-tâche sous sa description. Le bloc gris s’ouvre dès que vous ajoutez la première.
+
 🎨 **Amélioration des performances.** Mes projets ne recharge plus ses chiffres à chaque synchronisation : la page consomme moins de données, même ouverte longtemps. Ouvrir une section depuis un lien n’occupe plus la page si la disposition n’a pas de sections. Les styles de l’app sont aussi plus légers.
 
 🐛 **Ma semaine garde ses tâches rapides quand vous regroupez.** Regroupée par priorité, projet ou étiquette, Ma semaine commence toujours par les tâches rapides au lieu de les perdre, et chaque tâche n’apparaît qu’une fois.
