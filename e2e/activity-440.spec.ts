@@ -8,22 +8,16 @@ test.describe('activity log prototype (#440)', () => {
     await expect(demo.locator('.activitylog')).toHaveCount(0);
     await tabs.getByRole('tab', { name: 'Activity' }).click();
     await expect(demo.locator('.activitylog .act-group').first()).toBeVisible();
-    await demo.getByRole('button', { name: 'B · Compact' }).click();
-    await expect(demo.locator('.act-b').first()).toBeVisible();
     await tabs.getByRole('tab', { name: /Comments/ }).click();
     await expect(demo.locator('.activitylog')).toHaveCount(0);
   });
 
-  test('the project menu opens activity and comments in one dialog', async ({ demo }) => {
+  test('the project menu opens its activity', async ({ demo }) => {
     await demo.goto('/#/project/personal');
     await demo.locator('.pmenu-wrap button').first().click();
     await demo.getByRole('menuitem', { name: 'Show activity' }).click();
     const dialog = demo.locator('.projectlog');
-    await expect(dialog.locator('.activitylog')).toBeVisible();
-    await dialog.getByRole('tab', { name: 'Comments' }).click();
-    await expect(dialog.locator('.activitylog')).toHaveCount(0);
-    await dialog.getByRole('tab', { name: 'Activity' }).click();
-    await expect(dialog.locator('.activitylog')).toBeVisible();
+    await expect(dialog.locator('.activitylog .act-group').first()).toBeVisible();
   });
 
   test('the account page lists events and asks for more only on request', async ({ demo }) => {

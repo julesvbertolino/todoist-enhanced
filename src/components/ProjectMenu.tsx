@@ -219,14 +219,9 @@ export function ProjectMenu({
         <Icon name="edit" size="sm" /><span>{t('project.edit')}</span>
       </button>
       {(demo || !isTemporaryId(project.id)) && (
-        <>
-          <button className="opt" role="menuitem" onClick={() => { onClose(); openProjectLog(project.id, 'comments'); }}>
-            <Icon name="comment" size="sm" /><span>{log.comments}</span>
-          </button>
-          <button className="opt" role="menuitem" onClick={() => { onClose(); openProjectLog(project.id, 'activity'); }}>
-            <Icon name="clock" size="sm" /><span>{log.activity}</span>
-          </button>
-        </>
+        <button className="opt" role="menuitem" onClick={() => { onClose(); openProjectLog(project.id); }}>
+          <Icon name="clock" size="sm" /><span>{log.activity}</span>
+        </button>
       )}
       {!isTemporaryId(project.id) && !project.inbox_project && (
         <button

@@ -1,12 +1,6 @@
 /* The activity log (#440). Four designs of one list; built from the app's own tokens. */
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.activitylog{--act-gap:12px;display:flex;flex-direction:column;gap:14px;min-width:0;color:var(--text);font-size:13px}
-
-/* The prototype's own bar */
-.act-proto{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border:1px dashed var(--border-strong,var(--border));border-radius:12px;background:var(--subtle)}
-.act-protolabel{font-size:var(--fs-11,11px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
-.act-proto .segmented{flex:1 1 auto;min-width:0;overflow-x:auto}
-.act-proto .segmented button{white-space:nowrap;padding:0 10px}
+.activitylog{--act-card:color-mix(in srgb,var(--text) 3.5%,var(--surface));display:flex;flex-direction:column;gap:14px;min-width:0;color:var(--text);font-size:13px}
 
 /* Filters */
 .act-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
@@ -46,51 +40,15 @@
 .tone-edit,.tone-info{--tone:var(--muted);--tone-bg:var(--subtle)}
 .act-chip{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--tone-bg);color:var(--tone)}
 
-/* A · Journal */
-.act-a .act-rail{list-style:none;margin:0;padding:0;position:relative}
-.act-a .act-item{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:0 0 14px;position:relative}
-.act-a .act-item:not(:last-child)::before{content:"";position:absolute;left:14px;top:30px;bottom:0;width:2px;background:var(--border);border-radius:2px}
-.act-a .act-dot{position:relative;width:30px;height:30px}
-.act-a .act-dot .person-avatar{width:30px;height:30px}
-.act-a .act-badge{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--tone-bg);color:var(--tone);box-shadow:0 0 0 2px var(--surface);font-style:normal}
-.act-a .act-badge .icon,.act-a .act-badge svg{width:10px;height:10px}
-.act-a .act-line{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-height:30px;align-items:center}
-.act-a .act-main{min-width:0;padding-top:0}
-.act-a .act-project{margin-top:4px}
-
-/* B · Compact */
-.act-b .act-day{border-top:1px solid var(--border);padding-top:10px}
-.act-b .act-row{display:grid;grid-template-columns:44px 22px minmax(0,1fr) auto;align-items:start;gap:8px;padding:5px 4px;border-radius:8px}
-.act-b .act-row:hover{background:var(--row-hover,var(--hover))}
-.act-b .act-time{padding-top:2px}
-.act-b .act-text{min-width:0;line-height:1.5}
-.act-b .act-project{padding-top:2px;max-width:160px}
-.act-b .act-changes{display:inline-flex;margin:0 0 0 8px}
-
-/* C · Changes */
-.act-c .act-card{padding:11px 13px;margin-bottom:8px;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:var(--sh-sm)}
-.act-c .act-cardhead{display:flex;align-items:center;gap:8px}
-.act-c .act-cardhead .person-avatar{width:22px;height:22px;font-size:10px}
-.act-c .act-cardhead .act-sentence{flex:1;min-width:0;color:var(--muted)}
-.act-c .act-cardhead .act-who{color:var(--text)}
-.act-c .act-cardbody{margin:7px 0 0 30px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-.act-c .act-cardbody .act-subject{font-size:14px;font-weight:600}
-.act-c .act-card::before{content:"";display:block;float:left;width:3px;height:0}
-.act-c .act-changes.diff{flex-direction:column;gap:5px;width:100%;margin:0}
-.act-c .act-change{display:grid;grid-template-columns:70px minmax(0,auto) 14px minmax(0,auto);align-items:center;gap:6px;padding:5px 8px;border-radius:8px;background:var(--subtle);width:100%;box-sizing:border-box;justify-content:start}
-.act-c .act-field{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--faint)}
-.act-c .act-to{color:var(--tone,var(--text))}
-.act-c .tone-edit .act-to{color:var(--accent-dark,var(--accent))}
-
-/* D · Grouped: no frames; the day is a list, a group is a row that opens onto its own thin rail. */
-.act-d .act-group{margin:0 0 8px;border-radius:14px;background:var(--subtle)}
+/* The list: a group is a soft card, no outline; it opens onto its own thin rail. */
+.act-d .act-group{margin:0 0 8px;border-radius:14px;background:var(--act-card)}
 .act-d summary{list-style:none;display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;cursor:pointer;transition:background .14s}
 .act-d summary::-webkit-details-marker{display:none}
-.act-d summary:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
+.act-d summary:hover{background:color-mix(in srgb,var(--text) 3%,transparent)}
 .act-d details[open]>summary:hover{background:transparent}
 .act-d .act-people{display:flex;flex:none;width:30px;justify-content:center}
 .act-d .act-people .person-avatar{width:28px;height:28px;font-size:11px}
-.act-d .act-people .person-avatar+.person-avatar{margin-left:-10px;box-shadow:-2px 0 0 var(--subtle)}
+.act-d .act-people .person-avatar+.person-avatar{margin-left:-10px;box-shadow:-2px 0 0 var(--act-card)}
 .act-d .act-grouptext{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .act-d .act-grouptitle{font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .act-d .act-groupsub{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;color:var(--muted);font-size:12px}
@@ -108,12 +66,12 @@
 .act-state{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 16px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:14px}
 .act-state h4{margin:0;font-size:14px;color:var(--text)}
 .act-state p{margin:0;max-width:34ch}
-.act-state.loading{align-items:stretch;border:0;padding:4px 0;gap:14px}
-.act-skel{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center}
+.act-state.loading{align-items:stretch;border:0;padding:0;gap:8px}
+
 .act-skel i{width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--text) 9%,transparent)}
 .act-skel span{display:flex;flex-direction:column;gap:6px}
 .act-skel b{display:block;height:10px;border-radius:5px;background:color-mix(in srgb,var(--text) 9%,transparent)}
-.act-skel{animation:actPulse 1.3s ease-in-out infinite}
+.act-skel{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--act-card);animation:actPulse 1.3s ease-in-out infinite}
 @keyframes actPulse{50%{opacity:.5}}
 @media (prefers-reduced-motion:reduce){.act-skel{animation:none}}
 .act-foot{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:6px}
@@ -128,12 +86,7 @@
 .history-body{margin-top:10px}
 .projectlog .sheet-head{align-items:flex-start}
 .projectlog{padding-bottom:18px}
-.projectlog>.projectlog-switch{margin:0 20px 14px}
 .projectlog-body{margin:0 20px;max-height:min(66vh,680px);overflow:auto;padding:2px 4px 4px 2px}
-.comments-readonly{display:flex;flex-direction:column;gap:12px}
-.comments-readonly .cm{display:grid;grid-template-columns:30px 1fr;gap:10px}
-.comments-readonly .cm-head{display:flex;gap:8px;align-items:baseline}
-.comments-readonly .cm-body{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .activitypage{max-width:760px}
 .activitypage .activitylog{margin-top:6px}
 
@@ -152,3 +105,7 @@
 .taskthread .detail-section.comments,.taskthread-body{min-width:0}
 .taskthread-activity{padding-left:34px}
 .act-d details[open]{padding-bottom:12px}
+
+/* In a task's own log the title would repeat on every line: the sentence leads. */
+.surface-task .act-grouptitle{display:none}
+.surface-task .act-groupsub{font-size:13px;color:var(--text)}

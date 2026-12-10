@@ -27,10 +27,7 @@ const words = {
     more: 'Show 30 more', moreLoading: 'Loading…', capped: 'That is as far back as this list goes. Narrow it with the filters to look further.',
     freeNote: 'Free plan: the log covers the last 7 days.',
     shown: '{n} events', reopen: 'Reopen', open: 'Open',
-    proto: 'Prototype', design: 'Design', state: 'State',
-    'state.live': 'Live', 'state.loading': 'Loading', 'state.empty': 'Empty', 'state.limit': 'Plan limit', 'state.error': 'Error',
-    commentsEmpty: 'No comments on this project yet.', commentsNote: 'Project comments are read here only; writing them is part of the project menu work.',
-    commentsOf: 'Comments of {name}', activityOf: 'Activity of {name}', eventsMenu: 'Comments', 'nav.activity': 'Activity', allProjects: 'All projects', global: 'Everything in your account', on: 'on', in: 'in', historyHint: 'Opened on demand: nothing is read until you open it.',
+    activityOf: 'Activity of {name}', eventsMenu: 'Comments', 'nav.activity': 'Activity', allProjects: 'All projects', global: 'Everything in your account', on: 'on', in: 'in', historyHint: 'Opened on demand: nothing is read until you open it.',
   },
   fr: {
     title: 'Activité', history: 'Historique', comments: 'Commentaires', showActivity: 'Afficher l’activité',
@@ -52,10 +49,7 @@ const words = {
     more: 'Afficher 30 de plus', moreLoading: 'Chargement…', capped: 'La liste ne remonte pas plus loin. Affinez avec les filtres pour chercher plus loin.',
     freeNote: 'Offre gratuite : le journal couvre les 7 derniers jours.',
     shown: '{n} événements', reopen: 'Rouvrir', open: 'Ouvrir',
-    proto: 'Prototype', design: 'Design', state: 'État',
-    'state.live': 'Réel', 'state.loading': 'Chargement', 'state.empty': 'Vide', 'state.limit': 'Limite d’offre', 'state.error': 'Erreur',
-    commentsEmpty: 'Aucun commentaire sur ce projet pour l’instant.', commentsNote: 'Les commentaires de projet sont seulement lus ici ; leur écriture relève du travail sur le menu du projet.',
-    commentsOf: 'Commentaires de {name}', activityOf: 'Activité de {name}', eventsMenu: 'Commentaires', 'nav.activity': 'Activité', allProjects: 'Tous les projets', global: 'Tout votre compte', on: 'sur', in: 'dans', historyHint: 'Ouvert à la demande : rien n’est lu avant que vous l’ouvriez.',
+    activityOf: 'Activité de {name}', eventsMenu: 'Commentaires', 'nav.activity': 'Activité', allProjects: 'Tous les projets', global: 'Tout votre compte', on: 'sur', in: 'dans', historyHint: 'Ouvert à la demande : rien n’est lu avant que vous l’ouvriez.',
   },
 } as const;
 

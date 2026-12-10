@@ -8,8 +8,6 @@ import { useStore } from '@/store/store';
 const MIN_SKELETON_MS = 450;
 
 export type ActivityStatus = 'loading' | 'ready' | 'more' | 'error' | 'limit';
-/** Prototype switch: forces a state so each one can be looked at without waiting for it. */
-export type ForcedState = 'live' | 'loading' | 'empty' | 'limit' | 'error';
 
 /**
  * Reads one activity log, one page at a time.
@@ -19,7 +17,7 @@ export type ForcedState = 'live' | 'loading' | 'empty' | 'limit' | 'error';
  * when `more()` is called by a click and never twice at once, and no log walks
  * past MAX_PAGES pages. Identical reads are shared by `fetchActivityPage`.
  */
-export function useActivity(query: ActivityQuery, enabled: boolean, forced: ForcedState = 'live') {
+export function useActivity(query: ActivityQuery, enabled: boolean) {
   const demo = useStore((s) => s.demo);
   const connected = useStore((s) => s.connected);
   const snapshot = useStore((s) => s.snapshot);
@@ -41,11 +39,6 @@ export function useActivity(query: ActivityQuery, enabled: boolean, forced: Forc
     controller.current = mine;
     busy.current = true;
     setStatus('loading'); setEvents([]); setNext(null); setPages(0);
-
-    if (forced === 'loading') return () => mine.abort();
-    if (forced === 'error') { busy.current = false; setStatus('error'); return () => mine.abort(); }
-    if (forced === 'limit') { busy.current = false; setStatus('limit'); return () => mine.abort(); }
-    if (forced === 'empty') { busy.current = false; setStatus('ready'); return () => mine.abort(); }
 
     if (demo) {
       const timer = window.setTimeout(() => {
@@ -70,10 +63,10 @@ export function useActivity(query: ActivityQuery, enabled: boolean, forced: Forc
       later(() => { busy.current = false; setStatus(isPlanRefusal(error) ? 'limit' : 'error'); });
     });
     return () => { window.clearTimeout(timer); mine.abort(); };
-  }, [enabled, key, forced, demo, connected, attempt]);
+  }, [enabled, key, demo, connected, attempt]);
 
   const more = useCallback(() => {
-    if (busy.current || !next || pages >= MAX_PAGES || forced !== 'live') return;
+    if (busy.current || !next || pages >= MAX_PAGES) return;
     const mine = controller.current;
     if (!mine || mine.signal.aborted) return;
     busy.current = true; setStatus('more');
@@ -92,7 +85,7 @@ export function useActivity(query: ActivityQuery, enabled: boolean, forced: Forc
       if (mine.signal.aborted) return;
       busy.current = false; setEvents((shown) => mergePages(shown, page.events)); setNext(page.next); setPages((n) => n + 1); setStatus('ready');
     }).catch(() => { if (!mine.signal.aborted) { busy.current = false; setStatus('error'); } });
-  }, [next, pages, forced, demo, key]);
+  }, [next, pages, demo, key]);
 
   return {
     events, status, hasMore: Boolean(next), capped: Boolean(next) && pages >= MAX_PAGES,

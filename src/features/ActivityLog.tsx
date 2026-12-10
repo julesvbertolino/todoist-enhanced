@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import './activity.css';
 import { Icon, type IconName } from '@/components/Icon';
 import { PersonAvatar } from '@/components/PersonAvatar';
@@ -14,25 +14,7 @@ import {
   type ActivityChange, type ActivityEvent, type ActivityFilters, type ActivityQuery,
 } from '@/domain/activity';
 import { activityText, type ActivityT } from './activityText';
-import { useActivity, type ForcedState } from './useActivity';
-
-export type Design = 'a' | 'b' | 'c' | 'd';
-export const DESIGNS: Design[] = ['a', 'b', 'c', 'd'];
-const DESIGN_NAMES: Record<Design, string> = { a: 'A · Journal', b: 'B · Compact', c: 'C · Changes', d: 'D · Grouped' };
-const STATES: ForcedState[] = ['live', 'loading', 'empty', 'limit', 'error'];
-
-/** Which design and which forced state are on, remembered on this device (prototype only). */
-function stored<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
-  try { const v = localStorage.getItem(key) as T | null; return v && allowed.includes(v) ? v : fallback; } catch { return fallback; }
-}
-export function useDesign(): [Design, (d: Design) => void, ForcedState, (s: ForcedState) => void] {
-  const [design, setDesign] = useState<Design>(() => stored('activityDesign', DESIGNS, 'd'));
-  const [forced, setForced] = useState<ForcedState>(() => stored('activityState', STATES, 'live'));
-  return [
-    design, (d) => { setDesign(d); try { localStorage.setItem('activityDesign', d); } catch { /* private mode */ } },
-    forced, (s) => { setForced(s); try { localStorage.setItem('activityState', s); } catch { /* private mode */ } },
-  ];
-}
+import { useActivity } from './useActivity';
 
 export type Surface = 'task' | 'project' | 'global';
 
@@ -92,22 +74,11 @@ function useRows(events: ActivityEvent[], t: ActivityT, locale: 'en' | 'fr'): Ro
 const clock = (d: Date, locale: 'en' | 'fr') =>
   intlDate(locale === 'fr' ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
 
-/* ---------- Pieces every design shares ---------- */
+/* ---------- Pieces ---------- */
 
-/** Inside a task's own log, its title would be on every line: it is "this task". */
-const InTask = createContext<string | null>(null);
-function Subject({ row, onOpen }: { row: Row; onOpen?: (id: string) => void }) {
-  const own = useContext(InTask);
-  if (own && row.event.object_type === 'task') return <span className="act-subject own">{own}</span>;
-  if (row.taskId && onOpen) return <button className="act-subject link" onClick={() => onOpen(row.taskId!)}>{row.subject}</button>;
-  return <span className="act-subject">{row.subject}</span>;
-}
 /* localStorage.activityRaw = 1: hovering a line shows Todoist's raw event, to see which fields it really sends. */
 const RAW = (() => { try { return localStorage.getItem('activityRaw') === '1'; } catch { return false; } })();
 function Via({ name }: { name: string }) { return <span className="act-via"> (via {name})</span>; }
-function Sentence({ row, onOpen }: { row: Row; onOpen?: (id: string) => void }) {
-  return <span className="act-sentence" title={RAW ? JSON.stringify(row.event) : undefined}><b className="act-who">{row.who}</b> {row.verb} <Subject row={row} onOpen={onOpen} />{row.via && <Via name={row.via} />}</span>;
-}
 function ProjectTag({ row }: { row: Row }) {
   if (!row.project) return null;
   return <span className="act-project"><span className="act-hash" style={markerStyle(row.project.color, false)}>#</span>{row.project.name}</span>;
@@ -128,72 +99,7 @@ function dayRows(rows: Row[]) {
   return groupByDay(rows.map((r) => r.event)).map((g) => ({ day: g.day, date: new Date(g.events[0].event_date), rows: g.events.map((e) => byId.get(e.id)!) }));
 }
 
-/* ---------- A · Journal: a rail of people, day by day ---------- */
-function Journal({ rows, t, locale, surface, onOpen }: DesignProps) {
-  return <div className="act act-a">{dayRows(rows).map((g) => (
-    <section key={g.day} className="act-day">
-      <h4 className="act-dayhead">{formatDayHeading(g.date, locale)}</h4>
-      <ol className="act-rail">{g.rows.map((row) => (
-        <li key={row.event.id} className={`act-item tone-${row.tone}`}>
-          <span className="act-dot"><PersonAvatar id={row.whoId} decorative /><i className="act-badge"><Icon name={row.icon} size="sm" /></i></span>
-          <div className="act-main">
-            <div className="act-line"><Sentence row={row} onOpen={onOpen} /><time className="act-time">{clock(row.time, locale)}</time></div>
-            {row.quote && <blockquote className="act-quote">{row.quote}</blockquote>}
-            <Changes row={row} t={t} />
-            {surface === 'global' && <ProjectTag row={row} />}
-          </div>
-        </li>
-      ))}</ol>
-    </section>
-  ))}</div>;
-}
-
-/* ---------- B · Compact: one line per event, for scanning a long account ---------- */
-function Compact({ rows, t, locale, surface, onOpen }: DesignProps) {
-  return <div className="act act-b">{dayRows(rows).map((g) => (
-    <section key={g.day} className="act-day">
-      <h4 className="act-dayhead">{formatDayHeading(g.date, locale)}<span className="act-count">{g.rows.length}</span></h4>
-      {g.rows.map((row) => (
-        <div key={row.event.id} className={`act-row tone-${row.tone}`}>
-          <time className="act-time">{clock(row.time, locale)}</time>
-          <span className="act-chip"><Icon name={row.icon} size="sm" /></span>
-          <div className="act-text">
-            <Sentence row={row} onOpen={onOpen} />
-            {row.changes.length > 0 && <Changes row={row} t={t} />}
-            {row.quote && <span className="act-inlinequote">“{row.quote}”</span>}
-          </div>
-          {surface === 'global' ? <ProjectTag row={row} /> : <span />}
-        </div>
-      ))}
-    </section>
-  ))}</div>;
-}
-
-/* ---------- C · Changes: a card per event, before and after side by side ---------- */
-function Cards({ rows, t, locale, surface, onOpen }: DesignProps) {
-  return <div className="act act-c">{dayRows(rows).map((g) => (
-    <section key={g.day} className="act-day">
-      <h4 className="act-dayhead">{formatDayHeading(g.date, locale)}</h4>
-      {g.rows.map((row) => (
-        <article key={row.event.id} className={`act-card tone-${row.tone}`}>
-          <header className="act-cardhead">
-            <PersonAvatar id={row.whoId} decorative />
-            <span className="act-sentence"><b className="act-who">{row.who}</b> {row.verb}{row.via && <Via name={row.via} />}</span>
-            <time className="act-time">{clock(row.time, locale)}</time>
-          </header>
-          <div className="act-cardbody">
-            <Subject row={row} onOpen={onOpen} />
-            {row.quote && <blockquote className="act-quote">{row.quote}</blockquote>}
-            <Changes row={row} t={t} diff />
-            {surface === 'global' && <ProjectTag row={row} />}
-          </div>
-        </article>
-      ))}
-    </section>
-  ))}</div>;
-}
-
-/* ---------- D · Grouped: a day's changes to one task, read as one thing ---------- */
+/* ---------- The list: a day's changes to one task, read as one thing ---------- */
 function Grouped({ rows, t, locale, surface, onOpen }: DesignProps) {
   const byId = new Map(rows.map((r) => [r.event.id, r]));
   return <div className="act act-d">{dayRows(rows).map((g) => (
@@ -207,7 +113,7 @@ function Grouped({ rows, t, locale, surface, onOpen }: DesignProps) {
         const title = list.find((r) => r.event.object_type !== 'comment')?.subject ?? first.subject;
         return (
           <details key={group.key} className="act-group" open={index === 0 || single}>
-            <summary>
+            <summary title={RAW ? JSON.stringify(list.map((r) => r.event)) : undefined}>
               <span className="act-people">{people.slice(0, 3).map((id) => <PersonAvatar key={id ?? 'none'} id={id} decorative />)}</span>
               <span className="act-grouptext">
                 <span className="act-grouptitle">{first.taskId && onOpen
@@ -236,8 +142,6 @@ function Grouped({ rows, t, locale, surface, onOpen }: DesignProps) {
   ))}</div>;
 }
 
-const RENDER: Record<Design, (p: DesignProps) => JSX.Element> = { a: Journal, b: Compact, c: Cards, d: Grouped };
-
 /* ---------- The log: toolbar, states, pages ---------- */
 
 export interface ActivityLogProps {
@@ -249,21 +153,17 @@ export interface ActivityLogProps {
   onOpen?: (id: string) => void;
   /** Whether the log is on screen; nothing is read while it is not. */
   active?: boolean;
-  /** The prototype's own bar (design and state switch). */
-  proto?: boolean;
 }
 
-export function ActivityLog({ surface, scope, projectId, onOpen, active = true, proto = true }: ActivityLogProps) {
+export function ActivityLog({ surface, scope, projectId, onOpen, active = true }: ActivityLogProps) {
   const { locale } = useT();
   const t = useMemo(() => activityText(locale), [locale]);
   const snapshot = useStore((s) => s.snapshot);
-  const [design, setDesign, forced, setForced] = useDesign();
   const [filters, setFilters] = useState<ActivityFilters>(NO_FILTERS);
   const people = useMemo(() => (projectId ? projectPeople(snapshot, projectId) : []), [snapshot, projectId]);
   const query = useMemo(() => queryFor(scope, filters), [scope, filters]);
-  const log = useActivity(query, active, forced);
+  const log = useActivity(query, active);
   const rows = useRows(log.events, t, locale);
-  const Design = RENDER[design];
   const filtered = filters.kind !== 'all' || filters.person !== null || filters.period !== NO_FILTERS.period;
   const free = snapshot.user?.is_premium === false;
 
@@ -279,19 +179,7 @@ export function ActivityLog({ surface, scope, projectId, onOpen, active = true, 
   const first = log.status === 'loading';
 
   return (
-    <div className={`activitylog surface-${surface} design-${design}`} data-design={design}>
-      {proto && (
-        <div className="act-proto" role="group" aria-label={t('proto')}>
-          <span className="act-protolabel">{t('proto')}</span>
-          <div className="segmented small" aria-label={t('design')}>
-            {DESIGNS.map((d) => <button key={d} aria-pressed={design === d} onClick={() => setDesign(d)}>{DESIGN_NAMES[d]}</button>)}
-          </div>
-          <select className="act-select" aria-label={t('state')} value={forced} onChange={(e) => setForced(e.target.value as ForcedState)}>
-            {STATES.map((s) => <option key={s} value={s}>{t('state')} · {t(`state.${s}` as 'state.live')}</option>)}
-          </select>
-        </div>
-      )}
-
+    <div className={`activitylog surface-${surface}`}>
       <div className="act-toolbar">
         <div className="act-kinds" role="group" aria-label={t('filters')}>
           {KIND_FILTERS.map((k) => (
@@ -334,7 +222,7 @@ export function ActivityLog({ surface, scope, projectId, onOpen, active = true, 
         </div>
       )}
 
-      {rows.length > 0 && <InTask.Provider value={surface === 'task' ? t('thisTask') : null}><Design rows={rows} t={t} locale={locale} surface={surface} onOpen={onOpen} /></InTask.Provider>}
+      {rows.length > 0 && <Grouped rows={rows} t={t} locale={locale} surface={surface} onOpen={onOpen} />}
 
       {rows.length > 0 && (
         <div className="act-foot">
