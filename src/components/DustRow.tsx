@@ -40,7 +40,7 @@ export function DustActions({ item }: { item: Item }) {
       <button
         className="btn sm quiet"
         title={t('dust.thisWeekHint')}
-        onClick={() => void sendTo(item.id, { kind: 'anytime' }, t('nav.week'))}
+        onClick={() => void sendTo(item.id, { kind: 'anytime' }, t('nav.sideWeek'))}
       >
         {t('dust.thisWeek')}
       </button>

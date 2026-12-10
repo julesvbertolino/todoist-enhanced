@@ -87,6 +87,17 @@ describe('mergeSynced', () => {
   });
 });
 
+describe('a layout that no longer exists', () => {
+  it('reads a stored Timeline as the list, locally and from the account', () => {
+    const stored = { ...defaultViewPrefs('project:site'), mode: 'timeline' } as unknown as ReturnType<typeof defaultViewPrefs>;
+    expect(viewPrefs(prefs({ views: { 'project:site': stored } }), 'project:site').mode).toBe('list');
+    const merged = mergeSynced(prefs(), {
+      views: { 'project:site': { mode: 'timeline', group: 'none', sort: stored.sort, showSubtasks: true, showCompleted: false } as never },
+    }, 'en');
+    expect(viewPrefs(merged, 'project:site').mode).toBe('list');
+  });
+});
+
 describe('the completion sound (#282)', () => {
   it('starts on none, and keeps a chosen sound', () => {
     expect(defaultPreferences('en').completionSoundChoice).toBe('none');
@@ -191,6 +202,19 @@ describe('the v2 look settings', () => {
     const stored = readSettingsComment(comment({ ...syncedPreferences(prefs()), later: 'kept' }));
     const merged = mergeSynced(prefs(), stored!, 'en') as unknown as Record<string, unknown>;
     expect(merged.later).toBe('kept');
+  });
+});
+
+describe('the Pomodoro setting', () => {
+  it('is on for every account that never chose', () => {
+    expect(hydratePreferences({ homepage: 'week' }, 'en').pomodoroEnabled).toBe(true);
+  });
+
+  it('survives a round trip through the settings comment once turned off', () => {
+    const off = hydratePreferences({ pomodoroEnabled: false }, 'en');
+    expect(off.pomodoroEnabled).toBe(false);
+    const stored = readSettingsComment(settingsCommentContent(prefs(off)));
+    expect(mergeSynced(prefs(), stored!, 'en').pomodoroEnabled).toBe(false);
   });
 });
 

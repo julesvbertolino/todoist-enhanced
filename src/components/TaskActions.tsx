@@ -33,6 +33,7 @@ import { dropMutation, moveArgs, type DropTarget } from '@/domain/dnd';
 import { updateItem, moveItem } from '@/api/commands';
 import type { Item, Snapshot } from '@/domain/types';
 import { byChildOrder, bySectionOrder } from '@/domain/orderKey';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 
 /** A word with its case and accents set aside, so "Été" is found by "ete". */
@@ -247,26 +248,17 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
   }, [menu]);
 
 
+  useOutsidePress(menu !== 'none', (target) =>
+    !!ref.current?.contains(target) || !!sheetRef.current?.contains(target)
+    // The menu is drawn into the document, not into the row (#111).
+    || !!placement.ref.current?.contains(target),
+  () => setMenu('none'));
   useEffect(() => {
     if (menu === 'none') return;
-    const onDown = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (ref.current?.contains(target)) return;
-      if (sheetRef.current?.contains(target)) return;
-      // The menu is drawn into the document, not into the row (#111).
-      if (placement.ref.current?.contains(target)) return;
-      // The date picker's Custom repeat dialog is drawn over everything (#202).
-      if ((target as Element).closest?.('[data-picker-layer], .popover.listbox')) return;
-      setMenu('none');
-    };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu('none'); };
-    document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [menu, placement.ref]);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menu]);
 
   const { minutes, computed } = effectiveEstimate(item, childrenOf);
   /* Where "next occurrence" lands, said only when that is certain. */
@@ -564,7 +556,7 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
               shortcuts={taskShortcuts(t, locale, {
                 today: () => void moveTo({ kind: 'today' }, t('common.today')),
                 day: (date) => commitDate(toApiDate(date)),
-                anytime: () => void moveTo({ kind: 'anytime' }, t('nav.week')),
+                anytime: () => void moveTo({ kind: 'anytime' }, t('nav.sideWeek')),
                 month: () => void moveTo({ kind: 'month' }, t('nav.month')),
                 someday: () => void moveTo({ kind: 'someday' }, t('nav.someday')),
               })}

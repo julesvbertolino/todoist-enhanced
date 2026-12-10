@@ -42,6 +42,30 @@ translation lives in CHANGELOG.fr.md.
 - Only what a person using the app can see or do. No technical work, no
   intermediate states of the same release.
 
+## 2.47.0
+
+🆕 **Drag cards between board columns.** On a board grouped by day, priority or assignee, drop a card on another column to give it that day, priority or person. Undo puts it back, and repeating tasks keep their repeat. Columns that take no drop, like tags, dim while you carry a card.
+
+🆕 **Filter out some tags.** In Display, choose the tags to include or exclude. Combine both to keep the tasks you need and hide the rest.
+
+🎨 **Turn the Pomodoro off.** In Settings, under Features and planning, switch off Pomodoro timer to hide it everywhere: the toolbar, open tasks, I have time and the full screen. Switch it back on whenever you like.
+
+🎨 **Performance improvements.** My projects no longer reloads its figures every time your tasks sync, so it uses less data and stays light when left open. Opening a section from a link no longer keeps the page busy when the current layout has no sections. The app's styles are lighter too.
+
+🐛 **Menus close when you click elsewhere.** The right-click menu on a task, the … menus, Display and the Pomodoro timer close as soon as you click outside them, a cell of the Table view included.
+
+🐛 **The update card is readable again.** With a coloured background, the card announcing a new version no longer shows white text on white, whatever accent colour you chose.
+
+🐛 **Clearer names for the week.** The sidebar entry is now called My week, and a task with no day shows Anytime this week, in its row, its details, the date menu and the confirmation messages.
+
+🐛 **Full-screen focus keeps the keyboard.** While the Pomodoro fills the screen, shortcuts no longer act on the page behind it, Tab stays inside and Escape closes a menu before leaving. The description's formatting menus show on top, and an uncompletable task stays uncompletable.
+
+🐛 **Review keeps your place.** The list and your scroll stay put when your tasks sync. A task you complete then undo, or a repeating task you complete, can be ticked again, in Review and in I have time.
+
+🐛 **I have time follows your Quick tasks limit.** A task tagged quick with no estimate counts for the limit set in Settings. A wrong value there stays on screen with its message, so you can fix it.
+
+🐛 **The day picker stays in My Week.** On a day with no tasks to place, the button to go to another day stays visible, so you can always get back to today.
+
 ## 2.46.1
 
 🐛 **A more accurate year in review.** The comparison with last year covers the same dates in both years and says which. Deleted tasks, tasks that no longer repeat and archived projects count. Your goal streak keeps its full length, goal days skip ignored days, and if you joined this year, averages start that day.

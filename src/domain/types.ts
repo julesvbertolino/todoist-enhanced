@@ -344,6 +344,14 @@ export const isUncompletable = (item: Pick<Item, 'content'>): boolean =>
 export const displayTaskContent = (item: Pick<Item, 'content'>): string =>
   isUncompletable(item) ? item.content.slice(UNCOMPLETABLE_PREFIX.length) : item.content;
 
+/**
+ * What to store for a title edited on screen. The marker is never shown, so a
+ * title typed without it must not take it away: the task would quietly become
+ * completable (#613). Making it completable is the menu's job.
+ */
+export const storedTaskContent = (item: Pick<Item, 'content'>, title: string): string =>
+  isUncompletable(item) && !title.startsWith(UNCOMPLETABLE_PREFIX) ? UNCOMPLETABLE_PREFIX + title : title;
+
 /** Toggle the same marker Todoist uses, without changing the displayed title. */
 export const toggleUncompletableContent = (item: Pick<Item, 'content'>): string =>
   isUncompletable(item) ? displayTaskContent(item) : UNCOMPLETABLE_PREFIX + item.content;
@@ -481,6 +489,11 @@ export interface ViewFilters {
   workspaces: string[];
   projects: string[];
   labels: string[];
+  /**
+   * Tags that hide a task: one with any of them is out, whatever else it carries
+   * (#606). Optional, so preferences saved before it existed read as "none".
+   */
+  excludeLabels?: string[];
   priorities: DisplayPriority[];
   /** null = no estimate filter, true = estimated only, false = unestimated only */
   estimated: boolean | null;

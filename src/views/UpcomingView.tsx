@@ -1,4 +1,4 @@
-import { CalendarSurface } from '@/components/CalendarSurface';
+import { LazyCalendar } from '@/components/LazySurfaces';
 import { pageClass } from '@/domain/pageLayout';
 import { InsightsButton } from '@/components/InsightsButton';
 import { HireNote } from '@/components/HireNote';
@@ -215,7 +215,7 @@ function UpcomingBody({ onOpen, onInsights, onUnestimated, onAddTaskTo }: Upcomi
 
 
       {current.mode === 'calendar' ? (
-        <CalendarSurface viewKey="upcoming" items={items} onOpen={onOpen} onAddTaskTo={onAddTaskTo} />
+        <LazyCalendar viewKey="upcoming" items={items} onOpen={onOpen} onAddTaskTo={onAddTaskTo} />
       ) : current.mode === 'table' ? (
         <TableSurface viewKey="upcoming" childrenOf={childrenOf} onOpen={onOpen}
           groups={columns.map((column) => ({ title: column.title, items: column.items, childrenOf, onOpen,

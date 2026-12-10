@@ -333,12 +333,15 @@ export function App() {
     window.addEventListener('pomodoro:open-task', open);
     return () => window.removeEventListener('pomodoro:open-task', open);
   }, []);
+  /* Turning the Pomodoro off ends a session still running: nothing is left to stop it. */
+  const pomodoroEnabled = useStore((s) => s.prefs.pomodoroEnabled);
+  useEffect(() => { if (!pomodoroEnabled) usePomodoro.getState().end(); }, [pomodoroEnabled]);
   /* A timer left by another account is not this one's. */
   useEffect(() => { if (ready && userId) usePomodoro.getState().claim(String(userId)); }, [ready, userId]);
 
   /* The Pomodoro arrived after the setup: whoever already went through it is
      asked how it should open, once, after What's new. */
-  const pomodoroAsked = useStore((s) => s.prefs.pomodoroAsked);
+  const pomodoroAsked = useStore((s) => s.prefs.pomodoroAsked || !s.prefs.pomodoroEnabled);
   const [askPomodoro, setAskPomodoro] = useState(false);
   useEffect(() => {
     if (QUICK_ADD || demo || !ready || !connected || !settled || !hasOnboarded(userId)) return;

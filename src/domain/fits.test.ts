@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drawOne, fitBucketOf, fitsIn, suggestDuration } from './fits';
+import { countedMinutes, fitBucketOf, fitsIn, suggestDuration } from './fits';
 import { due, item } from '@/test/items';
 import type { Item } from './types';
 
@@ -136,19 +136,13 @@ describe('what fits in the time you have', () => {
   });
 });
 
-describe('the random draw', () => {
-  const task = (id: string, priority: 1 | 2 | 3 | 4) => ({ item: { id, priority } as never, when: 'today' as const });
-  const pool = [task('a', 1), task('b', 4), task('c', 2)];
-
-  it('never returns a refused task and says when none is left', () => {
-    expect(drawOne(pool, new Set(['a', 'b']), () => 0)?.id).toBe('c');
-    expect(drawOne(pool, new Set(['a', 'b', 'c']))).toBeNull();
-  });
-
-  it('weighs urgent tasks more, without shutting out the others', () => {
-    expect(drawOne(pool, new Set(), () => 0)?.id).toBe('a');
-    expect(drawOne(pool, new Set(), () => 0.99)?.id).toBe('c');
-    expect(drawOne(pool, new Set(), () => 0.4)?.id).toBe('b');
-    expect(drawOne(pool, new Set(), () => 0.4, false)?.id).toBe('b');
+describe('the Quick tasks threshold (#614)', () => {
+  it('counts a quick task without an estimate at the threshold chosen in Settings', () => {
+    const quick = item({ id: 'q', labels: ['quick'] });
+    expect(countedMinutes(quick, none)).toBe(5);
+    expect(countedMinutes(quick, none, 15)).toBe(15);
+    expect(allIds(fitsIn([quick], 10, none, NOW, 15))).toEqual([]);
+    expect(allIds(fitsIn([quick], 15, none, NOW, 15))).toEqual(['q']);
+    expect(allIds(fitsIn([quick], 5, none, NOW))).toEqual(['q']);
   });
 });

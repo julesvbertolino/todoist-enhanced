@@ -1,5 +1,6 @@
 import { withStep, stepLabel, STEPS, type Step } from './steps';
-import { SYSTEM_LABELS, weekLabel, withoutHorizons, type Item, monthLabel } from './types';
+import { SYSTEM_LABELS, weekLabel, withoutHorizons, toDisplayPriority, toTodoistPriority, type Item, monthLabel, type GroupKey, type Snapshot } from './types';
+import { canAssign } from './assignees';
 import { toApiDate } from './dates';
 import { dueForDate } from './recurrence';
 import { byChildOrder } from './orderKey';
@@ -29,6 +30,10 @@ export type DropTarget =
   | { kind: 'project'; projectId: string }
   | { kind: 'section'; sectionId: string | null; projectId: string }
   | { kind: 'label'; label: string }
+  /** A board column grouped by priority: as it is written, 1 to 4. */
+  | { kind: 'priority'; priority: 1 | 2 | 3 | 4 }
+  /** A board column grouped by assignee; `null` is the Unassigned column. */
+  | { kind: 'assignee'; uid: string | null }
   /**
    * The Favourites heading in the sidebar.
    *
@@ -121,6 +126,10 @@ export function placementFor(target: DropTarget, now = new Date()): TaskPlacemen
         : { projectId: target.projectId };
     case 'label':
       return { labels: [target.label] };
+    case 'priority':
+      return { priority: target.priority };
+    case 'assignee':
+      return { responsibleUid: target.uid };
     default:
       return {};
   }
@@ -174,11 +183,24 @@ export function dropMutation(item: Item, target: DropTarget): DropMutation | nul
       };
     }
 
-    case 'day':
+    case 'day': {
+      /* Already that day: nothing to write, and a recurring task is not nudged. */
+      const same = !target.time && item.due && item.due.date.slice(0, 10) === toApiDate(target.date)
+        && withoutHorizon(item.labels).length === item.labels.length;
+      if (same) return null;
       /* A real date and the week tag on the same task is the contradiction the
          app reports rather than resolves, so giving a task a day takes the tag
          off — exactly as dropping it on Today does. */
       return { update: { due: dueOn(item, target.date, target.time), labels: withoutHorizon(item.labels) } };
+    }
+
+    case 'priority':
+      if (toDisplayPriority(item.priority) === target.priority) return null;
+      return { update: { priority: toTodoistPriority(target.priority) } };
+
+    case 'assignee':
+      if ((item.responsible_uid ?? null) === target.uid) return null;
+      return { update: { responsible_uid: target.uid } };
 
     case 'anytime':
       // Committed to this week, but to no particular day.
@@ -465,6 +487,8 @@ function encodeKind(target: DropTarget): string {
     case 'project': return `project:${target.projectId}`;
     case 'section': return `section:${target.projectId}:${target.sectionId ?? ''}`;
     case 'label': return `label:${target.label}`;
+    case 'priority': return `priority:${target.priority}`;
+    case 'assignee': return `assignee:${target.uid ?? ''}`;
     default: return target.kind;
   }
 }
@@ -485,5 +509,53 @@ export function decodeTarget(encoded: string): DropTarget | null {
   }
   if (kind === 'step' && STEPS.includes(rest[0] as Step)) return { kind: 'step', step: rest[0] as Step };
   if (kind === 'label') return { kind: 'label', label: rest.join(':') };
+  if (kind === 'priority' && ['1', '2', '3', '4'].includes(rest[0])) return { kind: 'priority', priority: Number(rest[0]) as 1 | 2 | 3 | 4 };
+  if (kind === 'assignee') return { kind: 'assignee', uid: rest.join(':') || null };
   return null;
+}
+
+/**
+ * What a board column of a grouping means when a card is dropped on it.
+ *
+ * Only a column whose meaning can be written without leaving anything behind
+ * is a destination: a day, a priority, a person. A tag would be added without
+ * the old one going, and a week, a month, a project or "Scheduled" name
+ * several things at once, so they stay what they were — no drop — rather than
+ * guessing. Overdue is a state, not a date, and takes no drop either.
+ */
+export function groupDropTarget(group: GroupKey, key: string): DropTarget | undefined {
+  switch (group) {
+    case 'step': return STEPS.includes(key as Step) ? { kind: 'step', step: key as Step } : undefined;
+    case 'priority': {
+      const at = Number(key.replace('p', ''));
+      return at >= 1 && at <= 4 ? { kind: 'priority', priority: at as 1 | 2 | 3 | 4 } : undefined;
+    }
+    case 'assignee': return { kind: 'assignee', uid: key === 'none' ? null : key };
+    case 'day': {
+      if (key === 'none') return { kind: 'someday' };
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return undefined;
+      const date = new Date(`${key}T00:00:00`);
+      return Number.isNaN(date.getTime()) ? undefined : { kind: 'day', date };
+    }
+    default: return undefined;
+  }
+}
+
+/** Targets that come from a grouping's columns and change a property of the task. */
+export const isGroupProperty = (target: DropTarget | undefined): boolean =>
+  target?.kind === 'priority' || target?.kind === 'assignee';
+
+/**
+ * Whether Todoist would take this person on these tasks. A drop that it would
+ * refuse is stopped here, where it can say why, instead of being sent and
+ * taken back.
+ */
+export function assignmentRefused(snapshot: Snapshot, items: Item[], target: DropTarget): boolean {
+  return target.kind === 'assignee' && target.uid !== null
+    && items.some((item) => !canAssign(snapshot, item.project_id, target.uid));
+}
+
+/** The fields a mutation is about to write, as they are now: the undo of an update. */
+export function restoreOf(item: Item, update: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.keys(update).map((key) => [key, (item as unknown as Record<string, unknown>)[key]]));
 }

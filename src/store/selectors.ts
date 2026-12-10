@@ -175,6 +175,7 @@ export function applyFilters(
     }
 
     if (filters.labels.length > 0 && !filters.labels.some((l) => hasLabel(item, l))) return false;
+    if (filters.excludeLabels?.some((l) => hasLabel(item, l))) return false;
 
     if (
       filters.priorities.length > 0 &&
@@ -201,6 +202,7 @@ export function countActiveFilters(filters: ViewFilters): number {
   if (filters.projects.length) count += 1;
   if (filters.workspaces.length) count += 1;
   if (filters.labels.length) count += 1;
+  if (filters.excludeLabels?.length) count += 1;
   if (filters.priorities.length) count += 1;
   if (filters.estimated !== null) count += 1;
   if (!filters.includeScheduled) count += 1;

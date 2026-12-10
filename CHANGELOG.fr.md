@@ -8,6 +8,30 @@ Chaque ligne est marquée :
 - 🎨 Amélioré : ce qui existait et fonctionne ou se présente mieux,
 - 🐛 Corrigé : un bug ou une régression corrigés.
 
+## 2.47.0
+
+🆕 **Glissez les cartes entre colonnes.** Sur un tableau regroupé par jour, priorité ou personne, déposez une carte sur une autre colonne pour lui donner ce jour, cette priorité ou cette personne. Annuler la remet en place, et une tâche récurrente garde sa répétition. Les colonnes sans dépôt possible, comme les étiquettes, s’estompent.
+
+🆕 **Masquez certains tags.** Dans Affichage, choisissez les tags à inclure ou à exclure. Combinez les deux pour garder les tâches qui vous intéressent et masquer les autres.
+
+🎨 **Désactivez le Pomodoro.** Dans Réglages, sous Fonctionnalités et organisation, désactivez Minuteur Pomodoro pour le masquer partout : barre d’outils, tâches ouvertes, J’ai du temps et plein écran. Réactivez-le quand vous voulez.
+
+🎨 **Amélioration des performances.** Mes projets ne recharge plus ses chiffres à chaque synchronisation : la page consomme moins de données, même ouverte longtemps. Ouvrir une section depuis un lien n’occupe plus la page si la disposition n’a pas de sections. Les styles de l’app sont aussi plus légers.
+
+🐛 **Les menus se ferment quand vous cliquez ailleurs.** Le menu du clic droit sur une tâche, les menus …, Affichage et le Pomodoro se ferment dès que vous cliquez à côté, y compris sur une cellule de la vue Tableau.
+
+🐛 **La carte de mise à jour est de nouveau lisible.** Avec un fond coloré, la carte qui annonce une nouvelle version n’affiche plus du blanc sur blanc, quelle que soit la couleur d’accent choisie.
+
+🐛 **Des noms plus clairs pour la semaine.** L’entrée de la barre latérale s’appelle désormais Ma semaine, et une tâche sans jour affiche À tout moment cette semaine, dans sa ligne, son détail, le menu des dates et les messages de confirmation.
+
+🐛 **Le focus plein écran garde le clavier.** Pendant le Pomodoro plein écran, les raccourcis n’agissent plus sur la page derrière, Tab reste dans la fenêtre et Échap ferme d’abord un menu. Les menus de mise en forme de la description s’affichent au-dessus, et une tâche non terminable le reste.
+
+🐛 **La revue garde votre place.** La liste et le défilement ne bougent plus à chaque synchronisation. Une tâche cochée puis annulée, ou une tâche récurrente cochée, se coche de nouveau, dans la Revue comme dans J’ai du temps.
+
+🐛 **J’ai du temps suit votre limite des tâches rapides.** Une tâche étiquetée quick sans estimation compte pour la limite choisie dans les Réglages. Une valeur erronée reste affichée avec son message, pour la corriger.
+
+🐛 **Le sélecteur de jour reste dans Ma semaine.** Un jour sans tâche à placer, le bouton pour changer de jour reste visible : vous pouvez toujours revenir à aujourd’hui.
+
 ## 2.46.1
 
 🐛 **Une année en revue plus juste.** La comparaison avec l’an dernier porte sur les mêmes dates, précisées. Tâches supprimées, tâches qui ne se répètent plus et projets archivés comptent. Votre série d’objectif garde toute sa durée, les jours exclus de l’objectif sont ignorés et, pour un compte créé cette année, les moyennes partent de sa création.

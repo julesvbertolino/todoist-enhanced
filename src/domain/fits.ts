@@ -55,15 +55,17 @@ export function fitBucketOf(item: Item, now = new Date()): FitBucketKey | null {
 /**
  * The time a task is counted at: its effective estimate (a parent without one
  * sums its subtasks), or, for a task tagged `quick` that has none, the Quick
- * threshold, as #154 does. Null when there is nothing to go on.
+ * threshold set in Settings, as #154 does (#614). Null when there is nothing
+ * to go on.
  */
 export function countedMinutes(
   item: Item,
   childrenOf: (parentId: string) => Item[],
+  quickThreshold = QUICK_THRESHOLD_MINUTES,
 ): number | null {
   const { minutes } = effectiveEstimate(item, completableChildrenOf(childrenOf));
   if (minutes !== null) return minutes;
-  return hasLabel(item, SYSTEM_LABELS.quick) ? QUICK_THRESHOLD_MINUTES : null;
+  return hasLabel(item, SYSTEM_LABELS.quick) ? quickThreshold : null;
 }
 
 /**
@@ -80,6 +82,7 @@ export function fitsIn(
   minutes: number,
   childrenOf: (parentId: string) => Item[],
   now = new Date(),
+  quickThreshold = QUICK_THRESHOLD_MINUTES,
 ): FitResult {
   const taken = new Map<FitBucketKey, Item[]>();
   const counted = new Map<string, number>();
@@ -91,7 +94,7 @@ export function fitsIn(
     const bucket = fitBucketOf(item, now);
     if (!bucket) continue;
 
-    const time = countedMinutes(item, childrenOf);
+    const time = countedMinutes(item, childrenOf, quickThreshold);
     if (time === null) { setAside.push(item); continue; }
     if (time > minutes) {
       if (next === null || time < next) next = time;
@@ -124,32 +127,4 @@ export function fitsIn(
 export function suggestDuration(next: number | null): number | null {
   if (next === null) return null;
   return FIT_CHOICES.find((choice) => choice >= next) ?? next;
-}
-
-/** How much a task weighs in the draw: urgent and late ones come up more often, never exclusively. */
-export function drawWeight(item: Item, bucket: FitBucketKey): number {
-  const byPriority = [1, 1, 1.5, 2, 3][item.priority] ?? 1;
-  return byPriority * (bucket === 'overdue' ? 2 : bucket === 'today' ? 1.5 : 1);
-}
-
-/**
- * Draws one task from those that fit, leaving out the ones already turned
- * down. `rng` is injected so a test (and the prototype) is deterministic.
- * Returns null when nothing is left to draw.
- */
-export function drawOne(
-  candidates: { item: Item; when: FitBucketKey }[],
-  refused: ReadonlySet<string>,
-  rng: () => number = Math.random,
-  weighted = true,
-): Item | null {
-  const left = candidates.filter(({ item }) => !refused.has(item.id));
-  if (left.length === 0) return null;
-  const weights = left.map(({ item, when }) => (weighted ? drawWeight(item, when) : 1));
-  let target = rng() * weights.reduce((a, b) => a + b, 0);
-  for (let at = 0; at < left.length; at += 1) {
-    target -= weights[at]!;
-    if (target < 0) return left[at]!.item;
-  }
-  return left[left.length - 1]!.item;
 }

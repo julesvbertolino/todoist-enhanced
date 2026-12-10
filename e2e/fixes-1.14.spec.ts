@@ -160,7 +160,7 @@ test('Shift+↓ and Shift+↑ grow and shrink the selection from the cursor', as
 test('⌘↓ and ⌘↑ move the task under the cursor, and the cursor goes with it', async ({ demo: page }) => {
   /* A project with nothing quick in it: the Quick group (#154) is a group of
      its own, and its tasks are not moved by hand. */
-  await page.goto('/#/project/personal');
+  await go(page, '#/project/personal');
   await expect(page.locator('.screen.active [data-task-id]').first()).toBeVisible();
   const before = await titles(page);
   expect(before.length).toBeGreaterThan(2);
@@ -195,7 +195,7 @@ const sectionTitles = async (page: import('@playwright/test').Page) =>
   (await groupTitles(page)).filter(([name]) => name !== 'Quick Tasks');
 
 test('⌘↓ at the end of a section carries the task into the next one, ⌘↑ brings it back', async ({ demo: page }) => {
-  await page.goto('/#/project/site');
+  await go(page, '#/project/site');
   await expect(page.locator('.screen.active [data-task-id]').first()).toBeVisible();
   const groups = (await sectionTitles(page)).filter(([, tasks]) => tasks.length > 0);
   const [fromName, fromTasks] = groups[0];
@@ -235,7 +235,7 @@ test('in This week, ⌘↓ passes over the timed tasks into Anytime, and ⌘↑ 
 });
 
 test('Things keys: ⌥↑↓ jump to the ends, ⌥⇧↓ selects to the end, ⌥⌘↓ sends a task to the bottom', async ({ demo: page }) => {
-  await page.goto('/#/project/site');
+  await go(page, '#/project/site');
   // The previous view can remain visible while the project loads lazily.
   await expect(page.locator('.screen.active')).toHaveAttribute('data-route', 'project:site');
   await expect(page.locator('.screen.active [data-task-id]').first()).toBeVisible();

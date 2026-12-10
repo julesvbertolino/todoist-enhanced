@@ -1,8 +1,9 @@
+import { pollFor } from '@/lib/pollFor';
 import { EmptyState } from '@/components/EmptyState';
 import { stepLabel, type Step } from '@/domain/steps';
 import { TableSurface } from '@/components/TableSurface';
 import { pageClass } from '@/domain/pageLayout';
-import { CalendarSurface } from '@/components/CalendarSurface';
+import { LazyCalendar } from '@/components/LazySurfaces';
 import { useProjectPeople } from '@/hooks/useProjectPeople';
 import { useProjectCompleted } from '@/hooks/useProjectCompleted';
 import { InsightsButton } from '@/components/InsightsButton';
@@ -42,6 +43,7 @@ import { bySectionOrder } from '@/domain/orderKey';
 import { ProjectViewTabs } from '@/components/ProjectViewTabs';
 import { useActiveViewKey, useProjectViews } from '@/hooks/useProjectViews';
 import { PROJECT_GROUPS } from '@/components/DisplayMenu';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 interface ProjectViewProps {
   projectId: string;
@@ -79,15 +81,12 @@ function ProjectBody({
 }: ProjectViewProps) {
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
   const [iconOpen, setIconOpen] = useState(false);
+  useOutsidePress(iconOpen, (target) => !!target.closest('.ptitle-icon'), () => setIconOpen(false));
   useEffect(() => {
     if (!iconOpen) return;
-    const away = (event: MouseEvent) => {
-      if (!(event.target as HTMLElement).closest('.ptitle-icon')) setIconOpen(false);
-    };
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setIconOpen(false); };
-    document.addEventListener('mousedown', away);
     document.addEventListener('keydown', escape);
-    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', escape); };
+    return () => document.removeEventListener('keydown', escape);
   }, [iconOpen]);
   const { t } = useT();
   useProjectPeople(projectId);
@@ -247,18 +246,14 @@ function ProjectBody({
 
   useEffect(() => {
     if (!revealSectionId || !sections.some((section) => section.id === revealSectionId)) return;
-    let cancelled = false;
-    const reveal = () => {
-      if (cancelled) return;
-      const field = document.querySelector<HTMLElement>(`[data-section-name="${CSS.escape(revealSectionId)}"]`);
-      const group = field?.closest<HTMLElement>('.group');
-      if (!group) { window.setTimeout(reveal, 30); return; }
+    /* A layout without sections (calendar, table, matrix, a board by
+       something else) never draws the heading: give up after about a second
+       instead of asking 33 times a second for as long as the page is open (#615). */
+    return pollFor(() => document.querySelector<HTMLElement>(`[data-section-name="${CSS.escape(revealSectionId)}"]`)?.closest<HTMLElement>('.group'), (group) => {
       group.scrollIntoView({ block: 'center', behavior: 'smooth' });
       group.classList.add('section-reveal');
       window.setTimeout(() => group.classList.remove('section-reveal'), 1800);
-    };
-    window.setTimeout(reveal, 0);
-    return () => { cancelled = true; };
+    });
   }, [revealSectionId, sections]);
 
   const boardColumns = useMemo(
@@ -474,7 +469,7 @@ function ProjectBody({
       ) : current.mode === 'matrix' ? (
         <MatrixSurface items={scoped} childrenOf={childrenOf} sort={current.sort} showSubtasks={current.filters.showSubtasks} matrix={current.matrix} onOpen={onOpen} />
       ) : current.mode === 'calendar' ? (
-        <CalendarSurface key={viewKey} viewKey={viewKey} items={pool0} onOpen={onOpen} onAddTaskTo={onAddTaskTo} />
+        <LazyCalendar key={viewKey} viewKey={viewKey} items={pool0} onOpen={onOpen} onAddTaskTo={onAddTaskTo} />
       ) : current.mode === 'board' ? (
         <ModeSurface
           items={scoped}

@@ -1,6 +1,6 @@
 import { EmptyState } from '@/components/EmptyState';
 import { stepLabel, type Step } from '@/domain/steps';
-import { CalendarSurface } from '@/components/CalendarSurface';
+import { LazyCalendar } from '@/components/LazySurfaces';
 import { pageClass } from '@/domain/pageLayout';
 import { InsightsButton } from '@/components/InsightsButton';
 import { HireNote } from '@/components/HireNote';
@@ -259,7 +259,7 @@ function WeekBody({
       {current.mode === 'list' && scoped.length === 0 && !hireNoteOpen ? (
         <EmptyState view={scope === 'today' ? 'today' : 'week'} onAdd={() => onAddTaskTo(placementFor(scope === 'today' ? here : { kind: 'anytime' }))} />
       ) : current.mode === 'calendar' ? (
-        <CalendarSurface key={viewKey} viewKey={viewKey} items={items} onOpen={onOpen} onAddTaskTo={onAddTaskTo} />
+        <LazyCalendar key={viewKey} viewKey={viewKey} items={items} onOpen={onOpen} onAddTaskTo={onAddTaskTo} />
       ) : current.mode === 'list' && current.group === 'none' ? (
         <div className="mode">
           {scope !== 'anytime' && (
@@ -305,7 +305,8 @@ function WeekBody({
             titleExtra={scope === 'all' ? dayNav : undefined}
             items={sortedGroup(groups.untimed)}
             lead={hireNoteOpen ? <HireNote /> : undefined}
-            keepWhenEmpty={hireNoteOpen}
+            /* The day picker lives in this heading: an empty day must not take it away (#612). */
+            keepWhenEmpty={hireNoteOpen || (scope === 'all' && dayNav !== null)}
             childrenOf={childrenOf}
             onOpen={onOpen}
             reorderable={byHand}

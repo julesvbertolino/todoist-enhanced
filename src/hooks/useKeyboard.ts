@@ -240,6 +240,10 @@ export function useKeyboard(bridge: KeyboardBridge) {
       const store = useStore.getState();
       const { bridge: to, confirm: ask_, t: say } = live.current;
 
+      /* Full-screen Pomodoro covers the page: nothing behind it answers a
+         key, or what it opened would be drawn under it, unseen (#613). */
+      if (document.querySelector('.pomo-fs')) return;
+
       // ⌘/ shows or hides the sidebar, as in Things; wherever the focus is.
       if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.key === '/' || e.code === 'Slash')) {
         e.preventDefault();
@@ -270,7 +274,7 @@ export function useKeyboard(bridge: KeyboardBridge) {
       /* A dialog or a row menu in front owns the keyboard. Each closes on
          Escape by itself, and nothing behind one should answer a letter typed
          into it. */
-      if (document.querySelector('.overlay.open, .rowmenu, .bulkpop')) return;
+      if (document.querySelector('.overlay.open, .rowmenu, .bulkpop, .popover, .repeatdialog-scrim, .sidemenu')) return;
 
       /* `g`, then where to. A prefix rather than a letter each, so that the
          letters themselves stay available for typing — which is the other

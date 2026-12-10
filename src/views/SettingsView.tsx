@@ -346,9 +346,14 @@ export function SettingsView() {
           {/* Settings that shape the product rather than its formatting. */}
           <section className="setsection" id="features">
             <h2>{t('settings.features')}</h2>
-            <Row title={t('pomodoro.title')} hint={t('pomodoro.settingsIntro')} wide>
-              <PomodoroDisplayChoice value={prefs.pomodoroDisplay} onChange={(pomodoroDisplay) => setPrefs({ pomodoroDisplay, pomodoroAsked: true })} />
+            <Row title={t('pomodoro.enable')} hint={t('pomodoro.enableHint')}>
+              <Switch checked={prefs.pomodoroEnabled} onChange={() => setPrefs({ pomodoroEnabled: !prefs.pomodoroEnabled, pomodoroAsked: true })} label={t('pomodoro.enable')} />
             </Row>
+            {prefs.pomodoroEnabled && (
+              <Row title={t('pomodoro.title')} hint={t('pomodoro.settingsIntro')} wide>
+                <PomodoroDisplayChoice value={prefs.pomodoroDisplay} onChange={(pomodoroDisplay) => setPrefs({ pomodoroDisplay, pomodoroAsked: true })} />
+              </Row>
+            )}
             {/* How the pages are laid out, in one place, with a picture of it. */}
             <h3 className="setsubhead">{t('settings.groupOrganisation')}</h3>
             <p className="setgroup-hint">{t('settings.groupOrganisationHint')}</p>
@@ -361,14 +366,14 @@ export function SettingsView() {
               />
             </Row>
             <Row title={t('settings.quickThreshold')} hint={t('settings.quickThresholdHint')}>
-              <input className="estinput" type="text" inputMode="numeric" key={prefs.quickThreshold} defaultValue={String(prefs.quickThreshold)} aria-label={t('settings.quickThreshold')} aria-invalid={quickError} aria-describedby={quickError ? 'quick-threshold-error' : undefined} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} onBlur={(event) => {
+              <input className="estinput" type="text" inputMode="numeric" key={prefs.quickThreshold} defaultValue={String(prefs.quickThreshold)} aria-label={t('settings.quickThreshold')} aria-invalid={quickError} aria-describedby={quickError ? 'quick-threshold-error' : undefined} onChange={() => { if (quickError) setQuickError(false); }} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} onBlur={(event) => {
                 const raw = event.target.value.trim();
                 const value = Number(raw);
-                if (!/^\d+$/.test(raw) || !Number.isInteger(value) || value < 1 || value > 1440) { setQuickError(true); event.target.value = String(prefs.quickThreshold); return; }
+                if (!/^\d+$/.test(raw) || !Number.isInteger(value) || value < 1 || value > 1440) { setQuickError(true); return; }
                 setQuickError(false); setPrefs({ quickThreshold: value });
               }} />
             </Row>
-            {quickError && <p id="quick-threshold-error" role="alert">{t('settings.quickThresholdInvalid')}</p>}
+            {quickError && <p id="quick-threshold-error" className="capalert" role="alert">{t('settings.quickThresholdInvalid')}</p>}
             <GroupPreview kind="quick" />
             {/* The tag is a name on the user's own board, not a setting this
                 app invented, so it is typed rather than chosen from a list:

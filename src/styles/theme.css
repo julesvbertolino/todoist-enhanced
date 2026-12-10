@@ -87,17 +87,12 @@
     --kbd:rgba(255,255,255,.18);--accent-soft:rgba(255,255,255,.26);--accent-dark:#fff;
     color:#fff;
   }
+  /* The sidebar re-points --accent-dark to white, which would turn the card's
+     "Update" button white under white ink on hover: darken the accent itself. */
+  :root[data-background="colored"] .sidebar .updatecard-apply:hover{background:color-mix(in srgb,var(--accent) 80%,#000)}
   :root[data-background="colored"] .sidebar .searchbtn{background:rgba(255,255,255,.18)}
   :root[data-background="colored"] .sidebar .side-foot .addbtn{background:#fff;color:var(--accent)}
   :root[data-background="colored"] .sidebar .side-foot .addbtn .ic{color:var(--accent)}
-  :root[data-background="colored"] .sidebar .menu{
-    --text:#202020;--muted:#666;--faint:#6b6b6b;--hover:#f0efee;--subtle:#f9f8f7;--border:#f0f0f0;
-    --border-strong:#dcdcdc;color:#202020;
-  }
-  :root[data-background="colored"][data-theme="dark"] .sidebar .menu{
-    --text:#e6e6e6;--muted:#ababab;--faint:#999999;--hover:#2d2d2d;--subtle:#262626;--border:#393939;
-    --border-strong:#4b4b4b;color:#e6e6e6;
-  }
 }
 
 /* Folding the sidebar slides it out and the page across, like a right panel
@@ -107,20 +102,12 @@
 @media (min-width:721px){
   .app{transition:grid-template-columns .4s cubic-bezier(.32,.72,0,1)}
   .app.collapsed{grid-template-columns:0 minmax(0,1fr)}
-  .sidebar{
-    width:var(--sidebar-w);
-    transition:opacity .3s ease,transform .4s cubic-bezier(.32,.72,0,1),visibility 0s;
-  }
-  .app.collapsed .sidebar{
-    opacity:0;transform:translateX(-32px);pointer-events:none;visibility:hidden;
-    transition:opacity .3s ease,transform .4s cubic-bezier(.32,.72,0,1),visibility 0s .4s;
-  }
   :root[data-layout="sidebar-float"] .workspace{transition:padding-left .4s cubic-bezier(.32,.72,0,1)}
   .app.collapsed .expand-wrap{animation:expandIn .45s .2s cubic-bezier(.34,1.56,.64,1) both}
 }
 @keyframes expandIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
-  .app,.sidebar,.app.collapsed .sidebar,:root[data-layout="sidebar-float"] .workspace{transition:none}
+  .app,:root[data-layout="sidebar-float"] .workspace{transition:none}
   .app.collapsed .expand-wrap{animation:none}
 }
 
@@ -130,27 +117,15 @@
 @keyframes panelIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
 @keyframes panelOut{from{opacity:1;transform:none}to{opacity:0;transform:translateX(20px)}}
 @media (min-width:721px){
-  .side-sheet,
   .timepanel{
     top:var(--frame-gap);right:var(--frame-gap);bottom:var(--frame-gap);height:auto;
     border:0;border-radius:var(--frame-r);
     box-shadow:0 0 0 1px rgba(0,0,0,.05),0 12px 36px -8px rgba(0,0,0,.18);
   }
-  .side-sheet{transform:none;transition:none;animation:panelIn .16s ease-out}
-  .overlay.leaving .side-sheet{animation:panelOut .13s ease-in forwards}
-  .overlay.leaving .scrim{opacity:0}
-  .timepanel{animation:panelIn .16s ease-out}
-}
-@media (prefers-reduced-motion:reduce){
-  .side-sheet,.timepanel,.overlay.leaving .side-sheet{animation:none}
 }
 
 /* A task opened as a panel (Settings → Open a task in): the window's two
    columns become one, the header stays put and the body is what scrolls. */
-.side-sheet:has(> .detail-top){
-  width:min(460px,100%);padding:0;overflow:hidden;
-  display:flex;flex-direction:column;
-}
 .side-sheet:has(> .detail-top) .detail-body{
   flex:1;min-height:0;overflow:auto;grid-template-columns:minmax(0,1fr);
   align-content:start;
@@ -164,11 +139,9 @@
 .side-sheet:has(> .detail-top) .detail-top{border-radius:var(--frame-r) var(--frame-r) 0 0}
 
 /* A grid item's minimum height is its content's unless it is told otherwise. */
-.sidebar,
 .workspace{min-height:0}
 /* The end of a list is the end of the scroll: it does not bounce the window. */
-.screen,
-.side-scroll{overscroll-behavior-y:contain}
+.screen{overscroll-behavior-y:contain}
 
 /* ---------- Content spans the workspace ---------- */
 .page,
@@ -176,7 +149,6 @@
   width:100%;
   max-width:none;
   margin:0;
-  padding:36px 55px 96px;
 }
 
 /* A comfortable reading measure for lists, while headers and toolbars keep
@@ -195,7 +167,6 @@
 
 /* ---------- Groups are rows, not cards ---------- */
 .group{
-  margin-top:28px;
   padding:0;
   border-radius:0;
   background:transparent;
@@ -207,20 +178,10 @@
   padding:0;
   background:transparent;
 }
-
-.gheadblock{padding-bottom:0;border-bottom:1px solid var(--border-strong)}
-.ghead{min-height:34px;padding:0;border-bottom:0}
-.gname{font-size:var(--fs-14);font-weight:700;color:var(--text)}
 .gtoggle{gap:6px}
-.gtime,.gcount{color:var(--faint);font-weight:400}
+.gtime{color:var(--faint);font-weight:400}
 
 /* ---------- Task rows ---------- */
-.task{
-  border-radius:0;
-  border-bottom:1px solid var(--border);
-  padding-left:0;
-  padding-right:0;
-}
 
 /* ---------- Which row you mean ---------- */
 /*
@@ -254,10 +215,8 @@
  * padding. Padding moves the row's contents as the state arrives, and a list
  * that shifts under the arrow keys is worse than one with no cursor at all.
  */
-.task:hover{background:transparent}
 
 /* One statement, one colour. */
-.task,.taskwrap{--row-marked:color-mix(in srgb, var(--accent) 13%, var(--surface));}
 
 /*
  * The cursor is a border, picked is a fill.
@@ -280,68 +239,28 @@
  * was meant to mark. A pseudo-element sized by hand keeps the two axes
  * apart: flush top and bottom, out to picked's own edge on the sides.
  */
-.task:focus-visible{
-  outline:none;
-  position:relative;
-  border-radius:var(--r-md);
-}
-.task:focus-visible::after{
-  content:'';
-  position:absolute;
-  inset:0 -10px;
-  border-radius:inherit;
-  box-shadow:inset 0 0 0 2px var(--accent);
-  pointer-events:none;
-}
 /* A row reached by Tab rather than by the arrows is the same place; the mouse
    clicking one is not, and `:focus-visible` is exactly that distinction. */
-.task:focus-visible .ttitle{color:var(--text)}
 
 /* Focus handed back after a dialog the mouse opened (#183): kept for the
    keyboard, not drawn. The first key pressed brings the ring back. */
 [data-pointer-focus]:focus-visible{outline:none}
-.task[data-pointer-focus]:focus-visible::after{content:none}
-
-.task.picked,
-.task.picked:hover{
-  border-radius:var(--r-md);
-  border-bottom-color:transparent;
-  background:var(--row-marked);
-  box-shadow:-10px 0 0 0 var(--row-marked), 10px 0 0 0 var(--row-marked);
-}
 /* Picked and the cursor at once: the fill stays, the border joins it rather
    than replacing it. */
-.task.picked:focus-visible{
-  box-shadow:-10px 0 0 0 var(--row-marked), 10px 0 0 0 var(--row-marked);
-}
 /* Picked rows that touch are one block: the ends they share are square, so
    the tint runs through the seam (#106, marked by useSelectionBlocks). */
-.task.picked.join-down{border-bottom-left-radius:0;border-bottom-right-radius:0}
-.task.picked.join-up{border-top-left-radius:0;border-top-right-radius:0}
-
-.task:last-child{border-bottom:0}
-.ttitle{font-size:var(--fs-14);font-weight:400;color:var(--text)}
-.tdesc{color:var(--faint)}
 
 /* The drag handle lives in the left gutter so it never shifts the row. */
-.drag{left:-30px}
 
 /* ---------- Sidebar ---------- */
 /* The hairline between sidebar and page is the frame's job above 720px. */
 @media (max-width:720px){.sidebar{border-right:1px solid var(--border)}}
-.navitem{border-radius:var(--r-sm);min-height:32px;font-size:var(--fs-14)}
-.navitem[aria-current="page"]{
-  background:var(--accent-soft);
-  color:var(--accent-dark);
-  font-weight:600;
-}
-.navitem .count{color:var(--faint);font-weight:400}
 
 /* Project and tag markers take the colour Todoist gives them. */
 .hash{
   width:20px;height:20px;flex:0 0 auto;display:grid;place-items:center;
   border-radius:var(--r-sm);font-size:var(--fs-14);font-weight:700;
-  color:var(--marker,var(--faint));background:var(--marker-soft,transparent);
+  color:var(--marker,var(--faint));
 }
 /* An SVG glyph draws close to the edge of its own box; a bold "#" at the
    same font-size does not — its actual ink is smaller. `.ic-sm` (14px) sized
@@ -368,48 +287,18 @@
 :root[data-theme="dark"] :is(.meta .proj, .logmeta, .search-place){--ink:var(--marker-ink-d,var(--marker,var(--muted)))}
 
 /* ---------- Overlays ---------- */
-.sheet{border-radius:var(--r-lg)}
 
 /* ==========================================================================
    Task detail — laid out as in the design: checkbox and title on one line,
    description on the title's left edge, properties in the right column.
    ========================================================================== */
-.detail-top{height:52px}
-.detail-top .crumb{display:flex;align-items:center;gap:6px;font-size:var(--fs-13);font-weight:600;color:var(--muted)}
 .crumb-sep{color:var(--faint);font-weight:400}
-.detail-tools{display:flex;align-items:center;gap:2px}
 .menuwrap{position:relative}
 
-.detail-body{min-height:460px}
-.detail-main{padding:var(--s5) var(--s5) var(--s6)}
-
 /* The checkbox occupies a fixed gutter; everything else shares one left edge. */
-.detail-headline{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start}
-.detail-headline .check{margin-top:5px;width:20px;height:20px}
 .detail-headline.done .titlefield{text-decoration:line-through;color:var(--faint)}
-.detail-content{min-width:0}
-
-.titlefield{
-  width:100%;display:block;resize:none;overflow:hidden;
-  border:1px solid transparent;border-radius:var(--r-sm);
-  padding:2px 6px;margin:0 0 0 -6px;background:transparent;
-  font:inherit;font-size:var(--fs-20);font-weight:700;line-height:1.3;
-  letter-spacing:-.01em;color:var(--text);
-}
-.titlefield:hover{border-color:var(--border)}
-.titlefield:focus{outline:none;border-color:var(--border-strong);background:var(--surface)}
 
 /* The description reads as a field: it shows a boundary on hover and focus. */
-.descview{
-  display:block;width:calc(100% + 12px);margin:var(--s2) 0 0 -6px;padding:6px;
-  border:1px solid transparent;border-radius:var(--r-sm);
-  text-align:left;font:inherit;font-size:var(--fs-14);line-height:1.6;color:var(--text);
-}
-.descview:hover{border-color:var(--border-strong)}
-.descview{cursor:text}
-.descview:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
-.descview a{cursor:pointer}
-.descview.placeholder{color:var(--faint)}
 
 /* A title's links, under it: the field shows the Markdown as written, and
    these are the same links ready to follow (#101). */
@@ -425,8 +314,6 @@
    the same colour as the rest of it, underlined, as Todoist draws it — not
    the blue of an ordinary hyperlink, which read as a different task
    altogether sitting inside this one's title. */
-.ttitle a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-.ttitle code{font-size:.92em;padding:0 3px;border-radius:3px;background:var(--hover)}
 .descfield{
   width:calc(100% + 12px);margin:var(--s2) 0 0 -6px;padding:6px;
   /* The height is set from the text as it is typed, so the field and the
@@ -465,29 +352,10 @@
   border-left:3px solid var(--border-strong);color:var(--muted);
 }
 .md del{color:var(--faint)}
-
-.detail-section{margin-top:var(--s5);padding-left:34px}
-.sectionlabel{
-  display:flex;align-items:center;gap:8px;margin-bottom:var(--s2);
-  font-size:var(--fs-12);font-weight:600;color:var(--faint);
-}
-.sectionlabel .count{font-weight:400}
-
-.subtaskrow{
-  display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;align-items:center;
-  min-height:36px;border-bottom:1px solid var(--border);
-}
 .subtasktitle{text-align:left;font-size:var(--fs-14);color:var(--text);padding:4px 0}
 .subtasktitle:hover{color:var(--accent-dark)}
-.subtaskrow.done .subtasktitle span{text-decoration:line-through;color:var(--faint)}
 /* Subtask progress (#156): the ring sits in the icon's box beside "1/3".
    Muted while in progress, the success colour once every subtask is done. */
-.subprog{display:inline-flex;align-items:center;gap:4px}
-button.subprog{padding:2px 8px 2px 6px;margin:-2px -3px;border-radius:var(--r-full);color:inherit;font:inherit;cursor:pointer}
-button.subprog:hover{background:var(--hover);color:var(--text)}
-.subprog-chev{width:12px;height:12px;color:var(--faint);transition:transform .15s}
-button.subprog[aria-expanded="false"] .subprog-chev{transform:rotate(-90deg)}
-button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .progressring{color:var(--muted)}
 .progressring.complete{color:var(--ok)}
 
@@ -498,15 +366,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .addline:hover{color:var(--accent)}
 .addline .ic{color:var(--accent)}
 
-.comment{padding:var(--s3) 0;border-bottom:1px solid var(--border)}
-.comment time{display:block;margin-top:4px}
-
 /* Right-hand property column */
-.detail-side{background:var(--sidebar);padding:var(--s4) var(--s4) var(--s6)}
-.prop{padding:10px 0;border-bottom:1px solid var(--border);border-radius:0}
-.prop:hover{background:transparent}
-.prop > span{font-size:var(--fs-12);font-weight:600;color:var(--faint);margin-bottom:6px}
-.prop strong{display:flex;align-items:center;gap:6px;font-size:var(--fs-14);font-weight:400}
 .propinput,.propselect{
   width:100%;height:30px;box-sizing:border-box;padding:0 6px;margin:0;
   border:1px solid transparent;border-radius:var(--r-sm);background:transparent;
@@ -514,9 +374,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 }
 .propinput:hover,.propselect:hover{border-color:var(--border-strong);background:var(--surface)}
 .propinput:focus,.propselect:focus{outline:2px solid var(--accent);outline-offset:-1px}
-.prop .pills{display:flex;flex-wrap:wrap;gap:5px}
-.prop .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;
-  border:1px solid var(--border-strong);border-radius:var(--r-sm);font-size:var(--fs-12)}
 .prop .pill:hover{border-color:var(--accent);color:var(--accent-dark)}
 /* A field-sized aside rather than another control: this closes the current
    occurrence without touching what the field above it does. */
@@ -527,12 +384,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .proplink:hover{color:var(--accent-dark)}
 .proplink .ic{color:inherit}
 
-@media (max-width:820px){
-  .detail-body{grid-template-columns:minmax(0,1fr)}
-  .detail-side{border-left:0;border-top:1px solid var(--border)}
-  .detail-section{padding-left:0}
-}
-
 /* The view controls sit alone on their own right-aligned line. */
 .viewbar{
   display:flex;align-items:center;justify-content:flex-end;
@@ -540,12 +391,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 }
 
 /* Board columns hold the same rows the list does. */
-.col .task{
-  background:var(--surface);border:1px solid var(--border);
-  border-radius:var(--r-md);margin-bottom:8px;padding:10px 12px;
-  grid-template-columns:18px minmax(0,1fr);
-}
-.col .drag{display:none}
 
 .btn.linklike{border:0;color:var(--accent);background:transparent;padding:0 4px}
 .btn.linklike:hover{text-decoration:underline;background:transparent}
@@ -553,7 +398,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 /* ==========================================================================
    Sidebar refinements
    ========================================================================== */
-.profile .identity strong{font-size:var(--fs-14);font-weight:700}
 .karma{display:grid;gap:3px;min-width:0}
 .karma small{color:var(--muted);font-size:var(--fs-11)}
 /* A thin gauge showing how far the current karma rank has been travelled. */
@@ -573,20 +417,9 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .coffee-callout-close{position:absolute;top:8px;right:8px;padding:5px;border-radius:50%;opacity:.78;color:#342e10}.coffee-callout-close:hover{opacity:1;background:rgba(255,255,255,.55)}
 .setsubhead{margin:var(--s6) 0 var(--s2);padding-top:var(--s5);border-top:1px solid var(--border);font-size:var(--fs-14);font-weight:700}
 @media(max-width:650px){.coffee-callout{grid-template-columns:auto 1fr}.coffee-callout .btn{grid-column:1/-1}}
-
-.side-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
-.side-head > span{
-  font-size:var(--fs-12);font-weight:600;color:var(--muted);
-  padding-left:8px;
-}
 .folderitem .label{font-weight:600}
 
 /* The sidebar footer: the add button, then status and icons on one baseline. */
-.side-foot{display:grid;gap:var(--s2);padding:var(--s3) var(--s2) var(--s3)}
-.side-foot .addbtn{
-  width:100%;min-height:36px;justify-content:center;
-  background:var(--accent);color:var(--on-accent,#fff);font-weight:600;border-radius:var(--r-sm);
-}
 .side-foot .addbtn:hover{background:var(--accent-dark)}
 .side-foot .addbtn .ic{color:var(--on-accent,#fff)}
 .footrow{
@@ -602,26 +435,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .nav-gap{height:var(--s3)}
 
 /* Settings: the sidebar's entries as a list to arrange. */
-.navedit{display:grid;gap:var(--s2);margin-top:var(--s2)}
-.navedit-title{margin:var(--s2) 0 0;color:var(--muted);font-size:var(--fs-12);font-weight:600}
-.navedit-list{display:grid;gap:2px}
-.navedit-row{display:flex;align-items:center;gap:var(--s2);min-height:36px;padding:0 var(--s2) 0 4px;
-  border-radius:var(--r-sm);background:var(--surface)}
-.navedit-row:hover{background:var(--hover)}
-.navedit-row.dragging{position:relative;z-index:2;background:var(--surface);box-shadow:var(--sh-md)}
-.navedit-row.off .navedit-label{color:var(--faint)}
-.navedit-grip{flex:0 0 auto;display:grid;place-items:center;width:24px;height:28px;border-radius:var(--r-sm);
-  color:var(--faint);cursor:grab;touch-action:none}
-.navedit-grip:hover{color:var(--text)}
-.navedit-label{position:relative;flex:1;display:flex;align-items:center;gap:var(--s2);min-height:36px;
-  font-size:var(--fs-13);cursor:pointer}
-.navedit-label input{left:0;top:11px}
-.navedit-label .checkbox{margin-top:0}
-.navedit-text{display:grid;gap:1px;min-width:0}
-.navedit-hint{color:var(--muted);font-size:var(--fs-12);line-height:1.3}
-.navedit-row.hinted{padding-block:4px}
-.navedit-row.hinted .navedit-label{min-height:40px}
-.navedit-row.hinted .navedit-label input{top:calc(50% - 8px)}
 
 
 /* ==========================================================================
@@ -629,23 +442,18 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    ========================================================================== */
 
 /* Task titles sit a step above body weight without shouting. */
-.ttitle{font-weight:500}
 
 /* One left edge for everything in a list: the heading, the checkbox, the add
    line. The prototype hung each row 26px to the left of its container; that is
    undone here so a section's frame can wrap its rows without drifting. */
-.task{margin-left:0;width:100%;padding-left:0}
-.ghead,.sectionadd{padding-left:0}
 /* The drag handle is taken out of flow, so it costs the row no width. It is
    centred on the checkbox rather than on the row, so a row with a meta line or
    a description keeps its handle level with the title, and it keeps a few
    pixels clear of the checkbox. --task-pt mirrors the row's top padding. */
-.task{--task-pt:14px}
 .drag{position:absolute;left:-30px;top:calc(var(--task-pt) + 11px)}
 
 /* Collapsed sections need room between them to read as separate blocks. */
-.group{margin-top:34px}
-.group.collapsed{margin-top:22px;margin-bottom:22px}
+.group.collapsed{margin-top:22px}
 
 /* Meaning lives in the heading, not in a coloured panel. */
 .group.accent-late .gname{color:var(--late-dark)}
@@ -670,14 +478,12 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 
 /* Row controls, with the subtask chevron at the end where it cannot break
    the reading line. */
-.trow-end{display:flex;align-items:center;gap:2px;justify-self:end;align-self:center}
 
 /* "Add task" stands at the end of a section instead of unfolding when the
    pointer comes near. A control you only meet by moving over the page is one
    you forget is there, and this one used to open at the same moment as the
    "add section" seam just below it, so the two took turns under one pointer.
    Quiet at rest, it reads as the end of the section rather than a row in it. */
-.sectionadd{margin-top:var(--s2);padding-block:6px;color:var(--faint)}
 .group:hover .sectionadd,
 .group:focus-within .sectionadd{color:var(--muted)}
 
@@ -687,7 +493,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 }
 
 /* The page metrics carry a glyph each, so the numbers are scannable. */
-.metrics{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.metrics{display:flex;align-items:center;flex-wrap:wrap}
 .metric{display:inline-flex;align-items:center;gap:5px}
 .metric .ic{color:var(--faint)}
 
@@ -701,31 +507,10 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 /* ==========================================================================
    Composer — one labelled control per thing a task can carry
    ========================================================================== */
-.composerbox{padding:var(--s4);display:grid;gap:var(--s3)}
-.composer-name{
-  width:100%;box-sizing:border-box;border:0;background:transparent;
-  font:inherit;font-size:var(--fs-16);font-weight:600;color:var(--text);
-  padding:6px 0;
-}
-.composer-name:focus{outline:none}
-.composer-name::placeholder{color:var(--faint);font-weight:400}
-.composer-desc{
-  width:100%;box-sizing:border-box;min-height:64px;resize:vertical;
-  padding:8px 10px;border:1px solid var(--border);border-radius:var(--r-sm);
-  background:var(--surface);color:var(--text);font:inherit;font-size:var(--fs-13);
-  line-height:1.5;
-}
-.composer-desc:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
-
-.composer-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;position:relative}
-.tagpicker{top:34px;left:0;min-width:220px;max-height:220px;overflow-y:auto;padding:var(--s2)}
-
-.composer-actions{display:flex;justify-content:flex-end;gap:var(--s2);padding-top:var(--s2)}
 
 /* The estimate always reads as a number followed by its unit. */
 .estfield{display:inline-flex;align-items:center;gap:6px}
 .estfield .estunit{color:var(--faint);font-size:var(--fs-12)}
-.estfield.invalid .estinput{border-color:var(--accent);color:var(--accent-dark)}
 
 /* A description folds to a few lines until the reader opens it. */
 .descwrap{display:block}
@@ -747,18 +532,12 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 /* ---------- Demo mode ---------- */
 
 /* The subtask and comment blocks are separated from the title and description. */
-.detail-section.boxed{
-  margin-top:var(--s5);padding-top:var(--s4);
-  border-top:1px solid var(--border);
-}
 .prophead{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
 .propadd{
   width:20px;height:20px;display:grid;place-items:center;border-radius:var(--r-xs);
   color:var(--muted);
 }
 .propadd:hover{color:var(--accent);background:var(--accent-soft)}
-.prop{position:relative}
-.prop .tagpicker{top:100%;left:0;right:auto;min-width:200px;max-height:210px;overflow-y:auto}
 
 /* ==========================================================================
    Charts — thin marks, recessive axes, a read-out under every plot
@@ -771,7 +550,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .chart-plot::-webkit-scrollbar{display:none}
 .chart-axis span{min-width:0}
 .chart-plot{
-  display:flex;align-items:flex-end;gap:2px;   /* 2px surface gap between fills */
+  display:flex;align-items:flex-end;   /* 2px surface gap between fills */
   padding-top:4px;
 }
 .barslot{
@@ -795,7 +574,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .bar:hover,.bar.hovered,.bar:focus-visible{opacity:1}
 .bar.current{background:var(--accent)}
 .chart-axis{
-  display:flex;gap:2px;color:var(--faint);font-size:var(--fs-11);
+  display:flex;color:var(--faint);font-size:var(--fs-11);
   font-variant-numeric:tabular-nums;
 }
 .chart-axis span{flex:1 1 0;text-align:center;overflow:hidden;white-space:nowrap}
@@ -819,15 +598,12 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .rankedtrack{display:block;height:8px;border-radius:var(--r-full);background:var(--c-track)}
 .rankedtrack i{display:block;height:100%;border-radius:var(--r-full)}
 .rankedvalue{font-variant-numeric:tabular-nums;color:var(--text)}
-
-.stat{display:grid;gap:2px}
-.stat-label{font-size:var(--fs-11);font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.04em}
+.stat-label{font-size:var(--fs-11);color:var(--faint)}
 .stat-value{
-  font-size:var(--fs-26);font-weight:700;letter-spacing:-.02em;
   font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:6px;
 }
 .stat.accent .stat-value{color:var(--accent-dark)}
-.stat-trailing{font-size:var(--fs-12);font-weight:500;color:var(--muted)}
+.stat-trailing{font-size:var(--fs-12);color:var(--muted)}
 .stat-hint{font-size:var(--fs-12);color:var(--muted)}
 
 .ringstat{display:flex;align-items:center;gap:var(--s4)}
@@ -835,21 +611,18 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .ringtext{display:grid;gap:2px}
 
 /* The period picker above the boards. */
-.periodbar{display:flex;gap:6px;flex-wrap:wrap}
 .periodbar .btn[aria-pressed="true"]{
   background:var(--accent-soft);color:var(--accent-dark);
   border-color:var(--accent);font-weight:600;
 }
 
 /* The arrows lead the presets; the dates end the row. */
-.periodbar{align-items:center}
 .periodbar .pager{margin-right:4px}
 .rangefields{display:inline-flex;align-items:center;gap:var(--s3);margin-left:auto}
 /* The caption sits beside the field rather than above it: this is a toolbar,
    not a form, and the row has one height. */
 .rangefield{display:inline-flex;align-items:center;gap:6px}
 .rangefield-label{font-size:var(--fs-12);color:var(--faint)}
-.rangefield .datefield{display:inline-flex}
 .rangefield .fselect-face{min-height:32px;padding:0 10px;font-variant-numeric:tabular-nums}
 .rangelabel{
   width:100%;color:var(--muted);font-size:var(--fs-12);font-variant-numeric:tabular-nums;
@@ -858,9 +631,9 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 /* Logbook days */
 .logday{margin-top:var(--s5)}
 .logday h4{
-  display:flex;align-items:baseline;gap:8px;padding-bottom:6px;
+  display:flex;
   border-bottom:1px solid var(--border-strong);
-  font-size:var(--fs-13);font-weight:700;
+  font-size:var(--fs-13);
 }
 .logday h4 span{color:var(--faint);font-weight:400;font-size:var(--fs-12)}
 .logrow{
@@ -880,7 +653,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .logrow .logmeta{color:var(--marker,var(--faint));font-size:var(--fs-12)}
 
 /* Logbook controls sit on one row above the record. */
-.logbar{justify-content:flex-start;align-items:flex-end;gap:var(--s4);flex-wrap:wrap}
+.logbar{justify-content:flex-start}
 .logbar .kpi-label{margin-left:auto}
 
 /* A finer bento so the stat tiles can sit four across. */
@@ -913,9 +686,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    left to bring it back, fixed over the page's corner. */
 .app.collapsed .expand-wrap{
   position:absolute;grid-row:-2 / -1;grid-column:1 / -1;
-  top:calc(var(--frame-gap) + 10px);left:calc(var(--frame-gap) + 10px);z-index:40;display:block;
-  background:var(--surface);border:1px solid var(--border);
-  border-radius:var(--r-ctl);box-shadow:var(--sh-sm);
+  top:calc(var(--frame-gap) + 10px);left:calc(var(--frame-gap) + 10px);z-index:var(--z-pop);display:block;
 }
 .app.collapsed .workspace .page,
 .app.collapsed .workspace .page.wide{padding-left:64px}
@@ -940,32 +711,10 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .page > .bento,
 .page > .logday,
 .page > .logbook,
-.page > .reviewhead,
-.page > .reviewrail,
-.page > .reviewstep,
-.page > .reviewfoot,
-.page > .reviewdone,
 .page > .empty{
   width:100%;
-  max-width:820px;
   margin-left:auto;
   margin-right:auto;
-}
-.page.wide > .phead,
-.page.wide > .metrics,
-.page.wide > .viewbar,
-.page.wide > .tabs,
-.page.wide > .mode,
-.page.wide > .bento,
-.page.wide > .logday,
-.page.wide > .logbook,
-.page.wide > .reviewhead,
-.page.wide > .reviewrail,
-.page.wide > .reviewstep,
-.page.wide > .reviewfoot,
-.page.wide > .reviewdone,
-.page.wide > .empty{
-  max-width:1160px;
 }
 
 /* A board opens at the width of the header above it, like a list; Display →
@@ -976,26 +725,8 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    It is the whole page and not "from the title's left edge rightwards", which
    is what this was first: on a laptop that bought about forty pixels, which is
    no wider than before by the only measure that counts. */
-.page:has(> .mode > .board.fullwidth) > .mode{
-  max-width:none;
-  margin-left:0;
-  margin-right:0;
-}
 
 /* ---------- Behind schedule and Quick read as callouts ---------- */
-.group.accent-late,
-.group.accent-quick,
-.group.accent-dust{
-  padding:var(--s4) 20px;
-  /* The bleed covers the padding, so the text inside lands on exactly the
-     same left edge as an unframed section. */
-  margin-inline:-20px;
-  border:0;
-  border-radius:var(--r-lg);
-}
-.group.accent-late{background:var(--late-wash)}
-.group.accent-quick{background:var(--wash-quick-deep)}
-.group.accent-dust{background:var(--dust-wash)}
 /* A count sitting on a wash needs its own chip, or it disappears. */
 .group.accent-late .gcount{color:var(--late-dark);background:var(--late-badge)}
 .group.accent-dust .gcount{color:var(--dust-dark);background:var(--dust-badge)}
@@ -1003,9 +734,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .group.accent-late .gheadblock,
 .group.accent-quick .gheadblock,
 .group.accent-dust .gheadblock{border-bottom-color:transparent}
-.group.accent-late .task,
-.group.accent-quick .task,
-.group.accent-dust .task{border-bottom-color:var(--row-line-on-wash)}
 
 /* ---------- The repeat rule, in the task panel ----------
    A field rather than a line of text: the rule is the thing being edited, and
@@ -1032,58 +760,18 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    always comes to rest on a column's edge. A column cut in half at the right
    read as a layout fault and was a trap for a drop (#99, #100). Wrapping the
    columns onto a second row was tried first and turned a board into a grid. */
-.board{
-  display:flex;
-  gap:var(--s4);
-  overflow-x:auto;
-  overscroll-behavior-x:contain;
-  scroll-snap-type:x mandatory;
-  padding-bottom:var(--s3);
-  align-items:flex-start;
-  scrollbar-width:thin;
-}
 /* Each column is wrapped by its drop zone, so the wrapper is the flex item.
    Before the first measure it falls back to the old share: 272px at least. */
-.board > *{flex:0 0 var(--colw,min(272px,80vw));min-width:0;scroll-snap-align:start}
-.col{max-width:none;max-height:none}
 /* The arrows sit above the board on the right, and only when there is
    somewhere to go. */
-.boardnav{display:flex;justify-content:flex-end;margin-top:var(--s5)}
-.boardnav + .board{margin-top:var(--s2)}
 /* A column's load sits under its heading in the same quiet type as the count. */
-.cload{margin:-4px 0 10px;color:var(--faint);font-size:var(--fs-12);font-variant-numeric:tabular-nums}
-.cload.over{color:var(--accent-dark);font-weight:600}
+.cload{color:var(--faint);font-size:var(--fs-12);font-variant-numeric:tabular-nums}
+.cload.over{color:var(--accent-dark)}
 
 /* A parent and its subtasks are one card, not several. */
-.col .taskwrap{
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:var(--r-md);
-  padding:10px 12px;
-  margin-bottom:8px;
-}
-.col .taskwrap:hover{border-color:var(--border-strong)}
-.col .task{
-  background:transparent;
-  border:0;
-  border-radius:0;
-  padding:0;
-  margin:0;
-  min-height:0;
-  grid-template-columns:18px minmax(0,1fr);
-}
 /* Subtasks become quiet rows under their parent inside the same card. */
-.col .taskwrap .task ~ .task{
-  margin-top:7px;
-  padding-top:7px;
-  border-top:1px solid var(--border);
-  font-size:var(--fs-12);
-}
-.col .taskwrap .task ~ .task .ttitle{font-size:var(--fs-12);font-weight:400}
 /* A subtask's title is a 12px line, not the parent's 14px one: its check sits
    on that line's middle, not on the parent's (#109). */
-.col .taskwrap .check{margin-top:2px}
-.col .taskwrap .task ~ .task .check{margin-top:0}
 /* The controls sit on the card's first line, in its top corner, the way a
    list row keeps them beside its title (#109). They are painted in the
    card's own surface, with a short fade on their left where they meet the
@@ -1094,61 +782,21 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    Absolute, so a card is exactly as tall at rest as when hovered: a row of
    their own reserved height on every card, which is what once left some of
    them looking bottom-heavy. */
-.col .taskwrap{position:relative}
-.col .task{--card-bg:var(--surface)}
-.col .task.picked{--card-bg:var(--row-marked)}
-.col .trow-end{
-  position:absolute;top:-4px;right:-6px;z-index:1;
-  margin-top:0;justify-self:auto;
-  padding-left:22px;
-  background:linear-gradient(to right, transparent, var(--card-bg) 20px);
-  border:0;border-radius:0 var(--r-sm) 0 0;box-shadow:none;
-  /* The box itself must go, not only its buttons: its background would stay
-     painted over the end of the title. */
-  visibility:hidden;
-}
-.col .trow-end .trow-actions > button{width:28px;height:28px}
 /* On a subtask row the first line starts below the row's 7px top padding
    and is 12px type, so the actions come down to sit on its middle. */
-.col .taskwrap .task ~ .task .trow-end{top:2px}
-.col .task:hover .trow-end,
-.col .task:focus-within .trow-end{visibility:visible}
 /* On a board the whole card is the handle, as in Todoist's own board. */
-.col .drag{display:none}
 
 /* A card has room for two lines of description; a list row has room for one. */
-.col .tdesc{
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
-  white-space:normal;line-height:1.45;
-}
 
 /* A task and its subtasks are one block: no rule between them, and the rule
    that closes the block runs the full width, from under the parent's edge. */
-.task:has(+ .task[data-depth]){border-bottom-color:transparent}
-.task[data-depth]:not(:has(+ .task[data-depth]))::after{
-  content:"";position:absolute;left:calc(var(--depth) * -26px);right:0;bottom:0;
-  border-bottom:1px solid var(--border);pointer-events:none;
-}
-.group.accent-late .task[data-depth]::after,
-.group.accent-quick .task[data-depth]::after,
-.group.accent-dust .task[data-depth]::after{border-bottom-color:var(--row-line-on-wash)}
-.col .task[data-depth]::after{display:none}
 
 /* An indented subtask row shrinks rather than sliding, so it never reaches
    past the right edge of the column. */
-.task[data-depth]{
-  margin-left:calc(var(--depth) * 26px);
-  width:calc(100% - var(--depth) * 26px);
-}
 
 /* On a narrow screen the page gutter is too small to give away, so the callout
    keeps its frame inside the content column instead of bleeding past it.
    Declared here, after the rule it overrides. */
-@media (max-width:700px){
-  .group.accent-late,
-  .group.accent-quick,
-  .group.accent-dust{margin-inline:0}
-}
 
 /* ---------- In-app confirmation ---------- */
 .confirmbox{padding:var(--s5);display:grid;gap:var(--s3)}
@@ -1283,8 +931,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 
 /* ---------- Focus score ---------- */
 .focuscardv{display:grid;gap:var(--s3);align-content:start}
-.focuscardv .hero{
-  font-size:var(--fs-32);font-weight:700;letter-spacing:-.03em;line-height:1;
+.focuscardv .hero{line-height:1;
   font-variant-numeric:tabular-nums;
 }
 .focuscardv .psub{margin-top:0}
@@ -1303,10 +950,10 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 }
 /* One measured quantity, so one ramp of the data colour rather than the
    accent: a busy month is not an alert. */
-.contribution-day.level-1{background:color-mix(in srgb, var(--c-data) 28%, var(--surface));box-shadow:none}
-.contribution-day.level-2{background:color-mix(in srgb, var(--c-data) 52%, var(--surface));box-shadow:none}
-.contribution-day.level-3{background:color-mix(in srgb, var(--c-data) 78%, var(--surface));box-shadow:none}
-.contribution-day.level-4{background:var(--c-data);box-shadow:none}
+.contribution-day.level-1{background:color-mix(in srgb, var(--c-data) 28%, var(--surface))}
+.contribution-day.level-2{background:color-mix(in srgb, var(--c-data) 52%, var(--surface))}
+.contribution-day.level-3{background:color-mix(in srgb, var(--c-data) 78%, var(--surface))}
+.contribution-day.level-4{background:var(--c-data)}
 .contribution-day:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .chart-summary{margin:0;color:var(--muted);font-size:var(--fs-12);line-height:1.45}
 .metric-card{padding:24px;min-height:132px;display:flex;align-items:center}
@@ -1335,7 +982,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
   font-size:var(--fs-14);font-weight:700;letter-spacing:-.01em;
   padding-bottom:8px;
 }
-.logday h4 .gcount{margin-left:auto}
 .logrow{border-bottom-color:var(--border)}
 .logrow:last-child{border-bottom:0}
 .logname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1350,7 +996,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .logtick.p2{background:var(--p2)}
 .logtick.p3{background:var(--p3)}
 .logtick.p4{background:var(--p4)}
-.logrow .logmeta.time{color:var(--faint);font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+.logrow .logmeta.time{color:var(--faint);font-variant-numeric:tabular-nums}
 
 /* ==========================================================================
    Select — one control, drawn by us rather than by the operating system
@@ -1358,11 +1004,10 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 /* One column that can shrink below its content: a long "project / section"
    is cut with an ellipsis rather than widening the form around it (#102). */
 .fselect{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-width:0}
-.fselect-label{font-size:var(--fs-12);font-weight:600;color:var(--faint)}
+.fselect-label{font-weight:600;color:var(--faint)}
 .fselect-face{
-  width:100%;min-width:0;min-height:34px;padding:0 10px;display:flex;align-items:center;gap:8px;
-  border:1px solid var(--border);border-radius:var(--r-sm);
-  background:var(--surface);color:var(--text);font-size:var(--fs-13);font-weight:600;
+  width:100%;min-width:0;padding:0 10px;display:flex;align-items:center;gap:8px;
+  background:var(--surface);color:var(--text);
   text-align:left;cursor:pointer;
 }
 .fselect-face .ic{color:var(--muted);flex:0 0 auto}
@@ -1410,8 +1055,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .stat-hint{font-size:var(--fs-12);color:var(--faint);line-height:1.45}
 
 /* The heading line of a chart card sits on the same baseline grid. */
-.chead-row{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3)}
-.chead-row + *{margin-top:var(--s4)}
 .card .psub{margin-top:3px;font-size:var(--fs-12);color:var(--faint)}
 
 .focuscardv .hero{font-size:34px;letter-spacing:-.035em;font-weight:600}
@@ -1436,37 +1079,13 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    Composer — what the name carries, and the subtasks that go with it
    ========================================================================== */
 
-.composer-subs{display:grid;gap:2px;padding-top:var(--s2);border-top:1px solid var(--border)}
-.composer-subs .fieldlabel{margin:0 0 4px}
-.composer-sub{
-  display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;
-  gap:10px;min-height:32px;font-size:var(--fs-13);
-}
-.composer-sub .check{width:14px;height:14px;margin:0;border-radius:5px;border-width:1.25px}
-.composer-sub .namefield{min-width:0;line-height:0}
-.composer-sub input{
-  border:0;background:transparent;font:inherit;font-size:var(--fs-13);
-  color:var(--text);padding:4px 0;
-}
-.composer-sub input:focus{outline:none}
-.composer-sub input::placeholder{color:var(--faint)}
-.composer-sub .iconbtn{width:24px;height:24px;opacity:0}
-.composer-sub:hover .iconbtn,
-.composer-sub:focus-within .iconbtn{opacity:1}
-
 /* The tag picker floats above the sheet instead of growing it, so choosing a
    tag never scrolls the fields out from under the pointer. */
-.composerbox{position:relative}
-.composer-tags .tagpicker{
-  position:absolute;z-index:70;top:auto;bottom:calc(100% + 6px);left:0;
-  width:min(280px,100%);max-height:240px;overflow-y:auto;
-}
 
 /* ---------- Upcoming: a fixed number of day columns, paged ---------- */
 .pager{display:inline-flex;align-items:center;gap:2px}
-.pagerlabel{
-  min-width:44px;text-align:center;color:var(--muted);
-  font-size:var(--fs-12);font-variant-numeric:tabular-nums;
+.pagerlabel{color:var(--muted);
+  font-size:var(--fs-12);
 }
 .pager .iconbtn:disabled{opacity:.35;cursor:default}
 .pager .iconbtn:disabled:hover{background:transparent;color:var(--muted)}
@@ -1509,8 +1128,8 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 }
 .phead .psub{max-width:none}
 /* A project description is editable, so it needs the full measure to type in. */
+.phead .psub .descview{width:100%;max-width:72ch}
 .phead .psub .descwrap,
-.phead .psub .descview,
 .phead .psub .descfield{width:100%;max-width:72ch}
 
 /* A project's description is secondary text under its title. */
@@ -1523,43 +1142,11 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    ========================================================================== */
 /* Nothing at rest; under the pointer, a rule marking exactly where the new
    section will land. */
-.addsection-slot{margin:2px 0;transition:height .14s ease-out}
 /* While a section is in flight every slot becomes a real target. */
-.addsection-slot.armed{height:44px;display:flex;align-items:center}
-.addsection-slot.armed .addsection{opacity:.35}
-.addsection-slot.armed .addsection-label{visibility:hidden}
-.addsection-slot.armed.over .addsection{opacity:1}
-.addsection{
-  display:flex;align-items:center;gap:10px;width:100%;
-  height:20px;padding:0;
-  opacity:0;transition:opacity .12s ease-out;
-}
-.mode:hover .addsection:hover,
-.task-table .addsection:hover,
-.addsection:focus-visible,
-/* While a section is being dragged, every slot shows where it could land. */
-.addsection-slot.over .addsection{opacity:1}
-.addsection-slot.over .addsection-rule{height:3px}
-.addsection-slot.over .addsection-label{visibility:hidden}
-.addsection-rule{flex:1;height:2px;border-radius:1px;background:var(--accent)}
-.addsection-label{
-  flex:0 0 auto;color:var(--accent);
-  font-size:var(--fs-12);font-weight:600;white-space:nowrap;
-}
 
 /* A section's name is typed where it is read. */
 /* Sized from its own text by the `size` attribute, so the duration and the
    count sit right after the name instead of across the page. */
-.gnamefield{
-  min-width:0;flex:0 0 auto;width:auto;max-width:100%;
-  field-sizing:content;
-  border:1px solid transparent;border-radius:var(--r-sm);
-  padding:2px 6px;margin-left:-6px;background:transparent;
-  font:inherit;font-size:var(--fs-14);font-weight:700;color:var(--text);
-}
-.gnamefield:hover{border-color:var(--border)}
-.gnamefield:focus{outline:none;border-color:var(--accent);background:var(--surface)}
-.gnamefield::placeholder{color:var(--faint);font-weight:400}
 
 /* ==========================================================================
    Tags — a page of tags, not a list of tasks pretending to be one
@@ -1567,7 +1154,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 /* One tag per row, in the order Todoist keeps them, so the rows can be
    dragged into a new one. Cards side by side had no order to speak of. */
 .taglist{display:grid;gap:var(--s2);margin-top:var(--s5)}
-.tagdrop-top{position:relative;height:10px;margin-bottom:calc(-10px - var(--s2));z-index:3}
+.tagdrop-top{margin-bottom:calc(-10px - var(--s2));z-index:3}
 .tagdrop-top.over::after{
   content:"";position:absolute;left:4px;right:4px;top:0;height:2px;
   border-radius:1px;background:var(--accent);
@@ -1575,12 +1162,9 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .tagcard{
   position:relative;display:flex;align-items:center;
   border:1px solid var(--border);border-radius:14px;background:var(--surface);
-  box-shadow:0 1px 2px var(--sh-hair);
-  transition:border-color .14s ease-out,box-shadow .14s ease-out;
 }
 .tagcard:hover{border-color:var(--border-strong);box-shadow:0 2px 8px var(--sh-hair-strong)}
 /* The row in flight rides above the ones it passes. */
-.tagcard.dragging{position:relative;z-index:2;box-shadow:var(--sh-md);border-color:var(--accent)}
 /* The tag under the pointer marks the exact insertion point, just like a
    project row in the sidebar. The line does not move the surrounding rows. */
 .tagcard.landing::after{
@@ -1593,15 +1177,13 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
   color:var(--faint);cursor:grab;touch-action:none;
 }
 .tagcard-grip:hover{color:var(--text);background:var(--hover)}
-.tagcard.dragging .tagcard-grip{cursor:grabbing}
 .tagcard-open{
   flex:1;min-width:0;display:flex;align-items:center;gap:12px;
   padding:10px 12px 10px 6px;text-align:left;
 }
-.tagcard-mark{
-  width:34px;height:34px;flex:0 0 auto;display:grid;place-items:center;
+.tagcard-mark{height:34px;flex:0 0 auto;display:grid;place-items:center;
   border-radius:10px;
-  color:var(--marker,var(--muted));background:var(--marker-soft,var(--subtle));
+  color:var(--marker,var(--muted));
 }
 .tagcard-mark .ic{width:17px;height:17px}
 .tagcard-text{display:grid;gap:1px;min-width:0}
@@ -1612,15 +1194,12 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .tagcard-text small{color:var(--faint);font-size:var(--fs-12)}
 /* Always shown: an outline says "not a favourite" as plainly as the filled
    star says it is, so the card does not have to be hovered to find out. */
-.tagcard-star{
-  width:32px;height:32px;flex:0 0 auto;margin-right:10px;
-  display:grid;place-items:center;border-radius:var(--r-sm);
+.tagcard-star{margin-right:10px;border-radius:var(--r-sm);
   color:var(--faint);
 }
 .tagcard-star:hover{background:var(--hover);color:var(--text)}
 /* Outlined until it is a favourite, then filled. */
 .tagcard-star.on{color:var(--p2)}
-.tagcard-star.on .ic{fill:currentColor}
 
 /* ==========================================================================
    The composer's name field — marks inside the name, not chips beneath it
@@ -1629,7 +1208,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    with transparent letters and coloured backgrounds. Both layers must share
    every metric exactly or the marks slide off the words. */
 .namefield{position:relative}
-.namefield .composer-name,
 .namemirror{
   font:inherit;font-size:18px;font-weight:650;
   line-height:1.4;letter-spacing:normal;
@@ -1637,13 +1215,11 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
   white-space:pre;overflow-x:auto;
   scrollbar-width:none;
 }
-.namemirror::-webkit-scrollbar,
-.namefield .composer-name::-webkit-scrollbar{display:none}
+.namemirror::-webkit-scrollbar{display:none}
 .namemirror{
   position:absolute;inset:0;z-index:0;
   color:transparent;pointer-events:none;user-select:none;
 }
-.namefield .composer-name{position:relative;z-index:1;width:100%;background:transparent}
 
 /* A subtask's field (#163): the same mirror, at the size of the line it sits
    in. The mirror and the input share every metric or the mark slides off its
@@ -1709,15 +1285,13 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 /* A link in a name: the mirror draws the letters and the Markdown around the
    label fades, at exactly the same size so the caret stays where it belongs. */
 .namefield.has-link .namemirror.namemirror{color:var(--text)}
-.namefield.has-link .composer-name,
-.namefield.has-link .titlefield{color:transparent;caret-color:var(--text)}
 .namefield.has-link .nmark.link{text-decoration:none;color:var(--text)}
 .namefield.has-link .nmark.link .nlabel{text-decoration:underline;text-decoration-color:var(--text);text-underline-offset:3px}
 .namefield.has-link .nmark.link .nsyntax{color:var(--faint)}
 
 /* The list that opens on @ or #. */
 .namepicker{
-  top:calc(100% + 4px);left:0;right:auto;z-index:70;
+  top:calc(100% + 4px);left:0;right:auto;z-index:var(--z-picker);
   min-width:220px;max-height:220px;overflow-y:auto;padding:var(--s2);
 }
 .namepicker button{
@@ -1735,7 +1309,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
   display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   max-width:100%;
 }
-.phead .descview{display:block;max-width:min(72ch,100%);text-align:left}
 /* A link in the collapsed line: it reads as one, and it is not one. Following
    it means opening the panel below, where the real anchor lives. */
 .descline .mdlink{color:var(--accent-dark);text-decoration:underline;text-underline-offset:2px}
@@ -1746,7 +1319,7 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .descline strong{font-weight:700;color:var(--text)}
 
 .deschint{
-  position:absolute;z-index:60;top:calc(100% + 4px);left:-6px;
+  position:absolute;z-index:var(--z-menu);top:calc(100% + 4px);left:-6px;
   width:max-content;max-width:min(64ch,72vw);max-height:40vh;overflow-y:auto;
   padding:12px 14px;border:1px solid var(--border);border-radius:12px;
   background:var(--surface);box-shadow:var(--sh-md);
@@ -1762,70 +1335,28 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .deschint .md > :first-child{margin-top:0}
 
 /* Tag pickers float above their dialog instead of growing it. */
-.prop .tagpicker,
-.detail-props .tagpicker{
-  position:absolute;z-index:70;top:auto;bottom:calc(100% + 6px);left:0;
-  width:min(260px,100%);max-height:220px;overflow-y:auto;
-}
 
 /* A section's own grip, caret and menu button (#185). The grip and the caret
    stand in the gutter, left of the content, so titles stay lined up with the
    tasks; the three dots end the row. All quiet until the row is hovered or
    has the keyboard, except the caret of a folded section, which is what says
    there is something folded. */
-.sectiondrag,
-.gcaret,
-.gmore{
-  width:22px;height:22px;flex:0 0 auto;display:grid;place-items:center;
-  border-radius:var(--r-xs);color:var(--faint);
-  opacity:0;transition:opacity .12s ease-out;
-}
 /* The caret is always there (v2): it is the one thing that says a group folds. */
-.gcaret{opacity:1}
-.sectiondrag{margin-left:-48px;cursor:grab;position:absolute;left:0}
-.gcaret{margin-left:-24px;position:absolute;left:0}
-.gcaret .ic{transition:transform .15s ease}
-.gcaret[aria-expanded="false"] .ic{transform:rotate(-90deg)}
-.gcaret[aria-expanded="false"]{opacity:1}
-.gcaret:hover,.gmore:hover{background:var(--hover);color:var(--text)}
-.ghead{position:relative}
-.gheadblock:hover .sectiondrag,
-.gheadblock:hover .gcaret,
-.gheadblock:hover .gmore,
-.gheadblock:focus-within .sectiondrag,
-.gheadblock:focus-within .gcaret,
-.gheadblock:focus-within .gmore,
-.gmore[aria-expanded="true"]{opacity:1}
-.gmore{margin-left:auto}
-.sectionmenu .opt.danger{color:var(--late-dark)}
-.sectionmenu .opt.danger .ic{color:var(--late-dark)}
-.sectionmenu .opt.danger:hover{background:var(--late-wash)}
-.sectionmenu .menuhint{margin:4px 12px 6px;font-size:var(--fs-12);color:var(--muted)}
 @media (hover:none),(max-width:720px){
-  .gcaret,.gmore{opacity:1}
-  .gcaret{position:static;margin-left:0}
   /* No grip here: the whole heading is held and dragged (#360). */
-  .sectiondrag{display:none}
-  .ghead{flex-wrap:nowrap;-webkit-touch-callout:none}
   /* Without this the browser takes a held finger for a scroll and the drag never starts. */
-  .gheadblock:has(.sectiondrag) .ghead{touch-action:none;-webkit-user-select:none;user-select:none}
-  .gheadblock:has(.sectiondrag) .ghead textarea,.gheadblock:has(.sectiondrag) .ghead input{-webkit-user-select:text;user-select:text}
 }
-.sectiondrag:active{cursor:grabbing}
-.sectiondrag{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 
 /* The preview of a section in flight. */
-.dragoverlay.section{font-weight:700}
 
 /* ---------- Drop destinations ---------- */
 /* The destination under the pointer says so before the drop: a ring in the
    accent colour on a section or column, and the accent on a sidebar item. */
-.navitem.dropping{outline:2px dotted var(--accent);outline-offset:-2px}
 /* The ring stands a little off the rows rather than cutting through them. */
 /* A section a task is over has no border of its own (#184): the line where
    the task would land says it, the same one the rows draw. Zero net height,
    so nothing under it moves while the task is carried. */
-.dropbar{height:2px;margin:-1px 0;border-radius:1px;background:var(--accent);pointer-events:none}
+.dropbar{height:2px;pointer-events:none}
 
 /* ==========================================================================
    Project actions
@@ -1834,8 +1365,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    the pointer, which is where Todoist puts it and where the hand already is.
    Both live in the same slot so nothing moves when they swap.
    ========================================================================== */
-.navrow{position:relative;display:flex;align-items:center}
-.navrow .navitem{padding-right:32px}
 /* A tag keeps its count inside the row, not in the project's end slot (which
    exists for the ⋯ swap), so it takes the slot's own right edge: 6px of
    padding plus the count's 22px centres it where a project's count sits. */
@@ -1844,92 +1373,33 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .navrow:not(.folderlike) .navitem.folderitem{padding-right:6px}
 /* The disclosure for a project that holds projects, in the left gutter where
    a tree expects it rather than competing with the count on the right. */
-.navtwist{
-  position:absolute;left:-14px;top:50%;transform:translateY(-50%);
-  width:16px;height:16px;display:grid;place-items:center;
-  border-radius:var(--r-xs);color:var(--faint);
-}
-.navtwist:hover{background:var(--hover);color:var(--text)}
-.navtwist .ic{width:12px;height:12px}
 .navrow.folderlike .navitem{padding-right:58px}
-.navrow.folderlike .navend{right:30px}
-.navtwist.foldertoggle{left:auto;right:6px;width:22px;height:22px}
 .navtwist.foldertoggle .ic{width:14px;height:14px}
 /* The gutter only exists where the sidebar has room for it. */
-.side-group{padding-left:14px}
-.side-group .side-head{margin-left:-14px}
-.navend{
-  position:absolute;right:6px;top:50%;transform:translateY(-50%);
-  display:grid;place-items:center;pointer-events:none;
-}
-.navend > *{grid-area:1/1}
-.navend .count{
-  color:var(--faint);font-size:var(--fs-12);font-variant-numeric:tabular-nums;
-}
-.navmore{
-  width:22px;height:22px;display:grid;place-items:center;
-  border-radius:var(--r-xs);color:var(--muted);opacity:0;pointer-events:none;
-}
 /* Swap them: on hover, on keyboard focus, and while the menu it opens is up. */
-.navrow:hover .navend .count,
-.navrow:focus-within .navend .count,
-.navrow.menuopen .navend .count{opacity:0}
-.navrow:hover .navmore,
-.navrow:focus-within .navmore,
-.navrow.menuopen .navmore{opacity:1;pointer-events:auto}
-.navmore:hover{background:var(--hover);color:var(--text)}
-.navrow.menuopen .navmore{background:var(--hover);color:var(--text)}
 
 /* A touch screen has no pointer to reveal anything with — and the three-dot
    button was a hover control, kept permanently visible on touch only because
    there was no other way to reach the menu. Holding the row is the way in
    now, so the button goes and the count gets its place back. The phone layout
    answers to the same rule, so it can be tried in a narrow window. */
-@media (hover:none),(max-width:720px){
-  .navmore{display:none}
-}
 
 /* ---------- The menu itself ---------- */
 /* Fixed and in the document, not in the sidebar: a scrolling box clips what
    is drawn inside it, and this menu is taller than the row it belongs to. */
-.projectmenu{
-  position:fixed;z-index:90;
-  min-width:226px;max-width:min(260px,calc(100vw - 16px));padding:var(--s2);
-}
 /* On a phone it comes up from the bottom edge, the way a phone's own menus do,
    and the same way this app's other popovers already do at this width. A menu
    nearly as tall as the list it belongs to cannot hang off a row halfway down
    that list. */
-.projectmenu.asSheet{
-  top:auto;left:var(--s3);right:var(--s3);
-  bottom:calc(var(--s3) + env(safe-area-inset-bottom));
-  min-width:0;max-width:none;max-height:70vh;overflow-y:auto;
-  padding:var(--s2) var(--s2) var(--s3);
-}
-.projectmenu.asSheet .opt{min-height:44px}
 /* An icon then its label, hard against the left. The shared option row pushes
    its two halves apart, which is right for a setting with a value and wrong
    for a verb with a glyph. */
-.projectmenu .opt{justify-content:flex-start;gap:10px}
-.projectmenu .opt > span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .projectmenu .opt .ic{flex:0 0 auto;color:var(--faint)}
-.projectmenu .opt:hover .ic{color:var(--muted)}
-.projectmenu .opt.danger{color:var(--accent)}
-.projectmenu .opt.danger .ic{color:var(--accent)}
-.projectmenu .opt.danger:hover{background:var(--accent-tint)}
 .pmenu-wrap{position:relative;display:inline-flex}
 
 /* ---------- Renaming a project from its own page ---------- */
 /* It reads as the heading it replaces, and is the field the whole time, so
    nothing shifts under the pointer at the moment you aim at it. */
-.titlefield{
-  max-width:100%;padding:2px 6px;margin-left:-6px;
-  border:1px solid transparent;border-radius:var(--r-sm);background:transparent;
-  color:inherit;font:inherit;font-size:inherit;font-weight:inherit;
-  letter-spacing:inherit;line-height:inherit;
-}
-.titlefield:hover{border-color:var(--border)}
-.titlefield:focus{outline:none;border-color:var(--accent);background:var(--surface)}
 
 /* A description box in the project sheet, matching its text field. */
 .textfield.textarea{
@@ -1985,32 +1455,22 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 /* ---------- Groups ---------- */
 [data-density="compact"] .group{margin-top:18px}
 [data-density="compact"] .group:first-of-type{margin-top:var(--s3)}
-[data-density="compact"] .ghead{min-height:28px}
 
 /* ---------- List rows ----------
    The row keeps its full 18px control and its whole meta line; what goes is
    the air above and below them. */
-[data-density="compact"] .task{padding-top:7px;padding-bottom:7px;min-height:0;--task-pt:7px}
 [data-density="compact"] .meta{margin-top:3px;gap:3px 8px}
-[data-density="compact"] .tdesc{margin-top:1px}
-[data-density="compact"] .subtasks{margin-top:0}
 
 /* ---------- Board cards ----------
    A board row is drawn flush inside its card and has no padding to give up.
    The card around it does, and so does the space between the cards. */
-[data-density="compact"] .col .task{padding-top:0;padding-bottom:0}
-[data-density="compact"] .col .taskwrap{padding:7px 10px;margin-bottom:5px}
 [data-density="compact"] .col{padding:var(--s3)}
-[data-density="compact"] .tcard{margin-bottom:6px;padding:9px 10px 9px 32px}
 
 /* ---------- The sidebar ---------- */
-[data-density="compact"] .navitem{min-height:28px}
-[data-density="compact"] .side-group{margin-top:var(--s3)}
 
 /* A finger needs the same target whatever the setting says, so the row keeps
    its height on a touch screen and only the page around it tightens. */
 @media (max-width:720px){
-  [data-density="compact"] .task{padding-top:10px;padding-bottom:10px;min-height:52px}
   [data-density="compact"] .page{padding:var(--s3) var(--s4) 72px}
 }
 
@@ -2040,33 +1500,14 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 
 /* A sheet that stands in for a page: a column on a wide screen, the whole
    window on a phone, where it is the only thing that makes sense. */
-.sheet-full{
-  width:min(420px,100vw);height:100dvh;max-height:100dvh;
-  align-self:stretch;overflow:hidden;
-}
-@media (max-width:720px){
-  .sheet-full{width:100vw;border-radius:0}
-}
 
 /* ---------- Choosing a density by looking at it ---------- */
 /* Two boxes of the same height: one holds three rows, one holds five. That is
    the whole setting, and it needs no adjective to explain it. */
-.setrow-wide{flex-wrap:wrap;align-items:flex-start}
-.setrow-wide > div:first-child{flex:1 1 100%}
 /* A row that opens into a panel of cards needs a floor under it. Without one
    the cards sit directly against the next setting's label and the two read as
    one control with a heading in the middle of it. */
-.setrow-wide{padding-bottom:var(--s5)}
-.setrow-wide + .setrow{border-top:1px solid var(--border)}
 .denschoice{display:flex;gap:var(--s3);margin-top:var(--s3);flex-wrap:wrap}
-.denscard{
-  flex:0 1 190px;display:grid;gap:8px;padding:10px;
-  border:1px solid var(--border);border-radius:var(--r-md);
-  background:var(--surface);text-align:left;
-}
-.denscard:hover{border-color:var(--border-strong)}
-.denscard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.denscard.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 
 .denspreview{
   display:flex;flex-direction:column;justify-content:center;
@@ -2101,33 +1542,12 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 /* ---------- Appearance ----------
    Three pages in miniature. "Match device" is drawn as both schemes at once
    because that is what it is — the card is split, not labelled. */
-.themechoice{display:flex;gap:var(--s3);margin-top:var(--s3);flex-wrap:wrap}
-.themecard{
-  flex:0 1 150px;display:grid;gap:8px;padding:10px;
-  border:1px solid var(--border);border-radius:var(--r-md);
-  background:var(--surface);text-align:left;
-}
-.themecard:hover{border-color:var(--border-strong)}
-.themecard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.themecard.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-
-.themepreview{
-  display:flex;height:76px;overflow:hidden;
-  border:1px solid var(--border);border-radius:var(--r-sm);
-}
-.themehalf{
-  flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;
-  padding:9px 8px;overflow:hidden;
-}
-.themehalf.light{background:#ffffff}
-.themehalf.dark{background:#1e1e1e}
+.themechoice{margin-top:var(--s3);flex-wrap:wrap}
 /* Light and Dark show one scheme, so their second half is simply not there.
    System keeps both, and the seam down the middle is the whole point. */
 .themepreview.light .themehalf.dark,
 .themepreview.dark .themehalf.light{display:none}
 .themebar{height:7px;width:70%;border-radius:3px;background:var(--accent)}
-.themeline{height:5px;border-radius:3px}
-.themeline.short{width:60%}
 .themehalf.light .themeline{background:#e2e0de}
 .themehalf.dark .themeline{background:#3d3d3d}
 
@@ -2161,16 +1581,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .framepreview.page-float .framenav::before{top:8px}
 .framepreview.page-float .framenav::after{top:17px;right:12px}
 
-.accentchoice{display:flex;gap:var(--s3);margin-top:var(--s3);flex-wrap:wrap}
-.accentcard{
-  flex:0 1 132px;display:grid;gap:8px;padding:10px;
-  border:1px solid var(--border);border-radius:var(--r-md);
-  background:var(--surface);text-align:left;
-}
-.accentcard:hover{border-color:var(--border-strong)}
-.accentcard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.accentcard.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-
 .accentpreview{
   display:flex;flex-direction:column;gap:9px;
   height:86px;padding:10px;overflow:hidden;
@@ -2195,18 +1605,12 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .accentbtn{
   height:16px;margin-top:auto;border-radius:var(--r-sm);background:var(--accent);
 }
-
-.accentlabel{
-  display:flex;align-items:center;justify-content:space-between;gap:6px;
-  color:var(--text);font-size:var(--fs-13);font-weight:600;
-}
 .accentcard.selected .accentlabel{color:var(--accent-dark)}
 .accentcard.selected .accentlabel .ic{color:var(--accent)}
 .accentcard:not(.selected) .accentlabel .ic{display:none}
 
 /* The custom card carries its own controls, so it is a little taller than the
    presets and lines up with them at the top rather than stretching them. */
-.accentcard.custom{align-self:start}
 .accentpicker{display:flex;align-items:center;gap:6px}
 .accentpicker input[type="color"]{
   width:28px;height:28px;flex:0 0 auto;padding:0;
@@ -2237,86 +1641,24 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    the first row whatever else is on the page, so switching between daily and
    weekly no longer moves the button you just pressed. The week pager takes a
    row of its own underneath. */
-.reviewhead{
-  display:grid;grid-template-columns:minmax(0,1fr) auto auto;
-  align-items:center;gap:var(--s2) var(--s4);margin-bottom:var(--s4);
-}
-.reviewcadence{width:auto;grid-auto-columns:max-content}
-.reviewcadence button{padding:0 12px}
 
 /* ---------- The rail ---------- */
-.reviewrail{
-  display:flex;flex-wrap:wrap;gap:4px;
-  margin:0 0 var(--s5);padding:0;list-style:none;
-}
-.reviewpip{
-  display:inline-flex;align-items:center;gap:7px;
-  min-height:30px;padding:0 10px 0 6px;border-radius:var(--r-full);
-  color:var(--muted);font-size:var(--fs-12);font-weight:600;
-}
-.reviewpip:hover{background:var(--hover);color:var(--text)}
-.reviewpip-dot{
-  width:20px;height:20px;flex:0 0 auto;display:grid;place-items:center;
-  border-radius:var(--r-full);border:1px solid var(--border-strong);
-  background:var(--surface);font-size:10px;font-weight:700;
-}
-.reviewpip-dot .ic{width:11px;height:11px}
 /* Still to come: an outlined circle carrying what it will ask about. */
-.reviewpip .reviewpip-dot{border-color:var(--accent);color:var(--accent)}
 /* Behind you: the same red, softened, with a tick instead of a number. */
-.reviewpip.seen{color:var(--accent-dark)}
-.reviewpip.seen .reviewpip-dot{
-  border-color:var(--accent);background:var(--accent-tint);color:var(--accent-dark);
-}
 /* Where you are. Filled, so the one you are on is never mistaken for one of
    the others whatever state it is in. */
-.reviewpip.current{background:var(--accent-soft);color:var(--accent-dark)}
-.reviewpip.current .reviewpip-dot{border-color:var(--accent);background:var(--accent);color:var(--on-accent,#fff)}
 
 /* ---------- The question ---------- */
-.reviewstep h2{font-size:var(--fs-20);font-weight:700;letter-spacing:-.015em}
-.reviewask{
-  max-width:62ch;margin:6px 0 var(--s4);
-  color:var(--muted);font-size:var(--fs-13);line-height:1.6;text-wrap:pretty;
-}
 /* A floor under the answer, so a step with two rows and a step with twenty do
    not put the buttons in two different places. */
-.reviewbody{min-height:320px}
 
 /* ---------- The rows ---------- */
-.reviewtoolbar{
-  display:flex;align-items:center;justify-content:space-between;gap:var(--s3);
-  flex-wrap:wrap;margin-bottom:var(--s3);
-}
-.reviewlist{display:grid;border-top:1px solid var(--border)}
 /* A long record scrolls inside itself, so reading it never moves the question
    above it or the button that leaves the step. */
-.reviewlist.scrolls{
-  max-height:min(52vh,440px);overflow-y:auto;
-  border-bottom:1px solid var(--border);
-}
-.reviewlist.scrolls .reviewrow:last-child{border-bottom:0}
-.reviewrow{
-  display:grid;grid-template-columns:18px minmax(0,1fr) auto;
-  gap:12px;align-items:center;padding:9px 0;
-  border-bottom:1px solid var(--border);
-}
-.reviewrow .check{margin-top:0}
-.reviewname{display:grid;gap:3px;min-width:0;text-align:left}
-.reviewname.as-text{cursor:default}
 /* A project is one line, not a title over a meta row. */
-.reviewname.as-row{display:flex;align-items:center;gap:8px}
-.reviewrow.project{grid-template-columns:minmax(0,1fr) auto}
-.reviewname .ttitle{
-  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  font-size:var(--fs-14);
-}
-.reviewname .meta{margin-top:0}
-.reviewrow .hash{flex:0 0 auto}
 
 /* A finished task keeps its words. The tick already says it is done, and a
    review is no place to read your own week crossed out. */
-.reviewrow.done .ttitle{color:var(--text);text-decoration:none}
 .pflag{
   flex:0 0 auto;padding:1px 6px;border-radius:var(--r-xs);
   font-size:var(--fs-11);font-weight:700;
@@ -2328,14 +1670,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 /* Always drawn, never revealed on hover: these buttons are the review, not a
    secondary action on a row. The one the task is already in is marked and
    inert — on the backlog that is what makes "leave it" an answer. */
-.reviewactions{display:flex;flex-wrap:wrap;gap:4px;justify-self:end}
-.reviewactions .btn{
-  min-height:28px;padding:0 9px;font-size:var(--fs-12);
-  border-color:var(--border);color:var(--muted);
-}
-.reviewrow:hover .reviewactions .btn,
-.reviewrow:focus-within .reviewactions .btn{border-color:var(--border-strong);color:var(--text)}
-.reviewactions .btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent-dark)}
 /* A choice you made, filled in the accent. Nothing else on the row is red, so
    there is never any doubt which of the three you pressed. */
 .reviewactions .btn.on,
@@ -2343,69 +1677,23 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .reviewactions .btn.on:hover{
   border-color:var(--accent);background:var(--accent);color:var(--on-accent,#fff);opacity:1;
 }
-.reviewest{justify-self:end}
-.reviewquiet{color:var(--faint);font-size:var(--fs-12);white-space:nowrap}
-.reviewtally{color:var(--muted);font-size:var(--fs-13);font-weight:600}
 
 /* ---------- Nothing to settle ----------
    Worth more than a line of grey text: an empty step is the answer the review
    was hoping for, and it should feel like one. */
-.reviewclear{
-  display:grid;justify-items:center;gap:6px;
-  padding:var(--s6) var(--s4);text-align:center;
-  border:1px dashed var(--border);border-radius:var(--r-lg);background:var(--subtle);
-}
-.reviewclear-mark{
-  width:34px;height:34px;display:grid;place-items:center;margin-bottom:2px;
-  border-radius:var(--r-full);background:var(--ok);
-}
 /* Set on the glyph, not inherited: a bare .ic rule elsewhere carries a colour
    of its own, and an inherited one never reaches it. */
-.reviewclear-mark .ic,
-.reviewdone-mark .ic{color:#fff;width:18px;height:18px}
-.reviewclear strong{color:var(--text);font-size:var(--fs-15);font-weight:700}
-.reviewclear > span{max-width:44ch;color:var(--muted);font-size:var(--fs-13);line-height:1.5}
 
 /* ---------- The week in numbers ---------- */
 /* The dashboard's own pieces, so the two never describe the same week in two
    different visual languages. */
-.reviewbento{margin-top:0}
-.reviewsummary{display:grid;gap:var(--s3)}
-.reviewsummary-figs{display:flex;flex-wrap:wrap;gap:var(--s5) var(--s6)}
-.reviewsummary-figs > span{display:grid;gap:2px}
-.reviewsummary-figs b{
-  font-size:var(--fs-26);font-weight:700;letter-spacing:-.02em;line-height:1.1;
-}
-.reviewsummary-figs small{color:var(--muted);font-size:var(--fs-12);font-weight:600}
-.reviewsummary .psub{margin:0}
 
 /* ---------- Moving through it ---------- */
-.reviewfoot{
-  position:sticky;bottom:0;z-index:2;
-  display:flex;align-items:center;gap:var(--s3);
-  margin-top:var(--s5);padding:var(--s3) 0 var(--s4);
-  border-top:1px solid var(--border);background:var(--surface);
-}
-.reviewcount{margin:0 auto;color:var(--faint);font-size:var(--fs-12)}
 
 /* ---------- The end ---------- */
-.reviewdone{display:grid;justify-items:center;gap:var(--s2);padding:var(--s6) 0;text-align:center}
-.reviewdone-mark{
-  width:44px;height:44px;display:grid;place-items:center;margin-bottom:var(--s2);
-  border-radius:var(--r-full);color:#fff;background:var(--ok);
-}
-.reviewdone h2{font-size:var(--fs-20);font-weight:700}
-.reviewdone p{max-width:48ch;color:var(--muted);font-size:var(--fs-14);line-height:1.6;text-wrap:pretty}
-.reviewdone-actions{display:flex;gap:var(--s2);margin-top:var(--s3)}
 
 @media (max-width:720px){
   /* One under the next, where three across would be three narrow slivers. */
-  .reviewbento .reviewfig{grid-column:span 12}
-  .reviewfig{min-height:0}
-  .reviewbody{min-height:0}
-  .reviewrow{grid-template-columns:18px minmax(0,1fr);row-gap:8px}
-  .reviewactions,.reviewest{grid-column:2;justify-self:start}
-  .reviewquiet{grid-column:2}
 }
 
 /* ==========================================================================
@@ -2417,80 +1705,24 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    platform it renders on. Both are ours now, and they are drawn into the
    document so no scrolling box can clip them.
    ========================================================================== */
-.listbox{
-  position:fixed;z-index:95;
-  max-width:min(340px,calc(100vw - 16px));max-height:min(320px,60vh);
-  overflow-y:auto;padding:var(--s2);
-}
 /* The typed field at the top of every menu and picker (#114): the date
    picker, the row's Move menu, the bulk bar's Move and Tags, a searchable
    select, the tag pickers. One bordered field, the same height, the same
    focus ring, wherever a menu lets you type to narrow it. It stays at the
    top of a list that scrolls, on a band of the menu's own surface so rows
    never show through around it. */
-.pickersearch{
-  position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:7px;
-  min-height:var(--ctl-h);margin:0 0 var(--s2);padding:0 10px;
-  border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--surface);
-  box-shadow:0 0 0 var(--s2) var(--surface);
-}
-.pickersearch:focus-within{
-  border-color:var(--accent);
-  box-shadow:var(--focus-ring), 0 0 0 var(--s2) var(--surface);
-}
-.pickersearch > .ic{flex:0 0 auto;color:var(--faint)}
-.pickersearch input{
-  width:100%;min-width:0;height:calc(var(--ctl-h) - 2px);padding:0;border:0;outline:0;
-  background:transparent;color:var(--text);font:inherit;font-size:var(--fs-13);font-weight:600;
-}
-.pickersearch input::placeholder{color:var(--faint);font-weight:400}
-.listbox .menuhint{padding:8px}
-.listbox .opt{
-  width:100%;display:flex;align-items:center;gap:8px;justify-content:flex-start;
-  min-height:32px;padding:0 8px;border-radius:var(--r-sm);
-  font-size:var(--fs-13);color:var(--text);text-align:left;
-}
-.listbox .opt .hash{flex:0 0 auto;width:18px;height:18px;font-size:var(--fs-12)}
 .listbox-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* The highlight follows the keyboard and the pointer alike, so there is only
    ever one row that looks like the one you are about to choose. */
-.listbox .opt.active{background:var(--hover)}
-.listbox .opt[aria-selected="true"]{color:var(--accent-dark);font-weight:600}
-.listbox .opt[aria-selected="true"] > .ic{color:var(--accent);margin-left:auto}
 /* A section is listed under the project it belongs to, indented and quieter,
    the way the row's move menu lists the same places. */
-.listbox .opt.sectionopt{padding-left:22px}
-.listbox .opt.sectionopt .listbox-label{color:var(--muted)}
-.listbox .opt.sectionopt .ic{color:var(--faint)}
 
 /* ---------- The calendar ---------- */
-.datefield{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-width:0}
-.datepanel{position:fixed;z-index:95;width:288px;padding:var(--s2)}
-.pickersuggestions{display:grid;margin:-4px 0 var(--s3);border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden}
-.pickersuggestions button{display:flex;justify-content:space-between;gap:10px;padding:7px 8px;text-align:left;font-size:var(--fs-12)}
-.pickersuggestions button:hover,.pickersuggestions button.active{background:var(--hover)}
-.pickersuggestions small{color:var(--faint)}
-.pickerreading{margin:-4px 0 var(--s3);padding:7px 8px;border-radius:var(--r-sm);background:var(--hover);font-size:var(--fs-12)}
-.pickerreading.none{color:var(--faint)}
 
 /* The row's own typed date field (⌘S / the schedule icon): the same look as
    the calendar's own search, so the highlighted candidate is actually
    visible while walking the list with the arrow keys (#97 follow-up — this
    had no styling at all, so the highlight moved with nothing to show it). */
-
-
-.datepanel-head{
-  display:flex;align-items:center;justify-content:space-between;gap:var(--s2);
-  margin-bottom:6px;
-}
-.datepanel-head strong{font-size:var(--fs-13);font-weight:700;text-transform:capitalize}
-.datepanel-head .iconbtn{width:26px;height:26px}
-
-.datepanel-week{
-  display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:2px;
-  color:var(--faint);font-size:var(--fs-11);font-weight:600;text-align:center;
-}
-.datepanel-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
 .dateday{
   aspect-ratio:1;display:grid;place-items:center;border-radius:var(--r-sm);
   color:var(--text);font-size:var(--fs-12);font-variant-numeric:tabular-nums;
@@ -2511,59 +1743,23 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 
 
 /* The property rows in a task's panel hold these too. */
-.prop .fselect,.prop .datefield{margin-top:4px}
-
-@media (max-width:720px){
-  .listbox{max-width:calc(100vw - 16px)}
-  .datepanel{width:min(300px,calc(100vw - 16px))}
-}
 
 /* ---------- Reordering projects in the sidebar ---------- */
 /* The row is its own handle: there is no grip to find, you just move the
    project. The drag starts after a few pixels so a click still opens it. */
-.navrow.sortable{touch-action:none}
 /* Except under a finger, where the browser has to be allowed to scroll: with
    `none` it never did, and every swipe down the sidebar was read as a project
    being carried off. `manipulation` is what a hold-to-lift sensor asks for —
    scrolling and pinching stay the browser's, and the drag takes over once the
    press has been held still long enough to mean something. */
-@media (hover:none),(max-width:720px){.navrow.sortable{touch-action:manipulation}}
-.navrow.lifting{opacity:.4}
 /* The row you are about to drop onto says so with a line, not a gap: a gap
    would push every row below it and the list would move under the pointer. */
-.navrow.landing::after{
-  content:"";position:absolute;left:4px;right:4px;bottom:-1px;height:2px;
-  border-radius:1px;background:var(--accent);
-}
-.navrow.drop-before::after,.navrow.drop-after::after{
-  content:"";position:absolute;z-index:4;left:4px;right:4px;height:2px;
-  border-radius:1px;background:var(--accent);pointer-events:none;
-}
-.navrow.drop-before::after{top:-1px}
-.navrow.drop-after::after{bottom:-1px}
-.navrow .project-drop-slot{
-  position:absolute;left:0;right:0;height:11px;z-index:2;pointer-events:none;
-}
-.navrow .project-drop-slot.before{top:-6px}
-.navrow .project-drop-slot.after{bottom:-6px}
 
 /* A section is a whole block, so either half of the block names the seam the
    section will occupy. The targets do not intercept clicks on tasks. */
 .group.has-section-slots{position:relative}
-.section-position{position:absolute;z-index:3;left:0;right:0;height:50%;pointer-events:none}
-.section-position.before{top:0}
-.section-position.after{bottom:0}
-.section-position.over::after{
-  content:"";position:absolute;left:0;right:0;height:3px;border-radius:2px;background:var(--accent);
-}
-.section-position.before.over::after{top:-2px}
-.section-position.after.over::after{bottom:-2px}
 
 /* ---------- Search destinations and the optional Eisenhower view ---------- */
-.group.section-reveal{
-  border-radius:var(--r-md);
-  animation:section-reveal 1.8s ease-out;
-}
 @keyframes section-reveal{
   0%,28%{box-shadow:0 0 0 3px var(--accent);background:var(--accent-wash)}
   100%{box-shadow:0 0 0 0 transparent;background:transparent}
@@ -2580,88 +1776,35 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .matrix-checks.importance-checks{grid-template-columns:repeat(4,1fr);gap:4px}
 .matrix-checks.importance-checks .checkrow{justify-content:center;padding-inline:2px}
 .displayhelp{margin:var(--s3) 0 0;color:var(--faint);font-size:var(--fs-11);line-height:1.45}
-.eisenhower-page .phead{flex-wrap:nowrap;align-items:center}
-.eisenhower-page .phead-text{flex:1 1 auto}
 .eisenhower-page .pactions{
   flex:0 0 auto;min-width:max-content;margin-left:auto;justify-content:flex-end;
 }
-.eisenhower-list,.eisenhower-grid{margin:var(--s5) auto 0}
-.eisenhower-list{display:grid;gap:var(--s5);max-width:820px}
-.eisenhower-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4);max-width:1160px}
-.quadrant{
-  min-width:0;padding:var(--s4);border:1px solid var(--border);
-  border-radius:var(--r-lg);background:var(--surface);box-shadow:0 1px 2px var(--sh-hair);
-}
-.eisenhower-list .quadrant{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .eisenhower-grid .group{margin:0}
-.eisenhower-grid .task{max-width:100%}
-@media (max-width:760px){
-  .eisenhower-grid{grid-template-columns:1fr}
-}
-@media (prefers-reduced-motion:reduce){.group.section-reveal{animation:none;box-shadow:0 0 0 3px var(--accent)}}
 
 /* ---------- The review's three figures ---------- */
 /* One card each. Three numbers in one card read as a banner rather than as
    three things you might weigh against each other. The three are the same
    height whatever they carry, so the row reads as a row. */
-.reviewbento{gap:var(--s3)}
-.reviewfig{
-  display:grid;gap:3px;align-content:start;
-  padding:var(--s4);min-height:132px;
-}
 /* The card's own number, and only that one: a descendant selector here also
    caught every bold figure in the split bar's legend and set it at 32px. */
-.reviewfig > b{
-  font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1;
-  font-variant-numeric:tabular-nums;
-}
-.reviewfig > span{
-  color:var(--muted);font-size:var(--fs-12);font-weight:600;letter-spacing:.01em;
-}
 /* Three across, and they stay three across: the shared bento collapses w4 to
    half-width below 1080px, which is where two of these would sit above the
    third for no reason — they are one row of three numbers. */
-.reviewbento .reviewfig{grid-column:span 4}
-.reviewfig small{margin-top:2px;color:var(--faint);font-size:var(--fs-11);line-height:1.4}
 
 /* The focus score is the bar and the bar is the score, so they sit together at
    the foot of the card with the numbers spaced to be read rather than
    squeezed between their own swatches. */
-.reviewfig .split{margin-top:auto;padding-top:var(--s3);display:grid;gap:8px}
-.reviewfig .splitbar{height:10px}
-.reviewfig .legend.inline{gap:4px 14px}
-.reviewfig .legend.inline li{gap:5px;font-size:var(--fs-11)}
-.reviewfig .legend.inline i{width:7px;height:7px;border-radius:2px}
-.reviewfig .legend.inline .legendname{color:var(--faint)}
-.reviewfig .legend.inline b{
-  margin-left:2px;font-size:var(--fs-12);font-weight:700;
-  font-variant-numeric:tabular-nums;color:var(--text);
-}
 
 /* The two charts beside them get the same air inside their own cards. */
-.reviewbento .chart-plot{padding-top:8px}
-.reviewbento .donut{grid-template-columns:120px minmax(0,1fr);gap:var(--s5);align-items:center}
-.reviewbento .legend{gap:8px}
-.reviewbento .chead-row{margin-bottom:var(--s3)}
 
 /* The project picker that files an Inbox task. It is the answer on that row,
    so it is given a width it can actually show a project name in. */
-.reviewfile{justify-self:end;min-width:0}
-.reviewfile .fselect-face{min-width:170px;max-width:220px}
-@media (max-width:720px){
-  .reviewfile{grid-column:2;justify-self:stretch}
-  .reviewfile .fselect-face{min-width:0;max-width:none}
-}
 /* ==========================================================================
    Walkthrough — the first run
    ==========================================================================
    One page: a greeting, three choices, one button. It deliberately does not
    fill the window — the app stays visible behind it, because every choice in
    here changes that page and watching it change is the explanation. */
-.walkthrough{
-  display:grid;gap:var(--s4);padding:var(--s5) var(--s5) var(--s4);
-  max-height:min(82vh,760px);
-}
 
 .wt-head{display:flex;align-items:flex-start;gap:var(--s3)}
 .wt-head > div{flex:1;min-width:0}
@@ -2688,7 +1831,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 /* The choosers carry a top margin meant for a settings row; the heading above
    them already provides it. */
 .wt-body .themechoice,
-.wt-body .accentchoice,
 .wt-body .denschoice{margin-top:10px}
 
 .wt-foot{display:flex;align-items:center;justify-content:flex-end;gap:var(--s2)}
@@ -2718,7 +1860,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 /* Settings is deliberately one long page. Keep its own scroll container and
    enough room after the final section on every viewport. */
 .screen.active:has(.settings){overflow-y:auto;overscroll-behavior:contain}
-.settings .setbody{padding-bottom:max(120px,12vh)}
 .wt-week-visual{display:grid;grid-template-columns:1fr 1fr;gap:4px;height:44px;padding:5px;border-radius:6px;background:var(--subtle)}
 .wt-week-visual i{border-radius:4px;background:var(--surface);border:1px solid var(--border)}
 .wt-week-visual.unified{grid-template-columns:1fr}.wt-week-visual.split i:first-child{opacity:.45}
@@ -2728,8 +1869,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .wt-coffee{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:var(--s2);color:var(--muted);font-size:var(--fs-11)}.wt-coffee a{color:var(--text);font-weight:600}
 
 @media (max-width:560px){
-  .walkthrough{padding:var(--s4);max-height:88vh}
-  .themecard,.accentcard,.denscard{flex:1 1 140px}
   .wt-features{grid-template-columns:1fr}
   .wt-features > h3{grid-column:auto}
   .wt-appearance-row,.wt-week-layouts{grid-template-columns:1fr}
@@ -2743,50 +1882,13 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    everything else dimmed. The dim layer is one element with an enormous
    spread shadow, so there is a single rectangle to keep in step with the
    page rather than four panels that have to agree with each other. */
-.tour{position:fixed;inset:0;z-index:95;pointer-events:none}
-.tour-demo-targets{position:fixed;z-index:94;right:18px;top:72px;width:210px;display:grid;gap:4px;padding:8px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--sidebar);box-shadow:var(--sh-lg)}
-.tour-demo-targets > div{display:flex;align-items:center;gap:9px;min-height:36px;padding:0 10px;border-radius:var(--r-sm);color:var(--text);font-size:var(--fs-13);font-weight:600}
-.tour-demo-targets > div .ic{color:var(--muted)}
-.tour-hole{
-  position:fixed;border-radius:var(--r-md);
-  /* The cut-out. Everything outside it is covered; the rectangle itself is
-     untouched, so what is being explained is drawn by the app, not by this. */
-  box-shadow:0 0 0 9999px var(--scrim-tour),0 0 0 2px var(--accent) inset;
-  pointer-events:auto;   /* swallow clicks: the tour owns the screen */
-  transition:top .22s cubic-bezier(.16,1,.3,1),left .22s cubic-bezier(.16,1,.3,1),
-    width .22s cubic-bezier(.16,1,.3,1),height .22s cubic-bezier(.16,1,.3,1);
-}
-
-.tour-card{
-  position:fixed;z-index:96;display:grid;gap:8px;padding:16px 18px;
-  border-radius:var(--r-lg);background:var(--surface);
-  box-shadow:var(--sh-lg);pointer-events:auto;
-  animation:tourIn .22s cubic-bezier(.16,1,.3,1);
-}
+.tour{position:fixed;inset:0;z-index:var(--z-sheet-menu);pointer-events:none}
 @keyframes tourIn{from{opacity:0;transform:translateY(6px)}}
-.tour-card h3{font-size:var(--fs-14);font-weight:700;letter-spacing:-.01em}
-.tour-card p{color:var(--muted);font-size:var(--fs-13);line-height:1.55}
-
-.tour-foot{display:flex;align-items:center;gap:var(--s2);margin-top:4px}
-.tour-dots{display:flex;align-items:center;gap:5px;margin-right:auto}
-.tour-dots i{
-  width:6px;height:6px;border-radius:var(--r-full);background:var(--border-strong);
-  transition:width .18s ease-out,background .18s ease-out;
-}
-.tour-dots i.done{background:var(--accent-badge)}
-.tour-dots i.on{width:16px;background:var(--accent)}
-.tour-skip{
-  padding:4px 8px;border-radius:var(--r-sm);
-  color:var(--muted);font-size:var(--fs-12);font-weight:600;
-}
-.tour-skip:hover{background:var(--hover);color:var(--text)}
 .tour-card .btn .ic{margin-left:2px}
 
 @media (max-width:520px){
   /* No room to sit beside anything: the card takes the foot of the screen and
      the highlight keeps doing its job above it. */
-  .tour-card{left:12px!important;right:12px;width:auto!important;
-    top:auto!important;bottom:12px}
 }
 
 /* The two things a row can mean while a task is over it, said the way the
@@ -2794,13 +1896,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    whole difference. Full width, the task lands in this row's place. Pushed in
    to where a subtask begins, it goes inside this row — which is where the row
    itself is about to move to. */
-.task.landing::after,
-.task.nesttarget::after{
-  content:"";position:absolute;right:0;bottom:-1px;height:2px;
-  border-radius:1px;background:var(--accent);pointer-events:none;
-}
-.task.landing::after{left:0}
-.task.nesttarget::after{left:30px}
 
 /* The thing being carried. It had no style of its own at all — a line of
    16px text as wide as the page, with nothing behind it and nothing under it,
@@ -2808,30 +1903,18 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
    size of a row's title. It carries no mark of its own: the row under it says
    what the drop would do, and the only gesture with no row to say it is a
    subtask pulled out to the left. */
-.dragoverlay{
-  display:inline-block;max-width:360px;padding:8px 12px;
-  border:1px solid var(--border-strong);border-radius:var(--r-md);
-  background:var(--surface);color:var(--text);
-  font-size:var(--fs-13);font-weight:600;line-height:1.35;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  box-shadow:var(--sh-lg);pointer-events:none;
-}
-.dragoverlay.outdent{box-shadow:inset 3px 0 0 var(--accent),var(--sh-lg)}
 
 /* Dashboard experiment: one summary, then activity, distribution and patterns.
    Scoped to Insights so Review and the other chart surfaces are unchanged. */
-.dashboard-bento{gap:14px 16px}
 .dashboard-bento .dashboard-group-label{
-  grid-column:1 / -1;margin:20px 0 1px;
-  color:var(--muted);font-size:var(--fs-13);font-weight:650;letter-spacing:-.01em;
+  grid-column:1 / -1;
+  color:var(--muted);
 }
-.dashboard-bento .dashboard-group-label:first-child{margin-top:0}
-.dashboard-bento .card{min-width:0;box-shadow:none;border:1px solid var(--border)}
-.dashboard-bento .metric-card{align-items:flex-start;min-height:138px;padding:22px 24px}
+.dashboard-bento .card{min-width:0;box-shadow:none}
+.dashboard-bento .metric-card{align-items:flex-start}
 .dashboard-bento .metric-card{position:relative;padding-right:72px}
 .dashboard-bento .metric-icon{
-  position:absolute;right:22px;top:20px;width:36px;height:36px;padding:9px;
-  border-radius:12px;background:var(--subtle);color:var(--muted);
+  position:absolute;color:var(--muted);
 }
 .dashboard-bento .metric-comparison{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .dashboard-bento .metric-card .metric-comparison .compare-delta{
@@ -2839,13 +1922,11 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 }
 .dashboard-bento .stat-value{overflow-wrap:anywhere}
 .dashboard-bento .stat-hint{color:var(--muted);margin-top:4px}
-.dashboard-bento .chead-row{flex-wrap:wrap}
 .dashboard-bento .donut{align-items:start}
 .dashboard-bento .barslot .bar{max-width:40px;margin-inline:auto}
 .dashboard-bento .focus-metric{display:flex;flex-direction:column;padding-right:24px}
-.dashboard-bento .focus-metric .stat{padding-right:44px}
 .dashboard-bento .focus-metric .split{margin-top:auto;padding-top:12px}
-.dashboard-bento .focus-metric .legend.inline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}
+.dashboard-bento .focus-metric .legend.inline{grid-template-columns:repeat(2,minmax(0,1fr))}
 .dashboard-bento .focus-metric .legend.inline li{font-size:11px}
 .dashboard-bento .priority-focus{display:grid;grid-template-columns:1fr;gap:5px;align-content:start}
 .dashboard-bento .priority-score{font-size:42px;line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
@@ -2853,9 +1934,16 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 .dashboard-bento .priority-focus .splitbar{height:13px}
 /* Even a stale completed snapshot must not paint a checkbox back onto a
    Todoist note: the done-row rules otherwise outrank `.check.nocheck`. */
-.task.done .check.nocheck,.tcard.done .check.nocheck,.subtaskrow.done .check.nocheck,
-.reviewrow.done .check.nocheck,.reviewrow.done .check.p1.nocheck,
-.reviewrow.done .check.p2.nocheck,.reviewrow.done .check.p3.nocheck{
+.task.done .check.nocheck{
+  border-color:transparent;background:transparent;
+}
+.subtaskrow.done .check.nocheck{
+  border-color:transparent;background:transparent;
+}
+.tcard.done .check.nocheck{
+  border-color:transparent;background:transparent;
+}
+.reviewrow.done .check.nocheck,.reviewrow.done .check.p1.nocheck,.reviewrow.done .check.p2.nocheck,.reviewrow.done .check.p3.nocheck{
   border-color:transparent;background:transparent;
 }
 @media (max-width:720px){
@@ -2868,28 +1956,10 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 
 /* A task opened from the Logbook (#103): when it was completed, above its
    title, and what the panel says while it is fetched or when it is gone. */
-.detail-done{
-  display:flex;align-items:center;gap:6px;margin:0 0 var(--s2);
-  color:var(--muted);font-size:var(--fs-12);
-}
-.detail-done .ic{color:var(--accent)}
-.detail-missing{margin:0;padding:var(--s5) var(--s4);color:var(--muted);text-align:center}
-.detail-missing.loading{color:var(--faint)}
 /* ▲ ▼ in the task panel's header, beside its menu (#104). */
-.detail-walk{display:inline-flex;gap:2px;margin-right:4px}
-.detail-walk .iconbtn:disabled{opacity:.35;cursor:default}
 /* A selection carried by a drag (#105): the dragged card on a stack of two
    more, with the count in a badge, and the picked rows left behind faded. */
-.dragoverlay.stacked{position:relative;overflow:visible}
 .dragtitle{display:block;overflow:hidden;text-overflow:ellipsis}
-.dragoverlay.stacked::before,
-.dragoverlay.stacked::after{
-  content:"";position:absolute;inset:0;z-index:-1;
-  border-radius:inherit;background:var(--surface);
-  border:1px solid var(--border);box-shadow:var(--shadow-sm, 0 1px 2px rgba(0,0,0,.08));
-}
-.dragoverlay.stacked::before{transform:translate(5px,5px)}
-.dragoverlay.stacked::after{transform:translate(10px,10px);z-index:-2}
 .dragcount{
   position:absolute;top:-9px;right:-9px;z-index:1;
   min-width:22px;height:22px;padding:0 6px;border-radius:999px;
@@ -2897,49 +1967,33 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
   background:var(--accent);color:var(--on-accent,#fff);font-size:var(--fs-12);font-weight:700;
   font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--surface);
 }
-.carrying-selection .task.picked{opacity:.45}
 
 /* ---------- The desktop app's quick-add window ----------
    The window itself is transparent; the composer floats in it, so it looks
    like it opened over whatever was on screen. */
 html.quickadd, html.quickadd body{background:transparent}
-html.quickadd .scrim{background:transparent}
 
 /* ---------- Inside the desktop app (desktop/) ----------
    The window has no title bar and its buttons float over the top-left corner,
    so the sidebar starts lower, and a thin strip at the top moves the window. */
 html.desktop-app body::before{
-  content:"";position:fixed;top:0;left:0;right:0;height:28px;z-index:100;
+  content:"";position:fixed;top:0;left:0;right:0;height:28px;z-index:var(--z-desktop-chrome);
   -webkit-app-region:drag;app-region:drag;
 }
-html.desktop-app .sidebar{padding-top:44px}
 html.desktop-app .app.collapsed .expand-wrap{top:8px;left:84px;-webkit-app-region:no-drag;app-region:no-drag}
 html.desktop-app.quickadd body::before{display:none}
 
 /* Display (v2): Reset all is the one destructive control, so it is red; the
    "Show on each task" block says it is not about this page; its chips can be
    dragged by the five in the middle. */
-.displaypanel .resetbtn{color:var(--late-dark)}
-.displaypanel h5 .global{margin-left:6px;color:var(--faint);font-style:normal;font-weight:500}
-.detailschips{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--s2)}
-.detailschips .chip.movable{cursor:grab;touch-action:none}
-.detailschips .chip.movable.dragging{position:relative;z-index:2;box-shadow:var(--sh-md);cursor:grabbing}
 .detailschips .chip .ic{color:var(--muted)}
 .detailschips .chip[aria-pressed="true"] .ic{color:inherit}
 
 /* Board cards (v2): lighter. The description stays in the task, the estimate
    moves up beside the title, and the details are one line that does not wrap. */
-.col .task{position:relative}
-.col .task .tdesc{display:none}
-.col .task .tmain{position:relative}
-.col .task .ttitle{padding-right:58px}
-.col .task .meta{flex-wrap:nowrap;overflow:hidden;margin-top:6px}
-.col .task .meta > .est{position:absolute;top:0;right:0;margin:0}
-.col .task .meta > *{flex:0 0 auto}
 
 /* Priority in the open task: four soft pills in place of a list, the chosen
    one tinted with its own colour. */
-.priopills{display:flex;gap:6px;flex-wrap:wrap}
 .priopill{
   display:inline-flex;align-items:center;gap:6px;padding:5px 12px;
   border-radius:99999px;border:0;background:var(--btn-soft,var(--surface-2));
@@ -2956,10 +2010,6 @@ html.desktop-app.quickadd body::before{display:none}
 .prop .pill > .ic:last-child{align-self:center;margin-top:0}
 
 /* Settings, 2.0: the account's two actions, and the coffee card that is always there. */
-.setactions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.setactions .btn{border:0;background:var(--btn-soft,var(--surface-2))}
-.setactions-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.setactions-row .btn{border:0;background:var(--btn-soft,var(--surface-2))}
 .setvalue a{color:var(--accent-dark);text-decoration:none}
 .setvalue a:hover{text-decoration:underline}
 .coffee-callout .btn.coffee-btn{
@@ -2989,22 +2039,8 @@ html.desktop-app.quickadd body::before{display:none}
 
 /* Changelog, 2.0: a wide window, a version picker drawn by the app, badges that say
    what kind of change a line is, and a foot with the tour on the left. */
-.whatsnew-versions{padding:0 24px 8px}
-.whatsnew-change{align-items:baseline}
-.whatsnew-badge{
-  flex:0 0 auto;padding:1px 8px;border-radius:99999px;font-size:var(--fs-11);font-weight:650;
-  background:var(--btn-soft,var(--surface-2));color:var(--muted);
-}
-.whatsnew-change.new .whatsnew-badge{background:color-mix(in srgb,var(--ok,#2f7d32) 12%,var(--surface));color:var(--ok,#2f7d32)}
-.whatsnew-change.design .whatsnew-badge{background:color-mix(in srgb,var(--info,#246fe0) 12%,var(--surface));color:var(--info,#246fe0)}
-.whatsnew-change.fix .whatsnew-badge{background:color-mix(in srgb,var(--p2) 14%,var(--surface));color:var(--p2)}
-.whatsnew-change .whatsnew-mark{display:none}
-.whatsnew-foot{justify-content:space-between}
-.whatsnew-end{display:flex;gap:8px;align-items:center}
-.whatsnew-release + .whatsnew-release{margin-top:28px}
 
 /* Insights, 2.0: one quiet line of controls under the title. */
-.periodbar{align-items:center;gap:12px}
 .periodbar .pager{display:inline-flex;align-items:center;gap:4px}
 .pagerlabel{min-width:9ch;text-align:center;font-size:var(--fs-14);font-weight:600;font-variant-numeric:tabular-nums}
 .spanbar{width:auto}
@@ -3016,33 +2052,23 @@ html.desktop-app.quickadd body::before{display:none}
 /* Reviews, 2.0: the actions of a row are one segmented control, the chosen one
    filled with the accent; the rail's line fills with the accent up to the step
    you are on, and a ring marks that step. */
-.reviewactions{
-  display:inline-flex;flex-wrap:nowrap;gap:2px;padding:2px;border-radius:var(--r-ctl);
-  background:var(--seg,var(--surface-2));
-}
-.reviewactions .btn{border:0;background:transparent;border-radius:calc(var(--r-ctl) - 2px);box-shadow:none}
 .reviewactions .btn.on,
 .reviewrow:hover .reviewactions .btn.on,
 .reviewactions .btn.on:hover{background:var(--accent);color:var(--on-accent,#fff);border:0}
-.reviewrail > li:not(:last-child)::after{height:2px;top:17px}
-.reviewrail > li.seen:not(:last-child)::after{background:var(--accent)}
-.reviewrail .reviewpip.current .reviewpip-dot{
-  box-shadow:0 0 0 3px var(--subtle),0 0 0 5px color-mix(in srgb,var(--accent) 45%,transparent);
-}
 
 /* Notifications, 2.0 */
-.notifswitch{margin:0 24px 8px;width:auto}
+.notifswitch{width:auto}
 .notiflist ul{list-style:none;margin:0;padding:0;display:grid}
-.notiflist li{display:grid;grid-template-columns:10px 1fr auto;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--border)}
+.notiflist li{display:grid}
 .notiflist li p{margin:2px 0;color:var(--muted);font-size:var(--fs-13);overflow-wrap:anywhere}
 .notiflist li small{color:var(--faint)}
 .notifdot{width:8px;height:8px;margin-top:6px;border-radius:50%;background:transparent}
 .notiflist li.unread .notifdot{background:var(--accent)}
-.notifbar{display:flex;justify-content:flex-end;padding-bottom:4px}
-.shareinvite{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.notifbar{padding-bottom:4px}
+.shareinvite{display:flex;flex-wrap:wrap}
 .shareinvite input{flex:1 1 200px}
 .sharelist{list-style:none;margin:0;padding:0}
-.sharelist li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--border)}
+.sharelist li{justify-content:space-between;gap:12px;border-top:1px solid var(--border)}
 .sharelist small{display:block;color:var(--muted)}
 
 /* A person given by `+name` is marked like a tag: a name handed to a field. */
@@ -3050,39 +2076,23 @@ html.desktop-app.quickadd body::before{display:none}
 
 /* The title and the button that folds its subtasks (#238). The title keeps its
    two-line clamp; the button sits beside the block, on the first line. */
-.trow-title{display:flex;align-items:flex-start;gap:2px;min-width:0}
-.trow-title .ttitle{min-width:0}
 
 /* Mentions and who to notify, in a shared task's comments (#254). */
 /* A little more room above than below: the box's round corner makes the
    same distance look tighter at the top. */
-.comment-notify{display:flex;padding:4px 0 0 2px;margin:0 0 -4px}
 /* The multi-select's own 8px margin and hover border are for a form row. */
-.comment-notify .multiselect{margin:0}
 .comment-notify .multiselect>.fselect-face:hover{box-shadow:none;background:var(--hover)}
 /* The same size as the @ list beside it. */
 .notify-options{font-size:13px;padding:4px;width:max-content!important;min-width:200px;max-width:min(320px,calc(100vw - 16px))!important}
 .notify-options label .multiselect-label{flex:1;margin-right:12px}
 .notify-options label,.notify-options .multiselect-all{padding:5px 8px;gap:8px;min-height:32px}
-.notify-options .comment-avatar{width:22px;height:22px;font-size:10px}
-.comment-notify .fselect-face{border:0;background:transparent;box-shadow:none;padding:6px 10px;margin-left:-10px;line-height:1;align-items:center;border-radius:var(--r-full);min-height:0;gap:6px;white-space:nowrap;width:auto;color:var(--muted);font-size:13px;font-weight:500}
 .comment-notify .fselect-face:hover{color:var(--text)}
-.comment-row{position:relative}
-.mention-list{position:absolute;left:0;bottom:calc(100% + 4px);z-index:30;min-width:220px;max-width:100%;padding:4px}
-.popover.mention-list button.opt{justify-content:flex-start;gap:8px}
-.mention-list .opt.active{background:var(--hover)}
-.mention-list .comment-avatar{width:22px;height:22px;font-size:10px;flex:none;margin:0}
+.mention-list{position:absolute;left:0;bottom:calc(100% + 4px);z-index:var(--z-dropdown);min-width:220px;max-width:100%;padding:4px}
 .md .mention{display:inline-block;padding:0 6px;border-radius:var(--r-full);background:var(--accent-soft,var(--subtle));color:var(--accent-dark,var(--accent));font-weight:600}
-.comment-input{position:relative;flex:1;min-width:0;display:grid}
-.comment-input>*{grid-area:1/1}
-.comment-box .comment-mirror{pointer-events:none;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;color:transparent;width:auto}
-.comment-mirror mark{background:var(--accent-soft,var(--subtle));color:transparent;border-radius:4px;box-shadow:0 0 0 2px var(--accent-soft,var(--subtle))}
-.comment-input textarea{position:relative;background:transparent}
 
 /* #346 AMOLED: pure black for the page, the frame and the sidebar. What is
    raised above them (cards, menus, fields, toasts) stays a step lighter so the
    layers still read, and every border keeps its colour. */
-.themehalf.dark{background:#1e1e1e}
 .themepreview.amoled .themehalf.dark{background:#000}
 :root[data-theme="dark"][data-dark="amoled"],
 :root[data-theme="dark"][data-dark="amoled"][data-accent]{
@@ -3097,47 +2107,17 @@ html.desktop-app.quickadd body::before{display:none}
   --raised:#121212;
   --c-track:#262626;
 }
-:root[data-dark="amoled"] :is(.detail-top, .popover, .sheet, .card, .menu, .updatecard, .comment-box, .emojipalette, .datepanel, .timepanel, .quadrant .taskwrap, .grouppreview, .shareinvite input, input:not([type="checkbox"]):not([type="radio"]), select, textarea){
-  background-color:var(--raised);
-}
 /* On pure black the search field and the chips cannot rest on the surface they share: the field
    takes the raised tone, and a chip is a lighter grey, or its colour mixed in more strongly. */
 :root[data-dark="amoled"] :is(.sidebar, .sidebar-sheet) .searchbtn{background:var(--raised);box-shadow:inset 0 0 0 1px var(--border)}
 :root[data-dark="amoled"] :is(.sidebar, .sidebar-sheet) .searchbtn:hover{background:var(--hover);box-shadow:inset 0 0 0 1px var(--border-strong)}
-:root[data-dark="amoled"]:not([data-chips="classic"]) :is(.task, .tcard, .preview-task) .meta > :where(.at, .late:not(.repeatdot), .deadline, .est, .proj, .tag, .sect, .task-comments){
-  --chip-bg:#1f1f1f;
-}
-:root[data-dark="amoled"][data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > .at{
-  --chip-bg:color-mix(in srgb, var(--date-fg,var(--info)) 20%, #0c0c0c);
-}
-:root[data-dark="amoled"][data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > .late:not(.repeatdot){
-  --chip-bg:color-mix(in srgb, var(--late) 22%, #0c0c0c);
-}
-:root[data-dark="amoled"][data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > .deadline{
-  --chip-bg:color-mix(in srgb, var(--deadline) 22%, #0c0c0c);
-}
-:root[data-dark="amoled"][data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > :is(.proj, .tag){
-  --chip-bg:color-mix(in srgb, var(--marker, var(--muted)) 20%, #0c0c0c);
-}
 :root[data-dark="amoled"] :is(.tag, .detail-side .pill.tagpill){background:color-mix(in srgb, var(--marker, var(--muted)) 20%, #0c0c0c)}
 
 /* Keep hints and empty fields lighter than informative secondary text. */
-:root:not([data-theme="dark"]) :is(input, textarea)::placeholder,
 :root:not([data-theme="dark"]) .descview.placeholder { color: #808080; }
-
-:root[data-background="colored"]:not([data-theme="dark"]) .sidebar :is(input, textarea)::placeholder { color: rgba(255,255,255,.62); }
+:root:not([data-theme="dark"]) :is(input, textarea)::placeholder { color: #808080; }
 
 /* A team folder row: the chevron and the ⋯ share the right edge, so the ⋯ takes
    the place of the chevron while the row is hovered, focused or its menu is open (#463). */
-.navrow:hover .folderitem .disclose,
-.navrow:focus-within .folderitem .disclose,
-.navrow.menuopen .folderitem .disclose{opacity:0}
 /* No hover and no long press on a team folder, so on a touch screen its ⋯ stays
    in view, beside the chevron rather than over it. */
-@media (hover:none),(max-width:720px){
-  .navrow.folderrow .navmore{display:grid;opacity:1;pointer-events:auto}
-  .navrow.folderrow .navend{right:34px}
-  .navrow.folderrow:hover .folderitem .disclose,
-  .navrow.folderrow:focus-within .folderitem .disclose,
-  .navrow.folderrow.menuopen .folderitem .disclose{opacity:1}
-}
