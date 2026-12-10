@@ -20,6 +20,8 @@ Chaque ligne est marquée :
 
 🎨 **Désactivez le Pomodoro.** Dans Réglages, sous Fonctionnalités et organisation, désactivez Minuteur Pomodoro pour le masquer partout : barre d’outils, tâches ouvertes, J’ai du temps et plein écran. Réactivez-le quand vous voulez.
 
+🎨 **Un seul menu pour une tâche.** Le bouton … d’une tâche propose désormais tout ce que propose le clic droit, dans le même ordre : dates, échéance, priorité, déplacement et estimation, plus Occurrence suivante pour une tâche récurrente. Dans un sous-menu, Retour revient à la liste.
+
 🎨 **J’ai du temps est plus net.** Les durées, Cette page ou Partout et l’ordre se retrouvent dans un seul bloc au-dessus de la liste, avec un champ libre pour toute autre durée. Le bouton d’ordre propose aussi le plus long d’abord.
 
 🎨 **Tâches rapides dans le menu Affichage.** Activez ou désactivez le groupe Tâches rapides directement depuis Affichage, sur Ma semaine, les projets, la Boîte de réception, Un jour et les étiquettes. C’est le même réglage que dans Réglages : il s’applique à toutes les pages.

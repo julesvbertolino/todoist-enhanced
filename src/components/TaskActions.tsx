@@ -202,6 +202,11 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
      bottom edge, placed by the stylesheet, with nothing to flip. */
   const placement = useMenuPlacement(phone ? 'none' : menu, ref, contextPoint);
 
+  /* A submenu reached from the … menu gives the way back to it; one opened by
+     its own row button has nothing behind it (#668). */
+  const cameFromMore = useRef(false);
+  useEffect(() => { if (menu === 'more') cameFromMore.current = true; else if (menu === 'none') cameFromMore.current = false; }, [menu]);
+
   useEffect(() => { if (menu !== 'move') { setDest(''); setDestPick(-1); } }, [menu]);
 
   /* Their icons are drawn once the row is pointed at, touched or focused; the
@@ -498,7 +503,7 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
     if (value !== (computed ? null : minutes)) void updateTask(item.id, { estimateMinutes: value });
   };
 
-  const back = contextPoint !== null || phone ? <button type="button" className="opt task-menu-back" onClick={() => setMenu('more')}><span><Icon name="arrow-left" size="sm" />{t('task.menuBack')}</span></button> : null;
+  const back = contextPoint !== null || phone || cameFromMore.current ? <button type="button" className="opt task-menu-back" onClick={() => setMenu('more')}><span><Icon name="arrow-left" size="sm" />{t('task.menuBack')}</span></button> : null;
   const estimateSheet = (
     <div className={`popover rowmenu estimatesheet durationbody${phone ? ' asSheet' : placement.className}`} role="menu" ref={placement.ref}>
       {back}
@@ -670,12 +675,12 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
             <button className="opt" onClick={() => { setMenu('none'); onOpen(item.id); }}>
               <span><Icon name="edit" size="sm" /> {t('task.edit')}</span>
             </button><hr />
-            {/* On a phone this sheet is what holding the row opens, and it has
-                to be the whole of what hovering one would have shown — the
-                swipe tray is the shortcut to the three most-used of these, not
-                the only way to reach them. */}
-            {(phone || contextPoint !== null || fullMore) && (
-              <>
+            {/* One list for every way in: the … button, a right-click, a held
+                finger and the sheet on a phone all open this menu, so they
+                offer the same entries in the same order (#668). The swipe tray
+                is the shortcut to the three most-used of these, not the only
+                way to reach them. */}
+            <>
                 <div className="task-quick-label">{t('task.schedule')}</div>
                 <div className="task-date-shortcuts" role="group" aria-label={t('task.schedule')}>
                   <button type="button" data-tooltip={t('date.today')} aria-label={t('date.today')} onClick={() => commitDate(toApiDate(new Date()))}><Icon name="calendar" /></button>
@@ -711,8 +716,12 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
                   <span><Icon name="clock" size="sm" /> {t('task.setEstimate')}</span>
                 </button>
                 <hr />
-              </>
-            )}
+                {item.due?.is_recurring && (
+                  <button className="opt" title={t('task.nextOccurrenceHint')} onClick={() => { setMenu('none'); void skipOccurrence(item.id); }}>
+                    <span><Icon name="repeat" size="sm" /> {t('task.nextOccurrence')}</span>
+                  </button>
+                )}
+            </>
             {onKeep && (
               <button className="opt" onClick={() => { setMenu('none'); onKeep(); }}>
                 <span><Icon name="someday" size="sm" /> {t('task.keepInSomeday')}</span>
