@@ -16,8 +16,7 @@ test.describe('activity log prototype (#440)', () => {
   test('the account page narrows by type of action and clears its filters (#680)', async ({ demo }) => {
     await demo.goto('/#/activity');
     await expect(demo.locator('.activitylog .act-group').first()).toBeVisible();
-    await demo.getByRole('button', { name: 'Type of action' }).click();
-    await demo.getByRole('option', { name: 'Completed' }).click();
+    await demo.getByRole('button', { name: 'Completed' }).click();
     await expect(demo.locator('.act-clear')).toBeVisible();
     await demo.locator('.act-clear').click();
     await expect(demo.locator('.act-clear')).toHaveCount(0);
@@ -70,7 +69,7 @@ test.describe('the activity page, refined', () => {
     const log = demo.locator('.activitylog');
     await expect(log.locator('.act-group').first()).toBeVisible();
     await expect(log.locator('select')).toHaveCount(0);
-    await expect(log.locator('.act-kinds .chip svg')).toHaveCount(6);
+    await expect(log.locator('.act-kinds .chip svg')).toHaveCount(8);
     await log.getByRole('button', { name: 'Added' }).click();
     await expect(log.getByRole('button', { name: 'Added' })).toHaveAttribute('aria-pressed', 'true');
     const box = await demo.locator('.activitypage').boundingBox();

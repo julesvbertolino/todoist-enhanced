@@ -6,8 +6,7 @@
 .act-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .act-clear{margin-left:auto}
 .act-scopenote{margin:0}
-.act-kinds{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%;padding-bottom:1px}
-.act-kinds::-webkit-scrollbar{display:none}
+.act-kinds{display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
 .act-kinds .chip{flex:none;min-height:30px}
 .act-kinds .chip:focus-visible{outline:2px solid var(--focus-ring,var(--accent));outline-offset:1px}
 .act-selects{display:flex;gap:6px;flex-wrap:wrap}
@@ -33,6 +32,9 @@
 .act-from{color:var(--faint);text-decoration-thickness:1px}
 .act-to{color:var(--text);font-weight:500}
 .act-change .icon,.act-change svg{opacity:.6}
+.act-change .act-fieldicon{opacity:.75}
+.act-change .person-avatar{flex:none;width:18px;height:18px;font-size:9px}
+.act-change .person-avatar img{width:100%;height:100%}
 .tone-add{--tone:var(--accent);--tone-bg:var(--accent-tint)}
 .tone-done{--tone:var(--ok);--tone-bg:color-mix(in srgb,var(--ok) 16%,transparent)}
 .tone-del{--tone:var(--late);--tone-bg:color-mix(in srgb,var(--late) 14%,transparent)}

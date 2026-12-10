@@ -49,7 +49,7 @@ describe('activity log domain', () => {
     expect(changesOf(e, (id) => `@${id}`)).toEqual([
       { field: 'content', from: 'Old', to: 'New' },
       { field: 'due', from: null, to: '2026-12-12' },
-      { field: 'assignee', from: null, to: '@u2' },
+      { field: 'assignee', from: null, to: '@u2', fromId: null, toId: 'u2' },
     ]);
     expect(changesOf(event({ id: 'y', extra_data: { content: 'Same', last_content: 'Same' } }), String)).toEqual([]);
     expect(subjectOf(e)).toBe('New');

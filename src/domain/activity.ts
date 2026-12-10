@@ -129,6 +129,9 @@ export interface ActivityChange {
   field: 'content' | 'due' | 'assignee' | 'description' | 'priority' | 'project' | 'section';
   from: string | null;
   to: string | null;
+  /** For an assignee change: who it was and who it is, so the log can draw their photos. */
+  fromId?: string | null;
+  toId?: string | null;
 }
 
 /** A title can be a Markdown link; the log shows its words, not its address. Numbers (a priority) read as text. */
@@ -171,6 +174,8 @@ export function changesOf(event: ActivityEvent, lookup: ChangeLookup | ((id: str
   if ('last_responsible_uid' in data) {
     const now = text(data.responsible_uid); const before = text(data.last_responsible_uid);
     pair('assignee', now ? find.person(now) : null, before ? find.person(before) : null);
+    const change = out[out.length - 1];
+    if (change?.field === 'assignee') { change.fromId = before; change.toId = now; }
   }
   if ('last_description' in data) pair('description', text(data.description), text(data.last_description));
   if ('last_priority' in data) {

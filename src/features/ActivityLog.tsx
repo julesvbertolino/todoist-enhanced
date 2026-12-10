@@ -36,6 +36,11 @@ const isBlock = (c: ActivityChange) => c.field === 'description' || (c.field ===
 
 const KIND_ICON: Record<string, IconName> = { all: 'list', added: 'plus', updated: 'edit', completed: 'check', uncompleted: 'repeat', moved: 'arrow-right', deleted: 'trash', comment: 'comment' };
 
+/** What each edited field looks like in a change line: date, priority, person, place. */
+const FIELD_ICON: Record<string, IconName> = {
+  due: 'calendar', priority: 'flag', assignee: 'user', content: 'edit', description: 'list', project: 'project', section: 'section',
+};
+
 const ICON: Record<string, IconName> = {
   added: 'plus', completed: 'check', uncompleted: 'repeat', deleted: 'trash', updated: 'edit', comment: 'comment',
   archived: 'export', unarchived: 'export', shared: 'user', left: 'logout', moved: 'arrow-right',
@@ -149,9 +154,13 @@ function Changes({ row, t, diff }: { row: Row; t: ActivityT; diff?: boolean }) {
   return <div className={`act-changes${diff ? ' diff' : ''}`}>{row.changes.map((c) => (c.block
     ? <DiffBlock key={c.field} change={c} t={t} />
     : (
-      <span className="act-change" key={c.field}>
+      <span className="act-change" key={c.field} title={t(`field.${c.field}` as 'field.due')}>
+        <Icon name={FIELD_ICON[c.field] ?? 'edit'} size="sm" className="act-fieldicon" />
         {diff && <span className="act-field">{t(`field.${c.field}` as 'field.due')}</span>}
-        <s className="act-from">{c.from}</s><Icon name="arrow-right" size="sm" /><span className="act-to">{c.to}</span>
+        {c.field === 'assignee' && <PersonAvatar id={c.fromId ?? null} decorative />}
+        <s className="act-from">{c.from}</s><Icon name="arrow-right" size="sm" />
+        {c.field === 'assignee' && <PersonAvatar id={c.toId ?? null} decorative />}
+        <span className="act-to">{c.to}</span>
       </span>
     )))}</div>;
 }
@@ -252,7 +261,6 @@ export function ActivityLog({ surface, scope, projectId, onOpen, active = true }
     const labels = Object.values(snapshot.labels).filter((l) => !l.is_deleted);
     return labels.length ? [{ value: '', label: t('allTags') }, ...labels.sort((a, b) => a.name.localeCompare(b.name)).map((l) => ({ value: l.name, label: l.name }))] : [];
   }, [snapshot.labels, t]);
-  const kindOptions = useMemo<SelectOption[]>(() => KIND_FILTERS.map((k) => ({ value: k, label: t(`kind.${k}` as 'kind.all') })), [t]);
   const periodOptions = useMemo<SelectOption[]>(() => PERIODS.map((p) => ({ value: p, label: t(`period.${p}` as 'period.7d') })), [t]);
   const free = snapshot.user?.is_premium === false;
 
