@@ -111,8 +111,6 @@
 .surface-task .act-grouptitle{display:none}
 .surface-task .act-groupsub{font-size:13px;color:var(--text)}
 
-/* The comments sit in the task panel's own flow (on a phone the panel orders its blocks, and the comment bar is held at the bottom). */
-.taskthread{display:contents}
 
 /* One height for the dialog, the page and the task's lower half, so a short list or a skeleton never makes them jump when switching. */
 .projectlog-switch{margin:14px 20px 12px;max-width:320px}
