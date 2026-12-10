@@ -16,6 +16,7 @@ import { createPortal } from 'react-dom';
 import { Icon, type IconName } from './Icon';
 import { WorkspaceAvatar } from './WorkspaceFilter';
 import { useT } from '@/hooks/useT';
+import { menuLabel } from '@/features/projectLogEvent';
 import { useData } from '@/hooks/useData';
 import { useStore } from '@/store/store';
 import { navigate, type Route } from '@/hooks/useRoute';
@@ -100,7 +101,7 @@ export function Sidebar({
     observer.observe(foot);
     return () => observer.disconnect();
   }, []);
-  const { t } = useT();
+  const { t, locale } = useT();
   const updateReady = useUpdateReady();
   const announcing = useUpdateCard();
   const { snapshot, items } = useData();
@@ -591,6 +592,7 @@ export function Sidebar({
             <button onClick={() => { setMenuOpen(false); navigate('insights', 'logbook'); }}><Icon name="tasks" />{t('insights.logbook')}</button>
             <button onClick={() => { setMenuOpen(false); navigate('insights'); }}><Icon name="trend" />{t('nav.dashboard')}</button>
             <button onClick={() => { setMenuOpen(false); navigate('review'); }}><Icon name="check" />{t('nav.review')}</button>
+            <button onClick={() => { setMenuOpen(false); navigate('activity'); }}><Icon name="clock" />{menuLabel(locale).title}</button>
             <hr />
             <button onClick={() => { setMenuOpen(false); window.dispatchEvent(new Event('enhanced:changelog')); }}>
               <Icon name="sparkles" />

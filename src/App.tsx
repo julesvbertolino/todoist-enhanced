@@ -31,6 +31,8 @@ const WorkspaceView = lazy(() => import('./views/WorkspaceView').then((module) =
 const ProjectView = lazy(() => import('./views/ProjectView').then((module) => ({ default: module.ProjectView })));
 const LabelsView = lazy(() => import('./views/LabelsView').then((module) => ({ default: module.LabelsView })));
 const FiltersView = lazy(() => import('./views/FiltersView').then((module) => ({ default: module.FiltersView })));
+import { ProjectLogHost } from './features/ProjectLogHost';
+const ActivityView = lazy(() => import('./views/ActivityView').then((module) => ({ default: module.ActivityView })));
 const InsightsView = lazy(() => import('./views/InsightsView').then((module) => ({ default: module.InsightsView })));
 const ReviewView = lazy(() => import('./views/ReviewView').then((module) => ({ default: module.ReviewView })));
 const SettingsView = lazy(() => import('./views/SettingsView').then((module) => ({ default: module.SettingsView })));
@@ -471,6 +473,7 @@ export function App() {
       <PomodoroFocus />
       <MacUpdateCard enabled={!QUICK_ADD && ready && (connected || demo) && !tourOpen && !walkthroughOpen && !whatsNew} />
       {!QUICK_ADD && ready && (connected || demo) && <YearlyRecapEntry />}
+      {(connected || demo) && <ProjectLogHost onOpen={setOpenTaskId} />}
       <PomodoroAsk open={askPomodoro && !pomodoroAsked} onClose={() => setAskPomodoro(false)} />
       {walkthroughOpen && <Suspense fallback={null}>
         <Walkthrough
@@ -951,6 +954,7 @@ function AppShell({
             <ProjectView projectId={route.id} revealSectionId={route.sectionId} {...viewProps} />
           )}
           {route.view === 'review' && <ReviewView onOpen={openTask} />}
+          {route.view === 'activity' && <ActivityView onOpen={openTask} />}
           {route.view === 'insights' && <InsightsView onOpen={openTask} />}
           {route.view === 'settings' && <SettingsView />}
   </Suspense>), [route.view, route.id, route.sectionId, route.query, snapshot.user?.id,
