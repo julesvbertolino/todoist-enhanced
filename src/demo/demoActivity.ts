@@ -72,6 +72,7 @@ function taskEvents(snapshot: Snapshot, id: string, now: number): ActivityEvent[
       const [before, after] = DESCRIPTIONS[Math.floor(rnd() * DESCRIPTIONS.length)];
       push('updated', { last_description: before, description: after });
     } else if (roll < 0.9) push('added', { content: LONG_COMMENT }, { object_type: 'comment', object_id: `${id}-c${i}`, parent_item_id: id });
+    else if (roll < 0.95) push('updated', { last_content: 'Looks good to me, going ahead.', content: 'Looks good to me, going ahead once the quote is signed.' }, { object_type: 'comment', object_id: `${id}-c${i}`, parent_item_id: id });
     else push('added', { content: 'Looks good to me, going ahead.' }, { object_type: 'comment', object_id: `${id}-c${i}`, parent_item_id: id });
   }
   if (item.checked && at < now) push('completed');

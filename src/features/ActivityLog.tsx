@@ -32,7 +32,7 @@ interface Row {
 
 /** A change too long for a line (a description, a long title) is shown as a diff, not as before → after. */
 type Change = ActivityChange & { block?: boolean };
-const isBlock = (c: ActivityChange) => c.field === 'description' || (c.field === 'content' && Math.max(c.from?.length ?? 0, c.to?.length ?? 0) > 60);
+const isBlock = (c: ActivityChange, comment = false) => c.field === 'description' || (comment && c.field === 'content') || (c.field === 'content' && Math.max(c.from?.length ?? 0, c.to?.length ?? 0) > 60);
 
 const KIND_ICON: Record<string, IconName> = { all: 'list', added: 'plus', updated: 'edit', completed: 'check', uncompleted: 'repeat', moved: 'arrow-right', deleted: 'trash', comment: 'comment' };
 
@@ -72,18 +72,18 @@ function useRows(events: ActivityEvent[], t: ActivityT, locale: 'en' | 'fr'): Ro
     const project = projectId ? snapshot.projects[projectId] : null;
     // An event type this version has no words for reads as a plain edit, never as its raw key.
     const kind = isComment ? 'comment' : KNOWN_KINDS.includes(event.event_type) ? event.event_type : 'updated';
-    const verb = isComment ? t('verb.comment')
+    const verb = isComment ? t(event.event_type === 'updated' ? 'verb.commentEdited' : 'verb.comment')
       : kind === 'updated' ? t(changes.length === 1 ? (`verb.${changes[0].field}` as 'verb.due') : KNOWN_KINDS.includes(event.event_type) ? 'verb.updated' : 'verb.other')
         : t(`verb.${kind}` as 'verb.added');
     return {
       event, whoId, who: whoId ? person(whoId) : t('someone'), verb, subject,
       taskId: live && !live.is_deleted ? taskId : null,
       project: project ? { name: project.name, color: project.color } : null,
-      changes: changes.map((c): Change => (isBlock(c)
+      changes: changes.map((c): Change => (isBlock(c, isComment)
         ? { ...c, from: c.from?.trim() || null, to: c.to?.trim() || null, block: true }
         : { ...c, from: niceValue(c, locale, t, c.from), to: niceValue(c, locale, t, c.to) })),
       via: viaOf(event),
-      quote: isComment ? (typeof event.extra_data?.content === 'string' ? event.extra_data.content : null) : null,
+      quote: isComment && !changes.length ? (typeof event.extra_data?.content === 'string' ? event.extra_data.content : null) : null,
       tone: TONE[kind] ?? 'info', icon: ICON[kind] ?? 'edit', time: new Date(event.event_date),
     };
   }), [events, snapshot, t, locale]);
@@ -155,11 +155,13 @@ function Changes({ row, t, diff }: { row: Row; t: ActivityT; diff?: boolean }) {
     ? <DiffBlock key={c.field} change={c} t={t} />
     : (
       <span className="act-change" key={c.field} title={t(`field.${c.field}` as 'field.due')}>
-        <Icon name={FIELD_ICON[c.field] ?? 'edit'} size="sm" className="act-fieldicon" />
+        {c.field !== 'due' && <Icon name={FIELD_ICON[c.field] ?? 'edit'} size="sm" className="act-fieldicon" />}
         {diff && <span className="act-field">{t(`field.${c.field}` as 'field.due')}</span>}
         {c.field === 'assignee' && <PersonAvatar id={c.fromId ?? null} decorative />}
+        {c.field === 'due' && <Icon name="calendar" size="sm" className="act-fieldicon" />}
         <s className="act-from">{c.from}</s><Icon name="arrow-right" size="sm" />
         {c.field === 'assignee' && <PersonAvatar id={c.toId ?? null} decorative />}
+        {c.field === 'due' && <Icon name="calendar" size="sm" className="act-fieldicon" />}
         <span className="act-to">{c.to}</span>
       </span>
     )))}</div>;
@@ -192,7 +194,7 @@ function Grouped({ rows, t, locale, surface, onOpen }: DesignProps) {
                   ? <button className="act-subject link" onClick={(e) => { e.preventDefault(); onOpen(first.taskId!); }}>{title}</button>
                   : <span className="act-subject">{title}</span>}</span>
                 <span className="act-groupsub">
-                  {single ? <><b className="act-who">{first.who}</b> {first.event.object_type === 'comment' ? t('verb.commented') : first.verb}{first.via && <Via name={first.via} />}</> : <>{t('changes', { n: list.length })}{people.length > 1 ? ` · ${t('people', { n: people.length })}` : ''}</>}
+                  {single ? <><b className="act-who">{first.who}</b> {first.event.object_type === 'comment' ? t(first.event.event_type === 'updated' ? 'verb.commentEdited' : 'verb.commented') : first.verb}{first.via && <Via name={first.via} />}</> : <>{t('changes', { n: list.length })}{people.length > 1 ? ` · ${t('people', { n: people.length })}` : ''}</>}
                   {surface === 'global' && <ProjectTag row={first} />}
                 </span>
               </span>
@@ -202,7 +204,7 @@ function Grouped({ rows, t, locale, surface, onOpen }: DesignProps) {
             {!single && <ul className="act-steps">{list.map((row) => (
               <li key={row.event.id} className={`tone-${row.tone}`}>
                 <span className="act-chip"><Icon name={row.icon} size="sm" /></span>
-                <div className="act-text"><b className="act-who">{row.who}</b> {row.event.object_type === 'comment' ? t('verb.commented') : row.verb}{row.via && <Via name={row.via} />}{row.changes.length > 0 && <Changes row={row} t={t} />}{row.quote && <Clamped text={row.quote} className="act-inlinequote" t={t} />}</div>
+                <div className="act-text"><b className="act-who">{row.who}</b> {row.event.object_type === 'comment' ? t(row.event.event_type === 'updated' ? 'verb.commentEdited' : 'verb.commented') : row.verb}{row.via && <Via name={row.via} />}{row.changes.length > 0 && <Changes row={row} t={t} />}{row.quote && <Clamped text={row.quote} className="act-inlinequote" t={t} />}</div>
                 <time className="act-time">{clock(row.time, locale)}</time>
               </li>
             ))}</ul>}
