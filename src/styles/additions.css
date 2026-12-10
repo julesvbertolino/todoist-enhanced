@@ -1070,8 +1070,10 @@
    list below is the only thing that scrolls. */
 .timenav{margin:var(--s2) var(--s4) 0;padding:var(--s3);display:grid;gap:var(--s3);border-radius:var(--r-lg);
   background:var(--subtle)}
-.timechips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.timechip{min-height:32px;min-width:0;padding:0 4px;border:1px solid transparent;border-radius:var(--r-full);
+.timechips{display:flex;flex-wrap:wrap;gap:5px}
+.timechips > .timechip{flex:1 0 auto}
+.timechips > .timecustom{flex:1 1 40px;min-width:40px}
+.timechip{min-height:32px;padding:0 6px;border:1px solid transparent;border-radius:var(--r-full);
   background:var(--surface);color:var(--text);font-size:var(--fs-13);font-weight:600;font-variant-numeric:tabular-nums;
   white-space:nowrap;cursor:pointer}
 .timechip:hover:not(.on){background:var(--hover)}
@@ -1087,6 +1089,8 @@
   font-size:var(--fs-12);font-weight:600;cursor:pointer}
 .timesort:hover{color:var(--text)}
 .timesort:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-sm)}
+.timepanel .timenav + .timebody{padding-top:var(--s4)}
+@media (max-width:380px){.timechips{gap:4px}.timechips > .timechip{font-size:12px;padding:0 4px}.timechips > .timecustom{flex-basis:36px;min-width:36px}}
 .timecountline{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding-inline:var(--s2)}
 .timecount{color:var(--muted);font-size:var(--fs-12);font-weight:600;font-variant-numeric:tabular-nums}
 /* Discreet on purpose: a way out of choosing, not the point of the panel. */
