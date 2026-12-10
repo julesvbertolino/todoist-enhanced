@@ -214,6 +214,11 @@ const EDGE_REPEAT_MS = 900;
 const columnGap = (board: HTMLElement): number =>
   parseFloat(getComputedStyle(board).columnGap || '16') || 16;
 
+/** Prototype: which board card design is shown, chosen with localStorage.boardCard (a, b or c). */
+const cardVariant = (): string | undefined => {
+  try { return localStorage.getItem('boardCard') || undefined; } catch { return undefined; }
+};
+
 function BoardSurface(props: ModeSurfaceProps) {
   const { t, locale } = useT();
   const groups = useGrouped(props);
@@ -396,6 +401,7 @@ function BoardSurface(props: ModeSurfaceProps) {
       )}
       <div
         className={`board fullwidth${props.group === 'day' ? ' days' : ''}`}
+        data-card={cardVariant()}
         ref={boardRef}
         style={page ? ({ '--colw': `${page.width}px` } as React.CSSProperties) : undefined}
       >

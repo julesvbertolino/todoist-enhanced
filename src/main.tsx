@@ -21,6 +21,7 @@ import './styles/board-table.css';
 import './styles/table.css';
 import './styles/mobile.css';
 import './styles/pomodoro.css';
+import './styles/board-card.css';
 import { startInputModality } from './lib/inputModality';
 import { startSegSlider } from './lib/segSlider';
 import { startTabStops } from './lib/tabStops';
