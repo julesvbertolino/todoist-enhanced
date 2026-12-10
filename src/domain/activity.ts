@@ -41,14 +41,57 @@ export interface ActivityQuery {
 }
 
 /** The filter the toolbar offers for "what happened". */
-export type KindFilter = 'all' | 'added' | 'updated' | 'completed' | 'deleted' | 'comment';
-export const KIND_FILTERS: KindFilter[] = ['all', 'added', 'updated', 'completed', 'deleted', 'comment'];
+export type KindFilter = 'all' | 'added' | 'updated' | 'completed' | 'uncompleted' | 'moved' | 'deleted' | 'comment';
+export const KIND_FILTERS: KindFilter[] = ['all', 'added', 'updated', 'completed', 'uncompleted', 'moved', 'deleted', 'comment'];
 
 export type Period = '7d' | '30d' | 'all';
 export const PERIODS: Period[] = ['7d', '30d', 'all'];
 
-export interface ActivityFilters { kind: KindFilter; person: string | null; period: Period }
-export const NO_FILTERS: ActivityFilters = { kind: 'all', person: null, period: '30d' };
+/**
+ * `project` is read by Todoist. `workspace` and `tag` are not something the
+ * activity API can filter on, so they narrow what is already loaded: they never
+ * cost a request (see `matchesPlace`).
+ */
+export interface ActivityFilters {
+  kind: KindFilter; person: string | null; period: Period;
+  project: string | null; workspace: string | null; tag: string | null;
+}
+export const NO_FILTERS: ActivityFilters = { kind: 'all', person: null, period: '30d', project: null, workspace: null, tag: null };
+/** The "workspace" choice for projects that belong to no workspace. */
+export const PERSONAL_WORKSPACE = '__personal';
+
+/** Whether any filter other than the default period is set. */
+export const isFiltered = (f: ActivityFilters): boolean =>
+  f.kind !== 'all' || f.person !== null || f.period !== NO_FILTERS.period || f.project !== null || f.workspace !== null || f.tag !== null;
+
+export interface PlaceLookup {
+  /** The workspace a project belongs to, or null for a personal project. */
+  workspaceOf: (projectId: string) => string | null;
+  /** The tags a task has now, or null when the task is gone or unknown. */
+  labelsOf: (taskId: string) => string[] | null;
+}
+
+/** The task an event is about, when it is about one: a task's own events and its comments'. */
+const taskOf = (event: ActivityEvent): string | null =>
+  event.object_type === 'task' ? event.object_id : event.object_type === 'comment' ? event.parent_item_id ?? null : null;
+
+/**
+ * The part of the workspace and tag filters Todoist cannot do. A tag is the
+ * task's tag today (the log does not record tags), so a deleted task matches no tag.
+ */
+export function matchesPlace(event: ActivityEvent, filters: ActivityFilters, lookup: PlaceLookup): boolean {
+  if (filters.workspace) {
+    const projectId = event.parent_project_id ?? (event.object_type === 'project' ? event.object_id : null);
+    const workspace = projectId ? lookup.workspaceOf(projectId) : null;
+    if ((workspace ?? PERSONAL_WORKSPACE) !== filters.workspace) return false;
+  }
+  if (filters.tag) {
+    const task = taskOf(event);
+    const labels = task ? lookup.labelsOf(task) : null;
+    if (!labels?.includes(filters.tag)) return false;
+  }
+  return true;
+}
 
 /** The scope's query plus what the toolbar narrowed, in the terms of the API. */
 export function queryFor(scope: ActivityQuery, filters: ActivityFilters, now = Date.now()): ActivityQuery {
@@ -59,6 +102,7 @@ export function queryFor(scope: ActivityQuery, filters: ActivityFilters, now = D
     if (scope.objectType === 'task' && scope.objectId) { delete query.objectId; query.parentItemId = scope.objectId; }
   }
   else if (filters.kind !== 'all') query.eventType = filters.kind;
+  if (filters.project && !scope.parentProjectId) query.parentProjectId = filters.project;
   if (filters.person) query.initiatorId = filters.person;
   if (filters.period !== 'all') {
     const days = filters.period === '7d' ? 7 : 30;
@@ -85,6 +129,9 @@ export interface ActivityChange {
   field: 'content' | 'due' | 'assignee' | 'description' | 'priority' | 'project' | 'section';
   from: string | null;
   to: string | null;
+  /** For an assignee change: who it was and who it is, so the log can draw their photos. */
+  fromId?: string | null;
+  toId?: string | null;
 }
 
 /** A title can be a Markdown link; the log shows its words, not its address. Numbers (a priority) read as text. */
@@ -127,6 +174,8 @@ export function changesOf(event: ActivityEvent, lookup: ChangeLookup | ((id: str
   if ('last_responsible_uid' in data) {
     const now = text(data.responsible_uid); const before = text(data.last_responsible_uid);
     pair('assignee', now ? find.person(now) : null, before ? find.person(before) : null);
+    const change = out[out.length - 1];
+    if (change?.field === 'assignee') { change.fromId = before; change.toId = now; }
   }
   if ('last_description' in data) pair('description', text(data.description), text(data.last_description));
   if ('last_priority' in data) {
@@ -198,14 +247,14 @@ export function groupByDay(events: ActivityEvent[]): DayGroup[] {
 
 export interface ObjectGroup { key: string; object_id: string; object_type: ActivityObjectType; events: ActivityEvent[] }
 
-/** Inside one day, the events of the same task side by side: "four changes to one task" reads as one thing. */
+/** Inside one day, one person's events on the same task side by side: "four changes to one task" reads as one thing, and a card has one author. */
 export function groupByObject(events: ActivityEvent[]): ObjectGroup[] {
   const order: string[] = [];
   const map = new Map<string, ObjectGroup>();
   for (const event of events) {
     const task = event.object_type === 'comment' && event.parent_item_id ? event.parent_item_id : event.object_id;
     const type: ActivityObjectType = event.object_type === 'comment' ? 'task' : event.object_type;
-    const key = `${type}:${task}`;
+    const key = `${type}:${task}:${event.initiator_id ?? ''}`;
     let group = map.get(key);
     if (!group) { group = { key, object_id: task, object_type: type, events: [] }; map.set(key, group); order.push(key); }
     group.events.push(event);

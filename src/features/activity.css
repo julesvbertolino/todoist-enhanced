@@ -3,9 +3,10 @@
 .activitylog{--act-card:color-mix(in srgb,var(--text) 3.5%,var(--surface));display:flex;flex-direction:column;gap:14px;min-width:0;color:var(--text);font-size:13px}
 
 /* Filters */
-.act-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-.act-kinds{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%;padding-bottom:1px}
-.act-kinds::-webkit-scrollbar{display:none}
+.act-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.act-clear{margin-left:auto}
+.act-scopenote{margin:0}
+.act-kinds{display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
 .act-kinds .chip{flex:none;min-height:30px}
 .act-kinds .chip:focus-visible{outline:2px solid var(--focus-ring,var(--accent));outline-offset:1px}
 .act-selects{display:flex;gap:6px;flex-wrap:wrap}
@@ -17,11 +18,21 @@
 .act-subject.link{background:none;border:0;padding:0;font:inherit;font-weight:500;color:var(--text);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--border-strong,var(--border));text-underline-offset:3px}
 .act-subject.link:hover{text-decoration-color:currentColor}
 .act-time{flex:none;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
-.act-dayhead{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--faint);display:flex;align-items:center;gap:8px}
+.act-dayhead{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
 .act-day+.act-day{margin-top:18px}
 .act-count{font-weight:400;font-variant-numeric:tabular-nums}
 .act-project{display:inline-flex;align-items:center;gap:5px;max-width:100%;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.act-hash{font-weight:700;font-size:13px;line-height:1}
+.act-d .act-grouptitle{display:flex;align-items:center;gap:6px;min-width:0}
+.act-d .act-grouptitle .act-subject{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act-mark{flex:none}
+.act-check{margin:0;width:15px;height:15px;pointer-events:none}
+.act-check.done{color:#fff;border-color:var(--p4);background:var(--p4)}
+.act-check.done.p1{border-color:var(--p1);background:var(--p1)}
+.act-check.done.p2{border-color:var(--p2);background:var(--p2)}
+.act-check.done.p3{border-color:var(--p3);background:var(--p3)}
+.act-sep{flex:none;color:var(--faint);font-weight:400}
+.act-grouptitle .act-project{flex:0 1 auto;min-width:0;font-weight:400}
+.act-hash{color:var(--marker,currentColor);font-weight:700;font-size:13px;line-height:1}
 .act-quote{margin:6px 0 0;padding:6px 10px;border-left:2px solid var(--border-strong,var(--border));color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .act-inlinequote{margin:2px 0 0;color:var(--muted);overflow-wrap:anywhere}
 .act-changes{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:3px;color:var(--muted);font-size:12px}
@@ -31,6 +42,9 @@
 .act-from{color:var(--faint);text-decoration-thickness:1px}
 .act-to{color:var(--text);font-weight:500}
 .act-change .icon,.act-change svg{opacity:.6}
+.act-change .act-fieldicon{opacity:.75}
+.act-change .person-avatar{flex:none;width:18px;height:18px;font-size:9px}
+.act-change .person-avatar img{width:100%;height:100%}
 .tone-add{--tone:var(--accent);--tone-bg:var(--accent-tint)}
 .tone-done{--tone:var(--ok);--tone-bg:color-mix(in srgb,var(--ok) 16%,transparent)}
 .tone-del{--tone:var(--late);--tone-bg:color-mix(in srgb,var(--late) 14%,transparent)}
@@ -97,27 +111,17 @@
   .projectlog-body{max-height:none}
 }
 
-/* A task's Comments / Activity switch */
-.taskthread-switch{margin:var(--s5,20px) 0 10px 34px;max-width:320px}
-.taskthread .detail-section.comments,.taskthread-body{min-width:0}
-.taskthread-activity{padding-left:34px}
 .act-d details[open]{padding-bottom:12px}
 
 /* In a task's own log the title would repeat on every line: the sentence leads. */
 .surface-task .act-grouptitle{display:none}
 .surface-task .act-groupsub{font-size:13px;color:var(--text)}
 
-/* The switch sits in the task panel's own flow (on a phone the panel orders its blocks, and the comment bar is held at the bottom). */
-.taskthread{display:contents}
-.taskthread-switch{order:3}
-.taskthread-activity{order:5}
-@media (max-width:720px){.taskthread-switch{margin:16px 0 6px}.taskthread-activity{padding-left:0}}
 
 /* One height for the dialog, the page and the task's lower half, so a short list or a skeleton never makes them jump when switching. */
 .projectlog-switch{margin:14px 20px 12px;max-width:320px}
 .projectlog-body{height:min(62vh,640px);margin-top:0;padding-top:4px}
 .activitypage .activitylog,.surface-global{min-height:70vh}
-.taskthread-activity .activitylog,.taskthread .detail-section.comments{min-height:340px}
 .surface-project .act-toolbar{padding-top:2px}
 .act-foot{margin-top:10px;padding-top:12px}
 .detail-section.comments>.sectionlabel.untitled{justify-content:flex-end;margin-top:0;min-height:0}
@@ -144,3 +148,9 @@
 .act-diffline mark{background:color-mix(in srgb,var(--hl) 24%,transparent);color:inherit;border-radius:3px;padding:0 1px}
 .act-diffline.del mark{text-decoration:line-through;text-decoration-thickness:1px}
 .act-diff .act-more{align-self:flex-start;margin-left:18px}
+
+/* Proposed header: one sentence, the changes below it. */
+.act-sentence{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0;font-size:14px;color:var(--text);line-height:1.4}
+.act-sentence .act-who{font-weight:600}
+.act-sentence .act-subject{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.act-sentence .act-via{color:var(--muted);font-size:12px}

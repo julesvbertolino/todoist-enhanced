@@ -5,6 +5,7 @@ import { Icon, type IconName } from '../Icon';
 import { useT } from '@/hooks/useT';
 import { useData } from '@/hooks/useData';
 import { navigate } from '@/hooks/useRoute';
+import { menuLabel } from '@/features/projectLogEvent';
 import { markerStyle } from '@/domain/colors';
 import { toDisplayPriority } from '@/domain/types';
 import { foldSearch as fold, searchRank } from '@/domain/search';
@@ -45,7 +46,7 @@ interface Hit {
  * have to reach for the mouse in the middle of is not a palette.
  */
 export function Search({ open, onClose, onOpen, seed = '' }: SearchProps) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const { snapshot, items } = useData();
   const includeSections = useStore((s) => s.prefs.includeSectionsInSearch);
   const eisenhowerEnabled = useStore((s) => s.prefs.eisenhowerEnabled);
@@ -98,10 +99,12 @@ export function Search({ open, onClose, onOpen, seed = '' }: SearchProps) {
         run: go(() => navigate('insights')) },
       { key: 'go-logbook', icon: 'tasks', title: t('insights.logbook'),
         run: go(() => navigate('insights', 'logbook')) },
+      { key: 'go-activity', icon: 'clock', title: menuLabel(locale).title,
+        run: go(() => navigate('activity')) },
       { key: 'go-settings', icon: 'settings', title: t('nav.settings'),
         run: go(() => navigate('settings')) },
     ];
-  }, [t, onClose, eisenhowerEnabled, setPrefs]);
+  }, [t, locale, onClose, eisenhowerEnabled, setPrefs]);
 
   const hits: Hit[] = useMemo(() => {
     const go = (run: () => void) => () => { run(); onClose(); };
