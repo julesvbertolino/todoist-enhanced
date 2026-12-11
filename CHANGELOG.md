@@ -72,6 +72,8 @@ translation lives in CHANGELOG.fr.md.
 
 🎨 **Changelog has a new look.** The changelog is now cleaner and easier to navigate.
 
+🎨 **The sync details stay open until you click elsewhere.** Click the sync line at the bottom of the sidebar, even when everything looks fine, to see the details and copy them. They stay open until you click outside.
+
 🐛 **Menus close when you click outside of them.** Every menu that opens should be closed when you click outside of its window, as it’s a standard in many apps.
 
 🐛 **Quick tasks remain in My week when you change group options.** Grouped by priority, project or tag, My week now still opens with Quick tasks instead of dropping them, and each task shows once.
