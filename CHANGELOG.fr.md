@@ -40,6 +40,8 @@ Chaque ligne est marquée :
 
 🎨 **Le détail de la synchronisation reste ouvert jusqu’à un clic ailleurs.** Cliquez sur la ligne de synchronisation en bas de la barre latérale, même quand tout semble normal, pour voir le détail et le copier. Il reste ouvert jusqu’à un clic en dehors.
 
+🐛 **Fini le message « Todoist a refusé » sans raison.** Quand Todoist refusait l’enregistrement de vos réglages, l’app réessayait toutes les quelques secondes et affichait le message à chaque fois. Elle s’arrête maintenant, et garde vos réglages assez légers pour être acceptés.
+
 🐛 **Les menus se ferment quand vous cliquez en dehors.** Tout menu ouvert se ferme quand vous cliquez hors de sa fenêtre, comme dans beaucoup d’apps.
 
 🐛 **Les tâches rapides restent dans Ma semaine quand vous changez le regroupement.** Regroupée par priorité, projet ou tag, Ma semaine s’ouvre toujours avec les tâches rapides au lieu de les perdre, et chaque tâche n’apparaît qu’une fois.

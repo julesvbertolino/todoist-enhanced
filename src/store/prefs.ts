@@ -83,7 +83,32 @@ export function syncedPreferences(prefs: Preferences): SyncedPreferences {
       ...(isViewKey(key) ? { filters: view.filters } : {}),
     }]);
   const sortedViews = Object.fromEntries(Object.entries(projectViews).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
-  return { ...rest, projectViews: sortedViews, views: Object.fromEntries(projectViews_) };
+  return fitToComment({ ...rest, projectViews: sortedViews, views: Object.fromEntries(projectViews_) });
+}
+
+/**
+ * Todoist refuses a comment longer than 15,000 characters (INVALID_ARGUMENT_VALUE),
+ * and the views of every page ever opened on a device pile up in the settings.
+ * Over the budget, the least precious part goes first: the filters of saved
+ * views, then the views at the end of the list, so the comment is always
+ * accepted. The same cut is made when comparing, so nothing is rewritten for it.
+ */
+export const SETTINGS_BUDGET = 13_000;
+function fitToComment(synced: SyncedPreferences): SyncedPreferences {
+  const size = (value: SyncedPreferences) => JSON.stringify({ ...value, savedAt: 0 }).length + SETTINGS_COMMENT_MARKER.length + 2;
+  if (size(synced) <= SETTINGS_BUDGET) return synced;
+  let views = Object.fromEntries(Object.entries(synced.views).map(([key, view]) => {
+    const { filters: _filters, ...bare } = view;
+    return [key, bare];
+  })) as SyncedPreferences['views'];
+  const keys = Object.keys(views);
+  let fitted = { ...synced, views };
+  while (keys.length > 0 && size(fitted) > SETTINGS_BUDGET) {
+    delete views[keys.pop()!];
+    views = { ...views };
+    fitted = { ...synced, views };
+  }
+  return fitted;
 }
 
 /** The settings as the comment holds them: what travels, and when it was written. */
@@ -99,6 +124,9 @@ export function settingsCommentContent(prefs: Preferences, savedAt = Date.now())
   const stored: StoredSettings = { ...syncedPreferences(prefs), savedAt };
   return `${SETTINGS_COMMENT_MARKER}\n\n${JSON.stringify(stored)}`;
 }
+
+/** What would be written, as one comparable text. */
+export const settingsKey = (prefs: Preferences): string => JSON.stringify(syncedPreferences(prefs));
 
 /** The settings a comment carries, with their stamp, or null if it is not ours. */
 export function readSettingsComment(
