@@ -38,6 +38,8 @@ Chaque ligne est marquée :
 
 🎨 **Le journal des modifications fait peau neuve.** Il est maintenant plus clair et plus facile à parcourir.
 
+🎨 **Le détail de la synchronisation reste ouvert jusqu’à un clic ailleurs.** Cliquez sur la ligne de synchronisation en bas de la barre latérale, même quand tout semble normal, pour voir le détail et le copier. Il reste ouvert jusqu’à un clic en dehors.
+
 🐛 **Les menus se ferment quand vous cliquez en dehors.** Tout menu ouvert se ferme quand vous cliquez hors de sa fenêtre, comme dans beaucoup d’apps.
 
 🐛 **Les tâches rapides restent dans Ma semaine quand vous changez le regroupement.** Regroupée par priorité, projet ou tag, Ma semaine s’ouvre toujours avec les tâches rapides au lieu de les perdre, et chaque tâche n’apparaît qu’une fois.
