@@ -153,3 +153,23 @@ describe('a setting changed while the settings are being written', () => {
     expect(readSettingsComment(String(last?.args.content))?.weekLabel).toBe('semaine');
   });
 });
+
+describe('a settings write Todoist refuses', () => {
+  it('is not sent again on every sync while nothing changed (INVALID_ARGUMENT_VALUE loop)', async () => {
+    start(false, accountSays(false, 1_000));
+    sent.mockImplementation(async (_token, commands) => ({
+      responses: [], mapping: {}, undelivered: [], delivered: commands.map((cmd) => cmd.uuid),
+      failures: commands.map((cmd) => ({ uuid: cmd.uuid, error: 'Invalid argument value', errorTag: 'INVALID_ARGUMENT_VALUE' })),
+    }));
+    useStore.setState({ prefs: { ...useStore.getState().prefs, hour12: true } });
+    await useStore.getState().ensurePreferencesTask(true);
+    expect(sent).toHaveBeenCalledTimes(1);
+    for (let at = 0; at < 3; at += 1) await useStore.getState().ensurePreferencesTask();
+    expect(sent).toHaveBeenCalledTimes(1);
+
+    // A setting changed since is a different text, and is tried.
+    useStore.setState({ prefs: { ...useStore.getState().prefs, weekLabel: 'semaine' } });
+    await useStore.getState().ensurePreferencesTask(true);
+    expect(sent).toHaveBeenCalledTimes(2);
+  });
+});

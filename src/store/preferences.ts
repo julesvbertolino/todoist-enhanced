@@ -11,7 +11,7 @@ import { setMonthLabel, setWeekLabel, type Note, type Snapshot } from '@/domain/
 import { defaultSidebarNav } from '@/domain/sidebar';
 import { detectLocale, loadLocale, translate } from '@/i18n';
 import { buildDemoSnapshot } from '@/demo/demoData';
-import { defaultPreferences, hydratePreferences, viewPrefs as readViewPrefs, PREFERENCES_TASK_CONTENT, SETTINGS_COMMENT_MARKER, mergeSynced, readSettingsComment, settingsCommentContent, settingsCommentMatches, syncedPreferences, type Preferences } from './prefs';
+import { defaultPreferences, settingsKey, hydratePreferences, viewPrefs as readViewPrefs, PREFERENCES_TASK_CONTENT, SETTINGS_COMMENT_MARKER, mergeSynced, readSettingsComment, settingsCommentContent, settingsCommentMatches, syncedPreferences, type Preferences } from './prefs';
 import { schedulePersist } from './helpers';
 import type { AppState } from './types';
 import { hasOnboarded, markOnboarded } from '@/domain/onboarding';
@@ -24,6 +24,8 @@ const localRecapPreview = import.meta.env.DEV && import.meta.env.VITE_RECAP_PREV
 
 export let preferencesWriteTimer: number | null = null;
 
+/** The settings Todoist last refused as a comment: not sent again until one changes. */
+let refusedSettings: string | null = null;
 export let creatingPreferencesTask = false;
 
 export let tourSnapshotBackup: Snapshot | null = null;
@@ -426,6 +428,9 @@ export const createPreferencesSlice: Slice<PreferencesSlice> = (set, get) => ({
           args: { project_id: inbox, content },
         });
       } else if (!settingsCommentMatches(current.content, prefs)) {
+        /* Todoist refused exactly this text: sending it again on every sync
+           only repeats the refusal. It waits for a setting to change. */
+        if (refusedSettings === settingsKey(prefs)) return;
         commands.push(command('note_update', { id: current.id, content }));
       }
       for (const duplicate of duplicates) commands.push(command('note_delete', { id: duplicate.id }));
@@ -459,10 +464,15 @@ export const createPreferencesSlice: Slice<PreferencesSlice> = (set, get) => ({
          outbox: the mark stays, and the next launch writes them again. */
       if (!stillOwner()) return;
       const sent = new Set(commands.map((cmd) => cmd.uuid));
-      if (written && !(await idb.readQueue()).some((cmd) => sent.has(cmd.uuid))
-        && settingsComments(get().snapshot).some((note) => settingsCommentMatches(note.content, prefs))) {
-        await idb.removePreferenceChanges(changes.map((change) => change.id));
-        clearPrefsDirty(generation);
+      if (written && !(await idb.readQueue()).some((cmd) => sent.has(cmd.uuid))) {
+        if (settingsComments(get().snapshot).some((note) => settingsCommentMatches(note.content, prefs))) {
+          refusedSettings = null;
+          await idb.removePreferenceChanges(changes.map((change) => change.id));
+          clearPrefsDirty(generation);
+        } else if (current) {
+          /* Out of the outbox and still not in the account: Todoist refused it. */
+          refusedSettings = settingsKey(prefs);
+        }
       }
     } finally {
       creatingPreferencesTask = false;

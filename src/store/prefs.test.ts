@@ -360,3 +360,20 @@ describe('survey invitation preferences', () => {
     expect(original.surveyVisitDays).toEqual([]);
   });
 });
+
+describe('the settings comment stays under Todoist\'s limit', () => {
+  it('cuts the views, not the settings, when the text would be refused, and matches its own cut', async () => {
+    const { defaultPreferences, settingsCommentContent, settingsCommentMatches, SETTINGS_BUDGET } = await import('./prefs');
+    const base = defaultPreferences('en');
+    const views = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`project:p${String(i).padStart(3, '0')}~tab`, {
+      ...base.views['week'] ?? { mode: 'board', group: 'none', sort: 'priority', calendar: undefined, matrix: undefined },
+      mode: 'board' as const, group: 'none' as const, sort: 'priority' as const,
+      filters: { assignees: null, workspaces: [], projects: [], labels: ['waiting'], priorities: [], estimated: null, includeScheduled: true, showSubtasks: true, showCompleted: false },
+    }]));
+    const prefs = { ...base, views } as typeof base;
+    const content = settingsCommentContent(prefs);
+    expect(content.length).toBeLessThanOrEqual(SETTINGS_BUDGET + 200);
+    expect(content.length).toBeLessThan(15_000);
+    expect(settingsCommentMatches(content, prefs)).toBe(true);
+  });
+});
