@@ -17,7 +17,7 @@ import { usePhoneBehaviour } from '@/hooks/useTouchLayout';
 /* Two ways in, one destination: a key pressed on the row the cursor is on, and
    a finger held on the row it is under. Both ask this component to open one of
    its menus, and both say which by name. */
-import { ROW_MENU_EVENT } from '@/hooks/useKeyboard';
+import { ROW_MENU_EVENT, ROW_PICK_PROJECT_EVENT, type RowPickPoint } from '@/hooks/useKeyboard';
 import { copyText, isTemporaryId, todoistTaskUrl } from '@/api/links';
 import { ROW_PRESS_EVENT, type RowMenu } from '@/domain/gestures';
 import { useStore } from '@/store/store';
@@ -186,6 +186,8 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
   const [menu, setMenu] = useState<'none' | 'schedule' | 'more' | 'estimate' | 'move' | 'priority' | 'deadline'>('none');
   /** What has been typed to narrow the destinations, and where the keyboard is. */
   const [contextPoint, setContextPoint] = useState<{ x: number; y: number } | null>(null);
+  /* Where the project cell was clicked, when that is what opened the move menu. */
+  const [cellPoint, setCellPoint] = useState<RowPickPoint | null>(null);
   const [dest, setDest] = useState('');
   const [destPick, setDestPick] = useState(-1);
   const ref = useRef<HTMLSpanElement>(null);
@@ -201,7 +203,7 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
   const phone = usePhoneBehaviour();
   /* Only where a menu hangs off its row. On a phone it is a sheet along the
      bottom edge, placed by the stylesheet, with nothing to flip. */
-  const placement = useMenuPlacement(phone ? 'none' : menu, ref, contextPoint);
+  const placement = useMenuPlacement(phone ? 'none' : menu, ref, contextPoint ?? cellPoint);
 
   /* A submenu reached from the … menu gives the way back to it; one opened by
      its own row button has nothing behind it (#668). */
@@ -209,6 +211,7 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
   useEffect(() => { if (menu === 'more') cameFromMore.current = true; else if (menu === 'none') cameFromMore.current = false; }, [menu]);
 
   useEffect(() => { if (menu !== 'move') { setDest(''); setDestPick(-1); } }, [menu]);
+  useEffect(() => { if (menu === 'none') setCellPoint(null); }, [menu]);
 
   /* Their icons are drawn once the row is pointed at, touched or focused; the
      buttons stay, with their size and names, so nothing moves (#365). */
@@ -234,11 +237,20 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
       setContextPoint({ x: event.clientX, y: event.clientY });
       setMenu('more');
     };
+    /* The project cell of the table: the same move menu as ⋯ and V, opened
+       under the cell instead of under the row's buttons. */
+    const byCell = (event: Event) => {
+      setContextPoint(null);
+      setCellPoint((event as CustomEvent<RowPickPoint>).detail);
+      setMenu('move');
+    };
     row.addEventListener('contextmenu', byContext);
+    row.addEventListener(ROW_PICK_PROJECT_EVENT, byCell);
     row.addEventListener(ROW_MENU_EVENT, byKey);
     row.addEventListener(ROW_PRESS_EVENT, byFinger);
     return () => {
       row.removeEventListener('contextmenu', byContext);
+    row.removeEventListener(ROW_PICK_PROJECT_EVENT, byCell);
       row.removeEventListener(ROW_MENU_EVENT, byKey);
       row.removeEventListener(ROW_PRESS_EVENT, byFinger);
     };
@@ -504,7 +516,7 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
     if (value !== (computed ? null : minutes)) void updateTask(item.id, { estimateMinutes: value });
   };
 
-  const back = contextPoint !== null || phone || cameFromMore.current ? <button type="button" className="opt task-menu-back" onClick={() => setMenu('more')}><span><Icon name="arrow-left" size="sm" />{t('task.menuBack')}</span></button> : null;
+  const back = cellPoint === null && (contextPoint !== null || phone || cameFromMore.current) ? <button type="button" className="opt task-menu-back" onClick={() => setMenu('more')}><span><Icon name="arrow-left" size="sm" />{t('task.menuBack')}</span></button> : null;
   const estimateSheet = (
     <div className={`popover rowmenu estimatesheet durationbody${phone ? ' asSheet' : placement.className}`} role="menu" ref={placement.ref}>
       {back}

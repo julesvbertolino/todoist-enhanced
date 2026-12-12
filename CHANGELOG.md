@@ -52,6 +52,8 @@ translation lives in CHANGELOG.fr.md.
 
 🆕 **Open anything in its own window.** Choose Open in a new window in the ··· menu of a task or a project, or in a view's settings, and it opens in a separate window. Handy to work on two projects side by side.
 
+🎨 **Click a task's project to move it.** In the table, click the project name of a task to pick another project or section from the same list as Move to project, no more right-click needed.
+
 🎨 **Dragging a task between columns can change its property.** On a board grouped by day, priority or assignee, drop a card on another column to give it that day, priority or person.
 
 🎨 **Pomodoro timer can be disabled in the settings.** In Settings, under Features and planning, switch off Pomodoro timer to hide it everywhere.

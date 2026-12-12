@@ -259,6 +259,10 @@
 .task-table .table-labels .fselect-face{background:transparent;padding-inline:0;height:auto;min-height:28px}
 .task-table .table-labels:focus-within .cell-tags.is-none{opacity:1}
 .task-table .table-project .meta,.task-table .table-project .proj{min-width:0;max-width:100%}
+/* The project is a button that opens the move menu; it shows it is one when pointed at or focused. */
+.task-table .table-project .proj-pick{cursor:pointer;border-radius:var(--r-sm)}
+.task-table .table-project .proj-pick:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
+.task-table .table-project .proj-pick:focus-visible{outline:2px solid var(--accent,currentColor);outline-offset:2px}
 .table-head > div{position:relative;display:flex;align-items:center;min-width:0}
 .table-head .head-sort{display:inline-flex;align-items:center;gap:5px;width:auto;max-width:100%;min-width:0;flex:0 1 auto;cursor:pointer;touch-action:none;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:var(--r-sm)}
