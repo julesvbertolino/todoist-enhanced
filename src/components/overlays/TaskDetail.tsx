@@ -2,6 +2,7 @@ import { inlineSpans } from '@/domain/inlineMarks';
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
 import { TodoistMark } from '../TodoistMark';
 import { takeCommentsRequest } from '../TaskCommentBadge';
+import { menuLabel, showTaskActivity } from '@/features/projectLogEvent';
 import { useDismissiblePopover } from '@/hooks/useDismissiblePopover';
 import { Select } from '../Select';
 import { TaskActions } from '../TaskActions';
@@ -16,6 +17,7 @@ import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { Overlay } from './Overlay';
 import { isTopOverlay } from './overlayStack';
 import { Icon } from '../Icon';
+import { hashForTask, openInNewWindow } from '@/lib/newWindow';
 import { ProgressRing } from '../ProgressRing';
 import { PomodoroButton } from '../PomodoroButton';
 import { editSurfaceKeys } from '../editSurfaceKeys';
@@ -41,6 +43,7 @@ import { dueForDate } from '@/domain/recurrence';
 import { DurationField } from '../DurationField';
 import { TaskNameField } from '../TaskNameField';
 import { PlacementField } from '../PlacementField';
+const TaskThread = lazy(() => import('@/features/TaskThread').then((module) => ({ default: module.TaskThread })));
 const CommentThread = lazy(() => import('../CommentThread').then((module) => ({ default: module.CommentThread })));
 import { DateField } from '../DateField';
 import { markerStyle } from '@/domain/colors';
@@ -110,7 +113,7 @@ function EditableSubtask({ child, onOpen }: { child: Item; onOpen: (id: string) 
   const deadline = deadlineDate(child);
   /* A subtask committed to the week or the month with no day is shown by that, as a row does, not by the tag that carries it. */
   const horizon = child.due ? null : child.labels.some((l) => l.toLowerCase() === weekLabel().toLowerCase())
-    ? 'nav.week' as const
+    ? 'nav.sideWeek' as const
     : child.labels.some((l) => l.toLowerCase() === monthLabel().toLowerCase()) ? 'nav.month' as const : null;
   const labels = child.labels.filter((label) => !label.toLowerCase().startsWith(ESTIMATE_PREFIX)
     && !(horizon && [weekLabel().toLowerCase(), monthLabel().toLowerCase()].includes(label.toLowerCase())));
@@ -511,7 +514,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
   const due = dueDate(item);
   /* No day, but committed to the week or the month: the start date says so, in words. */
   const hasTag = (name: string) => item.labels.some((l) => l.toLowerCase() === name.toLowerCase());
-  const horizonText = item.due ? null : hasTag(weekLabel()) ? t('nav.week') : hasTag(monthLabel()) ? t('nav.month') : null;
+  const horizonText = item.due ? null : hasTag(weekLabel()) ? t('nav.sideWeek') : hasTag(monthLabel()) ? t('nav.month') : null;
   const moveTo = (target: DropTarget) => {
     const mutation = dropMutation(item, target);
     if (mutation?.update) return updateTask(item.id, mutation.update);
@@ -826,6 +829,11 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
                 >
                   <span><TodoistMark className="ic ic-sm menu-mark" /> {t('task.openInTodoist')}</span>
                 </button>
+                {!isTemporaryId(item.id) && (
+                  <button className="opt" onClick={() => { setMenuOpen(false); if (!openInNewWindow(hashForTask(item.id))) toast(t('window.blocked')); }}>
+                    <span><Icon name="external" size="sm" /> {t('window.open')}</span>
+                  </button>
+                )}
                 {!demo && !isTemporaryId(item.id) && (
                   <button
                     className="opt"
@@ -836,6 +844,11 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
                     }}
                   >
                     <span><Icon name="link" size="sm" /> {t('task.copyLink')}</span>
+                  </button>
+                )}
+                {(demo || !isTemporaryId(item.id)) && (
+                  <button className="opt" onClick={() => { setMenuOpen(false); showTaskActivity(item.id); }}>
+                    <span><Icon name="clock" size="sm" /> {menuLabel(locale).title}</span>
                   </button>
                 )}
                 <button
@@ -1049,7 +1062,16 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
             </div>
           </div>
 
-          <section className="detail-section boxed">
+          {/* No subtask yet: a plain link, under the description. The grey block appears when one is being added (#599). */}
+          {subtasks.length === 0 && !addingSubtask ? (
+            <section className="detail-section boxed subtasks-empty">
+              <button className="addline" onClick={() => setAddingSubtask(true)}>
+                <Icon name="plus" size="sm" />
+                {t('detail.addSubtask')}
+              </button>
+            </section>
+          ) : (
+          <section className={`detail-section boxed${subtasks.length === 0 ? ' opening' : ''}`}>
             <h3 className="sectionlabel">
               {t('detail.subtasks')}
               {countableSubtasks.length > 0 && (
@@ -1088,9 +1110,12 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
               </button>
             )}
           </section>
+          )}
 
 
-          <Suspense fallback={null}><CommentThread itemId={item.id} /></Suspense>
+          {(demo || !isTemporaryId(item.id))
+            ? <Suspense fallback={null}><TaskThread itemId={item.id} projectId={item.project_id} /></Suspense>
+            : <Suspense fallback={null}><CommentThread itemId={item.id} /></Suspense>}
         </div>
 
         <aside className="detail-side">

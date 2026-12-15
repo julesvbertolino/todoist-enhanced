@@ -10,6 +10,7 @@ import { PERSONAL_WORKSPACE } from '@/store/selectors';
 import { MultiSelect } from './MultiSelect';
 import type { DisplayPriority } from '@/domain/types';
 import { PanelSheet } from '@/components/SheetChrome';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 /** Dashboard filters apply to both open tasks and completion statistics. */
 export function DashboardDisplayMenu() {
@@ -22,16 +23,12 @@ export function DashboardDisplayMenu() {
   const ref = useRef<HTMLDivElement>(null);
   const workspaceChanged = filters.workspaces.length > 0 && ![PERSONAL_WORKSPACE, ...Object.keys(snapshot.workspaces)].every((id) => filters.workspaces.includes(id));
   const changed = Number(workspaceChanged) + Number(JSON.stringify(filters.assignees) !== JSON.stringify(defaults.assignees)) + Number(filters.priorities.length > 0) + Number(filters.labels.length > 0);
+  useOutsidePress(open, (target) => !!ref.current?.contains(target), () => setOpen(false));
   useEffect(() => {
     if (!open) return;
-    const outside = (event: MouseEvent) => {
-      if (!ref.current?.contains(event.target as Node)) setOpen(false);
-    };
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
-    document.addEventListener('mousedown', outside);
     document.addEventListener('keydown', escape);
     return () => {
-      document.removeEventListener('mousedown', outside);
       document.removeEventListener('keydown', escape);
     };
   }, [open]);

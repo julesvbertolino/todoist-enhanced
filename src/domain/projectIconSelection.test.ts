@@ -5,7 +5,7 @@ import { readProjectIcon } from './projectIcons';
 
 describe('project and filter icon selection', () => {
   it('offers a small set of valid unique icons and draws nothing else', () => {
-    expect(PROJECT_ICON_IDS.length).toBeLessThan(80);
+    expect(PROJECT_ICON_IDS.length).toBeLessThan(100);
     expect(PROJECT_ICON_IDS).toContain('book-open-text');
     expect(PROJECT_ICON_IDS).not.toContain('book');
     expect(new Set(PROJECT_ICON_IDS).size).toBe(PROJECT_ICON_IDS.length);

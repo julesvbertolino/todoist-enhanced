@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, type IconName } from './Icon';
 import { DetailsEditor } from './DetailsEditor';
 import { useT } from '@/hooks/useT';
-import { useData } from '@/hooks/useData';
 import { useStore } from '@/store/store';
 import { viewPrefs } from '@/store/prefs';
 import { countActiveFilters, PERSONAL_WORKSPACE } from '@/store/selectors';
@@ -18,6 +17,7 @@ import { PanelSheet } from '@/components/SheetChrome';
 import { DisplayFields } from './DisplayFields';
 import { calendarPrefs } from '@/domain/calendar';
 import { tableColumns, tableColumnOrder } from '@/domain/table';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 interface DisplayMenuProps {
   viewKey: string;
@@ -25,6 +25,8 @@ interface DisplayMenuProps {
   groups: GroupKey[];
   /** A project page only: offers to also list the project's completed tasks. */
   completedToggle?: boolean;
+  /** The page draws the Quick tasks group, so its switch is offered here. */
+  quickToggle?: boolean;
   /**
    * False on a single project's own page: every task there already shares
    * that one project's workspace, so narrowing by workspace has nothing to
@@ -71,9 +73,8 @@ export const PROJECT_GROUPS: GroupKey[] = ['none', 'assignee', 'scheduled', 'pri
  * button says how many choices differ from the defaults.
  */
 export function DisplayMenu({
-  viewKey, modes, groups, completedToggle = false, showWorkspaces = true, pageItems, scope,
+  viewKey, modes, groups, completedToggle = false, quickToggle = false, showWorkspaces = true, scope,
 }: DisplayMenuProps) {
-  const { childrenOf } = useData();
   const { t } = useT();
   const prefs = useStore((s) => s.prefs);
   const setViewPrefs = useStore((s) => s.setViewPrefs);
@@ -89,18 +90,12 @@ export function DisplayMenu({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
+  useOutsidePress(open, (target) => !ref.current || ref.current.contains(target), () => setOpen(false));
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node) && !(e.target as Element).closest('.fselect-list, .popover.listbox, .sidemenu')) setOpen(false);
-    };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
-    document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
+    return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
   const sorts: SortKey[] = [
@@ -134,23 +129,8 @@ export function DisplayMenu({
     || JSON.stringify(calendarPrefs(current, viewKey)) !== JSON.stringify(calendarPrefs(base, viewKey))
     || Object.keys(current.matrix ?? {}).length > 0;
 
-  /* The tags this page has: those on its tasks and on their subtasks, plus any
-     already chosen, so a filter that no longer matches anything can still be
-     turned off. */
-  const tags = useMemo(() => {
-    const all = Object.values(snapshot.labels).filter((l) => !l.name.startsWith('est-'));
-    if (!pageItems) return all;
-    const used = new Set<string>(current.filters.labels.map((name) => name.toLowerCase()));
-    const seen = new Set<string>();
-    const walk = (item: Item) => {
-      if (seen.has(item.id)) return;
-      seen.add(item.id);
-      for (const name of item.labels) used.add(name.toLowerCase());
-      for (const child of childrenOf(item.id)) walk(child);
-    };
-    pageItems.forEach(walk);
-    return all.filter((l) => used.has(l.name.toLowerCase()));
-  }, [snapshot.labels, pageItems, childrenOf, current.filters.labels]);
+  /* A filter remains available even when none of this page's tasks has tags. */
+  const tags = useMemo(() => Object.values(snapshot.labels).filter((label) => !label.is_deleted && !label.name.startsWith('est-')), [snapshot.labels]);
 
   return (
     <div className="displaywrap" ref={ref}>
@@ -191,6 +171,7 @@ export function DisplayMenu({
             sorts={sorts}
             tags={tags}
             completedToggle={completedToggle}
+            quickToggle={quickToggle}
             scheduledLabel={scheduledToggle ? scheduledLabel : undefined}
             extraFilters={showWorkspaces ? <WorkspaceFilter viewKey={viewKey} /> : undefined}
           />

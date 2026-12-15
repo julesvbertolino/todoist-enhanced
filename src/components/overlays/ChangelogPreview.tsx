@@ -9,6 +9,10 @@ import './changelog-preview.css';
 import slashFormatting from '@/assets/changelog-slash.png';
 import uncompletableMenu from '@/assets/changelog-uncompletable.png';
 import yearInReview from '@/assets/changelog-year-in-review.png';
+import excludeTags from '@/assets/changelog-exclude-tags.png';
+import activityHistory from '@/assets/changelog-activity-history.png';
+import iHaveTimeSurprise from '@/assets/changelog-i-have-time-surprise.png';
+import projectIconSync from '@/assets/changelog-project-icons-sync.png';
 
 const PAD = 15;
 
@@ -66,6 +70,10 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
   let content: ReactNode;
   switch (kind) {
     case null: return null;
+    case 'excludeTags': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={excludeTags} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
+    case 'activityHistory': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={activityHistory} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
+    case 'iHaveTimeSurprise': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={iHaveTimeSurprise} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
+    case 'projectIconSync': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={projectIconSync} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
     case 'textFormatting':
       content = <div className="cv-format-example">
         <div className="cv-format-toolbar">{(['bold', 'italic', 'strike', 'code', 'link'] as const).map((icon) => <span key={icon}><Icon name={icon} /></span>)}</div>
@@ -252,11 +260,11 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
         <div className="cv-resize-page"><i /><i /><i /></div>
       </div><div className="cv-footnote">{say('Drag the edge · Double-click to reset', 'Glisser le bord · Double-cliquer pour réinitialiser')}</div></>; break;
     case 'sidebarFilters':
-      content = <div className="cv-sidebar">{row(say('My week', 'Cette semaine'), 'week', '12')}{row(say('Filters', 'Filtres'), 'filter', undefined, true)}<div className="cv-section">{say('Favourites', 'Favoris')}</div>{row(say('Quick wins', 'Tâches rapides'), 'filter', '4')}{row(say('Important this week', 'Important cette semaine'), 'filter', '8')}</div>; break;
+      content = <div className="cv-sidebar">{row(say('My week', 'Cette semaine'), 'week', '12')}{row(say('Filters', 'Filtres'), 'filter', undefined, true)}<div className="cv-section">{say('Favorites', 'Favoris')}</div>{row(say('Quick wins', 'Tâches rapides'), 'filter', '4')}{row(say('Important this week', 'Important cette semaine'), 'filter', '8')}</div>; break;
     case 'filterEditor':
       content = <>{title(say('New filter', 'Nouveau filtre'))}<div className="cv-field">{say('Important this week', 'Important cette semaine')}</div><div className="cv-field code">7 days &amp; p1</div><div className="cv-chips">{chip(say('Colour', 'Couleur'), 'purple')}{chip(say('Favourite ★', 'Favori ★'), 'accent')}</div></>; break;
     case 'favourites':
-      content = <>{title(say('Favourites', 'Favoris'))}{row(say('Quick wins', 'Tâches rapides'), 'filter', <span className="cv-star">★</span>)}{row('Design', 'tag', <span className="cv-star">★</span>)}</>; break;
+      content = <>{title(say('Favorites', 'Favoris'))}{row(say('Quick wins', 'Tâches rapides'), 'filter', <span className="cv-star">★</span>)}{row('Design', 'tag', <span className="cv-star">★</span>)}</>; break;
     case 'tags': case 'tagColours': case 'bulkTags':
       content = <>{title(say('Tags', 'Tags'))}{row('Design', 'tag', chip(kind === 'bulkTags' ? '✓' : '12', 'purple'))}{row(say('Waiting', 'En attente'), 'tag', chip(kind === 'bulkTags' ? '−' : '4', 'orange'))}<div className="cv-swatches">{['#7e57c2', '#36a37b', '#e99835', '#e35b65', '#4188d3'].map((color) => <i key={color} style={{ background: color }} />)}</div></>; break;
     case 'sharing': case 'access':
@@ -311,7 +319,7 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
     case 'paste':
       content = <><div className="cv-field">{say('Prepare the brief', 'Préparer le brief')}<br />{review}<br />{say('Choose photos', 'Choisir les photos')}</div><div className="cv-footnote">↓ {say('Create 3 tasks', 'Créer 3 tâches')}</div></>; break;
     case 'upcomingGroups': case 'logbook':
-      content = <>{title(say(kind === 'logbook' ? 'Logbook' : 'Group by', kind === 'logbook' ? 'Journal' : 'Grouper par'))}<div className="cv-chips">{chip(say('Day', 'Jour'))}{chip(say('Week', 'Semaine'), 'accent')}{chip(say('Month', 'Mois'))}</div>{row(say('This week', 'Cette semaine'), 'calendar', kind === 'logbook' ? '12 h 30' : '8')}{row(say('Last week', 'Semaine dernière'), 'calendar', kind === 'logbook' ? '18 h' : '4')}</>; break;
+      content = <>{title(say(kind === 'logbook' ? 'Journal' : 'Group by', kind === 'logbook' ? 'Journal' : 'Grouper par'))}<div className="cv-chips">{chip(say('Day', 'Jour'))}{chip(say('Week', 'Semaine'), 'accent')}{chip(say('Month', 'Mois'))}</div>{row(say('This week', 'Cette semaine'), 'calendar', kind === 'logbook' ? '12 h 30' : '8')}{row(say('Last week', 'Semaine dernière'), 'calendar', kind === 'logbook' ? '18 h' : '4')}</>; break;
     case 'bulk':
       content = <><div className="cv-selected">{row(task, 'checkbox', '✓', true)}{row(review, 'checkbox', '✓', true)}</div><div className="cv-chips">{chip(say('Date', 'Date'))}{chip(say('Move', 'Déplacer'))}{chip(say('Tags', 'Tags'))}{chip('P1')}</div></>; break;
     case 'keyboard':

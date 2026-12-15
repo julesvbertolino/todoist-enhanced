@@ -12,7 +12,8 @@ import { readEstimate } from '@/domain/estimates';
 import type { TranslationKey } from '@/i18n';
 import { en } from '@/i18n/en';
 import { plainTitle } from '@/domain/markdown';
-import { notificationList, sentenceKey, type NotificationView } from '@/domain/notifications';
+import { notificationList, notificationTarget, sentenceKey, type NotificationView } from '@/domain/notifications';
+import { navigate } from '@/hooks/useRoute';
 import { formatTimeAgo } from '@/domain/dates';
 import { TodoistMark } from '../TodoistMark';
 
@@ -202,7 +203,22 @@ export function Issues({ open, onClose, onOpen }: IssuesProps) {
                   <li key={n.id} className={n.unread ? 'unread' : undefined}>
                     <NotificationAvatar n={n} />
                     <div className="notifmain">
-                      <p className="notifline">{lines(sentence(n))}</p>
+                      {(() => {
+                        const target = notificationTarget(n, snapshot);
+                        const line = <p className="notifline">{lines(sentence(n))}</p>;
+                        if (!target) return line;
+                        return (
+                          <button
+                            className="conflict-open notif-open"
+                            onClick={() => {
+                              if (target.kind === 'task') onOpen(target.id); else navigate('project', target.id);
+                              onClose();
+                            }}
+                          >
+                            {line}
+                          </button>
+                        );
+                      })()}
                       {n.at && <small>{formatTimeAgo(new Date(n.at), locale)}</small>}
                       {n.answered && !n.invitation && (
                         <small className="notifanswered">{t(n.answered === 'accepted' ? 'notif.answered.accepted' : 'notif.answered.rejected')}</small>
@@ -251,7 +267,11 @@ export function Issues({ open, onClose, onOpen }: IssuesProps) {
                       <Icon name="check" />
                     </span>
                     <div>
-                      <strong>{plainTitle(item.content)}</strong>
+                      <strong>
+                        <button className="conflict-open" onClick={() => { onOpen(item.id); onClose(); }}>
+                          {plainTitle(item.content)}
+                        </button>
+                      </strong>
                       <p>{t(conflict.messageKey as TranslationKey, conflict.messageValues)}</p>
                       <div className="opts">
                         {conflict.options.map((option) => (
@@ -303,6 +323,9 @@ export function Issues({ open, onClose, onOpen }: IssuesProps) {
                 </div>
               ))}
             </div>
+            {incomplete.length > 100 && (
+              <p className="notifcut">{t('issues.cut', { count: String(incomplete.length) })}</p>
+            )}
           </>
         )}
       </div>

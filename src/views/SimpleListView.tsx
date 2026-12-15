@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { stepLabel, type Step } from '@/domain/steps';
 import { filterRoots } from '@/domain/filterSelection';
 import { pageClass } from '@/domain/pageLayout';
-import { CalendarSurface } from '@/components/CalendarSurface';
+import { LazyCalendar } from '@/components/LazySurfaces';
 import { InsightsButton } from '@/components/InsightsButton';
 import { LabelTitle } from '@/components/LabelTitle';
 import { HireNote } from '@/components/HireNote';
@@ -289,6 +289,7 @@ function SimpleListBody({
               pageItems={pool0}
               modes={kind === 'label' || kind === 'filter' || kind === 'inbox' ? ['list', 'board', 'table', 'calendar', 'matrix'] : ['list', 'board', 'table', 'calendar']}
               groups={['none', 'project', 'priority', 'label', 'step', 'estimate', 'day', 'month', 'year']}
+              quickToggle={kind !== 'filter' && (current.mode === 'list' || (current.mode === 'board' && current.group === 'none'))}
             />
             <InsightsButton onClick={onInsights} />
             {label && <PageMenu label={t('labels.actions')} items={[
@@ -355,7 +356,7 @@ function SimpleListBody({
       ) : current.mode === 'matrix' && !(kind === 'filter' && (filterResult.error || !filter)) ? (
         <MatrixSurface items={scoped} childrenOf={childrenOf} sort={current.sort} showSubtasks={current.filters.showSubtasks} matrix={current.matrix} onOpen={onOpen} showProject />
       ) : current.mode === 'calendar' && !(kind === 'filter' && (filterResult.error || !filter)) ? (
-        <CalendarSurface key={viewKey} viewKey={viewKey} items={pool0} childrenOf={childrenOf} onOpen={onOpen} onAddTaskTo={onAddTaskTo} />
+        <LazyCalendar key={viewKey} viewKey={viewKey} items={pool0} childrenOf={childrenOf} onOpen={onOpen} onAddTaskTo={onAddTaskTo} />
       ) : kind === 'filter' && filter && !filterResult.error && (filterResult.parts?.length ?? 0) > 1
         && current.mode === 'table' && current.group === 'none' ? (
         <TableSurface viewKey={viewKey} childrenOf={childrenOf} onOpen={onOpen} groups={filterResult.parts!.map((part) => {

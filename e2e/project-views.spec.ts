@@ -116,10 +116,10 @@ test.describe('saved views of a project', () => {
     expect(await fields(panel(page))).toEqual(creating);
   });
 
-  test('the panel header holds the actions as icons: reset, duplicate, delete, done', async ({ demo: page }) => {
+  test('the panel header holds the actions as icons: reset, new window, duplicate, delete, done', async ({ demo: page }) => {
     await editFront(page);
-    await expect(panel(page).locator('.vactions .vround')).toHaveCount(4);
-    await expect(panel(page).locator('.vactions .vround')).toHaveText(['', '', '', '']);
+    await expect(panel(page).locator('.vactions .vround')).toHaveCount(5);
+    await expect(panel(page).locator('.vactions .vround')).toHaveText(['', '', '', '', '']);
   });
 
   test('adding a view uses the same dropdown as editing one, hanging from the plus', async ({ demo: page }) => {

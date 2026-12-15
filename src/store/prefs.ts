@@ -83,7 +83,32 @@ export function syncedPreferences(prefs: Preferences): SyncedPreferences {
       ...(isViewKey(key) ? { filters: view.filters } : {}),
     }]);
   const sortedViews = Object.fromEntries(Object.entries(projectViews).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
-  return { ...rest, projectViews: sortedViews, views: Object.fromEntries(projectViews_) };
+  return fitToComment({ ...rest, projectViews: sortedViews, views: Object.fromEntries(projectViews_) });
+}
+
+/**
+ * Todoist refuses a comment longer than 15,000 characters (INVALID_ARGUMENT_VALUE),
+ * and the views of every page ever opened on a device pile up in the settings.
+ * Over the budget, the least precious part goes first: the filters of saved
+ * views, then the views at the end of the list, so the comment is always
+ * accepted. The same cut is made when comparing, so nothing is rewritten for it.
+ */
+export const SETTINGS_BUDGET = 13_000;
+function fitToComment(synced: SyncedPreferences): SyncedPreferences {
+  const size = (value: SyncedPreferences) => JSON.stringify({ ...value, savedAt: 0 }).length + SETTINGS_COMMENT_MARKER.length + 2;
+  if (size(synced) <= SETTINGS_BUDGET) return synced;
+  let views = Object.fromEntries(Object.entries(synced.views).map(([key, view]) => {
+    const { filters: _filters, ...bare } = view;
+    return [key, bare];
+  })) as SyncedPreferences['views'];
+  const keys = Object.keys(views);
+  let fitted = { ...synced, views };
+  while (keys.length > 0 && size(fitted) > SETTINGS_BUDGET) {
+    delete views[keys.pop()!];
+    views = { ...views };
+    fitted = { ...synced, views };
+  }
+  return fitted;
 }
 
 /** The settings as the comment holds them: what travels, and when it was written. */
@@ -99,6 +124,9 @@ export function settingsCommentContent(prefs: Preferences, savedAt = Date.now())
   const stored: StoredSettings = { ...syncedPreferences(prefs), savedAt };
   return `${SETTINGS_COMMENT_MARKER}\n\n${JSON.stringify(stored)}`;
 }
+
+/** What would be written, as one comparable text. */
+export const settingsKey = (prefs: Preferences): string => JSON.stringify(syncedPreferences(prefs));
 
 /** The settings a comment carries, with their stamp, or null if it is not ours. */
 export function readSettingsComment(
@@ -144,7 +172,7 @@ export function mergeSynced(
     const mine = local.views[key] ?? defaultViewPrefs(key);
     views[key] = {
       ...mine,
-      mode: shared.mode ?? mine.mode,
+      mode: knownMode(shared.mode, mine.mode),
       calendar: shared.calendar ?? mine.calendar,
       matrix: shared.matrix ?? mine.matrix,
       group: shared.group ?? mine.group,
@@ -375,6 +403,8 @@ export interface Preferences {
   sidebarSearch: boolean;
   /** The numbers beside each list. */
   sidebarCounts: boolean;
+  /** The Pomodoro timer is on: its buttons, its full screen and its question. Off hides all of it, for someone who times their work elsewhere. */
+  pomodoroEnabled: boolean;
   /** What a Pomodoro session shows when it starts: the toolbar's timer, or the full screen. */
   pomodoroDisplay: 'discreet' | 'fullscreen';
   /** The choice above was offered, in the setup or after What's new. */
@@ -503,6 +533,7 @@ export const defaultPreferences = (locale: Locale): Preferences => ({
   sidebarNav: defaultSidebarNav(),
   sidebarSearch: true,
   sidebarCounts: true,
+  pomodoroEnabled: true,
   pomodoroDisplay: 'discreet',
   pomodoroAsked: false,
   taskFields: defaultTaskFields(),
@@ -544,6 +575,10 @@ export const defaultPreferences = (locale: Locale): Preferences => ({
  * what the page is, so the key goes with the question.
  */
 const viewCache = new WeakMap<Preferences, Map<string, ViewPrefs>>();
+/** The layouts that exist. A stored one that no longer does (the Timeline of 2.47 staging) reads as the list. */
+const KNOWN_MODES: ReadonlySet<string> = new Set(['list', 'board', 'focus', 'calendar', 'table', 'matrix']);
+const knownMode = (mode: unknown, fallback: ViewPrefs['mode']): ViewPrefs['mode'] =>
+  typeof mode === 'string' && KNOWN_MODES.has(mode) ? mode as ViewPrefs['mode'] : fallback;
 export const viewPrefs = (prefs: Preferences, viewKey: string): ViewPrefs => {
   let views = viewCache.get(prefs);
   if (!views) { views = new Map(); viewCache.set(prefs, views); }
@@ -551,7 +586,9 @@ export const viewPrefs = (prefs: Preferences, viewKey: string): ViewPrefs => {
   if (cached) return cached;
   const base = defaultViewPrefs(viewKey);
   const saved = prefs.views[viewKey];
-  const merged = saved ? { ...base, ...saved, filters: { ...base.filters, ...saved.filters } } : base;
+  const merged = saved
+    ? { ...base, ...saved, mode: knownMode(saved.mode, base.mode), filters: { ...base.filters, ...saved.filters } }
+    : base;
   /* One setting for every page: a switch set on one list is the others' too (#403). */
   const value = merged.fullWidth === prefs.listFullWidth ? merged : { ...merged, fullWidth: prefs.listFullWidth };
   views.set(viewKey, value);
@@ -589,6 +626,7 @@ export function hydratePreferences(stored: unknown, locale: Locale): Preferences
     sidebarNav: readSidebarNav(s.sidebarNav),
     sidebarSearch: s.sidebarSearch !== false,
     sidebarCounts: s.sidebarCounts !== false,
+    pomodoroEnabled: s.pomodoroEnabled !== false,
     pomodoroDisplay: s.pomodoroDisplay === 'fullscreen' ? 'fullscreen' : 'discreet',
     pomodoroAsked: s.pomodoroAsked === true,
     taskFields: readTaskFields(s.taskFields),

@@ -138,6 +138,9 @@ const rowById = (id: string): HTMLElement | undefined =>
  */
 export type RowMenu = 'schedule' | 'move' | 'more';
 export const ROW_MENU_EVENT = 'enhanced:rowmenu';
+/** A click on a task's project in the table: the row opens its move menu under that cell. */
+export const ROW_PICK_PROJECT_EVENT = 'enhanced:rowpickproject';
+export type RowPickPoint = { x: number; y: number };
 /** ⌘↑ / ⌘↓: the row is asked to move one place up (-1) or down (1); with ⌥, to an end. */
 export const ROW_MOVE_EVENT = 'enhanced:rowmove';
 export type RowMove = 1 | -1 | 'top' | 'bottom';
@@ -240,6 +243,10 @@ export function useKeyboard(bridge: KeyboardBridge) {
       const store = useStore.getState();
       const { bridge: to, confirm: ask_, t: say } = live.current;
 
+      /* Full-screen Pomodoro covers the page: nothing behind it answers a
+         key, or what it opened would be drawn under it, unseen (#613). */
+      if (document.querySelector('.pomo-fs')) return;
+
       // ⌘/ shows or hides the sidebar, as in Things; wherever the focus is.
       if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.key === '/' || e.code === 'Slash')) {
         e.preventDefault();
@@ -270,7 +277,7 @@ export function useKeyboard(bridge: KeyboardBridge) {
       /* A dialog or a row menu in front owns the keyboard. Each closes on
          Escape by itself, and nothing behind one should answer a letter typed
          into it. */
-      if (document.querySelector('.overlay.open, .rowmenu, .bulkpop')) return;
+      if (document.querySelector('.overlay.open, .rowmenu, .bulkpop, .popover, .repeatdialog-scrim, .sidemenu')) return;
 
       /* `g`, then where to. A prefix rather than a letter each, so that the
          letters themselves stay available for typing — which is the other

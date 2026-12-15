@@ -21,3 +21,12 @@ describe('parseRoute label names (#196)', () => {
       .toEqual({ view: 'project', id: 'abc123', sectionId: 's1' });
   });
 });
+
+describe('parseRoute new-window addresses (#667)', () => {
+  it('reads the task to open', () => {
+    expect(parseRoute('#/week?task=abc')).toMatchObject({ view: 'week', taskId: 'abc' });
+  });
+  it('reads the project view to show', () => {
+    expect(parseRoute('#/project/p1?view=v2')).toMatchObject({ view: 'project', id: 'p1', viewId: 'v2' });
+  });
+});

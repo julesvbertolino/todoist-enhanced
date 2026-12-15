@@ -2,13 +2,14 @@ import { canAssign } from '@/domain/assignees';
 /** Tasks: creating, editing, ticking, recurring, deleting and restoring. */
 import { command, addItem, type Command, completeItem, deleteItem, newUuid, reorderItems, uncompleteItem, updateItem } from '@/api/commands';
 import * as idb from '@/db/idb';
-import { fetchComments, fetchTask, itemFromCompleted, setCommentReaction } from '@/api/tasks';
+import { createProjectComment, eraseComment, fetchComments, fetchTask, itemFromCompleted, rewriteComment, setCommentReaction } from '@/api/tasks';
 import { isUncompletable, toTodoistPriority, type Item, type Note, type Snapshot } from '@/domain/types';
 import { canStoreDurations, estimatePatch } from '@/domain/estimates';
 import { toApiDate } from '@/domain/dates';
 import { firstDayOfRule, ruleFromString } from '@/domain/repeatRule';
 import { readTime } from '@/domain/nlp';
 import { translate } from '@/i18n';
+import { isTemporaryId } from '@/api/links';
 import { byChildOrder, keyBetween, keysInOrder } from '@/domain/orderKey';
 import {
   UNDO_TOAST_MS, advanceDemoRecurrence, branchOf, deletionRoots, hidePending, patchItem, pendingDeletes,
@@ -203,6 +204,33 @@ export function nextOrderKey(
   }
 }
 
+/** A comment on a project itself, not on one of its tasks. */
+const isProjectNote = (note: Note): boolean => Boolean(note.project_id) && !note.item_id;
+
+/**
+ * Edits or removes a project comment: shown at once, sent straight away, and
+ * put back with a word if Todoist refuses it. A comment still waiting for its
+ * real id is left alone, because there is nothing at Todoist to change yet.
+ */
+async function changeProjectNote(
+  set: (fn: (state: AppState) => Partial<AppState>) => void,
+  get: () => AppState,
+  before: Note, after: Note, send: () => Promise<void>,
+): Promise<void> {
+  if (!get().demo && isTemporaryId(before.id)) return;
+  const put = (note: Note) => set((state) => {
+    const snapshot = { ...state.snapshot, notes: { ...state.snapshot.notes, [note.id]: note } };
+    if (!state.demo) schedulePersist(snapshot);
+    return { snapshot };
+  });
+  put(after);
+  if (get().demo) return;
+  try { await send(); } catch {
+    put(before);
+    get().toast(translate(get().prefs.locale, 'comment.saveFailed'), undefined, { tone: 'error' });
+  }
+}
+
 export const createTasksSlice: Slice<TasksSlice> = (set, get) => ({
   logbookEntry: null,
   setLogbookEntry(entry) {
@@ -277,10 +305,40 @@ export const createTasksSlice: Slice<TasksSlice> = (set, get) => ({
        the field, which then gives the words back (#28). */
     return Boolean(mapping[tempId] || get().snapshot.notes[tempId] || get().snapshot.notes[get().resolvedIds[tempId] ?? '']);
   },
+  async addProjectComment(projectId, content, attachment = null, notify = []) {
+    const text = content.trim();
+    const state = get();
+    if ((!text && !attachment) || !state.snapshot.projects[projectId]) return false;
+    const tempId = newUuid();
+    const put = (note: Note | null, drop?: string) => set((current) => {
+      const notes = { ...current.snapshot.notes };
+      if (drop) delete notes[drop];
+      if (note) notes[note.id] = note;
+      const snapshot = { ...current.snapshot, notes };
+      if (!current.demo) schedulePersist(snapshot);
+      return { snapshot };
+    });
+    const draft = {
+      id: tempId, item_id: null, project_id: projectId, content: text,
+      posted_at: new Date().toISOString(), posted_uid: state.snapshot.user?.id ?? '',
+      is_deleted: false, file_attachment: attachment,
+    } as Note;
+    put(draft);
+    if (state.demo) return true;
+    try {
+      put(await createProjectComment(projectId, text, attachment, notify), tempId);
+      return true;
+    } catch {
+      put(null, tempId);
+      get().toast(translate(get().prefs.locale, 'comment.saveFailed'), undefined, { tone: 'error' });
+      return false;
+    }
+  },
   async updateComment(id, content) {
     const note = get().snapshot.notes[id];
     const text = content.trim();
     if (!note || (!text && !note.file_attachment) || text === note.content) return;
+    if (isProjectNote(note)) { await changeProjectNote(set, get, note, { ...note, content: text }, () => rewriteComment(get().resolvedIds[id] ?? id, text)); return; }
     await get().apply(
       [command('note_update', { id, content: text })],
       (snapshot) => ({ ...snapshot, notes: { ...snapshot.notes, [id]: { ...note, content: text } } }),
@@ -289,6 +347,7 @@ export const createTasksSlice: Slice<TasksSlice> = (set, get) => ({
   async deleteComment(id) {
     const note = get().snapshot.notes[id];
     if (!note) return;
+    if (isProjectNote(note)) { await changeProjectNote(set, get, note, { ...note, is_deleted: true }, () => eraseComment(get().resolvedIds[id] ?? id)); return; }
     await get().apply(
       [command('note_delete', { id })],
       (snapshot) => ({ ...snapshot, notes: { ...snapshot.notes, [id]: { ...note, is_deleted: true } } }),

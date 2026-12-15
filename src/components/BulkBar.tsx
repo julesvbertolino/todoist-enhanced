@@ -14,6 +14,7 @@ import type { DropTarget } from '@/domain/dnd';
 import { matchesSearch } from '@/domain/search';
 import { formatDayOrName, formatTime } from '@/domain/dates';
 import { byChildOrder, byLabelOrder, bySectionOrder } from '@/domain/orderKey';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 /**
  * One button in the bar, and the panel it opens.
@@ -77,18 +78,13 @@ function BulkMenu({
     return () => window.removeEventListener(BULK_MENU_EVENT, onAsk);
   }, [name]);
 
+  /* DateField is portalled to the document body so the bar cannot clip
+     its calendar. It is still part of this menu: clicking its typing
+     field must not close the menu, unmount the field and hand the next
+     letter to the app-wide search shortcut. */
+  useOutsidePress(open, (target) => !!ref.current?.contains(target) || !!target.closest('.datepanel'), () => setOpen(false));
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (ref.current?.contains(target)) return;
-      /* DateField is portalled to the document body so the bar cannot clip
-         its calendar. It is still part of this menu: clicking its typing
-         field must not close the menu, unmount the field and hand the next
-         letter to the app-wide search shortcut. */
-      if (target?.closest('.datepanel')) return;
-      setOpen(false);
-    };
     const onKey = (e: KeyboardEvent) => {
       /* Up or Down with the focus still outside (on the task, or on the bar's
          button after a click) steps into the panel. */
@@ -127,11 +123,9 @@ function BulkMenu({
       e.stopPropagation();
       closeFromKeys();
     };
-    document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
     document.addEventListener('keydown', onEscape, true);
     return () => {
-      document.removeEventListener('mousedown', onDown);
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('keydown', onEscape, true);
       /* Closing takes the focused choice with it, and the cursor with that:
@@ -432,7 +426,7 @@ export function BulkBar() {
             shortcuts={taskShortcuts(t, locale, {
               today: () => { close(); void send({ kind: 'today' }, t('common.today')); },
               day: (date, label) => { close(); void send({ kind: 'day', date }, label); },
-              anytime: () => { close(); void send({ kind: 'anytime' }, t('nav.week')); },
+              anytime: () => { close(); void send({ kind: 'anytime' }, t('nav.sideWeek')); },
               month: () => { close(); void send({ kind: 'month' }, t('nav.month')); },
               someday: () => { close(); void send({ kind: 'someday' }, t('nav.someday')); },
             })}

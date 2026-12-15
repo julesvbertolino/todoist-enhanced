@@ -9,7 +9,7 @@ import { Fragment, createContext, useContext, memo, useEffect, useMemo, useRef, 
 import { Icon } from './Icon';
 import { ProgressRing } from './ProgressRing';
 import { ProjectIcon } from './ProjectIcon';
-import { readProjectIcon } from '@/domain/projectIcons';
+import { projectIconOf } from '@/domain/projectIcons';
 import { checklistPreview } from '@/domain/checklist';
 import { useRowTarget } from './dnd/useRowTarget';
 import {
@@ -265,7 +265,7 @@ function TaskRowView({
   const titleAt = table ? Math.max(0, table.columns.indexOf('title')) : 0;
   const columnsBefore = table ? table.columns.slice(0, titleAt) : [];
   const columnsAfter = table ? table.columns.slice(titleAt + 1) : [];
-  const projectIcon = project ? readProjectIcon(project.description) : null;
+  const projectIcon = project ? projectIconOf(project) : null;
   const preview = useMemo(() => checklistPreview(item.description), [item.description]);
 
   /**
@@ -302,7 +302,7 @@ function TaskRowView({
   /* A task committed to the week or the month with no day is shown by that, as a
      date would be, not by the tag that carries it. */
   const horizon = item.due ? null : item.labels.some((l) => l.toLowerCase() === weekLabel().toLowerCase())
-    ? 'nav.week' as const
+    ? 'nav.sideWeek' as const
     : item.labels.some((l) => l.toLowerCase() === monthLabel().toLowerCase()) ? 'nav.month' as const : null;
   const visibleLabels = item.labels.filter((l) => !l.toLowerCase().startsWith('est-')
     && !(horizon && [weekLabel().toLowerCase(), monthLabel().toLowerCase()].includes(l.toLowerCase())));

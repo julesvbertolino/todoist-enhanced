@@ -1,6 +1,6 @@
 import { test, expect, go } from './demo';
 
-test.describe('Dashboard and Logbook (v2)', () => {
+test.describe('Dashboard and Journal (v2)', () => {
   test('each page has its own title and the dates only show under Custom', async ({ demo: page }) => {
     await go(page, '#/insights');
     await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
@@ -11,7 +11,7 @@ test.describe('Dashboard and Logbook (v2)', () => {
     await expect(page.locator('.spanbar button[aria-pressed="true"]')).toHaveText('Custom');
 
     await go(page, '#/insights/logbook');
-    await expect(page.getByRole('heading', { level: 1, name: 'Logbook' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Journal' })).toBeVisible();
   });
 
   test('Edit layout is on the Dashboard, and not on the Logbook', async ({ demo: page }) => {

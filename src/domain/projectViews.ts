@@ -86,7 +86,7 @@ export function neighbourAfterDelete(tabs: ProjectViewTab[], id: string): string
 /** The settings of one view copied to another, so the two never share filters. */
 export const cloneSettings = (view: ViewPrefs): ViewPrefs => ({
   ...view,
-  filters: { ...view.filters, priorities: [...view.filters.priorities], labels: [...view.filters.labels], projects: [...view.filters.projects], workspaces: [...view.filters.workspaces], assignees: view.filters.assignees ? [...view.filters.assignees] : view.filters.assignees },
+  filters: { ...view.filters, priorities: [...view.filters.priorities], labels: [...view.filters.labels], ...(view.filters.excludeLabels ? { excludeLabels: [...view.filters.excludeLabels] } : {}), projects: [...view.filters.projects], workspaces: [...view.filters.workspaces], assignees: view.filters.assignees ? [...view.filters.assignees] : view.filters.assignees },
   ...(view.tableColumns ? { tableColumns: [...view.tableColumns] } : {}),
   ...(view.tableOrder ? { tableOrder: [...view.tableOrder] } : {}),
   ...(view.tableWidths ? { tableWidths: { ...view.tableWidths } } : {}),

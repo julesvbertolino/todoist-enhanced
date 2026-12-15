@@ -122,3 +122,19 @@ describe('notification sentences match Todoist', () => {
     }
   });
 });
+
+describe('where a notification leads', () => {
+  const snap = () => ({
+    ...base(),
+    items: { i1: { id: 'i1', is_deleted: false } as never, i2: { id: 'i2', is_deleted: true } as never },
+  });
+  it('opens its task, else its project, else nothing', async () => {
+    const { notificationTarget } = await import('./notifications');
+    const read = (n: LiveNotification) => readNotification(n, snap());
+    const s = snap();
+    expect(notificationTarget(read({ id: '1', item_id: 'i1', project_id: 'p1' }), s)).toEqual({ kind: 'task', id: 'i1' });
+    expect(notificationTarget(read({ id: '2', item_id: 'i2', project_id: 'p1' }), s)).toEqual({ kind: 'project', id: 'p1' });
+    expect(notificationTarget(read({ id: '3', item_id: 'gone' }), s)).toBeNull();
+    expect(notificationTarget(read({ id: '4' }), s)).toBeNull();
+  });
+});

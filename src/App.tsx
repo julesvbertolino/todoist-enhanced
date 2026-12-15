@@ -31,6 +31,9 @@ const WorkspaceView = lazy(() => import('./views/WorkspaceView').then((module) =
 const ProjectView = lazy(() => import('./views/ProjectView').then((module) => ({ default: module.ProjectView })));
 const LabelsView = lazy(() => import('./views/LabelsView').then((module) => ({ default: module.LabelsView })));
 const FiltersView = lazy(() => import('./views/FiltersView').then((module) => ({ default: module.FiltersView })));
+import { ProjectLogHost } from './features/ProjectLogHost';
+import { menuLabel } from './features/projectLogEvent';
+const ActivityView = lazy(() => import('./views/ActivityView').then((module) => ({ default: module.ActivityView })));
 const InsightsView = lazy(() => import('./views/InsightsView').then((module) => ({ default: module.InsightsView })));
 const ReviewView = lazy(() => import('./views/ReviewView').then((module) => ({ default: module.ReviewView })));
 const SettingsView = lazy(() => import('./views/SettingsView').then((module) => ({ default: module.SettingsView })));
@@ -186,6 +189,22 @@ export function App() {
       navigate(route.view, id || route.id, { sectionId: sectionId || route.sectionId });
     }
   }, [route.view, route.id, route.sectionId, resolvedIds]);
+  /* A window opened with "Open in a new window" arrives with the task or the
+     project view in its address (#667). Take it once, then drop it from the
+     address so a reload or Back does not reopen it. The task waits for the
+     local copy to have it. */
+  const arrivalItem = useStore((s) => (route.taskId ? s.snapshot.items[route.taskId] : undefined));
+  const setActiveView = useStore((s) => s.setActiveView);
+  useEffect(() => {
+    if (!route.taskId || !arrivalItem) return;
+    setOpenTaskId(route.taskId);
+    navigate(route.view, route.id);
+  }, [route.taskId, route.view, route.id, arrivalItem]);
+  useEffect(() => {
+    if (!route.viewId || !route.id) return;
+    setActiveView(route.id, route.viewId);
+    navigate(route.view, route.id);
+  }, [route.viewId, route.view, route.id, setActiveView]);
   useEffect(() => {
     if (!tourOpen) return;
     beginTourPreview();
@@ -333,12 +352,15 @@ export function App() {
     window.addEventListener('pomodoro:open-task', open);
     return () => window.removeEventListener('pomodoro:open-task', open);
   }, []);
+  /* Turning the Pomodoro off ends a session still running: nothing is left to stop it. */
+  const pomodoroEnabled = useStore((s) => s.prefs.pomodoroEnabled);
+  useEffect(() => { if (!pomodoroEnabled) usePomodoro.getState().end(); }, [pomodoroEnabled]);
   /* A timer left by another account is not this one's. */
   useEffect(() => { if (ready && userId) usePomodoro.getState().claim(String(userId)); }, [ready, userId]);
 
   /* The Pomodoro arrived after the setup: whoever already went through it is
      asked how it should open, once, after What's new. */
-  const pomodoroAsked = useStore((s) => s.prefs.pomodoroAsked);
+  const pomodoroAsked = useStore((s) => s.prefs.pomodoroAsked || !s.prefs.pomodoroEnabled);
   const [askPomodoro, setAskPomodoro] = useState(false);
   useEffect(() => {
     if (QUICK_ADD || demo || !ready || !connected || !settled || !hasOnboarded(userId)) return;
@@ -468,6 +490,7 @@ export function App() {
       <PomodoroFocus />
       <MacUpdateCard enabled={!QUICK_ADD && ready && (connected || demo) && !tourOpen && !walkthroughOpen && !whatsNew} />
       {!QUICK_ADD && ready && (connected || demo) && <YearlyRecapEntry />}
+      {(connected || demo) && <ProjectLogHost onOpen={setOpenTaskId} />}
       <PomodoroAsk open={askPomodoro && !pomodoroAsked} onClose={() => setAskPomodoro(false)} />
       {walkthroughOpen && <Suspense fallback={null}>
         <Walkthrough
@@ -718,7 +741,7 @@ function AppShell({
   unestimatedOpen, setUnestimatedOpen, browseOpen, setBrowseOpen,
   placement, setPlacement,
 }: ShellProps) {
-  const { t } = useT();
+  const { t, locale } = useT();
   /* The navigation answers a click at once; the page it leads to is drawn
      behind it, and a second click starts over rather than waiting (#514).
      Everything that describes the page on screen follows the page. */
@@ -790,10 +813,12 @@ function AppShell({
       }
       case 'matrix':
         return { contextItems: roots, contextLabel: t('nav.matrix') };
+      case 'activity':
+        return { contextItems: roots, contextLabel: menuLabel(locale).title };
       default:
         return { contextItems: roots, contextLabel: t(`nav.${route.view}` as TranslationKey) };
     }
-  }, [route, roots, items, snapshot, t]);
+  }, [route, roots, items, snapshot, t, locale]);
 
   const unestimatedItems = useMemo(
     () => unestimatedWorkload(contextItems, childrenOf),
@@ -948,6 +973,7 @@ function AppShell({
             <ProjectView projectId={route.id} revealSectionId={route.sectionId} {...viewProps} />
           )}
           {route.view === 'review' && <ReviewView onOpen={openTask} />}
+          {route.view === 'activity' && <ActivityView onOpen={openTask} />}
           {route.view === 'insights' && <InsightsView onOpen={openTask} />}
           {route.view === 'settings' && <SettingsView />}
   </Suspense>), [route.view, route.id, route.sectionId, route.query, snapshot.user?.id,

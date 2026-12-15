@@ -5,11 +5,12 @@ import { Icon, type IconName } from '../Icon';
 import { useT } from '@/hooks/useT';
 import { useData } from '@/hooks/useData';
 import { navigate } from '@/hooks/useRoute';
+import { menuLabel } from '@/features/projectLogEvent';
 import { markerStyle } from '@/domain/colors';
 import { toDisplayPriority } from '@/domain/types';
 import { foldSearch as fold, searchRank } from '@/domain/search';
 import { useStore } from '@/store/store';
-import { readProjectIcon } from '@/domain/projectIcons';
+import { projectIconOf } from '@/domain/projectIcons';
 import { ProjectIcon } from '../ProjectIcon';
 
 interface SearchProps {
@@ -33,6 +34,8 @@ interface Hit {
   marker?: ReactNode;
   title: string;
   detail?: string;
+  /** Other names it answers to, so a renamed page is still found by its old one. */
+  aliases?: string[];
   assigneeId?: string | null;
   run: () => void;
 }
@@ -45,7 +48,7 @@ interface Hit {
  * have to reach for the mouse in the middle of is not a palette.
  */
 export function Search({ open, onClose, onOpen, seed = '' }: SearchProps) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const { snapshot, items } = useData();
   const includeSections = useStore((s) => s.prefs.includeSectionsInSearch);
   const eisenhowerEnabled = useStore((s) => s.prefs.eisenhowerEnabled);
@@ -96,12 +99,14 @@ export function Search({ open, onClose, onOpen, seed = '' }: SearchProps) {
         run: go(() => navigate('filters')) },
       { key: 'go-dashboard', icon: 'trend', title: t('nav.dashboard'),
         run: go(() => navigate('insights')) },
-      { key: 'go-logbook', icon: 'tasks', title: t('insights.logbook'),
+      { key: 'go-logbook', icon: 'tasks', title: t('insights.logbook'), aliases: ['Logbook'],
         run: go(() => navigate('insights', 'logbook')) },
+      { key: 'go-activity', icon: 'clock', title: menuLabel(locale).title,
+        run: go(() => navigate('activity')) },
       { key: 'go-settings', icon: 'settings', title: t('nav.settings'),
         run: go(() => navigate('settings')) },
     ];
-  }, [t, onClose, eisenhowerEnabled, setPrefs]);
+  }, [t, locale, onClose, eisenhowerEnabled, setPrefs]);
 
   const hits: Hit[] = useMemo(() => {
     const go = (run: () => void) => () => { run(); onClose(); };
@@ -122,7 +127,7 @@ export function Search({ open, onClose, onOpen, seed = '' }: SearchProps) {
        palette is reached for to go somewhere more often than to find one task
        among four hundred. */
     for (const hit of destinations) {
-      const score = rank(hit.title);
+      const score = rank(hit.title, ...(hit.aliases ?? []));
       if (score >= 0) found.push({ hit, score: score - 0.5 });
     }
 
@@ -182,7 +187,7 @@ export function Search({ open, onClose, onOpen, seed = '' }: SearchProps) {
         hit: {
           key: `project-${project.id}`,
           /* The project's own picture, as in the sidebar and the results page. */
-          marker: <span className="hash" style={markerStyle(project.color)}>{project.inbox_project ? <Icon name="inbox" size="sm" /> : readProjectIcon(project.description) ? <ProjectIcon iconId={readProjectIcon(project.description)!} size="sm" /> : '#'}</span>,
+          marker: <span className="hash" style={markerStyle(project.color)}>{project.inbox_project ? <Icon name="inbox" size="sm" /> : projectIconOf(project) ? <ProjectIcon iconId={projectIconOf(project)!} size="sm" /> : '#'}</span>,
           title: project.name,
           run: go(() => navigate('project', project.id)),
         },
@@ -190,7 +195,7 @@ export function Search({ open, onClose, onOpen, seed = '' }: SearchProps) {
     }
 
     for (const label of Object.values(snapshot.labels)) {
-      if (label.name.startsWith('est-')) continue;
+      if (label.is_deleted || label.name.startsWith('est-')) continue;
       const score = rank(label.name);
       if (score < 0) continue;
       found.push({
@@ -200,6 +205,21 @@ export function Search({ open, onClose, onOpen, seed = '' }: SearchProps) {
           icon: 'tag',
           title: label.name,
           run: go(() => navigate('label', label.name)),
+        },
+      });
+    }
+
+    for (const filter of Object.values(snapshot.filters ?? {})) {
+      if (filter.is_deleted) continue;
+      const score = rank(filter.name);
+      if (score < 0) continue;
+      found.push({
+        score: score - 0.5,
+        hit: {
+          key: `filter-${filter.id}`,
+          icon: 'filter',
+          title: filter.name,
+          run: go(() => navigate('filter', filter.id)),
         },
       });
     }

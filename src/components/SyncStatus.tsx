@@ -43,9 +43,6 @@ export function SyncStatus() {
   let message: string;
   const troubled = syncState === 'error' || syncState === 'offline' || pending > 0;
 
-  // Back in sync: the panel closes, and does not reopen by itself next time.
-  useEffect(() => { if (!troubled) setAnchor(null); }, [troubled]);
-
   if (syncState === 'syncing' || syncState === 'loading') {
     className += ' busy';
     message = t('sync.syncing');
@@ -66,9 +63,11 @@ export function SyncStatus() {
     message = t('common.loading');
   }
 
-  /* In good health, the line still syncs on a click, as it always did. When
-     something is wrong it says what instead, and offers to try again. */
-  if (!troubled || demo) {
+  /* The line opens its details on a click, in good health too: a refusal can
+     come after a sync that looked fine, and the report must stay reachable
+     then. The panel stays open, whatever the sync does, until a press
+     elsewhere closes it. The demo has nothing to report and just syncs. */
+  if (demo) {
     return (
       <button className={className} onClick={() => void refresh()} title={t('sync.now')}>
         <span className="syncdot" />
@@ -118,10 +117,11 @@ export function SyncStatus() {
         <AnchoredPanel anchor={anchor} onClose={() => setAnchor(null)} label={t('sync.details')} className="syncpanel">
           <div className="syncpanel-body">
             <p className="syncpanel-title">{message}</p>
-            {latest && (syncState === 'error' || syncState === 'offline') && (
+            {latest && (troubled || latest.kind === 'refused') && (
               <p className="syncpanel-reason">
                 {t(REASON[latest.kind])}
                 {latest.status ? <span className="syncpanel-code"> · {latest.status}{latest.tag ? ` ${latest.tag}` : ''}</span> : null}
+                {latest.commands?.length ? <span className="syncpanel-code"> · {latest.commands.join(', ')}</span> : null}
               </p>
             )}
             <dl className="syncpanel-facts">
@@ -146,7 +146,7 @@ export function SyncStatus() {
                 disabled={syncState === 'syncing'}
                 onClick={() => { void refresh(syncState === 'error'); }}
               >
-                {t('sync.retry')}
+                {troubled ? t('sync.retry') : t('sync.now')}
               </button>
             </div>
             <p className="syncpanel-note">{t('sync.copyNote')}</p>

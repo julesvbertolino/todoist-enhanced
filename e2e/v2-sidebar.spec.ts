@@ -7,9 +7,9 @@ const entries = (page: import('@playwright/test').Page) =>
 test.describe('the sidebar (v2)', () => {
   test('lists Dashboard and Logbook, and each opens its own page', async ({ demo: page }) => {
     await expect(sidebar(page).getByRole('button', { name: 'Dashboard' })).toBeVisible();
-    await sidebar(page).getByRole('button', { name: 'Logbook' }).click();
+    await sidebar(page).getByRole('button', { name: 'Journal' }).click();
     await expect(page).toHaveURL(/#\/insights\/logbook/);
-    await expect(sidebar(page).getByRole('button', { name: 'Logbook' })).toHaveAttribute('aria-current', 'page');
+    await expect(sidebar(page).getByRole('button', { name: 'Journal' })).toHaveAttribute('aria-current', 'page');
     await expect(sidebar(page).getByRole('button', { name: 'Dashboard' })).not.toHaveAttribute('aria-current', 'page');
     await sidebar(page).getByRole('button', { name: 'Dashboard' }).click();
     await expect(sidebar(page).getByRole('button', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');

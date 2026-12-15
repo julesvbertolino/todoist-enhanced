@@ -8,7 +8,7 @@ import { ProjectIcon, ProjectIconGrid } from '../ProjectIcon';
 import { useT } from '@/hooks/useT';
 import { useStore } from '@/store/store';
 import { colorValue, markerStyle } from '@/domain/colors';
-import { readProjectIcon, stripProjectIcon, withProjectIcon } from '@/domain/projectIcons';
+import { projectIconFields, projectIconOf, stripProjectIcon } from '@/domain/projectIcons';
 import { folderChoices, parentChoices } from '@/domain/projectParents';
 import { WorkspaceAvatar } from '../WorkspaceFilter';
 import { accessChoices, accessOf, defaultAccess } from '@/domain/projectAccess';
@@ -99,7 +99,7 @@ export function ProjectSheet({ target, onClose }: ProjectSheetProps) {
       setName(project?.name ?? '');
       setColor(project?.color ?? 'charcoal');
       setDescription(stripProjectIcon(project?.description));
-      setIcon(readProjectIcon(project?.description));
+      setIcon(projectIconOf(project));
       setFavourite(project?.is_favorite ?? false);
       setDestination(project?.workspace_id ?? PERSONAL);
       setParent(project?.folder_id ? `${FOLDER_PREFIX}${project.folder_id}` : project?.parent_id ?? '');
@@ -185,17 +185,16 @@ export function ProjectSheet({ target, onClose }: ProjectSheetProps) {
     if (!name.trim() || saving || !target) return;
     setSaving(true);
 
-    // The chosen icon rides as a marker on the end of the description —
-    // real Todoist data, so it reaches the account this way whichever of
-    // the two calls below is the one making the request.
-    const finalDescription = withProjectIcon(description, icon);
+    // An icon Todoist has goes to its own icon field; any other rides as a
+    // marker on the end of the description (see domain/projectIcons.ts).
+    const iconFields = projectIconFields(target.mode === 'edit' ? editing : null, description, icon);
 
     if (target.mode === 'edit') {
       const wasIn = editing?.workspace_id ? snapshot.workspaces[editing.workspace_id] : null;
       await updateProjectFields(target.projectId, {
         name: name.trim(),
         color,
-        description: finalDescription,
+        ...iconFields,
         is_favorite: favourite,
         view_style: view,
         // Only when it was changed here: an existing project is not rewritten by saving something else.
@@ -217,7 +216,7 @@ export function ProjectSheet({ target, onClose }: ProjectSheetProps) {
         destination === PERSONAL ? null : destination,
         target.anchor ?? null,
         {
-          description: finalDescription, favourite, parentId: inFolder ? null : parent || null, folderId: inFolder ? parent.slice(FOLDER_PREFIX.length) : null, viewStyle: view,
+          description: iconFields.description, icon: iconFields.icon, favourite, parentId: inFolder ? null : parent || null, folderId: inFolder ? parent.slice(FOLDER_PREFIX.length) : null, viewStyle: view,
           // Left out when it is what Todoist would give anyway, so a refusal of Public never costs a plain project.
           ...(access !== defaultAccess(workspaceId ? snapshot.workspaces[workspaceId] : null) ? { access } : {}),
         },

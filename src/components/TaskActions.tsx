@@ -10,13 +10,14 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { isUncompletable, toggleUncompletableContent, toTodoistPriority } from '@/domain/types';
 import { Icon } from './Icon';
+import { hashForTask, openInNewWindow } from '@/lib/newWindow';
 import { useT } from '@/hooks/useT';
 import { useMenuKeys } from '@/hooks/useMenuKeys';
 import { usePhoneBehaviour } from '@/hooks/useTouchLayout';
 /* Two ways in, one destination: a key pressed on the row the cursor is on, and
    a finger held on the row it is under. Both ask this component to open one of
    its menus, and both say which by name. */
-import { ROW_MENU_EVENT } from '@/hooks/useKeyboard';
+import { ROW_MENU_EVENT, ROW_PICK_PROJECT_EVENT, type RowPickPoint } from '@/hooks/useKeyboard';
 import { copyText, isTemporaryId, todoistTaskUrl } from '@/api/links';
 import { ROW_PRESS_EVENT, type RowMenu } from '@/domain/gestures';
 import { useStore } from '@/store/store';
@@ -33,6 +34,7 @@ import { dropMutation, moveArgs, type DropTarget } from '@/domain/dnd';
 import { updateItem, moveItem } from '@/api/commands';
 import type { Item, Snapshot } from '@/domain/types';
 import { byChildOrder, bySectionOrder } from '@/domain/orderKey';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 
 /** A word with its case and accents set aside, so "Été" is found by "ete". */
@@ -184,6 +186,8 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
   const [menu, setMenu] = useState<'none' | 'schedule' | 'more' | 'estimate' | 'move' | 'priority' | 'deadline'>('none');
   /** What has been typed to narrow the destinations, and where the keyboard is. */
   const [contextPoint, setContextPoint] = useState<{ x: number; y: number } | null>(null);
+  /* Where the project cell was clicked, when that is what opened the move menu. */
+  const [cellPoint, setCellPoint] = useState<RowPickPoint | null>(null);
   const [dest, setDest] = useState('');
   const [destPick, setDestPick] = useState(-1);
   const ref = useRef<HTMLSpanElement>(null);
@@ -199,9 +203,15 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
   const phone = usePhoneBehaviour();
   /* Only where a menu hangs off its row. On a phone it is a sheet along the
      bottom edge, placed by the stylesheet, with nothing to flip. */
-  const placement = useMenuPlacement(phone ? 'none' : menu, ref, contextPoint);
+  const placement = useMenuPlacement(phone ? 'none' : menu, ref, contextPoint ?? cellPoint);
+
+  /* A submenu reached from the … menu gives the way back to it; one opened by
+     its own row button has nothing behind it (#668). */
+  const cameFromMore = useRef(false);
+  useEffect(() => { if (menu === 'more') cameFromMore.current = true; else if (menu === 'none') cameFromMore.current = false; }, [menu]);
 
   useEffect(() => { if (menu !== 'move') { setDest(''); setDestPick(-1); } }, [menu]);
+  useEffect(() => { if (menu === 'none') setCellPoint(null); }, [menu]);
 
   /* Their icons are drawn once the row is pointed at, touched or focused; the
      buttons stay, with their size and names, so nothing moves (#365). */
@@ -227,11 +237,20 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
       setContextPoint({ x: event.clientX, y: event.clientY });
       setMenu('more');
     };
+    /* The project cell of the table: the same move menu as ⋯ and V, opened
+       under the cell instead of under the row's buttons. */
+    const byCell = (event: Event) => {
+      setContextPoint(null);
+      setCellPoint((event as CustomEvent<RowPickPoint>).detail);
+      setMenu('move');
+    };
     row.addEventListener('contextmenu', byContext);
+    row.addEventListener(ROW_PICK_PROJECT_EVENT, byCell);
     row.addEventListener(ROW_MENU_EVENT, byKey);
     row.addEventListener(ROW_PRESS_EVENT, byFinger);
     return () => {
       row.removeEventListener('contextmenu', byContext);
+    row.removeEventListener(ROW_PICK_PROJECT_EVENT, byCell);
       row.removeEventListener(ROW_MENU_EVENT, byKey);
       row.removeEventListener(ROW_PRESS_EVENT, byFinger);
     };
@@ -247,26 +266,17 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
   }, [menu]);
 
 
+  useOutsidePress(menu !== 'none', (target) =>
+    !!ref.current?.contains(target) || !!sheetRef.current?.contains(target)
+    // The menu is drawn into the document, not into the row (#111).
+    || !!placement.ref.current?.contains(target),
+  () => setMenu('none'));
   useEffect(() => {
     if (menu === 'none') return;
-    const onDown = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (ref.current?.contains(target)) return;
-      if (sheetRef.current?.contains(target)) return;
-      // The menu is drawn into the document, not into the row (#111).
-      if (placement.ref.current?.contains(target)) return;
-      // The date picker's Custom repeat dialog is drawn over everything (#202).
-      if ((target as Element).closest?.('[data-picker-layer], .popover.listbox')) return;
-      setMenu('none');
-    };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu('none'); };
-    document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [menu, placement.ref]);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menu]);
 
   const { minutes, computed } = effectiveEstimate(item, childrenOf);
   /* Where "next occurrence" lands, said only when that is certain. */
@@ -506,7 +516,7 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
     if (value !== (computed ? null : minutes)) void updateTask(item.id, { estimateMinutes: value });
   };
 
-  const back = contextPoint !== null || phone ? <button type="button" className="opt task-menu-back" onClick={() => setMenu('more')}><span><Icon name="arrow-left" size="sm" />{t('task.menuBack')}</span></button> : null;
+  const back = cellPoint === null && (contextPoint !== null || phone || cameFromMore.current) ? <button type="button" className="opt task-menu-back" onClick={() => setMenu('more')}><span><Icon name="arrow-left" size="sm" />{t('task.menuBack')}</span></button> : null;
   const estimateSheet = (
     <div className={`popover rowmenu estimatesheet durationbody${phone ? ' asSheet' : placement.className}`} role="menu" ref={placement.ref}>
       {back}
@@ -564,7 +574,7 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
               shortcuts={taskShortcuts(t, locale, {
                 today: () => void moveTo({ kind: 'today' }, t('common.today')),
                 day: (date) => commitDate(toApiDate(date)),
-                anytime: () => void moveTo({ kind: 'anytime' }, t('nav.week')),
+                anytime: () => void moveTo({ kind: 'anytime' }, t('nav.sideWeek')),
                 month: () => void moveTo({ kind: 'month' }, t('nav.month')),
                 someday: () => void moveTo({ kind: 'someday' }, t('nav.someday')),
               })}
@@ -678,12 +688,12 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
             <button className="opt" onClick={() => { setMenu('none'); onOpen(item.id); }}>
               <span><Icon name="edit" size="sm" /> {t('task.edit')}</span>
             </button><hr />
-            {/* On a phone this sheet is what holding the row opens, and it has
-                to be the whole of what hovering one would have shown — the
-                swipe tray is the shortcut to the three most-used of these, not
-                the only way to reach them. */}
-            {(phone || contextPoint !== null || fullMore) && (
-              <>
+            {/* One list for every way in: the … button, a right-click, a held
+                finger and the sheet on a phone all open this menu, so they
+                offer the same entries in the same order (#668). The swipe tray
+                is the shortcut to the three most-used of these, not the only
+                way to reach them. */}
+            <>
                 <div className="task-quick-label">{t('task.schedule')}</div>
                 <div className="task-date-shortcuts" role="group" aria-label={t('task.schedule')}>
                   <button type="button" data-tooltip={t('date.today')} aria-label={t('date.today')} onClick={() => commitDate(toApiDate(new Date()))}><Icon name="calendar" /></button>
@@ -719,8 +729,12 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
                   <span><Icon name="clock" size="sm" /> {t('task.setEstimate')}</span>
                 </button>
                 <hr />
-              </>
-            )}
+                {item.due?.is_recurring && (
+                  <button className="opt" title={t('task.nextOccurrenceHint')} onClick={() => { setMenu('none'); void skipOccurrence(item.id); }}>
+                    <span><Icon name="repeat" size="sm" /> {t('task.nextOccurrence')}</span>
+                  </button>
+                )}
+            </>
             {onKeep && (
               <button className="opt" onClick={() => { setMenu('none'); onKeep(); }}>
                 <span><Icon name="someday" size="sm" /> {t('task.keepInSomeday')}</span>
@@ -743,6 +757,11 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
             >
               <span><TodoistMark className="ic ic-sm menu-mark" /> {t('task.openInTodoist')}</span>
             </button>
+            {!isTemporaryId(item.id) && (
+              <button className="opt" onClick={() => { setMenu('none'); if (!openInNewWindow(hashForTask(item.id))) toast(t('window.blocked')); }}>
+                <span><Icon name="external" size="sm" /> {t('window.open')}</span>
+              </button>
+            )}
             {!isTemporaryId(item.id) && (
               <button
                 className="opt"

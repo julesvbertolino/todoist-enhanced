@@ -3,7 +3,7 @@ import { confirmUndatedMove } from '@/domain/confirmUndatedMove';
 import { type Command, moveItem, reorderItems, updateItem } from '@/api/commands';
 import type { Item, Snapshot } from '@/domain/types';
 import { translate } from '@/i18n';
-import { descendantsOf, dropMutation, moveArgs, planNestMany } from '@/domain/dnd';
+import { assignmentRefused, descendantsOf, dropMutation, moveArgs, planNestMany, restoreOf } from '@/domain/dnd';
 import { byChildOrder, keysInOrder } from '@/domain/orderKey';
 import { patchItem } from './helpers';
 import type { Slice, TasksMoveSlice } from './types';
@@ -15,6 +15,7 @@ export const createTasksMoveSlice: Slice<TasksMoveSlice> = (_set, get) => ({
     if (!await confirmUndatedMove([item], target, get().prefs.locale)) return;
     const mutation = dropMutation(item, target);
     if (!mutation) return;
+    if (assignmentRefused(get().snapshot, [item], target)) { get().toast(translate(get().prefs.locale, 'assignee.invalid')); return; }
 
     // Captured before the change so the undo can put every field back.
     const before = {
@@ -44,7 +45,7 @@ export const createTasksMoveSlice: Slice<TasksMoveSlice> = (_set, get) => ({
        `item_update` takes no project or section, so sending them there put the
        task back on screen and left it where it was on the server. */
     const undo = !mutation.move
-      ? updateItem(id, { due: before.due, labels: before.labels })
+      ? updateItem(id, restoreOf(item, mutation.update ?? {}))
       : before.parent_id
         ? moveItem(id, { parent_id: before.parent_id })
         : moveItem(id, moveArgs({ project_id: before.project_id, section_id: before.section_id }));
@@ -55,7 +56,7 @@ export const createTasksMoveSlice: Slice<TasksMoveSlice> = (_set, get) => ({
     if (destination === null) return;
     get().toast(
       translate(get().prefs.locale, 'task.movedTo', { destination }),
-      () => void get().apply([undo], patch(before)),
+      () => void get().apply([undo], patch(mutation.update ? restoreOf(item, mutation.update) : before)),
     );
   },
   /**
@@ -67,6 +68,7 @@ export const createTasksMoveSlice: Slice<TasksMoveSlice> = (_set, get) => ({
   async sendManyTo(ids, target, destination) {
     const snapshot = get().snapshot;
     if (!await confirmUndatedMove(ids.map((id) => snapshot.items[id]).filter(Boolean), target, get().prefs.locale)) return;
+    if (assignmentRefused(snapshot, ids.map((id) => snapshot.items[id]).filter(Boolean), target)) { get().toast(translate(get().prefs.locale, 'assignee.invalid')); return; }
     const changes = ids
       .map((id) => {
         const item = snapshot.items[id];
@@ -76,7 +78,7 @@ export const createTasksMoveSlice: Slice<TasksMoveSlice> = (_set, get) => ({
         return {
           id,
           update: mutation.update,
-          before: { due: item.due, labels: item.labels },
+          before: restoreOf(item, mutation.update),
         };
       })
       .filter((change): change is NonNullable<typeof change> => change !== null);
@@ -100,7 +102,7 @@ export const createTasksMoveSlice: Slice<TasksMoveSlice> = (_set, get) => ({
       }),
       () => void get().apply(
         changes.map((change) => updateItem(change.id, change.before)),
-        patchAll((change) => change.before as unknown as Record<string, unknown>),
+        patchAll((change) => change.before),
       ),
     );
   },

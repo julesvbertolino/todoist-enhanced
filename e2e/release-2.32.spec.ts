@@ -124,8 +124,8 @@ test('#413 the setup starts with Inbox, this week, this month, Upcoming and Some
   }
   await expect(list.first()).toBeVisible();
   const on = await setup.locator('.navedit-row').evaluateAll((rows) => rows.filter((row) => (row.querySelector('input[type=checkbox]') as HTMLInputElement | null)?.checked).map((row) => row.textContent ?? ''));
-  expect(on.map((label) => ['Inbox', 'Within the week', 'Within the month', 'Upcoming', 'Someday'].find((name) => label.startsWith(name)) ?? label))
-    .toEqual(['Inbox', 'Within the week', 'Within the month', 'Upcoming', 'Someday']);
+  expect(on.map((label) => ['Inbox', 'My week', 'Within the month', 'Upcoming', 'Someday'].find((name) => label.startsWith(name)) ?? label))
+    .toEqual(['Inbox', 'My week', 'Within the month', 'Upcoming', 'Someday']);
   expect(on).toHaveLength(5);
 });
 

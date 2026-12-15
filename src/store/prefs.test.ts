@@ -87,6 +87,17 @@ describe('mergeSynced', () => {
   });
 });
 
+describe('a layout that no longer exists', () => {
+  it('reads a stored Timeline as the list, locally and from the account', () => {
+    const stored = { ...defaultViewPrefs('project:site'), mode: 'timeline' } as unknown as ReturnType<typeof defaultViewPrefs>;
+    expect(viewPrefs(prefs({ views: { 'project:site': stored } }), 'project:site').mode).toBe('list');
+    const merged = mergeSynced(prefs(), {
+      views: { 'project:site': { mode: 'timeline', group: 'none', sort: stored.sort, showSubtasks: true, showCompleted: false } as never },
+    }, 'en');
+    expect(viewPrefs(merged, 'project:site').mode).toBe('list');
+  });
+});
+
 describe('the completion sound (#282)', () => {
   it('starts on none, and keeps a chosen sound', () => {
     expect(defaultPreferences('en').completionSoundChoice).toBe('none');
@@ -191,6 +202,19 @@ describe('the v2 look settings', () => {
     const stored = readSettingsComment(comment({ ...syncedPreferences(prefs()), later: 'kept' }));
     const merged = mergeSynced(prefs(), stored!, 'en') as unknown as Record<string, unknown>;
     expect(merged.later).toBe('kept');
+  });
+});
+
+describe('the Pomodoro setting', () => {
+  it('is on for every account that never chose', () => {
+    expect(hydratePreferences({ homepage: 'week' }, 'en').pomodoroEnabled).toBe(true);
+  });
+
+  it('survives a round trip through the settings comment once turned off', () => {
+    const off = hydratePreferences({ pomodoroEnabled: false }, 'en');
+    expect(off.pomodoroEnabled).toBe(false);
+    const stored = readSettingsComment(settingsCommentContent(prefs(off)));
+    expect(mergeSynced(prefs(), stored!, 'en').pomodoroEnabled).toBe(false);
   });
 });
 
@@ -334,5 +358,22 @@ describe('survey invitation preferences', () => {
     const original = defaultPreferences('en');
     expect(original.surveyDismissed).toBe(false);
     expect(original.surveyVisitDays).toEqual([]);
+  });
+});
+
+describe('the settings comment stays under Todoist\'s limit', () => {
+  it('cuts the views, not the settings, when the text would be refused, and matches its own cut', async () => {
+    const { defaultPreferences, settingsCommentContent, settingsCommentMatches, SETTINGS_BUDGET } = await import('./prefs');
+    const base = defaultPreferences('en');
+    const views = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`project:p${String(i).padStart(3, '0')}~tab`, {
+      ...base.views['week'] ?? { mode: 'board', group: 'none', sort: 'priority', calendar: undefined, matrix: undefined },
+      mode: 'board' as const, group: 'none' as const, sort: 'priority' as const,
+      filters: { assignees: null, workspaces: [], projects: [], labels: ['waiting'], priorities: [], estimated: null, includeScheduled: true, showSubtasks: true, showCompleted: false },
+    }]));
+    const prefs = { ...base, views } as typeof base;
+    const content = settingsCommentContent(prefs);
+    expect(content.length).toBeLessThanOrEqual(SETTINGS_BUDGET + 200);
+    expect(content.length).toBeLessThan(15_000);
+    expect(settingsCommentMatches(content, prefs)).toBe(true);
   });
 });

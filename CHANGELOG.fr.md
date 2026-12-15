@@ -8,6 +8,56 @@ Chaque ligne est marquée :
 - 🎨 Amélioré : ce qui existait et fonctionne ou se présente mieux,
 - 🐛 Corrigé : un bug ou une régression corrigés.
 
+## 2.47.0
+
+🆕 **Excluez des tags d’une liste.** Chaque vue pouvait déjà choisir les tags à inclure, vous pouvez maintenant aussi choisir ceux à exclure. Idéal à combiner avec les vues en onglets dans vos projets.
+
+🆕 **Consultez l’historique d’activité de vos projets et tâches.** Cliquez sur ··· sur un projet pour ouvrir ses commentaires et son historique, ou sur ··· sur une tâche pour voir ce qui a changé et quand. Une page Activité complète, dans le menu du compte et dans la recherche, permet de tout filtrer.
+
+🆕 **« J’ai du temps » peut choisir une tâche pour vous.** Le nouveau bouton « Surprends-moi » choisit une tâche au hasard dans votre liste. Pas convaincu ? Touchez-le pour en tirer une autre.
+
+🆕 **Les icônes de projet sont synchronisées avec Todoist.** Changer l’icône d’un projet dans Enhanced la change aussi dans Todoist si elle y existe (et inversement). 23 nouvelles icônes rejoignent le sélecteur : toutes les icônes de projet de Todoist existent maintenant ici.
+
+🆕 **Glisser une carte d’une colonne à une autre change ses propriétés.** Sur un tableau regroupé par jour, priorité ou personne, déposez une carte sur une autre colonne pour donner à la tâche ce jour, cette priorité ou cette personne.
+
+🆕 **Ouvrez n’importe quoi dans une nouvelle fenêtre.** Choisissez « Ouvrir dans une nouvelle fenêtre » dans le menu ··· d’une tâche ou d’un projet : elle s’ouvre dans un nouvel onglet.
+
+🎨 **La vue Tableau permet de modifier un projet plus vite.** Quand la colonne Projet est affichée dans la vue Tableau, cliquez dessus pour la modifier tout de suite, sans ouvrir la tâche d’abord.
+
+🎨 **Le minuteur Pomodoro peut être désactivé dans les paramètres.** Si le minuteur Pomodoro ne vous plaît pas, vous pouvez maintenant le désactiver dans Paramètres > Fonctionnalités et organisation. Il est alors masqué partout.
+
+🎨 **Des menus de tâche plus cohérents.** Le bouton ··· d’une tâche propose maintenant les mêmes choix que le clic droit, pour changer vite une propriété sans ouvrir la tâche.
+
+🎨 **Le Logbook devient le Journal.** Même page, mêmes tâches terminées, seul le nom change. Taper Logbook dans la recherche le retrouve toujours : vos habitudes restent valables.
+
+🎨 **Le bouton des sous-tâches d’une tâche ouverte est plus léger quand il est vide.** Le bloc gris existe toujours quand une tâche a des sous-tâches, mais sans sous-tâche il est remplacé par un bouton plus discret.
+
+🎨 **Retouches de design pour « J’ai du temps ».** Les durées, la portée et l’ordre sont réunis dans un seul bloc au-dessus de la liste, avec un champ libre pour toute durée.
+
+🎨 **Le réglage « Tâches rapides » passe dans le menu Affichage.** Le bloc des tâches rapides pouvait déjà être désactivé, mais il était caché dans les paramètres. Le bouton est maintenant dans votre menu « Affichage ».
+
+🎨 **Améliorations de performance.** La page Mes projets ne recharge plus ses données à chaque synchronisation, et les styles de l’app sont plus légers.
+
+🎨 **Le journal des modifications fait peau neuve.** Pour celles et ceux qui aiment le lire, il est maintenant plus clair, avec des groupes pour chaque catégorie de changement d’une version.
+
+🐛 **Fini le message « Todoist a refusé » sans raison.** L’app ne réessaie plus et n’affiche plus le message toutes les quelques secondes, et garde vos réglages assez légers pour être acceptés.
+
+🐛 **Les menus se ferment quand vous cliquez en dehors.** Quand vous ouvrez un menu (par exemple pour choisir un projet), cliquer en dehors le ferme, comme dans la plupart des apps.
+
+🐛 **Les tâches rapides restent dans Ma semaine en vue regroupée.** Chaque tâche n’apparaît qu’une fois, regroupée par priorité, projet ou tag.
+
+🐛 **Review ne reste plus bloqué.** Cocher puis annuler redonne une ligne utilisable, et une synchronisation ne remet plus votre étape à zéro.
+
+🐛 **« Ma semaine » revient dans la barre latérale.** Une tâche sans jour affiche toujours Cette semaine, sans jour précis, mais l’entrée de la barre latérale s’appelle de nouveau « Ma semaine ».
+
+🐛 **La carte de mise à jour est de nouveau lisible sur fond coloré.** Avec un design coloré, la carte de mise à jour pouvait être illisible.
+
+🐛 **Le plein écran Pomodoro garde le clavier.** Les raccourcis n’agissent plus sur la page derrière, Tab reste à l’intérieur, Échap ferme d’abord un menu.
+
+🐛 **Les longs noms de projet ne débordent plus sur les cartes du tableau.** Sur un tableau, un nom de projet trop long pour sa colonne se termine par des points de suspension au lieu de dépasser de la carte.
+
+🐛 **Menu du compte corrigé.** Déconnecter est de nouveau visible dans une barre latérale colorée, et Signaler un bug s’aligne sur les autres entrées.
+
 ## 2.46.1
 
 🐛 **Une année en revue plus juste.** La comparaison avec l’an dernier porte sur les mêmes dates, précisées. Tâches supprimées, tâches qui ne se répètent plus et projets archivés comptent. Votre série d’objectif garde toute sa durée, les jours exclus de l’objectif sont ignorés et, pour un compte créé cette année, les moyennes partent de sa création.

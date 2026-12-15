@@ -8,6 +8,10 @@ export interface Route {
   /** A project section to reveal after navigation from global search. */
   sectionId?: string;
   query?: string;
+  /** A task to open on arrival: how "Open in a new window" addresses one (#667). */
+  taskId?: string;
+  /** A project view (tab) to show on arrival, for the same reason. */
+  viewId?: string;
 }
 
 /**
@@ -33,12 +37,15 @@ export function parseRoute(hash: string): Route {
   if (view === 'dashboard') return { view: 'insights' };
   const known: ViewId[] = [
     'inbox', 'week', 'today', 'month', 'upcoming', 'someday', 'review',
-    'settings', 'workspace', 'project', 'label', 'labels', 'filter', 'filters', 'matrix', 'insights', 'search',
+    'settings', 'workspace', 'project', 'label', 'labels', 'filter', 'filters', 'matrix', 'insights', 'search', 'activity',
   ];
   if (!known.includes(view as ViewId)) return { view: 'week' };
   if (view === 'search') return { view: 'search', query: new URLSearchParams(query).get('q') ?? '' };
   const sectionId = view === 'project' ? new URLSearchParams(query).get('section') ?? undefined : undefined;
-  return id ? { view: view as ViewId, id: readId(id), sectionId } : { view: view as ViewId };
+  const params = new URLSearchParams(query);
+  const taskId = params.get('task') ?? undefined;
+  const viewId = view === 'project' ? params.get('view') ?? undefined : undefined;
+  return id ? { view: view as ViewId, id: readId(id), sectionId, taskId, viewId } : { view: view as ViewId, taskId };
 }
 
 export const routeKey = (route: Route): string =>

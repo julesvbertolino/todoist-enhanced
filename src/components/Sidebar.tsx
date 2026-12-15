@@ -16,6 +16,7 @@ import { createPortal } from 'react-dom';
 import { Icon, type IconName } from './Icon';
 import { WorkspaceAvatar } from './WorkspaceFilter';
 import { useT } from '@/hooks/useT';
+import { menuLabel } from '@/features/projectLogEvent';
 import { useData } from '@/hooks/useData';
 import { useStore } from '@/store/store';
 import { navigate, type Route } from '@/hooks/useRoute';
@@ -23,7 +24,7 @@ import { projectCounts, projectTree, rootItems, type ProjectNode } from '@/store
 import { bucketOf, monthItems, somedayItems, weekItems } from '@/domain/views';
 import { markerStyle, avatarUrl } from '@/domain/colors';
 import { firstName, karmaStanding } from '@/domain/karma';
-import { readProjectIcon } from '@/domain/projectIcons';
+import { projectIconOf } from '@/domain/projectIcons';
 import { ProjectIcon } from './ProjectIcon';
 import type { GroupKey, ViewId } from '@/domain/types';
 import type { DropTarget } from '@/domain/dnd';
@@ -41,6 +42,7 @@ import { dragClock } from './dnd/DragProvider';
 import type { ProjectSheetTarget } from './overlays/ProjectSheet';
 import { byChildOrder, byLabelOrder } from '@/domain/orderKey';
 import { visibleSidebarNav, type SidebarItemId } from '@/domain/sidebar';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 interface SidebarProps {
   route: Route;
@@ -99,7 +101,7 @@ export function Sidebar({
     observer.observe(foot);
     return () => observer.disconnect();
   }, []);
-  const { t } = useT();
+  const { t, locale } = useT();
   const updateReady = useUpdateReady();
   const announcing = useUpdateCard();
   const { snapshot, items } = useData();
@@ -230,18 +232,14 @@ export function Sidebar({
 
   /* A menu that only closes by pressing its own button is a menu that follows
      you around the app. Anywhere else, and Escape, put it away. */
+  useOutsidePress(menuOpen, (target) => !!menuRef.current?.contains(target), () => setMenuOpen(false));
   useEffect(() => {
     if (!menuOpen) return;
-    const dismiss = (event: MouseEvent) => {
-      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
-    };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setMenuOpen(false);
     };
-    document.addEventListener('mousedown', dismiss);
     document.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener('mousedown', dismiss);
       document.removeEventListener('keydown', onKey);
     };
   }, [menuOpen]);
@@ -404,7 +402,7 @@ export function Sidebar({
     const folderLike = children.length > 0 && count === 0;
     const menuOpen = rowMenu?.key === rowKey;
     const childrenOpen = openFolders[project.id] ?? true;
-    const customIcon = readProjectIcon(project.description);
+    const customIcon = projectIconOf(project);
 
     const row = (
       <Droppable
@@ -594,6 +592,7 @@ export function Sidebar({
             <button onClick={() => { setMenuOpen(false); navigate('insights', 'logbook'); }}><Icon name="tasks" />{t('insights.logbook')}</button>
             <button onClick={() => { setMenuOpen(false); navigate('insights'); }}><Icon name="trend" />{t('nav.dashboard')}</button>
             <button onClick={() => { setMenuOpen(false); navigate('review'); }}><Icon name="check" />{t('nav.review')}</button>
+            <button onClick={() => { setMenuOpen(false); navigate('activity'); }}><Icon name="clock" />{menuLabel(locale).title}</button>
             <hr />
             <button onClick={() => { setMenuOpen(false); window.dispatchEvent(new Event('enhanced:changelog')); }}>
               <Icon name="sparkles" />

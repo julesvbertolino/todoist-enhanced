@@ -10,6 +10,9 @@ import type { Project } from '@/domain/types';
 import { copyPending, copyText, isTemporaryId, projectEmail, todoistProjectUrl } from '@/api/links';
 import { ApiError } from '@/api/client';
 import { isSharedWithMe } from '@/domain/sharing';
+import { menuLabel, openProjectLog } from '@/features/projectLogEvent';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
+import { hashForProject, openInNewWindow } from '@/lib/newWindow';
 
 export interface ProjectMenuProps {
   project: Project;
@@ -38,7 +41,8 @@ export interface ProjectMenuProps {
 export function ProjectMenu({
   project, onClose, onEdit, onAddAbove, onAddBelow, align = 'left', anchor,
 }: ProjectMenuProps) {
-  const { t } = useT();
+  const { t, locale } = useT();
+  const log = menuLabel(locale);
   const confirm = useConfirm();
   const choose = useChoice();
   const items = useStore((s) => s.snapshot.items);
@@ -88,22 +92,16 @@ export function ProjectMenu({
 
   /* Anywhere else, Escape, and any scroll underneath it, put it away: a menu
      placed against a button has to go when that button moves. */
+  useOutsidePress(true, (target) => !!ref.current?.contains(target) || !!anchor?.contains(target), onClose);
   useEffect(() => {
-    const dismiss = (event: MouseEvent) => {
-      if (ref.current?.contains(event.target as Node)) return;
-      if (anchor?.contains(event.target as Node)) return;
-      onClose();
-    };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { event.stopPropagation(); onClose(); }
     };
-    document.addEventListener('mousedown', dismiss);
     document.addEventListener('keydown', onKey);
     window.addEventListener('resize', onClose);
     // Capture: the sidebar scrolls, not the window.
     window.addEventListener('scroll', onClose, true);
     return () => {
-      document.removeEventListener('mousedown', dismiss);
       document.removeEventListener('keydown', onKey);
       window.removeEventListener('resize', onClose);
       window.removeEventListener('scroll', onClose, true);
@@ -179,6 +177,14 @@ export function ProjectMenu({
         visibility: position ? undefined : 'hidden',
       }}
     >
+      {!isTemporaryId(project.id) && !project.inbox_project && (
+        <button className="opt" role="menuitem" onClick={() => {
+          onClose();
+          if (!openInNewWindow(hashForProject(project.id))) toast(t('window.blocked'));
+        }}>
+          <Icon name="external" size="sm" /><span>{t('window.open')}</span>
+        </button>
+      )}
       {!project.inbox_project && <button className="opt" role="menuitem" onClick={() => {
         onClose();
         const projectHash = `#/project/${encodeURIComponent(project.id)}`;
@@ -221,6 +227,14 @@ export function ProjectMenu({
       <button className="opt" role="menuitem" onClick={() => { onClose(); onEdit(); }}>
         <Icon name="edit" size="sm" /><span>{t('project.edit')}</span>
       </button>
+      {(demo || !isTemporaryId(project.id)) && (<>
+        <button className="opt" role="menuitem" onClick={() => { onClose(); openProjectLog(project.id, 'comments'); }}>
+          <Icon name="comment" size="sm" /><span>{log.comments}</span>
+        </button>
+        <button className="opt" role="menuitem" onClick={() => { onClose(); openProjectLog(project.id, 'activity'); }}>
+          <Icon name="clock" size="sm" /><span>{log.activity}</span>
+        </button>
+      </>)}
       {!isTemporaryId(project.id) && !project.inbox_project && (
         <button
           className="opt"

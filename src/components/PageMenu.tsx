@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon, type IconName } from './Icon';
 import { useT } from '@/hooks/useT';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 export interface PageMenuItem {
   key: string;
@@ -23,15 +24,12 @@ export function PageMenu({ items, label }: { items: PageMenuItem[]; label?: stri
   const wrap = useRef<HTMLSpanElement>(null);
   const name = label ?? t('page.actions');
 
+  useOutsidePress(open, (target) => !!wrap.current?.contains(target), () => setOpen(false));
   useEffect(() => {
     if (!open) return;
-    const away = (event: MouseEvent) => {
-      if (!wrap.current?.contains(event.target as Node)) setOpen(false);
-    };
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
-    document.addEventListener('mousedown', away);
     document.addEventListener('keydown', escape);
-    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', escape); };
+    return () => document.removeEventListener('keydown', escape);
   }, [open]);
 
   return (

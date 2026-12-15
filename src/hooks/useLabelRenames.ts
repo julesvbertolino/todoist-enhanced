@@ -14,7 +14,7 @@ export function useLabelRenames() {
       views = { ...views };
       if (views[from]) { views[to] = views[from]; delete views[from]; }
       for (const [key, view] of Object.entries(views)) {
-        views[key] = { ...view, filters: { ...view.filters, labels: view.filters.labels.map((name) => name === old ? label.name : name) } };
+        views[key] = { ...view, filters: { ...view.filters, labels: view.filters.labels.map((name) => name === old ? label.name : name), ...(view.filters.excludeLabels ? { excludeLabels: view.filters.excludeLabels.map((name) => name === old ? label.name : name) } : {}) } };
       }
       const route = parseRoute(window.location.hash);
       if (route.view === 'label' && route.id === old) navigate('label', label.name);

@@ -8,6 +8,7 @@ import { useConfirm } from './overlays/Confirm';
 import { usePhoneBehaviour } from '@/hooks/useTouchLayout';
 import { copyText, isTemporaryId, todoistSectionUrl } from '@/api/links';
 import { projectTree, type ProjectNode } from '@/store/selectors';
+import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 export interface SectionMenuProps {
   sectionId: string;
@@ -71,12 +72,8 @@ export function SectionMenu({ sectionId, name, projectId, onDelete, onEdit, anch
     setPosition({ top, left });
   }, [anchor, phone, view]);
 
+  useOutsidePress(true, (target) => !!ref.current?.contains(target) || !!anchor?.contains(target), onClose);
   useEffect(() => {
-    const dismiss = (event: MouseEvent) => {
-      if (ref.current?.contains(event.target as Node)) return;
-      if (anchor?.contains(event.target as Node)) return;
-      onClose();
-    };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.stopPropagation();
@@ -98,12 +95,10 @@ export function SectionMenu({ sectionId, name, projectId, onDelete, onEdit, anch
        the page moving away from the menu. */
     const openedAt = Date.now();
     const away = () => { if (Date.now() - openedAt > 300) onClose(); };
-    document.addEventListener('mousedown', dismiss);
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('resize', away);
     window.addEventListener('scroll', away, true);
     return () => {
-      document.removeEventListener('mousedown', dismiss);
       document.removeEventListener('keydown', onKey, true);
       window.removeEventListener('resize', away);
       window.removeEventListener('scroll', away, true);

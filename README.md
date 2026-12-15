@@ -64,7 +64,7 @@ Everything here is stored in properties Todoist already has: an estimate is a la
 
 - **Dashboard:** a board that changes with the period you pick. A day shows the hours you finished things in, a week adds its shape and a comparison with the one before, a quarter and a year read month by month. Edit layout lets you put the cards in the order you want, with the mouse or the keyboard, and Reset to default puts them back. The focus score weights what you finished by its priority — the only question worth asking about a finished week: whether the effort went where it mattered, or into whatever was easiest to close.
 
-- **Better logbook:** what you actually finished, grouped by day, and filtered by several projects and priorities at once rather than one at a time. It shares the period control with the dashboard, so the two always describe the same window.
+- **Better journal:** what you actually finished, grouped by day, and filtered by several projects and priorities at once rather than one at a time. It shares the period control with the dashboard, so the two always describe the same window.
 
 - **Custom themes:** ten accent colours plus one you pick yourself, every one drawn in light *and* dark and checked for contrast rather than chosen by eye. Dark mode is not a second-class version of the theme — it is the theme. Light, dark, or whatever the device is set to.
 

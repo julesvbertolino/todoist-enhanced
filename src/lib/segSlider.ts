@@ -7,7 +7,7 @@
  * that and writes where the thumb goes as custom properties. The stylesheet
  * draws it. A control that is not on screen yet is left alone until it is.
  */
-const SELECTOR = '.segmented, .seg2, .reviewactions, .timescope, .timechoices';
+const SELECTOR = '.segmented, .seg2, .reviewactions, .timescope';
 const ON = '[aria-pressed="true"], [aria-checked="true"]';
 
 function place(control: HTMLElement) {

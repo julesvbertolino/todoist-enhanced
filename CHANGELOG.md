@@ -30,7 +30,7 @@ translation lives in CHANGELOG.fr.md.
   someone who has not seen the screen would ask "what does that mean?", rewrite it.
 - A picture is added only when it helps to understand the idea. It shows the
   thing itself and carries no title, caption or hint of its own: the entry
-  already says what it is. Pictures all sit in the same 16:10 frame.
+  already says what it is. Pictures all sit in the same 5:2 frame, about 370 px wide on screen: crop the capture to the thing itself, with no margin, so its text stays readable at that size.
 - An entry, title included, is at most 350 characters. A title is understood
   at a glance, by someone who does not know the feature: "Choose the width of
   your lists", not "Comfortable width".
@@ -41,6 +41,56 @@ translation lives in CHANGELOG.fr.md.
   its X" chains.
 - Only what a person using the app can see or do. No technical work, no
   intermediate states of the same release.
+
+## 2.47.0
+
+🆕 **Tags can be filtered out of a list.** Each view could already decide which tags to include, now you can also choose the tags to exclude. Perfect to combine with tab views within your projects.
+
+🆕 **Check the activity history of your projects and tasks.** Click ··· on a project to open its comments and history, or ··· on a task to see what changed and when. A full activity page, in the account menu and in search, lets you filter it all.
+
+🆕 **“I have time” can pick a task for you.** The new “surprise me” button chooses one random task from your list. Not convinced? Tap to draw another one.
+
+🆕 **Project icons are synced with Todoist.** Changing a project's icon in Enhanced will change it on Todoist if the icon exists there (and vice versa). 23 new icons also join the picker so every Todoist project icon now exists here.
+
+🆕 **Dragging a card from one column to another changes its properties.** On a board grouped by day, priority or person, drop a card on another column to give the task that day, priority or person.
+
+🆕 **Open anything in a new window.** Choose “open in a new window” in the ··· menu of a task or a project and it will appear in a new tab.
+
+🎨 **Table view lets you edit a project more quickly.** When the project column is displayed in Table view, you can click on it to edit it right away instead of opening the task first.
+
+🎨 **Pomodoro timer can be disabled in the settings.** If you don’t like the Pomodoro timer, you can now switch it off in Settings > Features and planning. This hides it everywhere.
+
+🎨 **Task menus are more consistent.** Clicking the ··· of a task now offers the same choices as the right-click, allowing you to quickly change a task property without opening it.
+
+🎨 **The Logbook becomes the Journal.** Same page, same completed tasks, only the name changes. Typing Logbook in search still finds it so your muscle memory still works.
+
+🎨 **The subtasks button in an open task is lighter when empty.** The existing grey block still exists when a task has subtasks, but when it doesn’t it’s replaced by a more discreet button.
+
+🎨 **“I have time” design refinements.** The durations, scope and order now sit in one block above the list with a free field for any duration.
+
+🎨 **The “Quick tasks” toggle moves to the display menu.** The quick tasks block could already be turned off but it was buried in the settings. Now the button shows in your “display” menu.
+
+🎨 **Performance improvements.** The My projects page no longer reloads its data at every sync, and the app styles are lighter overall.
+
+🎨 **Changelog has a new design.** For the people like you who like to read it, the changelog is now clearer, with groups for each category of change introduced in a release.
+
+🐛 **No more “Todoist refused this” out of nowhere.** The app no longer retries and shows the message every few seconds, and keeps your settings small enough to be accepted.
+
+🐛 **Menus close when you click outside of them.** When opening a menu (e.g. to choose a project), clicking outside the menu now closes it, like in most apps.
+
+🐛 **Quick tasks now stay in My week in a grouped view.** Each task shows once, grouped by priority, project or tag.
+
+🐛 **Review no longer gets stuck.** Check then Undo gives you a usable row back, and a sync no longer resets your step.
+
+🐛 **“My week” is back in the sidebar.** A task with no day still shows Anytime this week, but the sidebar element has been renamed back to “My week”.
+
+🐛 **Update card is readable again with a coloured background.** When using a coloured design it could happen that the update card was unreadable.
+
+🐛 **Full-screen focus keeps the keyboard.** Shortcuts no longer act on the page behind, Tab stays inside, Escape closes a menu first.
+
+🐛 **Long project names no longer overflow on board cards.** On a board, a project name too long for its column now ends with an ellipsis instead of running past the card.
+
+🐛 **Account menu fixes.** Disconnect is visible again in a coloured sidebar, and Report a bug lines up with the other entries.
 
 ## 2.46.1
 

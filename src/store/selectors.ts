@@ -78,7 +78,7 @@ export function datedRoots(
   items: Item[],
   snapshot: Snapshot,
   group: GroupKey = 'none',
-  options: { subtasks?: boolean; layout?: boolean; quick?: boolean; quickThreshold?: number } = {},
+  options: { subtasks?: boolean; layout?: boolean | 'quick'; quick?: boolean; quickThreshold?: number } = {},
 ): Item[] {
   /* "Show subtasks" off puts away the ones nested under a parent and the ones listed alone. */
   if (options.subtasks === false) return rootItems(items);
@@ -88,7 +88,10 @@ export function datedRoots(
      flexible block, or nothing. */
   const dayOf = (item: Item) => bucketOf(item, now) === 'overdue' ? 'overdue' : item.due ? item.due.date.slice(0, 10) : bucketOf(item, now);
   /* The fixed layout of the week page also splits a day into Quick, untimed and timed. */
-  const columnOf = (item: Item) => options.layout ? `${options.quick === true && isQuick(item, options.quickThreshold)}|${hasTime(item.due)}` : '';
+  const isQuickItem = (item: Item) => options.quick === true && isQuick(item, options.quickThreshold);
+  /* Grouped by an attribute, the page still sets Quick apart (it leads the
+     groups), but nothing else of the day layout applies. */
+  const columnOf = (item: Item) => options.layout === 'quick' ? `${isQuickItem(item)}` : options.layout ? `${isQuickItem(item)}|${hasTime(item.due)}` : '';
   return items.filter((item) => {
     if (!item.parent_id || !visible.has(item.parent_id)) return true;
     /* No date and no `week` tag: it is on none of these pages, wherever it is drawn. */
@@ -175,6 +178,7 @@ export function applyFilters(
     }
 
     if (filters.labels.length > 0 && !filters.labels.some((l) => hasLabel(item, l))) return false;
+    if (filters.excludeLabels?.some((l) => hasLabel(item, l))) return false;
 
     if (
       filters.priorities.length > 0 &&
@@ -201,6 +205,7 @@ export function countActiveFilters(filters: ViewFilters): number {
   if (filters.projects.length) count += 1;
   if (filters.workspaces.length) count += 1;
   if (filters.labels.length) count += 1;
+  if (filters.excludeLabels?.length) count += 1;
   if (filters.priorities.length) count += 1;
   if (filters.estimated !== null) count += 1;
   if (!filters.includeScheduled) count += 1;

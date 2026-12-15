@@ -13,6 +13,7 @@ export const PROJECT_ICON_IDS = [
   'mail', 'hourglass', 'piggy-bank', 'camera', 'video',
   'alarm-clock', 'baby', 'bell', 'bike', 'braces', 'bug', 'brush', 'car', 'check-square', 'cross', 'dog', 'dumbbell', 'running',
   'file-code', 'graduation-cap', 'landmark', 'list', 'send', 'trophy', 'user',
+  'pie-chart', 'headset', 'flag', 'star', 'sofa', 'broom', 'moon', 'beach', 'pizza', 'basketball', 'smile', 'dollar', 'chart-up', 'flask', 'telescope', 'sparkles', 'puzzle', 'pill', 'cake', 'stethoscope', 'apple', 'source-code', 'laptop',
 ];
 
 const KNOWN = new Set(PROJECT_ICON_IDS);

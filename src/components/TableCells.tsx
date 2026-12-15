@@ -18,7 +18,8 @@ import { ProjectIcon } from './ProjectIcon';
 import { AssigneeField } from './AssigneeField';
 import { PersonAvatar } from './PersonAvatar';
 import { assignees } from '@/domain/sharing';
-import { readProjectIcon } from '@/domain/projectIcons';
+import { projectIconOf } from '@/domain/projectIcons';
+import { ROW_PICK_PROJECT_EVENT } from '@/hooks/useKeyboard';
 import { dropMutation, type DropTarget } from '@/domain/dnd';
 
 /** Inline values use the same controls and store commands as task details. */
@@ -48,7 +49,7 @@ export function TableCells({ item, columns, childrenOf, hideProject = false }: {
         if (mutation?.update) void updateTask(item.id, mutation.update);
       };
       const hasTag = (name: string) => item.labels.some((l) => l.toLowerCase() === name.toLowerCase());
-      const horizon = !due || item.due ? null : hasTag(weekLabel()) ? t('nav.week') : hasTag(monthLabel()) ? t('nav.month') : null;
+      const horizon = !due || item.due ? null : hasTag(weekLabel()) ? t('nav.sideWeek') : hasTag(monthLabel()) ? t('nav.month') : null;
       content = <DateField premiumDeadline={!due} upgradeSource="table-deadline" placeholder={horizon ?? undefined} shortcuts={due ? taskShortcuts(t, locale, {
         day: (date) => moveTo({ kind: 'day', date }),
         today: () => moveTo({ kind: 'today' }),
@@ -88,9 +89,28 @@ export function TableCells({ item, columns, childrenOf, hideProject = false }: {
     else if (column === 'project') {
       const project = allProjects[item.project_id];
       const section = item.section_id ? allSections[item.section_id] : undefined;
-      const projectIcon = project ? readProjectIcon(project.description) : null;
+      const projectIcon = project ? projectIconOf(project) : null;
+      /* A click opens the row's own move menu under the cell, so changing a
+         task's project no longer needs the right-click menu. A task shown as a
+         projection has no row to ask, and keeps the plain label. */
+      const pick = (node: HTMLElement) => {
+        const row = node.closest<HTMLElement>('[data-task-id]');
+        if (!row) return;
+        const box = node.closest<HTMLElement>('.table-cell')?.getBoundingClientRect() ?? node.getBoundingClientRect();
+        row.dispatchEvent(new CustomEvent(ROW_PICK_PROJECT_EVENT, { detail: { x: box.right, y: box.bottom } }));
+      };
+      const label = section ? `${project?.name} / ${section.name}` : project?.name;
       content = project && !hideProject ? (
-        <span className="meta"><span className="proj" style={markerStyle(project.color)} title={section ? `${project.name} / ${section.name}` : project.name}>
+        <span className="meta"><span className={`proj${item.projection ? '' : ' proj-pick'}`} style={markerStyle(project.color)} title={label}
+          {...(item.projection ? {} : {
+            role: 'button', tabIndex: 0, 'aria-haspopup': 'menu' as const,
+            'aria-label': `${label} · ${t('task.moveToProject')}`,
+            onClick: (event: React.MouseEvent<HTMLElement>) => pick(event.currentTarget),
+            onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
+              if (event.key !== 'Enter' && event.key !== ' ') return;
+              event.preventDefault(); pick(event.currentTarget);
+            },
+          })}>
           {project.inbox_project ? <Icon name="inbox" size="sm" /> : projectIcon ? <ProjectIcon iconId={projectIcon} size="sm" /> : '#'}
           <span className="project-section-name">{project.name}{section ? ` / ${section.name}` : ''}</span>
         </span></span>
