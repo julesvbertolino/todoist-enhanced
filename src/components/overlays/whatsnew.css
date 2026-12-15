@@ -69,3 +69,6 @@
   .whatsnew-refresh .whatsnew-release-meta{position:static;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
   .whatsnew-refresh .whatsnew-release-meta h3{font-size:23px;margin:0}
 }
+
+/* The first entry of a category sits close to its heading. */
+.whatsnew-refresh .whatsnew-category .whatsnew-change:first-child{padding-top:8px}
