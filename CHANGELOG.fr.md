@@ -18,6 +18,8 @@ Chaque ligne est marquée :
 
 🆕 **Ouvrez n’importe quoi dans sa propre fenêtre.** Choisissez Ouvrir dans une nouvelle fenêtre dans le menu ··· d’une tâche ou d’un projet, ou dans les réglages d’une vue : elle s’ouvre dans une fenêtre séparée. Pratique pour travailler sur deux projets côte à côte.
 
+🎨 **Cliquez sur le projet d’une tâche pour la déplacer.** Dans le tableau, cliquez sur le nom du projet d’une tâche pour choisir un autre projet ou une autre section, dans la même liste que Déplacer vers un projet, sans plus passer par le clic droit.
+
 🎨 **Glisser une tâche entre colonnes peut changer sa propriété.** Sur un tableau regroupé par jour, priorité ou personne, déposez une carte sur une autre colonne pour lui donner ce jour, cette priorité ou cette personne.
 
 🎨 **Le minuteur Pomodoro peut être désactivé dans les paramètres.** Dans Paramètres, sous Fonctionnalités et organisation, désactivez le minuteur Pomodoro pour le masquer partout.

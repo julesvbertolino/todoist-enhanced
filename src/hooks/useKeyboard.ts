@@ -138,6 +138,9 @@ const rowById = (id: string): HTMLElement | undefined =>
  */
 export type RowMenu = 'schedule' | 'move' | 'more';
 export const ROW_MENU_EVENT = 'enhanced:rowmenu';
+/** A click on a task's project in the table: the row opens its move menu under that cell. */
+export const ROW_PICK_PROJECT_EVENT = 'enhanced:rowpickproject';
+export type RowPickPoint = { x: number; y: number };
 /** ⌘↑ / ⌘↓: the row is asked to move one place up (-1) or down (1); with ⌥, to an end. */
 export const ROW_MOVE_EVENT = 'enhanced:rowmove';
 export type RowMove = 1 | -1 | 'top' | 'bottom';

@@ -258,11 +258,11 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
         <div className="cv-resize-page"><i /><i /><i /></div>
       </div><div className="cv-footnote">{say('Drag the edge · Double-click to reset', 'Glisser le bord · Double-cliquer pour réinitialiser')}</div></>; break;
     case 'sidebarFilters':
-      content = <div className="cv-sidebar">{row(say('My week', 'Cette semaine'), 'week', '12')}{row(say('Filters', 'Filtres'), 'filter', undefined, true)}<div className="cv-section">{say('Favourites', 'Favoris')}</div>{row(say('Quick wins', 'Tâches rapides'), 'filter', '4')}{row(say('Important this week', 'Important cette semaine'), 'filter', '8')}</div>; break;
+      content = <div className="cv-sidebar">{row(say('My week', 'Cette semaine'), 'week', '12')}{row(say('Filters', 'Filtres'), 'filter', undefined, true)}<div className="cv-section">{say('Favorites', 'Favoris')}</div>{row(say('Quick wins', 'Tâches rapides'), 'filter', '4')}{row(say('Important this week', 'Important cette semaine'), 'filter', '8')}</div>; break;
     case 'filterEditor':
       content = <>{title(say('New filter', 'Nouveau filtre'))}<div className="cv-field">{say('Important this week', 'Important cette semaine')}</div><div className="cv-field code">7 days &amp; p1</div><div className="cv-chips">{chip(say('Colour', 'Couleur'), 'purple')}{chip(say('Favourite ★', 'Favori ★'), 'accent')}</div></>; break;
     case 'favourites':
-      content = <>{title(say('Favourites', 'Favoris'))}{row(say('Quick wins', 'Tâches rapides'), 'filter', <span className="cv-star">★</span>)}{row('Design', 'tag', <span className="cv-star">★</span>)}</>; break;
+      content = <>{title(say('Favorites', 'Favoris'))}{row(say('Quick wins', 'Tâches rapides'), 'filter', <span className="cv-star">★</span>)}{row('Design', 'tag', <span className="cv-star">★</span>)}</>; break;
     case 'tags': case 'tagColours': case 'bulkTags':
       content = <>{title(say('Tags', 'Tags'))}{row('Design', 'tag', chip(kind === 'bulkTags' ? '✓' : '12', 'purple'))}{row(say('Waiting', 'En attente'), 'tag', chip(kind === 'bulkTags' ? '−' : '4', 'orange'))}<div className="cv-swatches">{['#7e57c2', '#36a37b', '#e99835', '#e35b65', '#4188d3'].map((color) => <i key={color} style={{ background: color }} />)}</div></>; break;
     case 'sharing': case 'access':

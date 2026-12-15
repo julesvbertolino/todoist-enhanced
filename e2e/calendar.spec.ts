@@ -462,14 +462,14 @@ test('historical features show relevant previews, in English even when the app i
   const sidebar = history.locator('#whatsnew-2-2-0 [data-changelog-preview="sidebarFilters"]');
   await expect(sidebar).toBeInViewport();
   await expect(sidebar).toContainText('Filters');
-  await expect(sidebar).toContainText('Favourites');
+  await expect(sidebar).toContainText('Favorites');
   await page.screenshot({ path: '../../outputs/changelog-filtres-historique.png', fullPage: true, animations: 'disabled' });
   const overflow = await history.locator('.whatsnew-illustrated').evaluateAll((rows) => rows.filter((row) => row.scrollWidth > row.clientWidth + 1).length);
   expect(overflow).toBe(0);
   await page.evaluate(() => { const s = (window as any).__store; s.getState().setLocale('fr'); }); // eslint-disable-line @typescript-eslint/no-explicit-any
   // The pictures stay in English whatever the language of the text around them.
   await expect(sidebar).toContainText('Filters');
-  await expect(sidebar).toContainText('Favourites');
+  await expect(sidebar).toContainText('Favorites');
   await history.getByRole('button', { name: 'Versions', exact: true }).click();
   await page.getByRole('option', { name: 'Version 2.2.0', exact: true }).click();
   await page.screenshot({ path: '../../outputs/changelog-filtres-francais.png', fullPage: true, animations: 'disabled' });
