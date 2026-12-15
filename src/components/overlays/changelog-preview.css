@@ -253,3 +253,5 @@
 .cv-format-toolbar span{display:grid;place-items:center;width:25px;height:25px}
 .cv-format-toolbar .ic{width:14px;height:14px}
 .cv-format-example mark{background:var(--accent-soft);color:var(--text);border-radius:var(--r-xs)}
+/* The menu fills its frame instead of floating in it as a card. */
+.changelog-preview .cv-quick-menu{max-width:none;margin:0;border:0;border-radius:0;padding:4px 18px}

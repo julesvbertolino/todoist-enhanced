@@ -9,6 +9,7 @@ export const CHANGELOG_VISUALS = {
   '2.47.0:0': 'excludeTags', // Include or exclude tags in Display.
   '2.47.0:1': 'activityHistory', // A task with its history.
   '2.47.0:2': 'iHaveTimeSurprise', // Surprise me picks one task.
+  '2.47.0:8': 'taskQuickActions', // The ··· menu offers the same choices as the right-click.
   '2.46.0:0': 'yearInReview', // The share image of the yearly recap.
   '2.46.0:1': 'textFormatting',
   '2.46.0:2': 'dateCalendar',
