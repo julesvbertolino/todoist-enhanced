@@ -249,6 +249,8 @@ export interface TodoistUser {
   start_day: number; // 1 = Monday .. 7 = Sunday
   premium_status?: string;
   is_premium?: boolean;
+  /** Minutes before a task with a time that Todoist's apps add a reminder; see `autoReminder.ts`. */
+  auto_reminder?: number | null;
   lang?: string;
   image_id?: string | null;
   avatar_big?: string | null;

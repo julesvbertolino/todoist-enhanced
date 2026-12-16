@@ -149,3 +149,19 @@ describe('toasts (#136)', () => {
     expect(useStore.getState().toasts).toEqual([]);
   });
 });
+
+describe('the automatic reminder of a task with a time (#439)', () => {
+  it('goes out with the task, and a refusal of it is not reported', async () => {
+    const snapshot = emptySnapshot();
+    snapshot.user = { id: 'me', is_premium: true, premium_status: 'current_personal_plan', auto_reminder: 0 } as never;
+    useStore.setState({ snapshot });
+    const add = command('item_add', { content: 'x', due: { date: '2026-12-17T09:00:00', timezone: null, string: 'x', lang: 'en', is_recurring: false } }, 't1');
+    sent.mockImplementation(async (_token, cmds) => {
+      expect(cmds.map((c) => c.type)).toEqual(['item_add', 'reminder_add']);
+      return { responses: [], failures: [{ uuid: cmds[1].uuid, error: 'Reminders unavailable' }], mapping: {}, delivered: cmds.map((c) => c.uuid), undelivered: [] };
+    });
+    await useStore.getState().apply([add], (current) => current);
+    expect(sent).toHaveBeenCalledTimes(1);
+    expect(useStore.getState().toasts).toHaveLength(0);
+  });
+});

@@ -6,6 +6,7 @@ import { clearProjectPeopleCache } from './collab';
 import { usePomodoro } from './pomodoro';
 /** Talking to Todoist: signing in and out, reading, writing, the offline queue, the demo. */
 import { verifyEstimateWrites } from './estimate-safety';
+import { withAutoReminders, withoutReminderFailures } from '@/domain/autoReminder';
 import { auth } from '@/api/auth';
 import { completeSignIn } from '@/api/oauth';
 import { ApiError, NotConnectedError } from '@/api/client';
@@ -144,7 +145,7 @@ export async function flushQueue(
     await checkTurn(generation);
     await idb.settleQueue(result.delivered, [...safety.pending, ...result.undelivered], result.mapping, get().snapshot, account);
     set({ pendingCount: (await idb.readQueue()).length });
-    const failures = result.failures.filter((f) => !safety.handled.has(f.uuid));
+    const failures = withoutReminderFailures(result.failures.filter((f) => !safety.handled.has(f.uuid)), commands);
     if (failures.length > 0) {
       recordRefusal('write', failures, commands.filter((cmd) => failures.some((f) => f.uuid === cmd.uuid)).map((cmd) => cmd.type));
       get().toast(
@@ -351,7 +352,7 @@ async function sendNow(
     await idb.settleQueue(result.delivered, [...safety.pending, ...result.undelivered], result.mapping, get().snapshot, before.user?.id);
     set({ pendingCount: (await idb.readQueue()).length });
 
-    const failures = result.failures.filter((f) => !safety.handled.has(f.uuid));
+    const failures = withoutReminderFailures(result.failures.filter((f) => !safety.handled.has(f.uuid)), toSend);
     if (failures.length > 0) {
       recordRefusal('write', failures, toSend.filter((cmd) => failures.some((f) => f.uuid === cmd.uuid)).map((cmd) => cmd.type));
       get().toast(explainFailures(
@@ -602,7 +603,7 @@ export const createSyncSlice: Slice<SyncSlice> = (set, get) => ({
    * so it survives a reload, and at Todoist. A failure rolls the screen back
    * rather than leaving it showing something Todoist never accepted.
    */
-  async apply(commands, optimistic, options) {
+  async apply(requested, optimistic, options) {
     const generation = sessionGeneration;
     const before = get().snapshot;
     const after = optimistic(before);
@@ -624,6 +625,9 @@ export const createSyncSlice: Slice<SyncSlice> = (set, get) => ({
       window.setTimeout(() => window.location.reload(), 2500);
       return {};
     }
+
+    /* A task given a time gets the reminder Todoist's apps would add (#439). */
+    const commands = withAutoReminders(before, requested);
 
     if (commands.some((entry) => entry.type.startsWith('item_'))) invalidateHistory();
 

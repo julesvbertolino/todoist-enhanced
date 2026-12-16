@@ -58,6 +58,8 @@ Chaque ligne est marquée :
 
 🐛 **Menu du compte corrigé.** Déconnecter est de nouveau visible dans une barre latérale colorée, et Signaler un bug s’aligne sur les autres entrées.
 
+🐛 **Les tâches avec une heure ont leur rappel.** Une tâche à laquelle vous donnez une date et une heure reçoit maintenant le rappel par défaut de vos réglages Todoist, comme dans les apps Todoist, et la notification arrive. Nécessite un plan Todoist payant.
+
 ## 2.46.1
 
 🐛 **Une année en revue plus juste.** La comparaison avec l’an dernier porte sur les mêmes dates, précisées. Tâches supprimées, tâches qui ne se répètent plus et projets archivés comptent. Votre série d’objectif garde toute sa durée, les jours exclus de l’objectif sont ignorés et, pour un compte créé cette année, les moyennes partent de sa création.

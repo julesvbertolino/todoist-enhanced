@@ -92,6 +92,8 @@ translation lives in CHANGELOG.fr.md.
 
 🐛 **Account menu fixes.** Disconnect is visible again in a coloured sidebar, and Report a bug lines up with the other entries.
 
+🐛 **Tasks with a time get their reminder.** A task you give a date and a time now gets the default reminder from your Todoist settings, like in the Todoist apps, so the notification arrives. Needs a paid Todoist plan.
+
 ## 2.46.1
 
 🐛 **A more accurate year in review.** The comparison with last year covers the same dates in both years and says which. Deleted tasks, tasks that no longer repeat and archived projects count. Your goal streak keeps its full length, goal days skip ignored days, and if you joined this year, averages start that day.
