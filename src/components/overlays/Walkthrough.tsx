@@ -213,14 +213,12 @@ export function Walkthrough({
                       aria-hidden={current.id !== id}
                     >
                       <h2>{t(`setup.${id}.title` as TranslationKey)}</h2>
-                      <p>{t(`setup.${id}.hint` as TranslationKey)}</p>
                     </div>
                   ))}
                 </div>
               ) : (
                 <div key={current.id} className="setup-title hh active">
                   <h2>{title}</h2>
-                  <p>{hint}</p>
                 </div>
               )}
             </header>
@@ -238,7 +236,7 @@ export function Walkthrough({
                       <SwitchRow
                         icon="search"
                         title={t('settings.sidebarSearch')}
-                        hint={t('settings.sidebarSearchHint')}
+                        hint={t('setup.sidebar.searchHint')}
                         checked={prefs.sidebarSearch}
                         onChange={() => setPrefs({ sidebarSearch: !prefs.sidebarSearch })}
                       />
@@ -298,10 +296,9 @@ export function Walkthrough({
                     </div>
                     {prefs.pomodoroEnabled && <div>
                       <h3>{t('pomodoro.setupTitle')}</h3>
-                      <p className="setup-hint">{t('pomodoro.intro')}</p>
                       <PomodoroDisplayChoice value={prefs.pomodoroDisplay} onChange={(pomodoroDisplay) => setPrefs({ pomodoroDisplay, pomodoroAsked: true })} />
                     </div>}
-                    <div>
+                    <div id="setup-estimate-storage">
                       <h3>{t('setup.estimates.title')}</h3>
                       <EstimateStorageChoice
                         value={prefs.estimateStorage}
@@ -350,9 +347,6 @@ export function Walkthrough({
 
             <footer className="setup-foot">
               {/* Written out, not only a tooltip: a finger never sees a title. */}
-              {current.id === 'content' && mustChooseStorage && (
-                <p className="setup-hint" role="status">{t('setup.estimates.required')}</p>
-              )}
               <div className="setup-actions">
                 <button className="btn soft" onClick={() => go(step - 1)}>
                   {t('review.back')}

@@ -1,3 +1,4 @@
+import { PropertiesPrototype } from './components/PropertiesPrototype';
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
 import { openItems } from './store/selectors';
 import { useLabelRenames } from './hooks/useLabelRenames';
@@ -451,8 +452,10 @@ export function App() {
   return (
     <>
       <IconTooltips />
+      {import.meta.env.DEV && demo && new URLSearchParams(window.location.search).has('properties-prototype') && <PropertiesPrototype />}
       <ConfirmProvider>
         <DragProvider>
+
           <AppShell
             route={route}
             recapAnnounce={recapAnnounce}

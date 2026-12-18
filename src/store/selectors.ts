@@ -1,4 +1,5 @@
 import { isUncompletable } from '@/domain/types';
+import { matchesTaskDates } from '@/domain/dateFilters';
 import { STEPS, stepOf, type Step } from '@/domain/steps';
 import { matchesAssignee, assigneeName } from '@/domain/assignees';
 import {
@@ -166,8 +167,10 @@ export function applyFilters(
   filters: ViewFilters,
   snapshot: Snapshot,
   childrenOf: (id: string) => Item[],
+  now = new Date(),
 ): Item[] {
-  return items.filter((item) => {
+  const matches = (item: Item) => {
+    if (!matchesTaskDates(item, filters, snapshot.user?.start_day, now)) return false;
     if (!matchesAssignee(item, filters.assignees, snapshot)) return false;
     if (filters.projects.length > 0 && !filters.projects.includes(item.project_id)) return false;
 
@@ -196,11 +199,21 @@ export function applyFilters(
     if (!filters.includeScheduled && item.due) return false;
 
     return true;
-  });
+  };
+  const datesActive = [filters.date, filters.deadline, filters.created].some((value) => value && value !== 'all');
+  const descendantMatches = (item: Item, seen = new Set<string>()): boolean => {
+    if (seen.has(item.id)) return false;
+    seen.add(item.id);
+    return childrenOf(item.id).some((child) => matches(child) || descendantMatches(child, seen));
+  };
+  return items.filter((item) => matches(item) || Boolean(datesActive && filters.showSubtasks && descendantMatches(item)));
 }
 
 export function countActiveFilters(filters: ViewFilters): number {
   let count = 0;
+  if (filters.date && filters.date !== 'all') count++;
+  if (filters.deadline && filters.deadline !== 'all') count++;
+  if (filters.created && filters.created !== 'all') count++;
   if (filters.assignees != null) count += 1;
   if (filters.projects.length) count += 1;
   if (filters.workspaces.length) count += 1;

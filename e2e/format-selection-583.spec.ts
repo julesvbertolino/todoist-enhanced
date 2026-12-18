@@ -8,12 +8,13 @@ test('format selection in a task title and create a link', async ({ demo: page }
   const toolbar = page.getByRole('toolbar', { name: 'Formatting' });
   await expect(toolbar).toBeVisible();
   await toolbar.getByRole('button', { name: 'Bold', exact: true }).click();
-  await expect(field).toHaveValue('**Important**');
+  const rich = page.locator('.rich-composer-name .cm-content');
+  await expect(rich.locator('.md-strong')).toHaveText('Important');
   await toolbar.getByRole('button', { name: 'Link', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Link' });
   await dialog.getByLabel('URL').fill('example.com');
   await dialog.getByRole('button', { name: 'Apply' }).click();
-  await expect(field).toHaveValue('**[Important](https://example.com)**');
+  await expect(rich.locator('.md-link')).toHaveText('Important');
 });
 
 test('format a new comment and edit an existing comment', async ({ demo: page }) => {
@@ -40,8 +41,9 @@ test('keyboard formatting toggles without treating formatted dates as shortcuts'
   await page.getByRole('button', { name: 'Add task', exact: true }).first().click();
   const field = page.locator('.composer-name').first();
   await field.fill('tomorrow'); await field.selectText(); await field.press('Control+b');
-  await expect(field).toHaveValue('**tomorrow**');
-  await field.press('Control+b'); await expect(field).toHaveValue('tomorrow');
+  const rich = page.locator('.rich-composer-name .cm-content');
+  await expect(rich.locator('.md-strong')).toHaveText('tomorrow');
+  await rich.press('Control+b'); await expect(rich.locator('.md-strong')).toHaveCount(0);
 });
 
 test('mobile toolbar fits the screen and quotes comments', async ({ demo: page }) => {
@@ -55,4 +57,19 @@ test('mobile toolbar fits the screen and quotes comments', async ({ demo: page }
   expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(375);
   await toolbar.getByRole('button', { name: 'Quote', exact: true }).click();
   await expect(field).toHaveValue('> A quoted sentence');
+});
+
+test('formatting a selected title toggles cleanly and undo restores the previous edit', async ({ demo: page }) => {
+  await page.getByRole('button', { name: 'Add task', exact: true }).first().click();
+  const field = page.locator('.composer-name').first();
+  await field.fill('Important');
+  await field.selectText();
+  await field.press('Control+b');
+  const rich = page.locator('.rich-composer-name .cm-content');
+  await expect(rich.locator('.md-strong')).toHaveText('Important');
+  await rich.press('Control+a');
+  await rich.press('Control+b');
+  await expect(rich.locator('.md-strong')).toHaveCount(0);
+  await rich.press('Control+z');
+  await expect(rich.locator('.md-strong')).toHaveText('Important');
 });

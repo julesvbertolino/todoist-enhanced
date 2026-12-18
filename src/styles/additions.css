@@ -44,6 +44,10 @@
   background:var(--privacy-bg);color:var(--privacy-text);font-size:var(--fs-12);line-height:18px;
 }
 .connect-privacy strong{font-weight:700}
+.connect-privacy-disclosure summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+.connect-privacy-disclosure summary::-webkit-details-marker{display:none}
+.connect-privacy-disclosure summary strong{flex:1}
+.connect-privacy-disclosure > span{display:block;margin:8px 0 0 24px}
 .connect-privacy a{
   display:inline-flex;align-items:center;gap:4px;
   color:inherit;font-weight:700;text-decoration:underline;

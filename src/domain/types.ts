@@ -487,7 +487,13 @@ export type SortKey =
   | 'estimate-desc'
   | 'label';
 
+export type DateFilter = 'all' | 'overdue' | 'today' | 'week' | 'next7' | 'month' | 'next30' | 'none';
+export type CreatedFilter = 'all' | 'today' | 'last7' | 'last30';
+
 export interface ViewFilters {
+  date?: DateFilter;
+  deadline?: DateFilter;
+  created?: CreatedFilter;
   /** null = everyone, [] = nobody; @me and @unassigned are stable account-relative tokens. */
   assignees?: string[] | null;
   workspaces: string[];

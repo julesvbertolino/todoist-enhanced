@@ -29,6 +29,8 @@ export interface SelectOption {
 }
 
 interface SelectProps {
+  /** Show a filter name and its current value on the same row. */
+  inlineFilter?: { label: string; icon: IconName };
   /** Printed above the control. Omit it when the row already names the setting. */
   label?: string;
   changed?: boolean;
@@ -80,7 +82,7 @@ interface SelectProps {
  * scrolling box can clip it.
  */
 export function Select({ changed,
-  label, value, options, onChange, ariaLabel, placeholder, searchable: searchableProp,
+  label, value, options, onChange, ariaLabel, placeholder, inlineFilter, searchable: searchableProp,
   variant = 'field', unset = false, unsetLabel, chipIcon, tint, matchWidth = false, maxPopupWidth, popupClassName, disabled = false, title, flattenSearch = false,
 }: SelectProps) {
   const { t } = useT();
@@ -281,7 +283,7 @@ export function Select({ changed,
 
   return (
     <span className={`fselect${chip ? ' inchips' : ''}${compact ? ' as-icon' : ''}${row ? ' as-row' : ''}`}>
-      {label && !chip && !compact && <span className="fselect-label">{label}{changed && <i className="display-changed" aria-hidden="true" />}</span>}
+      {label && !chip && !compact && !inlineFilter && <span className="fselect-label">{label}{changed && <i className="display-changed" aria-hidden="true" />}</span>}
       <button
         type="button"
         ref={buttonRef}
@@ -291,12 +293,12 @@ export function Select({ changed,
         aria-expanded={open}
         disabled={disabled}
         title={title}
-        aria-label={ariaLabel ?? label}
+        aria-label={inlineFilter ? `${inlineFilter.label}: ${current?.label ?? ''}` : ariaLabel ?? label}
         onClick={() => setOpen((v) => !v)}
         onBlur={() => setQuiet(false)}
         onKeyDown={(event) => { setQuiet(false); onKeyDown(event); }}
       >
-        {compact ? chipIcon : <>
+        {inlineFilter ? <><Icon name={inlineFilter.icon} size="sm" /><span className="fselect-value">{inlineFilter.label}: {current?.label}</span>{changed && <i className="display-changed" aria-hidden="true" />}<Icon name="caret" size="sm" /></> : compact ? chipIcon : <>
         {chip && chipIcon ? chipIcon : (
           <>
             {current?.visual}

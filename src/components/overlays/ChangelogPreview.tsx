@@ -13,6 +13,8 @@ import excludeTags from '@/assets/changelog-exclude-tags.png';
 import activityHistory from '@/assets/changelog-activity-history.png';
 import iHaveTimeSurprise from '@/assets/changelog-i-have-time-surprise.png';
 import projectIconSync from '@/assets/changelog-project-icons-sync.png';
+import dateFilters248 from '@/assets/changelog-date-filters.png';
+import todoistIcons248 from '@/assets/changelog-icon-todoist.png';
 
 const PAD = 15;
 
@@ -101,6 +103,7 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
         <div className="cv-undo-toast"><Icon name="check" size="sm" />{say('Task completed')}<b>{say('Undo')}</b></div>
       </div>; break;
     }
+    case 'dateFilters248': case 'todoistIcons248': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={kind === 'dateFilters248' ? dateFilters248 : todoistIcons248} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
     case 'yearInReview': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={yearInReview} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
     case 'slashFormatting': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={slashFormatting} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
     case 'subtaskActions':

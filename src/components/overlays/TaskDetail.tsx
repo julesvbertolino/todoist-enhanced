@@ -956,6 +956,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
                    of the name when it is saved. */
                 <TaskNameField
                   value={title}
+                  richInitially={formattedTitle && editingTitle}
                   onChange={setTitle}
                   onSubmit={commitTitle}
                   onCancel={cancelTitle}

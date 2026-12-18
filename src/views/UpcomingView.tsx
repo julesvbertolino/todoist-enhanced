@@ -87,12 +87,12 @@ function UpcomingBody({ onOpen, onInsights, onUnestimated, onAddTaskTo }: Upcomi
   const sources = useMemo(() => new Map(pool.filter((item) => item.projection).map((item) => [item.id, item.projection!.sourceId])), [pool]);
   const childrenOf = useMemo(() => (id: string) => sourceChildrenOf(sources.get(id) ?? id), [sources, sourceChildrenOf]);
   const scoped = useMemo(
-    () => applyFilters(pool, { ...current.filters, includeScheduled: true }, snapshot, childrenOf),
-    [pool, current.filters, snapshot, childrenOf],
+    () => applyFilters(pool, { ...current.filters, includeScheduled: true }, snapshot, childrenOf, today),
+    [pool, current.filters, snapshot, childrenOf, today],
   );
 
-  const futureScoped = useMemo(() => applyFilters(futurePool, { ...current.filters, includeScheduled: true }, snapshot, childrenOf), [futurePool, current.filters, snapshot, childrenOf]);
-  const earlyScoped = useMemo(() => applyFilters(early, { ...current.filters, includeScheduled: true }, snapshot, childrenOf), [early, current.filters, snapshot, childrenOf]);
+  const futureScoped = useMemo(() => applyFilters(futurePool, { ...current.filters, includeScheduled: true }, snapshot, childrenOf, today), [futurePool, current.filters, snapshot, childrenOf, today]);
+  const earlyScoped = useMemo(() => applyFilters(early, { ...current.filters, includeScheduled: true }, snapshot, childrenOf, today), [early, current.filters, snapshot, childrenOf, today]);
   const overdue = earlyScoped.filter((item) => bucketOf(item, today) === 'overdue');
   const dueToday = earlyScoped.filter((item) => bucketOf(item, today) === 'today');
 

@@ -1,3 +1,5 @@
+import { ListSectionPreview } from '@/components/dnd/ListSectionPreview';
+import { useToday } from '@/hooks/useToday';
 import { pollFor } from '@/lib/pollFor';
 import { EmptyState } from '@/components/EmptyState';
 import { stepLabel, type Step } from '@/domain/steps';
@@ -92,6 +94,7 @@ function ProjectBody({
   useProjectPeople(projectId);
   const timePill = useTimePill();
   const { snapshot, items, childrenOf } = useData(`project:${projectId}`);
+  const filterDay = useToday();
   const prefs = useStore((s) => s.prefs);
   const updateProjectFields = useStore((s) => s.updateProjectFields);
   const updateSectionFields = useStore((s) => s.updateSectionFields);
@@ -191,8 +194,8 @@ function ProjectBody({
     return [...openRoots, ...ticked, ...history.filter((i) => !known.has(i.id) && !snapshot.items[i.id])];
   }, [items, projectId, current.filters.showCompleted, current.filters.showSubtasks, current.group, snapshot, history]);
   const scoped = useMemo(
-    () => applyFilters(pool0, current.filters, snapshot, childrenOf),
-    [pool0, current.filters, snapshot, childrenOf],
+    () => applyFilters(pool0, current.filters, snapshot, childrenOf, filterDay),
+    [pool0, current.filters, snapshot, childrenOf, filterDay],
   );
 
   const load = useMemo(() => summariseLoad(scoped, childrenOf, null), [scoped, childrenOf]);
@@ -349,6 +352,7 @@ function ProjectBody({
               {iconOpen && (
                 <div className="popover ptitle-icons" role="dialog" aria-label={t('project.icon')}>
                   <ProjectIconGrid
+                    showTodoistIcons
                     focusSearch
                     value={projectIconOf(project)}
                     onPick={(iconId) => {
@@ -503,6 +507,7 @@ function ProjectBody({
         />
       ) : current.mode === 'list' && current.group === 'none' ? (
         <div className="mode">
+          <ListSectionPreview />
           {quickGroup}
           {/* The project's own tasks, first and unlabelled: they are in the
               project, not in a section that happens to be called nothing. */}

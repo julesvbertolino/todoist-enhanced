@@ -1,3 +1,4 @@
+import { useToday } from '@/hooks/useToday';
 import { FavouriteStar } from '@/components/FavouriteStar';
 import { PageMenu } from '@/components/PageMenu';
 import { TagSheet, type TagSheetTarget } from '@/components/overlays/TagSheet';
@@ -87,6 +88,7 @@ function SimpleListBody({
     : undefined;
   const timePill = useTimePill();
   const { snapshot, items, childrenOf: allChildrenOf } = useData(viewKeyOf({ kind, labelName, filterId }));
+  const filterDay = useToday();
   const label = kind === 'label' ? Object.values(snapshot.labels).find((l) => l.name === labelName && !l.is_deleted) : undefined;
   const prefs = useStore((s) => s.prefs);
   const [filterSheet, setFilterSheet] = useState<FilterSheetTarget>(null);
@@ -136,8 +138,8 @@ function SimpleListBody({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, kind, labelName, snapshot, filterResult.parts, matched, current.group, current.filters.showSubtasks]);
   const scoped = useMemo(
-    () => applyFilters(pool0, current.filters, snapshot, childrenOf),
-    [pool0, current.filters, snapshot, childrenOf],
+    () => applyFilters(pool0, current.filters, snapshot, childrenOf, filterDay),
+    [pool0, current.filters, snapshot, childrenOf, filterDay],
   );
 
   /* The one flat list is drawn straight rather than through `ModeSurface`, and

@@ -65,3 +65,5 @@ if (desktopReturn) {
     </ErrorBoundary>
   </StrictMode>,
 );
+
+import "./styles/illustrated-choices.css";

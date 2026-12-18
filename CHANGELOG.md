@@ -42,6 +42,22 @@ translation lives in CHANGELOG.fr.md.
 - Only what a person using the app can see or do. No technical work, no
   intermediate states of the same release.
 
+## 2.48.0
+
+🆕 **Filter your tasks by date.** In a project’s Display menu, filter tasks by start date, deadline or creation date.
+
+🎨 **See which icons sync with Todoist.** The icon selector for your projects shows which icons also appear in the official Todoist app.
+
+🎨 **See formatting while editing task titles.** Formatted text appears as you edit a title, without the Markdown markers getting in the way.
+
+🎨 **A clearer welcome.** The sign-in page keeps the ways to connect and the privacy information close at hand, with a simpler introduction to the app.
+
+🎨 **Find your way through settings.** Sections are easier to scan, and illustrated choices sit together so you can compare them at a glance.
+
+🎨 **Make the app yours more easily.** The first-run setup explains your sidebar and helps you find the choice for storing estimates.
+
+🐛 **Find formatting commands by name.** Type /h1, /h2, /quote, /code, /todo, /ul or /ol in a description to find the corresponding command in either language.
+
 ## 2.47.0
 
 🆕 **Tags can be filtered out of a list.** Each view could already decide which tags to include, now you can also choose the tags to exclude. Perfect to combine with tab views within your projects.

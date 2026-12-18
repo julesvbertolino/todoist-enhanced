@@ -19,6 +19,22 @@ import type { TranslationKey } from '@/i18n';
  * question drift into disagreeing.
  */
 
+
+/** A connected track for illustrated choices; arrow keys follow the visible order. */
+function ChoiceTrack({ label, index, count, className, children }: { label: string; index: number; count: number; className: string; children: React.ReactNode }) {
+  return <div className={`${className} illustrated-track`} role="radiogroup" aria-label={label}
+    style={{ '--choice-index': index, '--choice-count': count } as React.CSSProperties}
+    onKeyDown={(event) => {
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+      const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(':scope > button:not(:disabled)'));
+      const current = buttons.indexOf(event.target as HTMLButtonElement);
+      if (current < 0 || !buttons.length) return;
+      event.preventDefault();
+      const next = buttons[(current + (event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length];
+      next.focus(); next.click();
+    }}>{children}</div>;
+}
+
 /**
  * Light, dark, or the device's, shown rather than named.
  *
@@ -32,7 +48,7 @@ export function ThemeChoice({
 }: { value: Theme; onChange: (next: Theme) => void }) {
   const { t } = useT();
   return (
-    <div className="themechoice three" role="radiogroup" aria-label={t('settings.theme')}>
+    <ChoiceTrack className="themechoice three" label={t('settings.theme')} index={THEMES.indexOf(value)} count={THEMES.length}>
       {THEMES.map((option) => (
         <button
           key={option}
@@ -62,7 +78,7 @@ export function ThemeChoice({
           </span>
         </button>
       ))}
-    </div>
+    </ChoiceTrack>
   );
 }
 
@@ -72,7 +88,7 @@ export function DarkStyleChoice({
 }: { value: DarkStyle; onChange: (next: DarkStyle) => void }) {
   const { t } = useT();
   return (
-    <div className="themechoice" role="radiogroup" aria-label={t('settings.darkStyle')}>
+    <ChoiceTrack className="themechoice" label={t('settings.darkStyle')} index={DARK_STYLES.indexOf(value)} count={DARK_STYLES.length}>
       {DARK_STYLES.map((option) => (
         <button
           key={option}
@@ -95,7 +111,7 @@ export function DarkStyleChoice({
           </span>
         </button>
       ))}
-    </div>
+    </ChoiceTrack>
   );
 }
 
@@ -109,7 +125,7 @@ export function LayoutChoice({
 }: { value: Layout; onChange: (next: Layout) => void }) {
   const { t } = useT();
   return (
-    <div className="themechoice" role="radiogroup" aria-label={t('settings.layout')}>
+    <ChoiceTrack className="themechoice" label={t('settings.layout')} index={LAYOUTS.indexOf(value)} count={LAYOUTS.length}>
       {LAYOUTS.map((option) => (
         <button
           key={option}
@@ -130,7 +146,7 @@ export function LayoutChoice({
           <small className="themehint">{t(`settings.layout.${option}.hint` as TranslationKey)}</small>
         </button>
       ))}
-    </div>
+    </ChoiceTrack>
   );
 }
 
@@ -140,7 +156,7 @@ export function BackgroundChoice({
 }: { value: Background; onChange: (next: Background) => void }) {
   const { t } = useT();
   return (
-    <div className="themechoice" role="radiogroup" aria-label={t('settings.background')}>
+    <ChoiceTrack className="themechoice" label={t('settings.background')} index={BACKGROUNDS.indexOf(value)} count={BACKGROUNDS.length}>
       {BACKGROUNDS.map((option) => (
         <button
           key={option}
@@ -161,7 +177,7 @@ export function BackgroundChoice({
           <small className="themehint">{t(`settings.background.${option}.hint` as TranslationKey)}</small>
         </button>
       ))}
-    </div>
+    </ChoiceTrack>
   );
 }
 
@@ -427,7 +443,7 @@ export function DensityChoice({
 }: { value: Density; onChange: (next: Density) => void }) {
   const { t } = useT();
   return (
-    <div className="denschoice" role="radiogroup" aria-label={t('settings.density')}>
+    <ChoiceTrack className="denschoice" label={t('settings.density')} index={DENSITIES.indexOf(value)} count={DENSITIES.length}>
       {DENSITIES.map((option) => (
         <button
           key={option}
@@ -453,7 +469,7 @@ export function DensityChoice({
           </span>
         </button>
       ))}
-    </div>
+    </ChoiceTrack>
   );
 }
 
@@ -466,7 +482,7 @@ export function TaskOpenChoice({
 }: { value: TaskOpen; onChange: (next: TaskOpen) => void }) {
   const { t } = useT();
   return (
-    <div className="openchoice" role="radiogroup" aria-label={t('settings.taskOpen')}>
+    <ChoiceTrack className="openchoice" label={t('settings.taskOpen')} index={TASK_OPENS.indexOf(value)} count={TASK_OPENS.length}>
       {TASK_OPENS.map((option) => (
         <button
           key={option}
@@ -488,7 +504,7 @@ export function TaskOpenChoice({
           </span>
         </button>
       ))}
-    </div>
+    </ChoiceTrack>
   );
 }
 
@@ -502,7 +518,7 @@ export function TaskChipsChoice({
 }: { value: TaskChips; onChange: (next: TaskChips) => void }) {
   const { t } = useT();
   return (
-    <div className="chipschoice" role="radiogroup" aria-label={t('settings.taskChips')}>
+    <ChoiceTrack className="chipschoice" label={t('settings.taskChips')} index={TASK_CHIPS.indexOf(value)} count={TASK_CHIPS.length}>
       {TASK_CHIPS.map((option) => (
         <button
           key={option}
@@ -516,12 +532,8 @@ export function TaskChipsChoice({
               card rather than the page's own. */}
           <span className="chipssample" data-chips={option} aria-hidden="true">
             <span className="task"><span className="sample-title">{t('preview.task.homepage')}</span><span className="meta">
-              <span className="at">{t('common.today')}</span>
               <span className="est">45 min</span>
               <span className="proj" style={{ '--marker': '#4073ff' } as React.CSSProperties}>#Website</span>
-              <span className="tag" style={{ '--marker': '#299438' } as React.CSSProperties}>
-                <Icon name="tag" size="sm" />home
-              </span>
             </span></span>
           </span>
           <span className="chipslabel">
@@ -530,7 +542,7 @@ export function TaskChipsChoice({
           </span>
         </button>
       ))}
-    </div>
+    </ChoiceTrack>
   );
 }
 

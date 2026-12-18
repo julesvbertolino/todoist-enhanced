@@ -9,7 +9,6 @@ import { useT } from '@/hooks/useT';
 import { useStore } from '@/store/store';
 import { looksLikeToken } from '@/api/auth';
 import { beginSignIn, builtForElsewhere } from '@/api/oauth';
-import type { TranslationKey } from '@/i18n';
 import { AUTHOR, GITHUB_URL, TODOIST_DEVELOPER_URL, VERSION } from '@/app-info';
 
 
@@ -60,7 +59,7 @@ export function ConnectView() {
       <div className="signin-lang seg2" role="group" aria-label={t('settings.language')}>
         {(['en', 'fr'] as const).map((value) => (
           <button key={value} aria-pressed={locale === value} onClick={() => setLocale(value)}>
-            {value === 'en' ? 'English' : 'Français'}
+            {value === 'en' ? '🇬🇧 English' : '🇫🇷 Français'}
           </button>
         ))}
       </div>
@@ -69,14 +68,6 @@ export function ConnectView() {
           goes: nothing here needs to be read to connect. */}
       <aside className="signin-bubble">
         <h2>{t('connect.pitch')}</h2>
-        <ul className="signin-checks">
-          {(['week', 'estimates', 'time', 'review', 'quick', 'matrix'] as const).map((key) => (
-            <li key={key}>
-              <span className="signin-check"><Icon name="check" size="sm" /></span>
-              {t(`connect.feature.${key}` as TranslationKey)}
-            </li>
-          ))}
-        </ul>
         <div className="signin-mock"><WorkspacePreview stage="login" layout="stage" /></div>
       </aside>
 
@@ -101,8 +92,7 @@ export function ConnectView() {
         >
           {leaving ? t('connect.oauthLeaving') : (() => {
             // "Connect with Todoist": the mark goes in front of the word.
-            const [before, after] = t('connect.oauth').split('Todoist');
-            return after === undefined ? t('connect.oauth') : <>{before}<TodoistMark /> Todoist{after}</>;
+            return <><TodoistMark /> {t('connect.oauth')}</>;
           })()}
         </button>
         {syncError === 'storage-signout' && <p className="connect-error" role="alert">{t('sync.signOutStorageFailed')}</p>}
@@ -120,18 +110,18 @@ export function ConnectView() {
         )}
 
         <button className="btn soft lg connect-demo" onClick={startDemo} aria-label={t('connect.demoInstead')}>
+          <Icon name="sparkles" size="sm" />
           {/* The whole sentence needs two lines on a phone; the short one needs one. */}
           <span className="demo-long">{t('connect.demoInstead')}</span>
           <span className="demo-short">{t('connect.demoShort')}</span>
         </button>
-        <MacAppLine />
 
         <details
           className="connect-token"
           open={tokenOpen}
           onToggle={(e) => setTokenOpen((e.currentTarget as HTMLDetailsElement).open)}
         >
-          <summary>{t('connect.useToken')}</summary>
+          <summary><Icon name="lock" size="sm" /> {t('connect.useToken')}</summary>
 
           <label className="sr" htmlFor="token">{t('connect.tokenLabel')}</label>
           <input
@@ -173,24 +163,22 @@ export function ConnectView() {
             {' · '}<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">{t('connect.githubShort')}</a></span>
         </p>
 
-        <p className="connect-privacy">
-          <Icon name="eye" size="sm" />
-          <span><strong>{t('connect.privacyLead')}</strong>{' '}
+        <details className="connect-privacy connect-privacy-disclosure">
+          <summary><Icon name="eye" size="sm" /><strong>{t('connect.privacyLead')}</strong><Icon name="caret" size="sm" /></summary>
+          <span>
           {t('connect.privacyBody')} <> {t('connect.privacyAnalytics')}</>{' '}
           <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
             <Icon name="external" size="sm" />
             {t('connect.github')}
           </a>{' '}<button type="button" className="privacy-link" onClick={() => setPrivacyOpen(true)}>{t('connect.privacyLink')}</button></span>
-        </p>
+        </details>
 
-        <p className="connect-legal">
-          {legal[0]}<strong>{AUTHOR}</strong>{legal[1]}
-        </p>
         </div>
 
         <footer className="signin-brand">
-          <strong className="signin-brand-name">{t('connect.appName')}</strong>
-          <small>{t('connect.version', { version: VERSION })}</small>
+          <strong className="signin-brand-name">{t('connect.appName')} · v {VERSION}</strong>
+          <p className="connect-legal">{legal[0]}<strong>{AUTHOR}</strong>{legal[1]}</p>
+          <MacAppLine />
         </footer>
       </main>
 

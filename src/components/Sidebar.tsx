@@ -1,4 +1,5 @@
 import { useMenuKeys } from '@/hooks/useMenuKeys';
+import { useToday } from '@/hooks/useToday';
 import { isUncompletable } from '@/domain/types';
 import { useSafeDisconnect } from '@/hooks/useSafeDisconnect';
 import { readFolderState, writeFolderState } from '@/domain/folderState';
@@ -102,6 +103,7 @@ export function Sidebar({
     return () => observer.disconnect();
   }, []);
   const { t, locale } = useT();
+  const filterDay = useToday();
   const updateReady = useUpdateReady();
   const announcing = useUpdateCard();
   const { snapshot, items } = useData();
@@ -192,7 +194,7 @@ export function Sidebar({
       const dated = (group: GroupKey, layout: boolean) =>
         datedRoots(openItems(scoped), scoped, group, { subtasks: filters.showSubtasks, layout, quick: prefs.showQuickGroup, quickThreshold: prefs.quickThreshold });
       const list = key === 'upcoming' ? dated('none', false) : ['today', 'week'].includes(key) ? dated(viewPrefs(prefs, key).group, viewPrefs(prefs, key).group === 'none') : key === 'inbox' ? openItems(scoped) : rootItems(openItems(scoped));
-      return applyFilters(list, ['today', 'week', 'upcoming'].includes(key) ? { ...filters, includeScheduled: true } : filters, snapshot, makeChildrenOf(childIndex(scoped))).filter((item) => !isUncompletable(item));
+      return applyFilters(list, ['today', 'week', 'upcoming'].includes(key) ? { ...filters, includeScheduled: true } : filters, snapshot, makeChildrenOf(childIndex(scoped)), filterDay).filter((item) => !isUncompletable(item));
     };
     return {
       inbox: inboxId ? scope('inbox').filter((i) => i.project_id === inboxId).length : 0,
@@ -213,7 +215,7 @@ export function Sidebar({
       someday: somedayItems(scope('someday')).length,
       byProject: projectCounts(items),
     };
-  }, [items, inboxId, snapshot, prefs]);
+  }, [items, inboxId, snapshot, prefs, filterDay]);
 
   /** Favourites are Todoist's own star, not a separate list this app keeps. */
   const favourites = useMemo(() => {
