@@ -1,5 +1,3 @@
-<div align="center">
-
 # Enhanced for Todoist
 
 **Todoist just got even more powerful, with a new front end to display your tasks.** The data stays in Todoist, but now you can plan a week, have a review, and get a lot of new features and visual enhancements.
