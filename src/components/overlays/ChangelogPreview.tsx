@@ -18,6 +18,8 @@ import todoistIcons248 from '@/assets/changelog-icon-todoist.png';
 
 const illustrations = import.meta.glob<string>('../../assets/changelog-illustrations/*.svg', { eager: true, query: '?url', import: 'default' });
 
+const illustrationNames: Record<string, string> = {"2.48.0-0": "dateFilters248", "2.48.0-1": "dateFilters248", "2.48.0-2": "todoistIcons248", "2.47.0-0": "excludeTags", "2.47.0-1": "activityHistory", "2.47.0-2": "iHaveTimeSurprise", "2.47.0-3": "projectIconSync", "2.46.0-0": "yearInReview", "2.46.0-1": "textFormatting", "2.46.0-2": "dateCalendar", "2.44.0-0": "completionUndo", "2.41.0-0": "slashFormatting", "2.37.0-0": "tableSection", "2.36.0-0": "uncompletableMenu", "2.34.0-0": "iconSet", "2.33.0-0": "projectColours", "2.31.0-0": "dayNav", "2.30.0-0": "projectMatrix", "2.28.0-1": "subtaskDetails", "2.27.0-0": "pomodoro", "2.25.0-0": "tableLayout", "2.21.0-0": "darkAmoled", "2.21.0-2": "threadOrder", "2.21.0-4": "nlpShorthands", "2.20.0-0": "taskComments", "2.20.0-2": "boardDestination", "2.20.0-1": "taskQuickActions", "2.19.0-0": "views", "2.18.0-0": "mentions", "2.16.0-0": "board", "2.16.0-1": "workspacePage", "2.11.0-0": "table", "2.11.0-1": "sidebarResize", "2.11.0-2": "composerImage", "2.11.0-3": "viewChoices", "2.10.0-0": "calendar", "2.9.0-0": "assign", "2.9.0-1": "subtasks", "2.9.0-2": "sharing", "2.8.0-0": "forecast", "2.8.0-1": "search", "2.8.0-2": "tags", "2.8.0-3": "parser", "2.8.0-4": "duration", "2.7.0-0": "assigneeFilter", "2.7.0-1": "sharing", "2.5.0-0": "access", "2.5.0-1": "mac", "2.4.0-0": "favourites", "2.3.0-0": "datePicker", "2.2.0-0": "sidebarFilters", "2.2.0-1": "filterEditor", "2.2.0-2": "tagColours", "2.0.0-0": "appearance", "2.0.0-1": "sidebar", "2.0.0-2": "metadata", "2.0.0-3": "setup", "2.0.0-4": "notifications", "2.0.0-5": "sharing", "2.0.0-6": "projectView", "2.0.0-7": "projectPicker"};
+
 const PAD = 15;
 
 /**
@@ -62,7 +64,7 @@ function Fit({ kind, children }: { kind: string; children: ReactNode }) {
 export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
   if (kind?.startsWith('illustration:')) {
     const src = illustrations[`../../assets/changelog-illustrations/${kind.slice('illustration:'.length)}.svg`];
-    return src ? <img className="changelog-preview changelog-illustration" data-changelog-preview={kind} src={src} alt="" /> : null;
+    return src ? <div className="changelog-preview changelog-illustration" data-changelog-preview={illustrationNames[kind.slice('illustration:'.length)]}><img src={src} alt="" width="100%" height="100%" /></div> : null;
   }
   const say = (en: string, _french?: string) => en;
   const chip = (text: string, tone = '') => <span className={`cv-chip ${tone}`}>{text}</span>;
