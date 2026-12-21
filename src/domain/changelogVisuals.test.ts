@@ -15,6 +15,17 @@ describe('changelog entry length', () => {
 });
 
 describe('editorial changelog illustrations', () => {
+  it('keeps the existing 2.48 visuals on their own entries in both languages', () => {
+    for (const [source, statusText, dateText, iconText] of [[english, 'Set your status', 'Filter your tasks by date', 'See which icons sync'], [french, 'Définissez votre statut', 'Filtrez vos tâches par date', 'Repérez les icônes synchronisées']] as const) {
+      const release = parseChangelog(source).find((item) => item.version === '2.48.0')!;
+      expect(release.changes[0].text).toContain(statusText);
+      expect(changelogVisual(release.version, 0)).toBe('status248');
+      expect(release.changes[1].text).toContain(dateText);
+      expect(changelogVisual(release.version, 1)).toBe('dateFilters248');
+      expect(release.changes[2].text).toContain(iconText);
+      expect(changelogVisual(release.version, 2)).toBe('todoistIcons248');
+    }
+  });
   it('keeps illustrated entries aligned with both source histories', () => {
     const en = parseChangelog(english), fr = parseChangelog(french);
     for (const key of Object.keys(CHANGELOG_VISUALS)) {

@@ -411,6 +411,10 @@ export function revertRefused(
   };
   for (const cmd of commands) {
     if (!refused.has(cmd.uuid)) continue;
+    if (cmd.type === 'user_update' && 'status' in cmd.args && next.user && before.user?.id === next.user.id) {
+      next.user = { ...next.user, status: before.user.status };
+      continue;
+    }
     /* An invitation answered and refused gets its buttons back (#10). */
     if (cmd.type === 'accept_invitation' || cmd.type === 'reject_invitation') {
       const invitation = (cmd.args as { invitation_id?: string }).invitation_id;
