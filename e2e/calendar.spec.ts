@@ -446,7 +446,7 @@ test('update window links to full changelog and keeps actions over a bounded blu
   await page.screenshot({ path: '../../outputs/changelog-since-last-visit-mobile.png', fullPage: true, animations: 'disabled' });
 });
 
-test('historical features show relevant previews, in English even when the app is in French', async ({ demo: page }) => {
+test('historical features show relevant previews, in English even when the app is in French', async ({ demo: page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await go(page, '#/settings');
   await page.getByRole('button', { name: 'Changelog', exact: true }).click();
@@ -461,23 +461,26 @@ test('historical features show relevant previews, in English even when the app i
   await page.getByRole('option', { name: 'Version 2.2.0', exact: true }).click();
   const sidebar = history.locator('#whatsnew-2-2-0 [data-changelog-preview="sidebarFilters"]');
   await expect(sidebar).toBeInViewport();
-  await expect(sidebar).toContainText('Filters');
-  await expect(sidebar).toContainText('Favorites');
-  await page.screenshot({ path: '../../outputs/changelog-filtres-historique.png', fullPage: true, animations: 'disabled' });
+  const sidebarImage = sidebar.locator('img');
+  await expect(sidebarImage).toBeVisible();
+  const sidebarSvg = await sidebarImage.evaluate(async (image: HTMLImageElement) => (await fetch(image.src)).text());
+  expect(sidebarSvg).toContain('Filters');
+  expect(sidebarSvg).toContain('Quick wins');
+  await page.screenshot({ path: testInfo.outputPath('changelog-filtres-historique.png'), fullPage: true, animations: 'disabled' });
   const overflow = await history.locator('.whatsnew-illustrated').evaluateAll((rows) => rows.filter((row) => row.scrollWidth > row.clientWidth + 1).length);
   expect(overflow).toBe(0);
   await page.evaluate(() => { const s = (window as any).__store; s.getState().setLocale('fr'); }); // eslint-disable-line @typescript-eslint/no-explicit-any
   // The pictures stay in English whatever the language of the text around them.
-  await expect(sidebar).toContainText('Filters');
-  await expect(sidebar).toContainText('Favorites');
+  await expect(sidebarImage).toBeVisible();
+  expect(await sidebarImage.evaluate((image: HTMLImageElement) => image.src)).toContain('2.2.0-0');
   await history.getByRole('button', { name: 'Versions', exact: true }).click();
   await page.getByRole('option', { name: 'Version 2.2.0', exact: true }).click();
-  await page.screenshot({ path: '../../outputs/changelog-filtres-francais.png', fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: testInfo.outputPath('changelog-filtres-francais.png'), fullPage: true, animations: 'disabled' });
   await page.setViewportSize({ width: 390, height: 844 });
   await sidebar.scrollIntoViewIfNeeded();
   await expect(sidebar).toBeInViewport();
   expect(await history.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-  await page.screenshot({ path: '../../outputs/changelog-filtres-mobile.png', fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: testInfo.outputPath('changelog-filtres-mobile.png'), fullPage: true, animations: 'disabled' });
 });
 
 
@@ -500,9 +503,12 @@ test('every changelog entry has a title, old big features have a picture in the 
   await page.getByRole('option', { name: 'Version 2.0.0', exact: true }).click();
   const example = history.locator('[data-changelog-preview="projectView"]');
   await example.scrollIntoViewIfNeeded();
-  await expect(example).toContainText('Default view');
-  await expect(example).toContainText('List');
-  await expect(example).toContainText('Board');
+  const image = example.locator('img');
+  await expect(image).toBeVisible();
+  const svg = await image.evaluate(async (element: HTMLImageElement) => (await fetch(element.src)).text());
+  expect(svg).toContain('Default view');
+  expect(svg).toContain('List');
+  expect(svg).toContain('Board');
   expect((await example.boundingBox())!.width).toBeGreaterThan(250);
 });
 
