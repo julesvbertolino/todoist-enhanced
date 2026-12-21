@@ -183,7 +183,7 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
   const deadlineLocked = !demo && !item.deadline && !canStoreDurations(user);
   const dateFormat = useStore((s) => s.prefs.dateFormat);
   const hour12 = useStore((s) => s.prefs.hour12);
-  const [menu, setMenu] = useState<'none' | 'schedule' | 'more' | 'estimate' | 'move' | 'priority' | 'deadline'>('none');
+  const [menu, setMenu] = useState<'none' | 'schedule' | 'more' | 'estimate' | 'move' | 'priority' | 'deadline' | 'reminders'>('none');
   /** What has been typed to narrow the destinations, and where the keyboard is. */
   const [contextPoint, setContextPoint] = useState<{ x: number; y: number } | null>(null);
   /* Where the project cell was clicked, when that is what opened the move menu. */
@@ -549,7 +549,7 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
       </div>}
 
       {menu === 'estimate' && estimateSheet}
-        {menu === 'schedule' && (
+        {(menu === 'schedule' || menu === 'reminders') && (
           <div
             className={`popover rowmenu schedulemenu${phone ? ' asSheet' : placement.className}`}
             role="menu"
@@ -560,6 +560,8 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
                 as the bulk bar's Date panel and every date field. */}
             <DatePicker
               value={item.due?.date ?? ''}
+              reminderTaskId={item.id}
+              initialReminder={menu === 'reminders'}
               label={t('task.schedule')}
               withTime
               onPick={commitDate}
@@ -712,6 +714,9 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
                 <hr />
                 <button className="opt" onClick={() => setMenu('deadline')}>
                   <span><Icon name="deadline" size="sm" /> {t('detail.deadline')}</span>
+                </button>
+                <button className="opt" onClick={() => setMenu('reminders')}>
+                  <span><Icon name="bell" size="sm" /> {t('detail.reminders')}</span>
                 </button>
                 <hr />
                 <div className="task-quick-label">{t('filter.priorities')}</div>

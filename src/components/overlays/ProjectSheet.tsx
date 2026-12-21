@@ -295,7 +295,7 @@ export function ProjectSheet({ target, onClose }: ProjectSheetProps) {
         {/* React 18's types do not know `inert` yet; the browser does. */}
         <div className={`iconfold${iconOpen ? ' open' : ''}`} {...({ inert: iconOpen ? undefined : '' } as object)}>
           <div className="iconfold-in">
-            <ProjectIconGrid value={icon} onPick={setIcon} />
+            <ProjectIconGrid value={icon} onPick={setIcon} showTodoistIcons />
             <p className="menuhint">{t('project.iconHint')}</p>
           </div>
         </div>

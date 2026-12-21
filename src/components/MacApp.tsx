@@ -144,11 +144,7 @@ export function MacAppLine() {
   if (!mac || inDesktopApp) return null;
 
   return (
-    <p className="macapp-line">
-      {t('macApp.title')}
-      {' · '}
-      <a href={MAC_APP_URL} target="_blank" rel="noreferrer noopener">{t('macApp.lineLink')}</a>
-    </p>
+    <p className="macapp-line"><a className="btn soft" href={MAC_APP_INSTALL_URL} target="_blank" rel="noreferrer noopener"><Icon name="download" size="sm" />{t('macApp.download')}</a></p>
   );
 }
 

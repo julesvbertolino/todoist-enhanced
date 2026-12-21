@@ -1,3 +1,4 @@
+import { DetailsEditor } from '@/components/DetailsEditor';
 import { SurveyBanner } from '@/components/SurveyBanner';
 import { useSafeDisconnect } from '@/hooks/useSafeDisconnect';
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
@@ -56,6 +57,7 @@ const SECTION_ICON: Record<Section, IconName> = {
 export function SettingsView() {
   const { t, locale } = useT();
   const prefs = useStore((s) => s.prefs);
+  const demo = useStore((s) => s.demo);
   const setPrefs = useStore((s) => s.setPrefs);
   const setLocale = useStore((s) => s.setLocale);
   const disconnect = useSafeDisconnect();
@@ -206,8 +208,8 @@ export function SettingsView() {
                 value={prefs.locale}
                 onChange={(value) => setLocale(value as Locale)}
                 options={[
-                  { value: 'en', label: 'English' },
-                  { value: 'fr', label: 'Français' },
+                  { value: 'en', label: '🇬🇧 English' },
+                  { value: 'fr', label: '🇫🇷 Français' },
                 ]}
               />
             </Row>
@@ -331,6 +333,7 @@ export function SettingsView() {
           {/* ----------------------------------------------------- Lists */}
           <section className="setsection" id="lists">
             <h2>{t('settings.lists')}</h2>
+            {import.meta.env.DEV && demo && new URLSearchParams(window.location.search).has('properties-prototype') && <Row title={t('details.title')} hint="Aperçu de placement dans les paramètres" wide><DetailsEditor /></Row>}
             <Row title={t('settings.taskChips')} hint={t('settings.taskChipsHint')} wide>
               <TaskChipsChoice value={prefs.taskChips} onChange={(value) => setPrefs({ taskChips: value })} />
             </Row>
@@ -355,8 +358,6 @@ export function SettingsView() {
               </Row>
             )}
             {/* How the pages are laid out, in one place, with a picture of it. */}
-            <h3 className="setsubhead">{t('settings.groupOrganisation')}</h3>
-            <p className="setgroup-hint">{t('settings.groupOrganisationHint')}</p>
             {/* The matrix is turned on and off from its entry in Sidebar → Entries (#16). */}
             <Row title={t('settings.showQuick')} hint={t('settings.showQuickHint')}>
               <Switch
@@ -632,10 +633,7 @@ export function SettingsView() {
           </section>
           <section className="setsection last" id="privacy">
             <h2>{t('settings.privacy')}</h2>
-            <details className="privacy-disclosure">
-              <summary><span>{t('privacy.summary')}</span><Icon name="caret" size="sm" /></summary>
-              <PrivacyInformation />
-            </details>
+            <PrivacyInformation />
           </section>
         </div>
       </div>

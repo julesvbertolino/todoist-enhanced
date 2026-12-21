@@ -20,6 +20,8 @@ export interface Command {
   temp_id?: string;
   /** Local read-back metadata, retained in the outbox and never sent to Todoist. */
   estimateMinutes?: number | null;
+  /** Locally generated automatic reminders may fail without failing their task. */
+  automaticReminder?: boolean;
 }
 
 export const newUuid = (): string =>
@@ -74,7 +76,7 @@ function encodedSize(commands: Command[], token: string): number {
   const form = new URLSearchParams({
     sync_token: token,
     resource_types: JSON.stringify(SYNC_RESOURCE_TYPES),
-    commands: JSON.stringify(commands.map(({ estimateMinutes: _estimate, ...cmd }) => cmd)),
+    commands: JSON.stringify(commands.map(({ estimateMinutes: _estimate, automaticReminder: _automatic, ...cmd }) => cmd)),
   });
   return new TextEncoder().encode(form.toString()).length;
 }
@@ -154,7 +156,7 @@ export async function sendCommands(
              for the next read, and a token moved past a change the answer did
              not carry means that change is never read (#467). */
           resource_types: JSON.stringify(SYNC_RESOURCE_TYPES),
-          commands: JSON.stringify(batch.map(({ estimateMinutes: _estimate, ...cmd }) => cmd)),
+          commands: JSON.stringify(batch.map(({ estimateMinutes: _estimate, automaticReminder: _automatic, ...cmd }) => cmd)),
         },
       });
       // A 200 response is not an acknowledgement of commands it does not name.

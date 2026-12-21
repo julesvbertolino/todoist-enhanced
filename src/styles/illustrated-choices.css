@@ -1,0 +1,113 @@
+/* One connected selection track, shared by settings and first-run setup. */
+.illustrated-track, .setup-controls .illustrated-track {
+  position:relative; isolation:isolate; display:grid;
+  grid-template-columns:repeat(var(--choice-count),minmax(0,1fr));
+  gap:0; padding:4px; border-radius:14px; background:var(--btn-soft);
+}
+.illustrated-track::before {
+  content:""; position:absolute; z-index:-1; top:4px; bottom:4px; left:4px;
+  width:calc((100% - 8px) / var(--choice-count));
+  transform:translateX(calc(var(--choice-index) * 100%));
+  border-radius:11px; background:var(--surface); box-shadow:0 1px 5px rgba(0,0,0,.13);
+  transition:transform .24s cubic-bezier(.2,.8,.2,1);
+}
+.illustrated-track > button, .setup-controls .illustrated-track > button,
+.illustrated-track > button.selected, .setup-controls .illustrated-track > button.selected {
+  min-width:0; width:100%; margin:0; border:0; border-radius:10px;
+  background:transparent; box-shadow:none;
+}
+.illustrated-track > button:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+.illustrated-track .themehint {overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce) {.illustrated-track::before{transition:none}}
+.signin .connect-token summary {display:flex;align-items:center;justify-content:center;gap:6px}
+@media (min-width:900px) {
+  .signin-bubble h2 {margin-top:auto}
+  .signin-mock {margin-top:32px}
+}
+.setup-greeting .setup-name{animation-delay:.75s}
+.setup-welcome .setup-lead{animation-delay:1s}
+.setup-rank strong{animation-delay:1.15s}
+.setup-rankbar{animation-delay:1.25s}
+.setup-rankbar i{animation-delay:1.4s;animation-duration:1s}
+.setup-rank small{animation-delay:1.65s}
+.setup-welcome .setup-go{animation-delay:1.8s}
+@media (min-width:900px) {
+  .signin-bubble h2 {display:flex;align-items:center;flex:1 1 auto;margin:0}
+  .signin-mock {margin-top:0}
+}
+.signin .connect-privacy-disclosure {display:block}
+.signin-brand {max-width:430px;width:100%;text-align:center;gap:8px}
+.signin .signin-brand .connect-legal {margin:0;text-align:center}
+.signin-brand .macapp-line {margin:4px 0 0}
+.setup-controls h3,.setup-controls .navedit-title {text-transform:none;letter-spacing:normal;color:var(--text);font-size:14px}
+.setup-controls .detailschips {display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:var(--btn-soft);border-radius:14px}
+.setup-controls .detailschips .chip {border:1px solid transparent;border-radius:9px;background:var(--surface);padding:8px 10px}
+.setup-controls .detailschips .chip[aria-pressed="false"] {opacity:.55;background:transparent}
+.setup-controls .detailschips .mhint {flex-basis:100%}
+.iconpickeroption {position:relative}
+.todoist-icon-dot {display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--border-strong);flex:none}
+.iconpickeroption .todoist-icon-dot {position:absolute;right:4px;bottom:4px}
+.todoist-icon-legend {display:flex;align-items:center;gap:6px;margin:6px 0 0;color:var(--muted);font-size:11px}
+/* Setup: keep the navigation controls aligned with the display icons. */
+.setup-heads {margin-bottom:20px}
+.setup-controls .navedit-row {position:relative;padding-left:4px}
+.setup-controls .navedit-grip {position:absolute;right:100%;margin-right:2px}
+.setup-controls .navedit-label {min-width:0}
+.setup-controls .navedit-list {overflow:visible}
+.setup .pvframe .navitem,.setup .pvframe .searchbtn {animation:setup-preview-appear .24s ease both}
+.setup .pvframe .task,.setup .pvframe .col {transition:background-color .25s ease,box-shadow .25s ease}
+@keyframes setup-preview-appear {from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce) {.setup .pvframe .navitem,.setup .pvframe .searchbtn{animation:none}.setup .pvframe .task,.setup .pvframe .col{transition:none}}
+.setup-track > .setup-controls.a {padding-left:30px}
+/* Shared project icon picker: leave half a row visible to suggest scrolling. */
+.iconpickergrid, .ptitle-icons .iconpickergrid {height:138px;padding-bottom:0;mask-image:none;-webkit-mask-image:none}
+.todoist-icon-dot {background:color-mix(in srgb,var(--muted) 45%,var(--border-strong))}
+/* The section being moved follows the pointer; the red seam marks its destination. */
+.dragoverlay.section {display:flex;align-items:center;gap:8px;min-width:180px;padding:10px 14px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface);box-shadow:var(--sh-lg);font-weight:600}
+.dragoverlay.section::before {content:'⠿';color:var(--faint)}
+.addsection-slot.armed.over {height:40px;position:relative}
+.addsection-slot.armed.over::before {position:absolute;top:50%;left:0;right:0;height:3px;border:0;border-radius:3px;background:var(--accent);transform:translateY(-50%)}
+.detail-edit-surface .mdedit.title {font-size:21px;font-weight:700;line-height:1.35;min-width:0;cursor:text}
+.detail-edit-surface .mdedit.title .cm-content {min-height:1.35em}
+/* In the rich editor there is no native input layer painting the text. */
+.mdedit.title .nmark {color:inherit}
+/* Titles use the same weight and link colour before and after saving. */
+.detail-content .titleview,.detail-edit-surface .mdedit.title,.namefield.multiline .titlefield {font-weight:500}
+.rich-composer-name .mdedit.title {font-weight:500}
+.mdedit.title .md-strong {font-weight:700}
+.mdedit.title .md-link {color:inherit;text-decoration:underline;text-underline-offset:3px}
+.setup-title {margin-bottom:20px}
+/* Demo-only comparison in the real project view. */
+.section-prototype {position:fixed;right:18px;bottom:18px;z-index:var(--z-editor-toolbar);width:min(330px,calc(100vw - 36px));padding:12px;border:1px solid var(--border-strong);border-radius:12px;background:var(--surface);color:var(--text);box-shadow:var(--sh-lg);display:grid;gap:8px;font-size:12px}
+.section-prototype small {color:var(--muted);line-height:1.4}
+.section-prototype > div {display:flex;gap:4px}
+.section-prototype button {flex:1;padding:7px 4px;border:0;border-radius:7px;background:var(--btn-soft);color:var(--text);font:inherit;cursor:pointer}
+.section-prototype button[aria-pressed="true"] {background:var(--accent);color:var(--on-accent,#fff)}
+:root[data-section-prototype="space"] .addsection-slot.armed.over::before {height:24px;background:var(--accent-wash);border:1.5px dashed var(--accent);border-radius:8px}
+:root[data-section-prototype="space"] .section-position.over::after {height:24px;background:var(--accent-wash);border:1.5px dashed var(--accent);border-radius:8px;box-sizing:border-box}
+:root[data-section-prototype="space"] .section-position.before.over::after {top:-12px}
+:root[data-section-prototype="space"] .section-position.after.over::after {bottom:-12px}
+:root[data-section-prototype="pill"] .addsection-slot.armed.over::before {height:5px;border-radius:99px;background:var(--accent)}
+:root[data-section-prototype="pill"] .section-position.over::after {height:5px;border-radius:99px;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 15%,transparent)}
+/* Local prototypes only; keep every seam target active but show only the destination. */
+:root[data-section-prototype] .addsection-slot.armed:not(.over) .addsection {opacity:0}
+:root[data-section-prototype] .group.prototype-moving {transition:transform .2s ease}
+:root[data-section-prototype] .group.prototype-source {opacity:.18;pointer-events:none;transition:transform .2s ease}
+:root[data-section-prototype="reflow"] .group.prototype-source {opacity:0}
+:root[data-properties-prototype="rows"] .detailschips {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:8px;background:var(--btn-soft);border-radius:12px}
+:root[data-properties-prototype="rows"] .detailschips .chip {justify-content:flex-start;width:100%;border:0;background:transparent;border-radius:7px;min-height:36px}
+:root[data-properties-prototype="rows"] .detailschips .chip[aria-pressed="true"] {background:var(--surface);color:var(--text)}
+:root[data-properties-prototype="rows"] .detailschips .chip::after {content:'○';margin-left:auto;color:var(--muted)}
+:root[data-properties-prototype="rows"] .detailschips .chip[aria-pressed="true"]::after {content:'✓';color:var(--accent)}
+:root[data-properties-prototype="rows"] .detailschips .mhint {grid-column:1 / -1}
+:root[data-properties-prototype="tiles"] .detailschips {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+:root[data-properties-prototype="tiles"] .detailschips .chip {justify-content:flex-start;width:100%;min-height:44px;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+:root[data-properties-prototype="tiles"] .detailschips .chip[aria-pressed="true"] {border-color:var(--accent);background:var(--accent-soft);color:var(--accent-dark)}
+:root[data-properties-prototype="tiles"] .detailschips .mhint {grid-column:1 / -1}
+@media (prefers-reduced-motion:reduce) {:root[data-section-prototype] .group.prototype-moving,:root[data-section-prototype] .group.prototype-source {transition:none}}
+.properties-prototype {z-index:500;top:18px;bottom:auto}
+.properties-prototype {left:18px;right:auto;top:auto;bottom:18px}
+/* The rich title occupies the same line box as its saved rendering. */
+.detail-edit-surface .mdedit.title {font-size:21px;line-height:1.3;letter-spacing:-.01em;padding:3px 0}
+.detail-edit-surface .mdedit.title .cm-content {min-height:1.3em}
+.detail-edit-surface .namefield.multiline .titlefield,.detail-edit-surface .namefield.multiline .namemirror {font-size:21px}

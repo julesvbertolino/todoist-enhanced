@@ -1,3 +1,7 @@
+import { projectIconOf } from '@/domain/projectIcons';
+import { markerStyle } from '@/domain/colors';
+import { Icon } from './Icon';
+import { ProjectIcon } from './ProjectIcon';
 import { useMemo } from 'react';
 import { Select, type SelectOption } from './Select';
 import { useT } from '@/hooks/useT';
@@ -14,6 +18,7 @@ const asValue = (placement: Placement): string =>
   (placement.sectionId ? `section:${placement.sectionId}` : `project:${placement.projectId}`);
 
 interface PlacementFieldProps {
+  plainProject?: boolean;
   label?: string;
   ariaLabel?: string;
   value: Placement;
@@ -37,7 +42,7 @@ const NEW_PROJECT = 'action:new-project';
  * appear, and choosing again. So the sections are listed under their project,
  * indented, and picking one says both things at once.
  */
-export function PlacementField({ label, ariaLabel, value, onChange, variant, onNewProject, matchWidth }: PlacementFieldProps) {
+export function PlacementField({ plainProject, label, ariaLabel, value, onChange, variant, onNewProject, matchWidth }: PlacementFieldProps) {
   const { t } = useT();
   const projects = useStore((s) => s.snapshot.projects);
   const sections = useStore((s) => s.snapshot.sections);
@@ -81,8 +86,13 @@ export function PlacementField({ label, ariaLabel, value, onChange, variant, onN
     return { options, places };
   }, [projects, sections, t, onNewProject]);
 
+  const project = projects[value.projectId];
+  const icon = projectIconOf(project);
   return (
     <Select
+      faceIcon={plainProject && project ? <span className="hash" style={markerStyle(project.color)}>
+        {project.inbox_project ? <Icon name="inbox" size="sm" /> : icon ? <ProjectIcon iconId={icon} size="sm" /> : '#'}
+      </span> : undefined}
       label={label}
       ariaLabel={ariaLabel ?? label}
       value={asValue(value)}

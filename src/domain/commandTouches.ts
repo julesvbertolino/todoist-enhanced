@@ -1,11 +1,12 @@
 import type { Command } from '@/api/commands';
 
-export function collectionOf(type: string): 'items' | 'projects' | 'sections' | 'labels' | 'notes' | null {
+export function collectionOf(type: string): 'items' | 'projects' | 'sections' | 'labels' | 'notes' | 'reminders' | null {
   if (type.startsWith('item_')) return 'items';
   if (type.startsWith('project_')) return 'projects';
   if (type.startsWith('section_')) return 'sections';
   if (type.startsWith('label_')) return 'labels';
   if (type.startsWith('note_')) return 'notes';
+  if (type.startsWith('reminder_')) return 'reminders';
   return null;
 }
 

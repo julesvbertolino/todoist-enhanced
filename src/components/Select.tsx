@@ -29,6 +29,8 @@ export interface SelectOption {
 }
 
 interface SelectProps {
+  /** Show a filter name and its current value on the same row. */
+  inlineFilter?: { label: string; icon: IconName };
   /** Printed above the control. Omit it when the row already names the setting. */
   label?: string;
   changed?: boolean;
@@ -52,6 +54,7 @@ interface SelectProps {
   unsetLabel?: string;
   /** The chip's own glyph, where the option's marker or icon is not the right one. */
   chipIcon?: ReactNode;
+  faceIcon?: ReactNode;
   /** A colour the set chip is tinted with, where the value has one but no project marker (a priority). */
   tint?: string;
   /** The list is exactly as wide as the control, however long its options are. */
@@ -80,8 +83,8 @@ interface SelectProps {
  * scrolling box can clip it.
  */
 export function Select({ changed,
-  label, value, options, onChange, ariaLabel, placeholder, searchable: searchableProp,
-  variant = 'field', unset = false, unsetLabel, chipIcon, tint, matchWidth = false, maxPopupWidth, popupClassName, disabled = false, title, flattenSearch = false,
+  label, value, options, onChange, ariaLabel, placeholder, inlineFilter, searchable: searchableProp,
+  variant = 'field', unset = false, unsetLabel, chipIcon, faceIcon, tint, matchWidth = false, maxPopupWidth, popupClassName, disabled = false, title, flattenSearch = false,
 }: SelectProps) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
@@ -281,7 +284,7 @@ export function Select({ changed,
 
   return (
     <span className={`fselect${chip ? ' inchips' : ''}${compact ? ' as-icon' : ''}${row ? ' as-row' : ''}`}>
-      {label && !chip && !compact && <span className="fselect-label">{label}{changed && <i className="display-changed" aria-hidden="true" />}</span>}
+      {label && !chip && !compact && !inlineFilter && <span className="fselect-label">{label}{changed && <i className="display-changed" aria-hidden="true" />}</span>}
       <button
         type="button"
         ref={buttonRef}
@@ -291,13 +294,13 @@ export function Select({ changed,
         aria-expanded={open}
         disabled={disabled}
         title={title}
-        aria-label={ariaLabel ?? label}
+        aria-label={inlineFilter ? `${inlineFilter.label}: ${current?.label ?? ''}` : ariaLabel ?? label}
         onClick={() => setOpen((v) => !v)}
         onBlur={() => setQuiet(false)}
         onKeyDown={(event) => { setQuiet(false); onKeyDown(event); }}
       >
-        {compact ? chipIcon : <>
-        {chip && chipIcon ? chipIcon : (
+        {inlineFilter ? <><Icon name={inlineFilter.icon} size="sm" /><span className="fselect-value">{inlineFilter.label}: {current?.label}</span>{changed && <i className="display-changed" aria-hidden="true" />}<Icon name="caret" size="sm" /></> : compact ? chipIcon : <>
+        {faceIcon ?? (chip && chipIcon ? chipIcon : (
           <>
             {current?.visual}
             {current?.icon && <Icon name={current.icon} size="sm" />}
@@ -305,7 +308,7 @@ export function Select({ changed,
               <span className="hash" style={markerStyle(current.marker)}>#</span>
             )}
           </>
-        )}
+        ))}
         {/* Cut with an ellipsis when it is long; the whole of it on hover. */}
         {row && current ? (
           <span className="fselect-value rowtext">
@@ -317,7 +320,7 @@ export function Select({ changed,
           {chip && unset ? (unsetLabel ?? label) : current?.face ?? current?.label ?? placeholder ?? ''}
         </span>
         )}
-        {!chip && <Icon name="caret" size="sm" />}
+        {!chip && !faceIcon && <Icon name="caret" size="sm" />}
         </>}
       </button>
       {list && createPortal(list, document.body)}

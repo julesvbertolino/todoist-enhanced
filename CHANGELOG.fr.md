@@ -8,6 +8,22 @@ Chaque ligne est marquée :
 - 🎨 Amélioré : ce qui existait et fonctionne ou se présente mieux,
 - 🐛 Corrigé : un bug ou une régression corrigés.
 
+## 2.48.0
+
+🆕 **Filtrez vos tâches par date.** Dans le menu Affichage d’un projet, filtrez les tâches par date de début, échéance ou date de création.
+
+🎨 **Repérez les icônes synchronisées avec Todoist.** Le sélecteur d’icônes de vos projets indique celles qui apparaissent aussi dans l’application Todoist.
+
+🎨 **Visualisez la mise en forme des titres.** Le texte mis en forme s’affiche pendant que vous modifiez un titre, sans que les marqueurs Markdown gênent la lecture.
+
+🎨 **Un accueil plus clair.** La page de connexion présente plus simplement l’app et garde les moyens de connexion et les informations de confidentialité à portée de main.
+
+🎨 **Repérez-vous mieux dans les paramètres.** Les sections sont plus faciles à parcourir et les choix illustrés sont réunis pour les comparer d’un coup d’œil.
+
+🎨 **Personnalisez l’app plus facilement.** La configuration initiale explique la barre latérale et vous aide à trouver le choix de stockage des estimations.
+
+🐛 **Retrouvez les commandes de mise en forme par leur nom.** Dans une description, tapez /h1, /h2, /quote, /code, /todo, /ul ou /ol pour trouver la commande correspondante dans les deux langues.
+
 ## 2.47.0
 
 🆕 **Excluez des tags d’une liste.** Chaque vue pouvait déjà choisir les tags à inclure, vous pouvez maintenant aussi choisir ceux à exclure. Idéal à combiner avec les vues en onglets dans vos projets.
@@ -373,8 +389,6 @@ Chaque ligne est marquée :
 🐛 **Améliorations des performances.** L’application charge moins de code au démarrage et reste plus réactive quand vous ouvrez une tâche, écrivez ou faites défiler une liste. La synchronisation travaille moins quand rien n’a changé, et la Revue ne sollicite plus le processeur au repos.
 
 ## 2.22.0
-
-🆕 **Voyez la progression d’un projet.** Un cercle à côté des projets sans icône personnalisée se remplit à mesure que vous terminez des tâches.
 
 🆕 **Filtrez votre tableau de bord.** Dans Affichage, choisissez les priorités et les tags pour vous concentrer sur le travail à examiner. Les filtres s’appliquent aussi aux tâches terminées et à la période précédente.
 

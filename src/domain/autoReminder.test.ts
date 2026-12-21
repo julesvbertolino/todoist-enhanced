@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addItem, updateItem } from '@/api/commands';
+import { addItem, command, updateItem } from '@/api/commands';
 import { emptySnapshot, type Reminder, type Snapshot, type TodoistUser } from './types';
 import { item } from '@/test/items';
 import { autoReminderOffset, dueHasTime, withAutoReminders, withoutReminderFailures } from './autoReminder';
@@ -80,5 +80,10 @@ describe('automatic reminder (#439)', () => {
     const [add, reminderCmd] = withAutoReminders(snapshotWith(), [addItem({ content: 'x', due: timed }, 't')]);
     const failures = [{ uuid: add.uuid }, { uuid: reminderCmd.uuid }];
     expect(withoutReminderFailures(failures, [add, reminderCmd])).toEqual([{ uuid: add.uuid }]);
+  });
+  it('reports a refused reminder explicitly requested by the person', () => {
+    const manual = command('reminder_add', { item_id: 'a', type: 'relative', minute_offset: 30 });
+    const failures = [{ uuid: manual.uuid }];
+    expect(withoutReminderFailures(failures, [manual])).toEqual(failures);
   });
 });

@@ -8,6 +8,7 @@
 .setnav a[aria-current="true"]{background:var(--accent-soft);color:var(--accent-dark);font-weight:600}
 .setsection{scroll-margin-top:var(--s5)}
 .setsection{padding-bottom:var(--s6);margin-bottom:var(--s6);border-bottom:1px solid var(--border)}
+.setsection:not(#account){border-bottom:0}
 .setsection.last{padding-bottom:0;margin-bottom:0;border-bottom:0}
 .setsection h2{margin-bottom:var(--s3);font-weight:700}
 .setrow{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:var(--s5)}
@@ -46,6 +47,7 @@
 .setbody .accentcard{min-width:0}
 .setbody .accentcard.selected .accentlabel::before{background:var(--on-accent,#fff);box-shadow:none}
 .setbody .setsubhead,.setbody .setsection h2{color:var(--muted)}
+.setbody .setsection:not(#account) > h2{color:var(--accent)}
 .group.accent-late,
 .group.accent-quick,
 .group.accent-dust{
@@ -594,6 +596,7 @@
   height:48px;padding:0 30px;border:0;
 }
 .setup-end .setup-endactions{display:grid;justify-items:center;gap:14px;margin-top:22px}
+.setup[data-step="end"]{background:radial-gradient(ellipse at 50% 0%, color-mix(in srgb,var(--accent) 18%,var(--surface)),var(--surface) 72%)}
 .setup-end .setup-endactions .btn{min-width:240px;justify-content:center}
 .setup-skiplink{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:4px 8px;border-radius:8px}
 .setup-skiplink:hover{color:var(--text);text-decoration:underline}

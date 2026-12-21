@@ -139,3 +139,16 @@ describe('assignment creation and refusal (#203)', () => {
     expect(useStore.getState().toasts.length).toBeGreaterThan(0);
   });
 });
+
+describe('composer reminders', () => {
+  it('queues a reminder with its new task while offline, using the temporary task id', async () => {
+    vi.stubGlobal('navigator', { onLine: false });
+    const id = await useStore.getState().createTaskId({ content: 'Timed', project_id: 'inbox', due: due('2030-01-20T15:00:00'), reminderDrafts: [{ id: 'draft-reminder', item_id: '', type: 'relative', minute_offset: 30, due: null, is_deleted: false, is_urgent: true }] });
+    const idb = await import('@/db/idb');
+    const commands = await idb.readQueue();
+    expect(commands.map(c => c.type)).toEqual(['item_add', 'reminder_add']);
+    expect(commands[0].args).not.toHaveProperty('reminderDrafts');
+    expect(commands[1]).toMatchObject({ temp_id: 'draft-reminder', args: { item_id: id, type: 'relative', minute_offset: 30, is_urgent: true } });
+    expect(useStore.getState().snapshot.reminders['draft-reminder']).toMatchObject({ item_id: id, minute_offset: 30 });
+  });
+});

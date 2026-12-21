@@ -237,8 +237,20 @@ export interface Reminder {
   type: 'relative' | 'absolute' | 'location';
   due: TodoistDue | null;
   minute_offset?: number;
+  is_urgent?: boolean;
+  notify_uid?: string;
   is_deleted: boolean;
 }
+
+/** Capabilities returned by Todoist for the current user's plan. */
+export interface UserPlanInfo {
+  reminders: boolean;
+  reminders_at_due: boolean;
+  max_reminders_time: number;
+  max_reminders_location: number;
+}
+
+export interface UserPlanLimits { current: UserPlanInfo; next?: UserPlanInfo | null }
 
 export interface TodoistUser {
   id: string;
@@ -307,6 +319,7 @@ export interface Snapshot {
   notes: Record<string, Note>;
   reminders: Record<string, Reminder>;
   user: TodoistUser | null;
+  user_plan_limits?: UserPlanLimits | null;
   completedProjectCounts?: Record<string, number>;
   syncToken: string;
   syncedAt: number | null;
@@ -489,7 +502,13 @@ export type SortKey =
   | 'estimate-desc'
   | 'label';
 
+export type DateFilter = 'all' | 'overdue' | 'today' | 'week' | 'next7' | 'month' | 'next30' | 'none';
+export type CreatedFilter = 'all' | 'today' | 'last7' | 'last30';
+
 export interface ViewFilters {
+  date?: DateFilter;
+  deadline?: DateFilter;
+  created?: CreatedFilter;
   /** null = everyone, [] = nobody; @me and @unassigned are stable account-relative tokens. */
   assignees?: string[] | null;
   workspaces: string[];

@@ -1,17 +1,17 @@
 import { createPortal } from 'react-dom';
-import { slashQuery, slashRange } from '@/domain/slashCommands';
+import { matchSlashCommands, slashQuery, slashRange } from '@/domain/slashCommands';
 import { MarkdownLinkDialog } from './MarkdownLinkDialog';
 import { Icon } from './Icon';
 import { useEffect, useRef, useState } from 'react';
 import {
-  Annotation, EditorSelection, EditorState, RangeSetBuilder, Transaction,
+  Annotation, EditorSelection, EditorState, RangeSetBuilder, StateEffect, Transaction,
   type Range,
 } from '@codemirror/state';
 import {
   Decoration, EditorView, ViewPlugin, WidgetType, drawSelection, keymap, placeholder as placeholderExt,
   type DecorationSet, type ViewUpdate,
 } from '@codemirror/view';
-import { defaultKeymap, history, historyKeymap, isolateHistory } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, isolateHistory, redo, selectAll, undo } from '@codemirror/commands';
 import { useT } from '@/hooks/useT';
 import { openTodoistLink } from '@/hooks/useTodoistLinks';
 import { inlineSpans, type InlineSpan } from '@/domain/inlineMarks';
@@ -19,6 +19,7 @@ import { richEnter, normalizeLink } from '@/domain/editorInput';
 import { isLinkUrl, isWebUrl } from '@/domain/markdown';
 import { pressEnter, readLine, type NoteLine } from '@/domain/descriptionLines';
 import { itemText, pasteIntoItem, parseLines } from '@/domain/checklist';
+import { splitPastedList } from '@/domain/pastedList';
 
 /**
  * One Markdown surface for task descriptions (#157).
@@ -31,7 +32,7 @@ import { itemText, pasteIntoItem, parseLines } from '@/domain/checklist';
  * It is a single editable surface, so selecting with the mouse or ⌘A, undo,
  * and the arrows are the browser's and CodeMirror's own, not the page's.
  */
-export type EditorVariant = 'detail' | 'composer';
+export type EditorVariant = 'detail' | 'composer' | 'title';
 
 interface MarkdownEditorProps {
   value: string;
@@ -46,6 +47,16 @@ interface MarkdownEditorProps {
   focusPoint?: { x: number; y: number } | null;
   /** A link shortcut pressed while the editor was still loading. */
   initialLinkSelection?: { from: number; to: number } | null;
+  /** Previous plain value when a title switches to rich editing after formatting. */
+  initialHistoryValue?: string | null;
+  initialSelection?: { from: number; to: number } | null;
+  onTitlePasteList?: (lines: string[], keepAsText: () => void) => void;
+  onTitleCaret?: (position: number) => void;
+  onTitleKeyDown?: (event: KeyboardEvent) => boolean;
+  onTitleBlur?: () => void;
+  titleSelectionRequest?: { at: number; revision: number } | null;
+  titleMarks?: Array<{ start: number; end: number; kind?: string; tone?: string; refused?: unknown }>;
+  onTitleClick?: (position: number) => void;
   variant?: EditorVariant;
   /** Whether a text may replace the current one; false cancels the edit. */
   accept?: (next: string, previous: string) => boolean;
@@ -56,6 +67,7 @@ interface MarkdownEditorProps {
 }
 
 const External = Annotation.define<boolean>();
+const RefreshTitleMarks = StateEffect.define<null>();
 
 /* ---------------------------------------------------------------- widgets */
 
@@ -138,7 +150,7 @@ const markClass: Record<InlineSpan['kind'], string> = {
 
 interface Labels { tick: string; remove: string }
 
-function buildDecorations(view: EditorView, labels: Labels, removable: boolean): DecorationSet {
+function buildDecorations(view: EditorView, labels: Labels, removable: boolean, title = false, titleMarks: MarkdownEditorProps['titleMarks'] = []): DecorationSet {
   const { state } = view;
   const builder = new RangeSetBuilder<Decoration>();
   const sel = state.selection.main;
@@ -147,7 +159,7 @@ function buildDecorations(view: EditorView, labels: Labels, removable: boolean):
 
   for (let n = 1; n <= state.doc.lines; n += 1) {
     const line = state.doc.line(n);
-    const note: NoteLine = readLine(line.text);
+    const note: NoteLine = title ? { kind: 'paragraph', prefix: '', text: line.text } : readLine(line.text);
     const active = n >= first && n <= last;
     const classes = ['md-line'];
     if (!line.text.trim()) {
@@ -189,6 +201,10 @@ function buildDecorations(view: EditorView, labels: Labels, removable: boolean):
       if (ob < ca) marks.push(Decoration.mark({ class: markClass[span.kind], attributes: span.href ? { 'data-href': span.href } : undefined }).range(ob, ca));
       else if (oa === ob && ca === cb && from < to) marks.push(Decoration.mark({ class: markClass[span.kind], attributes: span.href ? { 'data-href': span.href } : undefined }).range(from, to));
       if (ca < cb) marks.push(syntax.range(ca, cb));
+    }
+    if (title) for (const mark of titleMarks) {
+      if (!mark.kind || mark.kind === 'link' || mark.refused || mark.start < line.from || mark.end > line.to || mark.start >= mark.end) continue;
+      marks.push(Decoration.mark({ class: `nmark ${mark.kind}`, attributes: mark.tone ? { style: `--mark:${mark.tone}` } : undefined }).range(mark.start, mark.end));
     }
     // A formatting shortcut at an empty caret is already rich, before the first letter.
     if (active && sel.empty) {
@@ -234,6 +250,12 @@ function toggleWrap(marker: string) {
       const w = marker.length;
       const before = state.sliceDoc(Math.max(0, range.from - w), range.from);
       const after = state.sliceDoc(range.to, range.to + w);
+      if (!range.empty && range.to - range.from > 2 * w && state.sliceDoc(range.from, range.from + w) === marker && state.sliceDoc(range.to - w, range.to) === marker) {
+        return {
+          changes: [{ from: range.from, to: range.from + w }, { from: range.to - w, to: range.to }],
+          range: EditorSelection.range(range.anchor <= range.head ? range.from : range.to - 2 * w, range.anchor <= range.head ? range.to - 2 * w : range.from),
+        };
+      }
       if (before === marker && after === marker) {
         return {
           changes: [{ from: range.from - w, to: range.from }, { from: range.to, to: range.to + w }],
@@ -391,7 +413,7 @@ const baseKeymap = defaultKeymap.filter((binding) => !/Enter|Escape/.test(`${bin
 
 export function MarkdownEditor({
   value, onChange, onCommit, onCancel, commitOnBlur = true, placeholder, ariaLabel, autoFocus = false, focusPoint, variant = 'detail',
-  accept, onRefused, removable = false, initialLinkSelection,
+  accept, onRefused, removable = false, initialLinkSelection, initialHistoryValue, initialSelection, onTitlePasteList, onTitleCaret, onTitleKeyDown, onTitleBlur, titleSelectionRequest, titleMarks, onTitleClick,
 }: MarkdownEditorProps) {
   const { t } = useT();
   const host = useRef<HTMLDivElement>(null);
@@ -436,9 +458,7 @@ export function MarkdownEditor({
   const commandsRef = useRef(slashCommands);
   commandsRef.current = slashCommands;
   const matchingSlash = (query: string) => {
-    const label = (command: (typeof slashCommands)[number]) => t(`editor.${command.key}`).toLocaleLowerCase();
-    return commandsRef.current.filter((command) => `${label(command)} ${command.detail.toLocaleLowerCase()}`.includes(query))
-      .sort((a, b) => Number(label(b).split(/\s+/).some((word) => word.startsWith(query))) - Number(label(a).split(/\s+/).some((word) => word.startsWith(query))));
+    return matchSlashCommands(commandsRef.current, query, (command) => t(`editor.${command.key}`));
   };
   const matchingRef = useRef(matchingSlash);
   matchingRef.current = matchingSlash;
@@ -477,22 +497,22 @@ export function MarkdownEditor({
   const applySlashRef = useRef(applySlash);
   applySlashRef.current = applySlash;
   // The latest of everything the editor calls back into, so it is built once.
-  const live = useRef({ onChange, onCommit, onCancel, commitOnBlur, accept, onRefused, variant });
-  live.current = { onChange, onCommit, onCancel, commitOnBlur, accept, onRefused, variant };
+  const live = useRef({ onChange, onCommit, onCancel, commitOnBlur, accept, onRefused, variant, onTitlePasteList, onTitleCaret, onTitleKeyDown, onTitleBlur, titleMarks, onTitleClick });
+  live.current = { onChange, onCommit, onCancel, commitOnBlur, accept, onRefused, variant, onTitlePasteList, onTitleCaret, onTitleKeyDown, onTitleBlur, titleMarks, onTitleClick };
   const labels = useRef<Labels>({ tick: t('checklist.tick'), remove: t('checklist.remove') });
   labels.current = { tick: t('checklist.tick'), remove: t('checklist.remove') };
-  const initial = useRef({ value, ariaLabel, placeholder, autoFocus, focusPoint, removable, initialLinkSelection });
+  const initial = useRef({ value, ariaLabel, placeholder, autoFocus, focusPoint, removable, initialLinkSelection, initialHistoryValue, initialSelection });
 
   useEffect(() => {
     let disposing = false;
-    const { value: first, ariaLabel: label, placeholder: hint, autoFocus: focus, focusPoint: point, removable: del, initialLinkSelection: pendingLink } = initial.current;
+    const { value: first, ariaLabel: label, placeholder: hint, autoFocus: focus, focusPoint: point, removable: del, initialLinkSelection: pendingLink, initialHistoryValue: previousTitle, initialSelection: selectedTitle } = initial.current;
 
     const formatting = ViewPlugin.fromClass(class {
       decorations: DecorationSet;
-      constructor(v: EditorView) { this.decorations = buildDecorations(v, labels.current, del); }
+      constructor(v: EditorView) { this.decorations = buildDecorations(v, labels.current, del, live.current.variant === 'title', live.current.titleMarks); }
       update(update: ViewUpdate) {
-        if (update.docChanged || update.selectionSet || update.focusChanged || update.viewportChanged) {
-          this.decorations = buildDecorations(update.view, labels.current, del);
+        if (update.docChanged || update.selectionSet || update.focusChanged || update.viewportChanged || update.transactions.some((tr) => tr.effects.some((effect) => effect.is(RefreshTitleMarks)))) {
+          this.decorations = buildDecorations(update.view, labels.current, del, live.current.variant === 'title', live.current.titleMarks);
         }
       }
     }, {
@@ -501,22 +521,23 @@ export function MarkdownEditor({
     });
 
     const state = EditorState.create({
-      doc: first.replace(/\r\n?/g, '\n'),
+      doc: (previousTitle ?? first).replace(/\r\n?/g, '\n'),
       extensions: [
         history(),
         drawSelection(),
         EditorView.lineWrapping,
         placeholderExt(hint),
         EditorView.contentAttributes.of({
-          'aria-label': label, 'aria-multiline': 'true', spellcheck: 'true', autocapitalize: 'sentences',
+          'aria-label': label, 'aria-multiline': live.current.variant === 'title' ? 'false' : 'true', spellcheck: 'true', autocapitalize: 'sentences',
         }),
         formatting,
-        taskTyping,
+        ...(live.current.variant === 'title' ? [] : [taskTyping]),
         // An edit the host refuses is cancelled where it is made, before anything has changed.
         EditorState.transactionFilter.of((tr) => {
           if (!tr.docChanged || tr.annotation(External)) return tr;
           const next = tr.newDoc.toString();
           const previous = tr.startState.doc.toString();
+          if (live.current.variant === 'title' && /[\r\n]/.test(next)) return [];
           if (live.current.accept && !live.current.accept(next, previous)) {
             live.current.onRefused?.(next);
             return [];
@@ -527,7 +548,11 @@ export function MarkdownEditor({
           { key: 'Escape', run: () => { if (!slashRef.current) return false; slashDismissed.current = slashRef.current.from; closeSlash(); return true; } },
           { key: 'ArrowDown', run: () => { const current = slashRef.current; if (!current) return false; const count = matchingRef.current(current.query).length; if (count) slashIndex.current = (slashIndex.current + 1) % count; redrawSlash((n) => n + 1); return true; } },
           { key: 'ArrowUp', run: () => { const current = slashRef.current; if (!current) return false; const count = matchingRef.current(current.query).length; if (count) slashIndex.current = (slashIndex.current + count - 1) % count; redrawSlash((n) => n + 1); return true; } },
-          { key: 'Enter', run: (editor) => slashRef.current ? (applySlashRef.current(editor, slashIndex.current) || true) : false },
+          { key: 'Shift-Enter', run: () => live.current.variant === 'title' },
+          { key: 'Enter', run: (editor) => {
+            if (live.current.variant === 'title') { live.current.onCommit?.(); return true; }
+            return slashRef.current ? (applySlashRef.current(editor, slashIndex.current) || true) : false;
+          } },
           { key: 'Backspace', run: deleteSelection },
           { key: 'Delete', run: deleteSelection },
           { key: 'Enter', run: enter, shift: plainEnter },
@@ -535,15 +560,23 @@ export function MarkdownEditor({
           { key: 'Mod-b', run: toggleWrap('**') },
           { key: 'Mod-i', run: toggleWrap('*') },
           { key: 'Mod-k', run: () => { openLink(); return true; } },
+          { key: 'Ctrl-a', run: selectAll },
+          { key: 'Ctrl-b', run: toggleWrap('**') },
+          { key: 'Ctrl-i', run: toggleWrap('*') },
+          { key: 'Ctrl-k', run: () => { openLink(); return true; } },
+          { key: 'Ctrl-z', run: undo },
+          { key: 'Ctrl-Shift-z', run: redo },
+          { key: 'Ctrl-y', run: redo },
           ...historyKeymap,
           ...baseKeymap,
         ]),
         EditorView.updateListener.of((update) => {
+          if (live.current.variant === 'title' && (update.selectionSet || update.docChanged)) live.current.onTitleCaret?.(update.state.selection.main.head);
           if (update.docChanged || update.selectionSet || update.focusChanged) {
             const editor = update.view;
             const range = editor.state.selection.main;
             const line = editor.state.doc.lineAt(range.head);
-            const match = range.empty && editor.hasFocus ? slashQuery(line.text, range.head - line.from) : null;
+            const match = live.current.variant !== 'title' && range.empty && editor.hasFocus ? slashQuery(line.text, range.head - line.from) : null;
             const from = match ? line.from + match.from : null;
             if (from === null || slashDismissed.current === from) {
               if (from === null) slashDismissed.current = null;
@@ -562,7 +595,7 @@ export function MarkdownEditor({
           if (update.selectionSet || update.focusChanged || update.docChanged) {
             update.view.requestMeasure({ read: (editor) => {
               const range = editor.state.selection.main;
-              if (range.empty || !editor.hasFocus || live.current.variant !== 'detail') return null;
+              if (range.empty || !editor.hasFocus || live.current.variant === 'composer') return null;
               const a = editor.coordsAtPos(range.from);
               const b = editor.coordsAtPos(range.to);
               if (!a || !b) return null;
@@ -576,10 +609,12 @@ export function MarkdownEditor({
         }),
         EditorView.domEventHandlers({
           keydown(event) {
+            if (live.current.variant === 'title' && live.current.onTitleKeyDown?.(event)) return true;
             const mod = event.metaKey || event.ctrlKey;
+            if (live.current.variant === 'title' && event.key === 'Escape' && !live.current.onCancel) return false;
             // The note's own undo is not the app's.
-            if (event.key !== 'Escape' || live.current.variant === 'detail') event.stopPropagation();
-            if (live.current.variant !== 'detail') return false;
+            if (event.key !== 'Escape' || live.current.variant !== 'composer') event.stopPropagation();
+            if (live.current.variant === 'composer') return false;
             if (event.key === 'Escape' || (event.key === 'Enter' && mod)) {
               event.preventDefault();
               event.stopPropagation();
@@ -594,12 +629,24 @@ export function MarkdownEditor({
             const next = event.relatedTarget as Node | null;
             // StrictMode destroys and recreates effects; that blur is not a user leaving the field.
             if (disposing || linking.current || (next && (host.current?.contains(next) || toolbar.current?.contains(next)))) return false;
+            if (live.current.variant === 'title') live.current.onTitleBlur?.();
             if (live.current.commitOnBlur) live.current.onCommit?.();
             return false;
           },
           paste(event, editor) {
             // Several lines pasted into a task are several tasks, not one line with breaks in it.
             let pasted = event.clipboardData?.getData('text/plain') ?? '';
+            if (live.current.variant === 'title' && /[\r\n]/.test(pasted)) {
+              event.preventDefault();
+              const original = pasted;
+              pasted = pasted.split(/\r\n|\r|\n/).map((line) => line.trim()).filter(Boolean).join(' ');
+              const range = editor.state.selection.main;
+              const keep = () => editor.dispatch({ changes: { from: range.from, to: range.to, insert: pasted }, selection: { anchor: range.from + pasted.length }, userEvent: 'input.paste' });
+              const lines = splitPastedList(original);
+              if (lines && live.current.onTitlePasteList) live.current.onTitlePasteList(lines, keep);
+              else keep();
+              return true;
+            }
             const html = event.clipboardData?.getData('text/html') ?? '';
             /* Rich text often supplies only link labels in text/plain. Recover
                URLs from anchors without changing the surrounding plain text. */
@@ -648,7 +695,11 @@ export function MarkdownEditor({
             editor.dispatch({ changes: diff(doc, result.description), selection: { anchor: caret }, userEvent: 'input.paste', scrollIntoView: true });
             return true;
           },
-          mousedown(event) {
+          mousedown(event, editor) {
+            if (live.current.variant === 'title' && !event.ctrlKey && !event.metaKey) {
+              const position = editor.posAtCoords({ x: event.clientX, y: event.clientY });
+              if (position !== null) live.current.onTitleClick?.(position);
+            }
             // ⌘ or Ctrl and a click on a link opens it; a plain click puts the caret in.
             const link = (event.target as HTMLElement).closest<HTMLElement>('.md-link[data-href]');
             if ((event.metaKey || event.ctrlKey) && link?.dataset.href) {
@@ -667,11 +718,14 @@ export function MarkdownEditor({
 
     const editor = new EditorView({ state, parent: content.current! });
     view.current = editor;
+    if (previousTitle !== null && previousTitle !== undefined && previousTitle !== first) {
+      editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: first }, annotations: isolateHistory.of('full'), userEvent: 'input' });
+    }
     if (focus) {
       editor.contentDOM.focus({ preventScroll: true });
       const position = point ? editor.posAtCoords(point) : null;
-      editor.dispatch({ selection: pendingLink
-        ? { anchor: Math.min(pendingLink.from, editor.state.doc.length), head: Math.min(pendingLink.to, editor.state.doc.length) }
+      editor.dispatch({ selection: pendingLink || selectedTitle
+        ? { anchor: Math.min((pendingLink ?? selectedTitle)!.from, editor.state.doc.length), head: Math.min((pendingLink ?? selectedTitle)!.to, editor.state.doc.length) }
         : { anchor: position ?? editor.state.doc.length } });
     }
     if (pendingLink) openLink();
@@ -692,6 +746,17 @@ export function MarkdownEditor({
       annotations: [External.of(true), Transaction.addToHistory.of(false)],
     });
   }, [value]);
+
+  useEffect(() => {
+    if (variant === 'title' && view.current) view.current.dispatch({ effects: RefreshTitleMarks.of(null) });
+  }, [titleMarks, variant]);
+
+  useEffect(() => {
+    const editor = view.current;
+    if (!editor || !titleSelectionRequest) return;
+    editor.dispatch({ selection: { anchor: Math.min(titleSelectionRequest.at, editor.state.doc.length) } });
+    editor.focus();
+  }, [titleSelectionRequest]);
 
   useEffect(() => {
     const menu = slashMenu.current;
@@ -735,21 +800,21 @@ export function MarkdownEditor({
       </button>)}
       {matchingSlash(slash.query).length === 0 && <div className="md-slash-empty">{t('slash.empty')}</div>}
     </div>, document.body)}
-    {floating && variant === 'detail' && !linkOpen && createPortal(
+    {floating && variant !== 'composer' && !linkOpen && createPortal(
       <div ref={toolbar} className="md-toolbar" style={floating} role="toolbar" aria-label={t('editor.formatting')}>
         {([
           ['bold', '**', <Icon key="b" name="bold" />], ['italic', '*', <Icon key="i" name="italic" />],
           ['strike', '~~', <Icon key="s" name="strike" />],
         ] as const).map(([label, marker, face]) => <button key={label} type="button" aria-label={t(`editor.${label}`)} title={t(`editor.${label}`)}
           onMouseDown={(event) => event.preventDefault()} onClick={() => { if (view.current) { toggleWrap(marker)(view.current); view.current.focus(); } }}>{face}</button>)}
-        {([
+        {variant !== 'title' && ([
           ['h1', '# ', <Icon name="heading1" />], ['h2', '## ', <Icon name="heading2" />], ['quote', '> ', <Icon name="quote" />],
         ] as const).map(([label, prefix, face]) => <button key={label} type="button" aria-label={t(`editor.${label}`)} title={t(`editor.${label}`)}
           onMouseDown={(event) => event.preventDefault()} onClick={() => { if (view.current) { toggleLines(view.current, prefix); view.current.focus(); } }}>{face}</button>)}
         <button type="button" aria-label={t('editor.code')} title={t('editor.code')} onMouseDown={(event) => event.preventDefault()} onClick={() => { if (view.current) { toggleWrap('`')(view.current); view.current.focus(); } }}><Icon name="code" /></button>
-        <button type="button" aria-label={t('editor.bullets')} title={t('editor.bullets')} onMouseDown={(event) => event.preventDefault()} onClick={() => { if (view.current) { toggleLines(view.current, '- '); view.current.focus(); } }}><Icon name="list" /></button>
+        {variant !== 'title' && <><button type="button" aria-label={t('editor.bullets')} title={t('editor.bullets')} onMouseDown={(event) => event.preventDefault()} onClick={() => { if (view.current) { toggleLines(view.current, '- '); view.current.focus(); } }}><Icon name="list" /></button>
         <button type="button" aria-label={t('editor.numbered')} title={t('editor.numbered')} onMouseDown={(event) => event.preventDefault()} onClick={() => { if (view.current) { toggleLines(view.current, '1. '); view.current.focus(); } }}><Icon name="list-ordered" /></button>
-        <button type="button" aria-label={t('editor.checklist')} title={t('editor.checklist')} onMouseDown={(event) => event.preventDefault()} onClick={() => { if (view.current) { toggleLines(view.current, '- [ ] '); view.current.focus(); } }}><Icon name="tasks" /></button>
+        <button type="button" aria-label={t('editor.checklist')} title={t('editor.checklist')} onMouseDown={(event) => event.preventDefault()} onClick={() => { if (view.current) { toggleLines(view.current, '- [ ] '); view.current.focus(); } }}><Icon name="tasks" /></button></>}
         <button type="button" className="md-link-button" title={t('editor.linkHint')} onMouseDown={(event) => event.preventDefault()} onClick={openLink}><Icon name="link" /> {t('editor.link')}</button>
       </div>, document.body)}
     {linkOpen && <MarkdownLinkDialog text={linkText} url={linkUrl} onText={setLinkText} onUrl={setLinkUrl} onClose={closeLink} onApply={applyLink} returnFocusTo={() => view.current?.contentDOM ?? null} />}

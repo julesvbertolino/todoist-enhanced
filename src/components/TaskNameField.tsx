@@ -1,6 +1,6 @@
 import { useInputFormatting } from './InputFormatting';
 import {
-  createElement, useEffect, useLayoutEffect, useRef, useState,
+  createElement, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState,
   type ChangeEvent, type ClipboardEvent, type KeyboardEvent, type MouseEvent, type MutableRefObject,
   type SyntheticEvent,
 } from 'react';
@@ -18,6 +18,8 @@ import { bySectionOrder } from '@/domain/orderKey';
 import { splitPastedList } from '@/domain/pastedList';
 import { linkSelection } from '@/domain/editorInput';
 import { isLinkUrl } from '@/domain/markdown';
+import { inlineSpans } from '@/domain/inlineMarks';
+const MarkdownEditor = lazy(() => import('./MarkdownEditor').then((module) => ({ default: module.MarkdownEditor })));
 
 /** A name with its spaces, case and accents set aside, as the parser reads it. */
 const squash = (text: string): string =>
@@ -87,6 +89,7 @@ interface TaskNameFieldProps {
   onFocus?: () => void;
   /** Escape, when no list is open: for a field whose edit can be abandoned. */
   onCancel?: () => void;
+  richInitially?: boolean;
   /** The field's own element, for a caller that has to focus or release it. */
   fieldRef?: MutableRefObject<(HTMLTextAreaElement | HTMLInputElement) | null>;
   /**
@@ -141,7 +144,7 @@ interface TaskNameFieldProps {
  */
 export function TaskNameField({
   value, onChange, onSubmit, placeholder, ariaLabel, snapshot, naturalDates,
-  refusals, onRefusals, multiline = false, fieldClassName, onBlur, onFocus, onCancel, fieldRef, onPasteList,
+  refusals, onRefusals, multiline = false, fieldClassName, onBlur, onFocus, onCancel, richInitially = false, fieldRef, onPasteList,
   estimateOnly = false, autoFocus, peopleOf,
 }: TaskNameFieldProps) {
   const { t, locale } = useT();
@@ -149,9 +152,19 @@ export function TaskNameField({
   const dateFormat = useStore((s) => s.prefs.dateFormat);
   const inputRef = useRef<(HTMLInputElement & HTMLTextAreaElement) | null>(null);
   const mirrorRef = useRef<HTMLDivElement>(null);
-  const formatting = useInputFormatting(inputRef, value, (next) => {
+  const [richComposer, setRichComposer] = useState(richInitially || (!multiline && inlineSpans(value).length > 0));
+  const [richBefore, setRichBefore] = useState<string | null>(null);
+  const richHost = useRef<HTMLDivElement>(null);
+  const [richRequest, setRichRequest] = useState<{ at: number; revision: number } | null>(null);
+  const [richSelection, setRichSelection] = useState<{ from: number; to: number } | null>(null);
+  const formatting = useInputFormatting(inputRef, value, (next, selection) => {
     const carried = carryRanges(refusals, value, next);
     if (carried.length !== refusals.length || carried.some((range, at) => range.start !== refusals[at].start)) onRefusals(carried);
+    if (inlineSpans(next).length > 0) {
+      setRichBefore(value);
+      setRichSelection(selection ?? null);
+      setRichComposer(true);
+    }
     onChange(next);
   });
   const [caret, setCaret] = useState(0);
@@ -342,8 +355,9 @@ export function TaskNameField({
     if (!showList) { setPlace(null); return; }
     const measure = () => {
       const field = inputRef.current;
-      if (!field) return;
-      const box = field.getBoundingClientRect();
+      const rich = richHost.current?.querySelector<HTMLElement>('.cm-content');
+      if (!field && !rich) return;
+      const box = (field ?? rich!).getBoundingClientRect();
       const at = caretRect(mirrorRef.current, tokenStart) ?? { left: box.left, top: box.top, bottom: box.top + 22 };
       const room = 340;
       const below = window.innerHeight - at.bottom - 12;
@@ -407,8 +421,8 @@ export function TaskNameField({
     onChange(next);
     const position = token.start + inserted.length;
     requestAnimationFrame(() => {
-      inputRef.current?.focus();
-      inputRef.current?.setSelectionRange(position, position);
+      if (richComposer) setRichRequest((previous) => ({ at: position, revision: (previous?.revision ?? 0) + 1 }));
+      else { inputRef.current?.focus(); inputRef.current?.setSelectionRange(position, position); }
       setCaret(position);
     });
   };
@@ -480,6 +494,71 @@ export function TaskNameField({
     if (span.refused) restore(span.refused);
     else if (span.kind) refuse({ start: span.start, end: span.end, kind: span.kind });
   };
+
+  const namePicker = showList && place && token && createPortal(
+        <div
+          className="popover namepicker floating"
+          role="listbox"
+          ref={listRef}
+          style={{ top: place.top, bottom: place.bottom, left: place.left, maxHeight: place.maxHeight }}
+          /* A press in the list must not take the focus from the field. */
+          onMouseDown={(e) => e.preventDefault()}
+        >
+          {/* The search is the text after the sigil: shown here, so the list
+              says what it is filtering on and that typing narrows it. */}
+          <div className="namepicker-search" aria-hidden="true">
+            <Icon name="search" size="sm" />
+            {token.query
+              ? <span className="namepicker-query">{token.sigil}{token.query}</span>
+              : <span className="namepicker-placeholder">{t(token.sigil === '#' ? 'composer.searchProjects' : token.sigil === '+' ? 'composer.searchPeople' : 'composer.searchTags')}</span>}
+          </div>
+          {options.map((option, index) => (
+            <button
+              key={option.id}
+              role="option"
+              aria-selected={index === pick}
+              className={'nested' in option && option.nested ? 'namepicker-section' : undefined}
+              onMouseDown={(e) => { e.preventDefault(); choose(option.name, option.isNew); }}
+              onMouseEnter={() => setPick(index)}
+            >
+              {'personId' in option && option.personId
+                ? <PersonAvatar id={option.personId} decorative />
+                : option.hint
+                ? <Icon name="section" size="sm" className="taglabel" style={markerStyle(option.color, false)} />
+                : option.sigil === '#'
+                  ? <span className="hash" style={markerStyle(option.color)}>#</span>
+                  : <Icon name={option.isNew ? 'plus' : 'tag'} size="sm" className="taglabel" style={markerStyle(option.color, false)} />}
+              <span className="namepicker-label">{option.label}</span>
+              {option.hint && !('nested' in option && option.nested) && <small className="namepicker-new">{option.hint}</small>}
+              {option.isNew && <small className="namepicker-new">{t('labels.createNew')}</small>}
+            </button>
+          ))}
+        </div>,
+        document.body,
+      );
+
+  if (richComposer) return <div ref={richHost} className={`namefield${multiline ? ' multiline' : ''} rich-composer-name`}>
+    <Suspense fallback={null}>
+    <MarkdownEditor variant="title" value={value} initialHistoryValue={richBefore} initialSelection={richSelection} onChange={(next) => {
+      const carried = carryRanges(refusals, value, next);
+      if (carried.length !== refusals.length || carried.some((range, at) => range.start !== refusals[at].start)) onRefusals(carried);
+      onChange(next);
+    }} onCommit={() => { setRichComposer(false); onSubmit(); }} onCancel={onCancel ? () => { setRichComposer(false); onCancel(); } : undefined} commitOnBlur={false} onTitleBlur={onBlur} onTitlePasteList={onPasteList} onTitleCaret={setCaret} titleSelectionRequest={richRequest} titleMarks={spans} onTitleClick={clicked} onTitleKeyDown={(event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') return false;
+      if (event.key === 'Backspace' && !estimateOnly) {
+        const mark = ranges.find((range) => range.end === caret);
+        if (mark && window.getSelection()?.isCollapsed) { event.preventDefault(); refuse(mark); return true; }
+      }
+      if (!options.length) return false;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); setPick((current) => (current + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length); return true; }
+      if (event.key === 'Enter' || event.key === 'Tab') { event.preventDefault(); choose(options[pick].name, options[pick].isNew); return true; }
+      if (event.key === 'Escape' && token) { event.preventDefault(); event.stopPropagation(); setDismissed({ value, start: token.start }); return true; }
+      return false;
+    }}
+      autoFocus={richBefore !== null || (autoFocus ?? !multiline)} placeholder={placeholder} ariaLabel={ariaLabel} />
+    </Suspense>
+    {namePicker}
+  </div>;
 
   return (
     <div className={`namefield${multiline ? ' multiline' : ''}${hasLink ? ' has-link' : ''}`}>
@@ -645,47 +724,7 @@ export function TaskNameField({
         },
       })}
 
-      {showList && place && token && createPortal(
-        <div
-          className="popover namepicker floating"
-          role="listbox"
-          ref={listRef}
-          style={{ top: place.top, bottom: place.bottom, left: place.left, maxHeight: place.maxHeight }}
-          /* A press in the list must not take the focus from the field. */
-          onMouseDown={(e) => e.preventDefault()}
-        >
-          {/* The search is the text after the sigil: shown here, so the list
-              says what it is filtering on and that typing narrows it. */}
-          <div className="namepicker-search" aria-hidden="true">
-            <Icon name="search" size="sm" />
-            {token.query
-              ? <span className="namepicker-query">{token.sigil}{token.query}</span>
-              : <span className="namepicker-placeholder">{t(token.sigil === '#' ? 'composer.searchProjects' : token.sigil === '+' ? 'composer.searchPeople' : 'composer.searchTags')}</span>}
-          </div>
-          {options.map((option, index) => (
-            <button
-              key={option.id}
-              role="option"
-              aria-selected={index === pick}
-              className={'nested' in option && option.nested ? 'namepicker-section' : undefined}
-              onMouseDown={(e) => { e.preventDefault(); choose(option.name, option.isNew); }}
-              onMouseEnter={() => setPick(index)}
-            >
-              {'personId' in option && option.personId
-                ? <PersonAvatar id={option.personId} decorative />
-                : option.hint
-                ? <Icon name="section" size="sm" className="taglabel" style={markerStyle(option.color, false)} />
-                : option.sigil === '#'
-                  ? <span className="hash" style={markerStyle(option.color)}>#</span>
-                  : <Icon name={option.isNew ? 'plus' : 'tag'} size="sm" className="taglabel" style={markerStyle(option.color, false)} />}
-              <span className="namepicker-label">{option.label}</span>
-              {option.hint && !('nested' in option && option.nested) && <small className="namepicker-new">{option.hint}</small>}
-              {option.isNew && <small className="namepicker-new">{t('labels.createNew')}</small>}
-            </button>
-          ))}
-        </div>,
-        document.body,
-      )}
+      {namePicker}
     </div>
   );
 }

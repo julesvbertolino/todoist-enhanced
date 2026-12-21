@@ -174,6 +174,7 @@ function TaskRowView({
   const { t, locale } = useT();
   /* Narrow reads: a row follows its own project, parent, section and the tag
      colours, so a change elsewhere in the account leaves it alone (#364). */
+  const hasReminder = useStore((s) => Object.values(s.snapshot.reminders).some((r) => r.item_id === item.id && !r.is_deleted && r.type !== 'location'));
   const project = useStore((s) => s.snapshot.projects[item.project_id]);
   const parent = useStore((s) => (item.parent_id ? s.snapshot.items[item.parent_id] : undefined));
   const section = useStore((s) => ((showSection || showProject) && item.section_id ? s.snapshot.sections[item.section_id] : undefined));
@@ -568,6 +569,7 @@ function TaskRowView({
           {table && subtaskPill}
           {table && <span className="meta"><TaskCommentBadge id={item.id} onOpen={onOpen} /></span>}
           {!table && <span className="meta">
+            {hasReminder && <span title={t('detail.reminders')} aria-label={t('detail.reminders')}><Icon name="bell" size="sm" /></span>}
             {/* The chips in the user's order (Display → Show on each task). The
                 sub-task pill is not one of them: it follows the deadline. */}
             {detailOrder.flatMap((chip) => [

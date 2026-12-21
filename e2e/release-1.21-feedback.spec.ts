@@ -16,12 +16,27 @@ async function drop(page:Page,fromId:string,toId:string,position:'above'|'below'
  // current geometry and wait for the visible drop cue before releasing.
  await expect.poll(async () => {
    const box = (await to.boundingBox())!;
-   await page.mouse.move(x + (indent ? 60 : 0), box.y + box.height * (position === 'below' ? .8 : .2), { steps: 12 });
-   return await to.getAttribute('class');
- }).toMatch(indent ? /nesttarget/ : /landing|nesttarget/);
+   const targetX = x + (indent ? 60 : 0);
+   const targetY = box.y + box.height * (position === 'below' ? .8 : .2);
+   await page.mouse.move(targetX, targetY);
+   // Let the margin transition finish, then trigger a move on the settled
+   // row. The first pointer event sets the target before it sets the side.
+   await to.evaluate(async el => {
+     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+     await Promise.allSettled(el.getAnimations().map(animation => animation.finished));
+   });
+   await page.mouse.move(targetX + 1, targetY);
+   await to.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+   const cue = await to.getAttribute('class') ?? '';
+   if (cue.includes('nesttarget')) return indent || position === 'below';
+   if (indent) return false;
+   return cue.includes('landing') && cue.includes('landing-before') === (position === 'above');
+ }).toBe(true);
  await page.mouse.up();
 }
 test('new subtasks follow the upper and lower drop position; nested child can drop just below its parent',async({demo:page})=>{
+ // Keep both rows away from the autoscroll zone while checking insertion order.
+ await page.setViewportSize({width:1280,height:1800});
  await go(page,'#/project/site');const roots=await page.locator('.screen.active [data-task-id]:not([data-depth])').evaluateAll(nodes=>nodes.map(n=>(n as HTMLElement).dataset.taskId!));
  const [parent,a,b]=roots;await drop(page,a,parent,'below',true);await expect(task(page,a)).toHaveAttribute('data-depth','1');
  await drop(page,b,a,'below');await expect(task(page,b)).toHaveAttribute('data-depth','1');

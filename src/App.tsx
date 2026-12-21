@@ -1,3 +1,4 @@
+import { PropertiesPrototype } from './components/PropertiesPrototype';
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
 import { openItems } from './store/selectors';
 import { useLabelRenames } from './hooks/useLabelRenames';
@@ -9,7 +10,6 @@ import { Sidebar } from './components/Sidebar';
 import { BulkBar } from './components/BulkBar';
 import { DragProvider } from './components/dnd/DragProvider';
 import { Composer } from './components/overlays/Composer';
-import { TaskDetail } from './components/overlays/TaskDetail';
 import { useTodoistLinks } from './hooks/useTodoistLinks';
 const Issues = lazy(() => import('./components/overlays/Issues').then((module) => ({ default: module.Issues })));
 const Search = lazy(() => import('./components/overlays/Search').then((module) => ({ default: module.Search })));
@@ -24,6 +24,7 @@ import { Overlay } from './components/overlays/Overlay';
 import { IconTooltips } from './components/IconTooltips';
 import { QUICK_ADD, QuickAdd } from './QuickAdd';
 import { WeekView } from './views/WeekView';
+const TaskDetail = lazy(() => import('./components/overlays/TaskDetail').then((module) => ({ default: module.TaskDetail })));
 const SearchView = lazy(() => import('./views/SearchView').then((module) => ({ default: module.SearchView })));
 const UpcomingView = lazy(() => import('./views/UpcomingView').then((module) => ({ default: module.UpcomingView })));
 const SimpleListView = lazy(() => import('./views/SimpleListView').then((module) => ({ default: module.SimpleListView })));
@@ -451,8 +452,10 @@ export function App() {
   return (
     <>
       <IconTooltips />
+      {import.meta.env.DEV && demo && new URLSearchParams(window.location.search).has('properties-prototype') && <PropertiesPrototype />}
       <ConfirmProvider>
         <DragProvider>
+
           <AppShell
             route={route}
             recapAnnounce={recapAnnounce}
@@ -1082,11 +1085,13 @@ function AppShell({
         defaultPriority={placement.priority}
         defaultResponsibleUid={placement.responsibleUid}
       />
-      <TaskDetail
-        taskId={openTaskId}
-        onClose={() => setOpenTaskId(null)}
-        onOpen={openTask}
-      />
+      {openTaskId !== null && <Suspense fallback={null}>
+        <TaskDetail
+          taskId={openTaskId}
+          onClose={() => setOpenTaskId(null)}
+          onOpen={openTask}
+        />
+      </Suspense>}
       {issuesOpen && <Suspense fallback={null}><Issues open onClose={() => setIssuesOpen(false)} onOpen={openTask} /></Suspense>}
       {searchOpen && <Suspense fallback={null}><Search
         open

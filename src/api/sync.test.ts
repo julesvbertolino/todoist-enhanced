@@ -110,3 +110,26 @@ describe('incremental sync preserves unchanged data', () => {
     expect(deleted.items.a).toBeUndefined();
   });
 });
+
+
+describe('user plan limits', () => {
+  it('keeps current plan capabilities on incremental syncs and updates them when supplied', () => {
+    const limits = { current: { reminders: false, reminders_at_due: true, max_reminders_time: 5, max_reminders_location: 0 } };
+    const full = applySync(emptySnapshot(), { sync_token: 'a', full_sync: true, user_plan_limits: limits });
+    const partial = applySync(full, { sync_token: 'b', full_sync: false });
+    expect(partial.user_plan_limits).toEqual(limits);
+    const updated = { current: { ...limits.current, reminders: true, max_reminders_time: 100 } };
+    expect(applySync(partial, { sync_token: 'c', full_sync: false, user_plan_limits: updated }).user_plan_limits).toEqual(updated);
+  });
+});
+
+describe('recurring task reminders', () => {
+  it('keeps a relative reminder when a recurring task advances to its next occurrence', () => {
+    const snapshot = emptySnapshot();
+    snapshot.items.a = item({ id: 'a', due: { date: '2030-01-19T15:00:00', timezone: null, string: 'every day', lang: 'en', is_recurring: true } });
+    snapshot.reminders.r = { id: 'r', item_id: 'a', type: 'relative', minute_offset: 30, due: null, is_deleted: false };
+    const advanced = applySync(snapshot, { sync_token: 'next', full_sync: false, items: [{ ...snapshot.items.a, due: { ...snapshot.items.a.due!, date: '2030-01-20T15:00:00' } }] });
+    expect(advanced.reminders.r).toMatchObject({ item_id: 'a', type: 'relative', minute_offset: 30 });
+    expect(advanced.items.a.due?.date).toBe('2030-01-20T15:00:00');
+  });
+});

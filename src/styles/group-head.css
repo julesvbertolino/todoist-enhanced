@@ -220,3 +220,17 @@
 @media (max-width:720px){
 .sheet:has(> .detail-top) .detail-section.comments > .sectionlabel{order:4;margin:16px 0 6px}
 }
+/* The gap itself shows where the section will land; static drop lines would
+   compete with it. Only this project list gets the live arrangement. */
+.mode.section-list-reordering .group[data-section-id],
+.mode.section-list-reordering > .addsection-slot {transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+.mode.section-list-reordering .group.section-list-source {opacity:0;pointer-events:none}
+.mode.section-list-reordering > .addsection-slot.armed .addsection {opacity:0}
+.mode.section-list-reordering > .addsection-slot.armed.over::before,
+.mode.section-list-reordering .group .section-position.over::after {display:none}
+@media (prefers-reduced-motion:reduce) {
+  .mode.section-list-reordering .group[data-section-id],
+  .mode.section-list-reordering > .addsection-slot {transition:none}
+}
+.mode.section-list-reordering > .addsection-slot.armed,
+.mode.section-list-reordering > .addsection-slot.armed.over {height:20px}

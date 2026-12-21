@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { test, expect, go } from './demo';
+const { version: VERSION } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 test('account menu offers hidden pages and supports keyboard navigation', async ({ demo: page }) => {
   const profile = page.locator('.sidebar:not(.sidebar-sheet) .profile');
@@ -7,7 +9,7 @@ test('account menu offers hidden pages and supports keyboard navigation', async 
   await expect(menu.getByRole('button', { name: 'Journal' })).toBeVisible();
   await expect(menu.getByRole('button', { name: 'Dashboard' })).toBeVisible();
   await expect(menu.getByRole('button', { name: 'Review' })).toBeVisible();
-  await expect(menu.getByRole('button', { name: /What.s new/ })).toContainText('2.47.0');
+  await expect(menu.getByRole('button', { name: /What.s new/ })).toContainText(VERSION);
   await expect(menu.getByRole('button', { name: 'Settings' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('button', { name: 'Journal' })).toBeFocused();

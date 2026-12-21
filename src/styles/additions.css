@@ -44,6 +44,10 @@
   background:var(--privacy-bg);color:var(--privacy-text);font-size:var(--fs-12);line-height:18px;
 }
 .connect-privacy strong{font-weight:700}
+.connect-privacy-disclosure summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+.connect-privacy-disclosure summary::-webkit-details-marker{display:none}
+.connect-privacy-disclosure summary strong{flex:1}
+.connect-privacy-disclosure > span{display:block;margin:8px 0 0 24px}
 .connect-privacy a{
   display:inline-flex;align-items:center;gap:4px;
   color:inherit;font-weight:700;text-decoration:underline;
@@ -850,27 +854,8 @@
   border-style:dashed;color:var(--muted);font-weight:500;
 }
 
-/* ---------- The key that opens a property ---------- */
-/* Beside the name, not in place of anything, and quiet enough to be ignored by
-   anyone reaching for the mouse. It is how these get learnt: by being noticed
-   while the slow way is being used. */
-/* The name at the left, the key at the right, lined up with the end of the
-   field below it — a column of keys down the edge of the panel that the eye
-   can ignore in one pass and find in one look. */
 .proplabel{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .prophead .proplabel{flex:1;min-width:0}
-.propkey{
-  flex:0 0 auto;min-width:17px;padding:0 4px;border-radius:var(--r-xs);
-  font:inherit;font-size:var(--fs-11);font-weight:700;line-height:1.5;
-  color:var(--muted);text-align:center;
-  opacity:.6;
-}
-/* Worth reading properly once somebody is looking for it. */
-/* No keyboard to tell anyone about. */
-@media (hover:none),(max-width:720px){
-  .propkey{display:none}
-}
-
 /* ---------- A section that takes a drop ---------- */
 /* Favourites is the one section you can drop into, and the whole box says so:
    "put this in there" is aimed at the box, and a one-line target at the top
@@ -1334,3 +1319,59 @@ html.desktop-app .macapp,html.desktop-app .macapp-line{display:none}
 
 /* A column that takes no drop while a card is carried (a tag, a week, Overdue): said by dimming it, not by refusing silently. */
 .board .col.not-target { opacity: .55; }
+
+/* Reminder editor and task properties */
+.schedulemenu:has(.datepicker-back) > .task-menu-back{display:none}
+.popover.datepanel.reminder-popup{width:min(268px,calc(100vw - 16px));overflow:auto;max-height:calc(100dvh - 16px)}
+.reminder-popup>strong{display:block;padding:8px 8px 0;font-size:var(--fs-13)}
+.reminder-editor{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:8px;font-size:var(--fs-13)}
+.reminder-types{display:flex;padding:3px;border-radius:12px;background:var(--subtle)}
+.reminder-types button{flex:1;padding:7px 2px;color:var(--muted);font-size:var(--fs-12);font-weight:600;border-radius:9px}
+.reminder-types button[aria-pressed=true]{color:var(--text);background:var(--surface);box-shadow:0 1px 4px #0002}
+.reminder-types button:disabled{opacity:.55}
+.reminder-editor .pickersearch{position:static;margin:0}
+.reminder-editor .pickersearch span{white-space:nowrap;color:var(--muted)}
+.reminder-editor p,.reminder-list [role=status]{font-size:var(--fs-12);line-height:1.5;color:var(--muted);margin:0}
+.reminder-editor .pickersearch+p{margin:6px 3px 0}
+.reminder-editor .proplink{display:block;margin-top:6px;padding:0}
+.reminder-editor [role=alert]{color:var(--accent-dark)}
+.reminder-editor .repeat-actions{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.reminder-editor .repeat-actions .btn{padding-inline:10px}
+.reminder-editor .btn:disabled{opacity:.5}
+.reminder-list [role=status]{display:flex;align-items:center;justify-content:space-between;padding:6px;gap:6px}
+.reminder-list [role=status] button{font-weight:600;color:var(--accent-dark)}
+.reminder-line,.task-reminder,.reminder-heading{display:flex;align-items:center}
+.reminder-line{min-height:32px;border-radius:var(--r-sm)}
+.reminder-line:hover,.reminder-heading:hover{background:var(--hover)}
+.task-reminder{flex:1;min-width:0;gap:7px;padding:6px;text-align:left;font-size:var(--fs-13);color:var(--text)}
+.task-reminder .ic{color:var(--muted);flex:none}
+.task-reminder small{font-size:var(--fs-11);font-weight:600;color:var(--accent-dark);background:var(--accent-soft);border-radius:var(--r-full);padding:2px 6px}
+.reminder-line .iconbtn{flex:none;width:28px;height:28px;color:var(--muted)}
+.reminder-heading{width:100%;justify-content:space-between;min-height:26px;border-radius:var(--r-sm);font-size:11.5px;font-weight:600;color:var(--faint)}
+.reminder-heading .ic{width:20px;color:var(--muted)}
+.sheet:has(> .detail-top) .detail-side>.task-reminders{order:3}
+.icontip kbd{display:inline-block;margin-left:8px;font:inherit;padding:0 4px;border-radius:4px;background:color-mix(in srgb,currentColor 18%,transparent)}
+.sheet .detail-side [data-prop="project"] .fselect-face{border:none;background:none;box-shadow:none;padding:0 4px;gap:8px;border-radius:var(--r-sm)}
+.sheet .detail-side [data-prop="project"] .fselect-face:is(:hover,.open){background:var(--hover)}
+.sheet .detail-side [data-prop="project"] .hash{display:inline-flex;align-items:center}
+.sheet .detail-side .empty-date .est-feedback{right:25px}
+.detail-side .empty-date{position:relative}
+.detail-side .empty-date>.proplabel{pointer-events:none;position:absolute;inset:0 26px 0 0;margin:0!important;z-index:1}
+.detail-side .empty-date .datefield{display:block;width:100%}
+.detail-side .empty-date .datefield .fselect-face{width:100%;justify-content:flex-end;height:26px;min-height:26px;padding:0;border-radius:var(--r-sm)}
+.sheet .detail-side .empty-date .datefield .fselect-face.empty{border:0;box-shadow:none;background:transparent}
+.sheet .detail-side .empty-date .datefield .fselect-face.empty:hover{background:var(--hover)}
+.sheet .detail-side .empty-date .datefield .fselect-face.empty>.ic{width:20px;color:var(--muted)}
+.sheet:has(> .detail-top) .detail-side .prop.empty-date>.proplabel{display:flex}
+@media(max-width:720px){
+  .sheet:has(> .detail-top) .detail-side .propchips .empty-date .datefield{width:128px}
+  .sheet:has(> .detail-top) .detail-side .empty-date>.proplabel,.reminder-heading{font-size:14px}
+}
+@media(max-width:720px){
+  .sheet:has(> .detail-top) .detail-side [data-prop="tags"]:has(.pills:empty) .prophead .proplabel{display:flex;font-size:14px;margin:0}
+  .sheet:has(> .detail-top) .detail-side .reminder-heading{min-height:36px}
+}
+/* A picker above its trigger grows upward. Reserve the height of the date
+   input when the second tab shows only the missing-time hint. */
+.datepicker .reminder-editor{min-height:210px;grid-template-rows:auto 1fr}
+.datepicker .reminder-editor .repeat-actions{align-self:end}

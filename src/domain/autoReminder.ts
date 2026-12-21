@@ -64,7 +64,7 @@ export function withAutoReminders(snapshot: Snapshot, commands: Command[]): Comm
   const add = (itemId: string) => {
     if (covered.has(itemId) || reminded.has(itemId)) return;
     covered.add(itemId);
-    added.push(command('reminder_add', { item_id: itemId, type: 'relative', minute_offset: minutes }));
+    added.push({ ...command('reminder_add', { item_id: itemId, type: 'relative', minute_offset: minutes }), automaticReminder: true });
   };
 
   for (const cmd of commands) {
@@ -81,6 +81,6 @@ export function withAutoReminders(snapshot: Snapshot, commands: Command[]): Comm
 
 /** A reminder refused (a plan that lost the feature, say) is not a reason to tell the person their task failed. */
 export function withoutReminderFailures<F extends { uuid: string }>(failures: F[], commands: Command[]): F[] {
-  const reminders = new Set(commands.filter((cmd) => cmd.type === 'reminder_add').map((cmd) => cmd.uuid));
+  const reminders = new Set(commands.filter((cmd) => cmd.type === 'reminder_add' && cmd.automaticReminder).map((cmd) => cmd.uuid));
   return failures.filter((failure) => !reminders.has(failure.uuid));
 }

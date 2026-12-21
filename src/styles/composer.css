@@ -73,7 +73,6 @@
   outline:none;border-color:var(--border-strong);background:transparent;
 }
 .namefield.multiline .titlefield:focus:hover{border-color:var(--border-strong)}
-.detail-side:hover .propkey,.prop:focus-within .propkey{opacity:1}
 .datefield.inchips:has(.chipclear){display:inline-flex;align-items:center}
 .composerbox .composer-fields{min-width:0;margin:0;padding:0;border:0}
 :is(.composerbox, .composer-fields) > .namefield{margin:var(--s4) var(--s5) 0}
@@ -356,8 +355,6 @@
 .detail-headline .detail-edit-surface .namefield.multiline .titlefield:focus:hover,
 .detail-headline .detail-edit-surface .titleview:hover{border-color:transparent;background:transparent;box-shadow:none}
 .composer-cancel.btn.quiet, .composer-cancel.btn.quiet:hover { color:var(--muted); background:transparent; box-shadow:none; }
-.detail-side:hover .propkey { opacity:.6; }
-.prop:focus-within .propkey { opacity:1; }
 .descedit .description-fallback{display:block;width:100%;min-height:1.5em;padding:0;border:0;resize:none;outline:0;background:transparent;color:var(--text);font:inherit;line-height:1.5}
 .descedit .description-fallback::placeholder{color:var(--faint)}
 .md-slash{position:fixed;z-index:var(--z-editor-menu);width:288px;max-width:calc(100vw - 16px);max-height:min(420px,65vh);overflow:auto;padding:6px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;box-shadow:var(--sh-lg)}
@@ -391,6 +388,32 @@
 .detail-main{padding:20px 26px}
 .detail-side{background:var(--surface-2);padding:20px 18px}
 .detail-side .prop{padding:0;margin-bottom:16px;border-bottom:0}
+@media (min-width:721px){
+  .detail-side .prop[data-prop]{margin-bottom:24px}
+  .detail-side .prop[data-prop]:not(.task-reminders)::after{
+    content:"";position:absolute;inset:auto 0 -12px;height:1px;pointer-events:none;
+    background:#ebeae9;
+  }
+  :root[data-theme="dark"] .detail-side .prop[data-prop]:not(.task-reminders)::after{
+    background:color-mix(in srgb,var(--text) 11%,transparent);
+  }
+  .sheet .detail-side .prop[data-prop] .datefield,
+  .sheet .detail-side .prop[data-prop="project"] .fselect-face,
+  .sheet .detail-side .reminder-heading,.sheet .detail-side .reminder-line{
+    margin-inline:-8px;width:calc(100% + 16px);max-width:none;
+  }
+  .sheet .detail-side .prop[data-prop] .datefield .fselect-face,
+  .sheet .detail-side .prop[data-prop="project"] .fselect-face,
+  .sheet .detail-side .reminder-heading,.sheet .detail-side .task-reminder{
+    padding-inline:8px;
+  }
+  .sheet .detail-side .prop[data-prop] .datefield:has(.property-clear) .fselect-face{padding-right:38px}
+  .sheet .detail-side .prop.empty-date .datefield .fselect-face.empty{height:32px}
+  .sheet .detail-side .prop.empty-date .datefield .fselect-face.empty:is(:hover,.open){background:var(--accent-soft)}
+  .sheet .detail-side .prop[data-prop] .fselect-face>.ic:first-child{
+    margin-left:0;
+  }
+}
 .detail-side .prop > span:first-child,.detail-side .prop .proplabel{margin-bottom:5px;font-size:11.5px;color:var(--faint)}
 .detail-side .priopills{flex-wrap:nowrap}
 .detail-side .priopill{flex:1;justify-content:center;gap:4px;padding:0;height:30px;font-size:12px;font-weight:600}
@@ -527,8 +550,8 @@ html.dragging-row .subtaskrow{transition:margin .16s ease}
 .detail-side .pills:has(> .tagpill){display:flex;flex-wrap:wrap;gap:6px}
 .detail-side .pill.tagpill{
   --ink:var(--marker-ink-l,var(--marker,var(--muted)));
-  display:inline-flex;align-items:center;gap:4px;max-width:100%;height:auto;min-height:0;padding:2px 3px 2px 7px;border:0;
-  border-radius:var(--r-xs);background:var(--marker-soft,var(--subtle));color:var(--text);font-size:var(--fs-12);line-height:18px;box-shadow:none;
+  display:inline-flex;align-items:center;gap:4px;max-width:100%;height:auto;min-height:0;padding:3px 4px 3px 10px;border:0;
+  border-radius:9px;background:var(--marker-soft,var(--subtle));color:var(--text);font-size:var(--fs-12);line-height:18px;box-shadow:none;
 }
 :root[data-theme="dark"] .detail-side .pill.tagpill{--ink:var(--marker-ink-d,var(--marker,var(--muted)))}
 .detail-side .pill.tagpill > .ic{width:12px;height:12px;color:var(--ink);flex:none}
@@ -660,3 +683,20 @@ html.dragging-row .subtaskrow{transition:margin .16s ease}
 .detail-main .detail-section.boxed.opening{animation:subtasks-open .22s ease}
 @keyframes subtasks-open{from{opacity:0;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.detail-main .detail-section.boxed.opening{animation:none}}
+
+/* Task detail only. Keep the action beside the picker, outside its trigger. */
+.sheet .detail-side .prop:not(.empty-date) .datefield{display:flex;align-items:center;position:relative;min-width:0}
+.sheet .detail-side .prop:not(.empty-date) .datefield .fselect-face,
+.sheet .detail-side .prop[data-prop="project"] .fselect-face{
+  min-width:0;gap:8px;justify-content:flex-start;padding:6px 9px;border:0;box-shadow:none;background:transparent;border-radius:8px;
+}
+.sheet .detail-side .prop .datefield:has(.property-clear) .fselect-face{padding-right:36px}
+.sheet .detail-side .prop .datefield:has(.property-clear):is(:hover,:focus-within) .fselect-face,
+.sheet .detail-side .prop[data-prop="project"] .fselect-face:is(:hover,.open),
+.sheet .detail-side .prop:not(.empty-date) .datefield .fselect-face:is(:hover,.open){background:var(--accent-soft)}
+.property-clear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:28px;height:28px;display:grid;place-items:center;border-radius:7px;color:var(--muted)}
+.property-clear:hover{background:var(--hover);color:var(--text)}
+.detail-side .durationfield:has(.property-clear) .est-feedback{right:34px}
+@media(hover:hover) and (pointer:fine){
+  .datefield:not(:hover,:focus-within) .property-clear{opacity:0;pointer-events:none}
+}
