@@ -237,8 +237,20 @@ export interface Reminder {
   type: 'relative' | 'absolute' | 'location';
   due: TodoistDue | null;
   minute_offset?: number;
+  is_urgent?: boolean;
+  notify_uid?: string;
   is_deleted: boolean;
 }
+
+/** Capabilities returned by Todoist for the current user's plan. */
+export interface UserPlanInfo {
+  reminders: boolean;
+  reminders_at_due: boolean;
+  max_reminders_time: number;
+  max_reminders_location: number;
+}
+
+export interface UserPlanLimits { current: UserPlanInfo; next?: UserPlanInfo | null }
 
 export interface TodoistUser {
   id: string;
@@ -249,6 +261,8 @@ export interface TodoistUser {
   start_day: number; // 1 = Monday .. 7 = Sunday
   premium_status?: string;
   is_premium?: boolean;
+  /** Minutes before a task with a time that Todoist's apps add a reminder; see `autoReminder.ts`. */
+  auto_reminder?: number | null;
   lang?: string;
   image_id?: string | null;
   avatar_big?: string | null;
@@ -305,6 +319,7 @@ export interface Snapshot {
   notes: Record<string, Note>;
   reminders: Record<string, Reminder>;
   user: TodoistUser | null;
+  user_plan_limits?: UserPlanLimits | null;
   completedProjectCounts?: Record<string, number>;
   syncToken: string;
   syncedAt: number | null;

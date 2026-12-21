@@ -2,7 +2,7 @@ import { useDataSnapshot } from '@/hooks/useDataSnapshot';
 import { usePhone } from '@/hooks/usePhone';
 import { useKeyboardInset } from '@/hooks/useKeyboardInset';
 import { uploadAttachment } from '@/api/uploads';
-import type { NoteAttachment } from '@/domain/types';
+import type { NoteAttachment, Reminder } from '@/domain/types';
 import { AssigneeField } from '../AssigneeField';
 import { canAssign } from '@/domain/assignees';
 import { assignees } from '@/domain/sharing';
@@ -103,6 +103,7 @@ export function Composer({
   /* `first`: the day a rule built in the date picker starts on, for its chip (#202). */
   const [recurrence, setRecurrence] = useState<(Shorthand['recurrence'] & { first?: string }) | null>(null);
   const [deadline, setDeadline] = useState('');
+  const [reminderDrafts, setReminderDrafts] = useState<Reminder[]>([]);
   /** The tags picked by hand (or given by the page the composer opened on). */
   const [labels, setLabels] = useState<string[]>([]);
   const [minutes, setMinutes] = useState<number | null>(null);
@@ -166,6 +167,7 @@ export function Composer({
     setDate(defaultDate ?? '');
     setRecurrence(null);
     setDeadline('');
+    setReminderDrafts([]);
     /* eslint-disable-next-line react-hooks/exhaustive-deps -- the array is
        built fresh by the caller on every render; its contents are the dep. */
   }, [open, defaultProjectId, defaultSectionId, defaultDate, defaultMinutes, defaultPriority, defaultLabels?.join('\u0000'),
@@ -443,6 +445,10 @@ export function Composer({
     const targetProject = projectId && snapshot.projects[projectId] && !snapshot.projects[projectId].is_deleted ? projectId : inboxId;
     const dueDate = date;
     const repeat = recurrence;
+    if (reminderDrafts.some(r => r.type === 'relative') && !dueDate.includes('T')) {
+      useStore.getState().toast(locale === 'fr' ? 'Ajoute une date et une heure à la tâche pour conserver son rappel.' : 'Add a date and time to the task to keep its reminder.', undefined, { tone: 'error' });
+      return null;
+    }
     const pending = subtaskDraft.trim();
     /* Each line is read as the task's own title is (#264): a date, a repeat,
        `p1`, `@tag` and `(25)` apply to that subtask. A `#project` stays text:
@@ -483,6 +489,7 @@ export function Composer({
           : undefined,
       deadline: deadline ? { date: deadline, lang: 'en' } : undefined,
       subtasks: lines,
+      reminderDrafts,
     });
 
     return id;
@@ -512,7 +519,7 @@ export function Composer({
   const requestClose = async () => {
     const initialProject = defaultProjectId && snapshot.projects[defaultProjectId] && !snapshot.projects[defaultProjectId].is_deleted ? defaultProjectId : inboxId;
     const dirty = Boolean(name.trim() || description.trim() || files.length || subtasks.length || subtaskDraft.trim()
-      || date !== (defaultDate ?? '') || deadline || recurrence || minutes !== (defaultMinutes ?? null)
+      || reminderDrafts.length > 0 || date !== (defaultDate ?? '') || deadline || recurrence || minutes !== (defaultMinutes ?? null)
       || priority !== (defaultPriority ?? 4) || projectId !== initialProject || sectionId !== (defaultSectionId ?? '')
       || responsibleUid !== (defaultResponsibleUid ?? null)
       || [...labels].sort().join('\u0000') !== [...(defaultLabels ?? [])].sort().join('\u0000'));
@@ -612,6 +619,8 @@ export function Composer({
             onClearRecurrence={() => setRecurrence(null)}
             showRecurrenceClear={false}
             duration={{ minutes, onChange: setMinutes }}
+            reminderDrafts={reminderDrafts}
+            onReminderDraftsChange={setReminderDrafts}
           />
 
           <DateField

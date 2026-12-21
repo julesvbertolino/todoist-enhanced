@@ -3,7 +3,7 @@ import { canAssign } from '@/domain/assignees';
 import { command, addItem, type Command, completeItem, deleteItem, newUuid, reorderItems, uncompleteItem, updateItem } from '@/api/commands';
 import * as idb from '@/db/idb';
 import { createProjectComment, eraseComment, fetchComments, fetchTask, itemFromCompleted, rewriteComment, setCommentReaction } from '@/api/tasks';
-import { isUncompletable, toTodoistPriority, type Item, type Note, type Snapshot } from '@/domain/types';
+import { isUncompletable, toTodoistPriority, type Item, type Note, type Reminder, type Snapshot } from '@/domain/types';
 import { canStoreDurations, estimatePatch } from '@/domain/estimates';
 import { toApiDate } from '@/domain/dates';
 import { firstDayOfRule, ruleFromString } from '@/domain/repeatRule';
@@ -673,9 +673,13 @@ export const createTasksSlice: Slice<TasksSlice> = (set, get) => ({
       get().toast(translate(prefs.locale, 'assignee.invalid'));
       return null;
     }
-    const planned = planTask(snapshot, args, prefs.estimateStorage === 'duration' && canStoreDurations(snapshot.user) ? 'duration' : 'tag');
+    const { reminderDrafts: draftValue, ...taskArgs } = args;
+    const drafts = (draftValue as Reminder[] | undefined) ?? [];
+    const planned = planTask(snapshot, taskArgs, prefs.estimateStorage === 'duration' && canStoreDurations(snapshot.user) ? 'duration' : 'tag');
     const tempId = Object.keys(planned.items)[0];
-    const mapping = await get().apply(planned.commands, (current) => ({ ...current, items: { ...current.items, ...planned.items } }));
+    const reminders = Object.fromEntries(drafts.map(r => [r.id, { ...r, item_id: tempId }]));
+    const reminderCommands = drafts.map(r => command('reminder_add', { item_id: tempId, type: r.type, ...(r.type === 'relative' ? { minute_offset: r.minute_offset } : { due: r.due }), is_urgent: !!r.is_urgent }, r.id));
+    const mapping = await get().apply([...planned.commands, ...reminderCommands], (current) => ({ ...current, items: { ...current.items, ...planned.items }, reminders: { ...current.reminders, ...reminders } }));
     const id = mapping[tempId] ?? tempId;
     return get().snapshot.items[id] ? id : null;
   },

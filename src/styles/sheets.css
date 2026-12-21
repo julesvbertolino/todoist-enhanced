@@ -422,7 +422,7 @@ html.quickadd .scrim{background:transparent}
     margin:14px -18px 0;padding:0 18px 2px;align-items:flex-start}
 .sheet:has(> .detail-top) .propchips::-webkit-scrollbar{display:none}
 .sheet:has(> .detail-top) .propchips > .prop{order:0;flex:none;width:auto;margin:0;padding:0}
-.sheet:has(> .detail-top) .detail-side .prop > .proplabel,
+.sheet:has(> .detail-top) .detail-side .prop:not(.empty-date) > .proplabel,
   .sheet:has(> .detail-top) .detail-side .prophead .proplabel{display:none}
 .sheet:has(> .detail-top) .detail-side .prop[data-prop="tags"]{display:flex;gap:6px;align-items:center}
 .sheet:has(> .detail-top) .detail-side .prop[data-prop="tags"] .prophead{order:2}

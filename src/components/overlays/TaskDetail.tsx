@@ -45,6 +45,7 @@ import { TaskNameField } from '../TaskNameField';
 import { PlacementField } from '../PlacementField';
 const TaskThread = lazy(() => import('@/features/TaskThread').then((module) => ({ default: module.TaskThread })));
 const CommentThread = lazy(() => import('../CommentThread').then((module) => ({ default: module.CommentThread })));
+import { ReminderPanel } from '../ReminderPanel';
 import { DateField } from '../DateField';
 import { markerStyle } from '@/domain/colors';
 import { assignees } from '@/domain/sharing';
@@ -269,24 +270,6 @@ const PANEL_KEYS: Record<string, string> = {
 const KEY_FOR_PROP: Record<string, string> = Object.fromEntries(
   Object.entries(PANEL_KEYS).map(([key, prop]) => [prop, key.toUpperCase()]),
 );
-
-/**
- * A property's name, with the key that opens it.
- *
- * Small and faint, and beside the name rather than in place of anything: a
- * shortcut nobody can see is a shortcut nobody has, and the way these are
- * learnt is by noticing them while doing the thing the slow way. On a phone
- * there is no keyboard to tell about, so there is nothing to say.
- */
-function PropLabel({ name, prop }: { name: string; prop: string }) {
-  const key = KEY_FOR_PROP[prop];
-  return (
-    <span className="proplabel">
-      {name}
-      {key && <kbd className="propkey" aria-hidden="true">{key}</kbd>}
-    </span>
-  );
-}
 
 export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
   const phone = usePhone();
@@ -513,8 +496,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
   const priority = toDisplayPriority(item.priority);
   const due = dueDate(item);
   /* No day, but committed to the week or the month: the start date says so, in words. */
-  const hasTag = (name: string) => item.labels.some((l) => l.toLowerCase() === name.toLowerCase());
-  const horizonText = item.due ? null : hasTag(weekLabel()) ? t('nav.sideWeek') : hasTag(monthLabel()) ? t('nav.month') : null;
+
   const moveTo = (target: DropTarget) => {
     const mutation = dropMutation(item, target);
     if (mutation?.update) return updateTask(item.id, mutation.update);
@@ -710,10 +692,16 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
      `item_update` takes neither a project nor a section, so the field used to
      move the task on screen only. One row, in one place: first on a wide
      screen, last of the chips on a phone. */
+  const propertyTip = (prop: string, en: string, fr: string) => ({
+    'data-tip-label': locale === 'fr' ? fr : en,
+    'data-tip-shortcut': KEY_FOR_PROP[prop],
+    'data-tip-above': 'true',
+  });
   const projectProp = (
-          <div className="prop" data-prop="project">
-            <PropLabel name={t('detail.project')} prop="project" />
+          <div className="prop" data-prop="project" {...propertyTip('project', 'Change project', 'Changer de projet')}>
+            <span className="proplabel">{t('detail.project')}</span>
             <PlacementField
+              plainProject
               matchWidth
               ariaLabel={t('detail.project')}
               value={{ projectId: item.project_id, sectionId: item.section_id }}
@@ -1121,13 +1109,15 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
 
         <aside className="detail-side">
           {!phone && projectProp}
-          <div className="prop" data-prop="start">
-            <PropLabel name={t('detail.startDate')} prop="start" />
+          <div className={!due && !item.due?.is_recurring ? 'prop empty-date' : 'prop'} data-prop="start" {...(due ? propertyTip('start', 'Change start date', 'Modifier la date de début') : propertyTip('start', 'Add a start date', 'Ajouter une date de début'))}>
+            <span className="proplabel">{t('detail.startDate')}</span>
             <DateField
+              compactEmpty
               withTime
+              reminderTaskId={item.id}
               value={due ? (hasTime(item.due) ? toApiDateTime(due) : toApiDate(due)) : ''}
               label={t('detail.startDate')}
-              placeholder={horizonText ?? t('date.pick')}
+              placeholder={t('date.pick')}
               shortcuts={taskShortcuts(t, locale, {
                 day: (date) => void moveTo({ kind: 'day', date }),
                 today: () => void moveTo({ kind: 'today' }),
@@ -1170,9 +1160,11 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
               the composer; on a wide screen this wrapper draws nothing and they are the
               rows they always were, project first (#294). */}
           <div className="propchips">
-          <div className="prop" data-prop="deadline">
-            <PropLabel name={t('detail.deadline')} prop="deadline" />
+          <div className={!deadline ? 'prop empty-date' : 'prop'} data-prop="deadline" {...(deadline ? propertyTip('deadline', 'Change deadline', 'Modifier l’échéance') : propertyTip('deadline', 'Add a deadline', 'Ajouter une échéance'))}>
+            <span className="proplabel">{t('detail.deadline')}</span>
             <DateField
+              compactEmpty
+              icon="deadline"
               premiumDeadline
               upgradeSource="task-detail-deadline"
               value={deadline ? toApiDate(deadline) : ''}
@@ -1185,11 +1177,11 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
             />
           </div>
 
-          <div className="prop" data-prop="estimate">
-            <PropLabel name={t('detail.estimate')} prop="estimate" />
+          <div className={minutes === null ? 'prop empty-date' : 'prop'} data-prop="estimate" {...(minutes !== null ? propertyTip('estimate', 'Change duration', 'Modifier la durée') : propertyTip('estimate', 'Add a duration', 'Ajouter une durée'))}>
+            <span className="proplabel">{t('detail.estimate')}</span>
             {/* The same face as the date, the deadline and the project beside it; the chooser is the
                 one the row's menu opens, with the usual durations and a field for the others. */}
-            <DurationField
+            <DurationField compactEmpty={!computed} compact
               minutes={computed ? null : minutes}
               pendingWrites={pendingWrites}
               placeholder={
@@ -1207,8 +1199,8 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
             />
           </div>
 
-          <div className="prop" data-prop="priority">
-            <PropLabel name={t('detail.priority')} prop="priority" />
+          <div className="prop" data-prop="priority" {...propertyTip('priority', 'Change priority', 'Modifier la priorité')}>
+            <span className="proplabel">{t('detail.priority')}</span>
             {/* One chip on a phone, as in the composer: four pills would be most of the row. */}
             {phone ? (
               <Select
@@ -1259,9 +1251,9 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
             </div>
           )}
 
-          <div className="prop" data-prop="tags">
+          <div className="prop" data-prop="tags" {...propertyTip('tags', 'Add tags', 'Ajouter des étiquettes')}>
             <span className="prophead">
-              <PropLabel name={t('detail.labels')} prop="tags" />
+              <span className="proplabel">{t('detail.labels')}</span>
               <button
                 ref={tagsButton}
                 className="propadd"
@@ -1278,7 +1270,6 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
             </span>
 
             <div className="pills">
-              {visibleLabels.length === 0 && <span className="psub">{t('detail.noTags')}</span>}
               {visibleLabels.map((label) => {
                 const known = Object.values(snapshot.labels).find((l) => l.name === label);
                 return (
@@ -1286,7 +1277,6 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
                      cleanly when long, and its own button to take it off this
                      task. The tag itself is never deleted from here. */
                   <span key={label} className="pill tagpill" style={markerStyle(known?.color)}>
-                    <Icon name="tag" size="sm" />
                     <span className="tagname" title={label}>{label}</span>
                     <button
                       type="button"
@@ -1351,6 +1341,10 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
           </div>
 
           {phone && projectProp}
+          </div>
+          <div className="prop task-reminders" data-prop="reminders">
+            <ReminderPanel key={item.id} sidebar taskId={item.id} value={item.due?.date ?? ''}
+              onSetDate={() => panelRef.current?.querySelector<HTMLButtonElement>('[data-prop="start"] button')?.click()} />
           </div>
         </aside>
       </div>

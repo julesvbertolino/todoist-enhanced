@@ -1297,7 +1297,6 @@ html[data-navigation="pointer"] :focus-visible{outline:none !important}
 .metrics .sep { display:inline; color:var(--muted); }
 .metrics { gap:6px; }
 .pactions .btn.insights-control { width:36px; height:36px; padding:0; display:inline-grid; place-items:center; }
-.propkey { border:0; background:transparent; box-shadow:none; }
 .dfields .panelrow > span { display:inline-flex; align-items:center; }
 .dfields .columnsrow + .fselect { margin-top:calc(-1 * var(--s2)); }
 

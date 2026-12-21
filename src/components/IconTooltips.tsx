@@ -12,6 +12,8 @@ const labelOf = (button: HTMLElement): string | null => button.dataset.tipLabel 
 /** The icon-only button under a node, when it has a name for a tooltip to say. */
 function iconButtonAt(node: EventTarget | null): HTMLElement | null {
   if (!(node instanceof Element)) return null;
+  const property = node.closest<HTMLElement>('[data-tip-shortcut]');
+  if (property && !node.closest('.popover, .property-clear, .tagremove, .tagpill')) return property;
   const button = node.closest<HTMLElement>('button[aria-label], button[title], [role="button"][aria-label]');
   if (!button || button.hasAttribute('data-tooltip')) return null;
   if (LABELLED_BY_NEIGHBOUR.has(button.getAttribute('role') ?? '')) return null;
@@ -57,6 +59,11 @@ export function IconTooltips() {
       bubble.className = 'icontip';
       bubble.setAttribute('role', 'tooltip');
       bubble.textContent = label;
+      if (button.dataset.tipShortcut) {
+        const key = document.createElement('kbd');
+        key.textContent = button.dataset.tipShortcut;
+        bubble.append(key);
+      }
       document.body.appendChild(bubble);
       const anchor = button.getBoundingClientRect();
       const box = bubble.getBoundingClientRect();

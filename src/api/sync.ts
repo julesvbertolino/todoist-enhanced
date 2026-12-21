@@ -2,14 +2,14 @@ import { CursorGuard } from './pagination';
 import { ApiError, NotConnectedError, request } from './client';
 import type {
   Collaborator, CollaboratorState, Filter, Folder, Item, Label, LiveNotification, Note, Project, Reminder,
-  Section, Snapshot, TodoistUser, Workspace,
+  Section, Snapshot, TodoistUser, UserPlanLimits, Workspace,
 } from '@/domain/types';
 
 /** The resource types the app reads. Anything else Todoist offers is ignored. */
 export const SYNC_RESOURCE_TYPES = [
   'items', 'projects', 'sections', 'labels', 'notes', 'project_notes',
   'reminders', 'user', 'collaborators', 'workspaces', 'live_notifications',
-  'filters', 'completed_info',
+  'filters', 'completed_info', 'user_plan_limits',
 ] as const;
 
 export interface SyncResponse {
@@ -36,6 +36,7 @@ export interface SyncResponse {
   collaborator_states?: CollaboratorState[];
   collaborators_states?: CollaboratorState[];
   user?: TodoistUser;
+  user_plan_limits?: UserPlanLimits;
   temp_id_mapping?: Record<string, string>;
   sync_status?: Record<string, 'ok' | { error_code: number; error: string; error_tag?: string }>;
 }
@@ -186,6 +187,7 @@ export function applySync(snapshot: Snapshot, response: SyncResponse): Snapshot 
     notifications: mergeCollection(snapshot.notifications ?? {}, response.live_notifications, full),
     collaboratorStates: mergeStates(snapshot.collaboratorStates ?? [], response.collaborator_states ?? response.collaborators_states, full),
     user: response.user && JSON.stringify(response.user) !== JSON.stringify(snapshot.user) ? response.user : snapshot.user,
+    user_plan_limits: response.user_plan_limits ?? snapshot.user_plan_limits ?? null,
     completedProjectCounts: JSON.stringify(counts) === JSON.stringify(snapshot.completedProjectCounts) ? snapshot.completedProjectCounts : counts,
     syncToken: response.sync_token,
     syncedAt: Date.now(),
@@ -249,8 +251,12 @@ export function resolveTempIds(snapshot: Snapshot, mapping: Record<string, strin
       ? note
       : { ...note, item_id: item, project_id: project };
   });
+  const reminders = settle(snapshot.reminders, (reminder) => {
+    const item = real(reminder.item_id);
+    return item === reminder.item_id ? reminder : { ...reminder, item_id: item };
+  });
 
-  return { ...snapshot, items, projects, sections, labels, notes, ...(filters ? { filters } : {}) };
+  return { ...snapshot, items, projects, sections, labels, notes, reminders, ...(filters ? { filters } : {}) };
 }
 
 /**

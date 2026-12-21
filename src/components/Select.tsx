@@ -54,6 +54,7 @@ interface SelectProps {
   unsetLabel?: string;
   /** The chip's own glyph, where the option's marker or icon is not the right one. */
   chipIcon?: ReactNode;
+  faceIcon?: ReactNode;
   /** A colour the set chip is tinted with, where the value has one but no project marker (a priority). */
   tint?: string;
   /** The list is exactly as wide as the control, however long its options are. */
@@ -83,7 +84,7 @@ interface SelectProps {
  */
 export function Select({ changed,
   label, value, options, onChange, ariaLabel, placeholder, inlineFilter, searchable: searchableProp,
-  variant = 'field', unset = false, unsetLabel, chipIcon, tint, matchWidth = false, maxPopupWidth, popupClassName, disabled = false, title, flattenSearch = false,
+  variant = 'field', unset = false, unsetLabel, chipIcon, faceIcon, tint, matchWidth = false, maxPopupWidth, popupClassName, disabled = false, title, flattenSearch = false,
 }: SelectProps) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
@@ -299,7 +300,7 @@ export function Select({ changed,
         onKeyDown={(event) => { setQuiet(false); onKeyDown(event); }}
       >
         {inlineFilter ? <><Icon name={inlineFilter.icon} size="sm" /><span className="fselect-value">{inlineFilter.label}: {current?.label}</span>{changed && <i className="display-changed" aria-hidden="true" />}<Icon name="caret" size="sm" /></> : compact ? chipIcon : <>
-        {chip && chipIcon ? chipIcon : (
+        {faceIcon ?? (chip && chipIcon ? chipIcon : (
           <>
             {current?.visual}
             {current?.icon && <Icon name={current.icon} size="sm" />}
@@ -307,7 +308,7 @@ export function Select({ changed,
               <span className="hash" style={markerStyle(current.marker)}>#</span>
             )}
           </>
-        )}
+        ))}
         {/* Cut with an ellipsis when it is long; the whole of it on hover. */}
         {row && current ? (
           <span className="fselect-value rowtext">
@@ -319,7 +320,7 @@ export function Select({ changed,
           {chip && unset ? (unsetLabel ?? label) : current?.face ?? current?.label ?? placeholder ?? ''}
         </span>
         )}
-        {!chip && <Icon name="caret" size="sm" />}
+        {!chip && !faceIcon && <Icon name="caret" size="sm" />}
         </>}
       </button>
       {list && createPortal(list, document.body)}

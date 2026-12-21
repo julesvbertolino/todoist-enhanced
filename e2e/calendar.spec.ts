@@ -489,7 +489,12 @@ test('every changelog entry has a title, old big features have a picture in the 
   expect(await history.locator('.whatsnew-title').count()).toBe(await history.locator('.whatsnew-change').count());
   const old = history.locator('.whatsnew-release[id^="whatsnew-1-"], .whatsnew-release[id^="whatsnew-0-"]');
   expect(await old.locator('.changelog-preview').count()).toBeGreaterThan(10);
-  const frames = await history.locator('.changelog-preview').evaluateAll((els) => els.map((el) => `${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`));
+  const quickMenu = history.locator('#whatsnew-2-39-0 img[data-changelog-preview="subtaskActions"]');
+  await quickMenu.scrollIntoViewIfNeeded();
+  await quickMenu.evaluate((image: HTMLImageElement) => image.decode());
+  const bounds = (await quickMenu.boundingBox())!;
+  expect(bounds.width / bounds.height).toBeCloseTo(16 / 9, 2);
+  const frames = await history.locator('.changelog-preview:not(.changelog-illustration)').evaluateAll((els) => els.map((el) => `${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`));
   expect(new Set(frames).size).toBe(1);
   await history.getByRole('button', { name: 'Versions', exact: true }).click();
   await page.getByRole('option', { name: 'Version 2.0.0', exact: true }).click();

@@ -156,3 +156,13 @@ describe('estimate read-back metadata (#151)', () => {
     expect(wire).not.toHaveProperty('estimateMinutes');
   });
 });
+
+describe('automatic reminder metadata', () => {
+  it('keeps local metadata off the Todoist request', async () => {
+    answerOk();
+    await sendCommands('token', [{ ...command('reminder_add', { item_id: 'a', type: 'relative', minute_offset: 30 }), automaticReminder: true }]);
+    const [wire] = JSON.parse((sent.mock.calls[0][1] as { form: { commands: string } }).form.commands);
+    expect(wire).not.toHaveProperty('automaticReminder');
+    expect(wire.args).toMatchObject({ item_id: 'a', type: 'relative', minute_offset: 30 });
+  });
+});

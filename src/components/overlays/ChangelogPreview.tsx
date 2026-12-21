@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Icon, type IconName } from '../Icon';
-import { ProjectProgress } from '../ProjectProgress';
 import { ProjectIconGrid } from '../ProjectIconPicker';
 import { COLOUR_CHOICES } from './ProjectSheet';
 import { colorValue } from '@/domain/colors';
 import type { ChangelogVisual } from '@/domain/changelogVisuals';
 import './changelog-preview.css';
+import subtaskActions from '@/assets/changelog-subtask-actions.svg';
 import slashFormatting from '@/assets/changelog-slash.png';
 import uncompletableMenu from '@/assets/changelog-uncompletable.png';
 import yearInReview from '@/assets/changelog-year-in-review.png';
@@ -107,30 +107,7 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
     case 'yearInReview': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={yearInReview} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
     case 'slashFormatting': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={slashFormatting} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
     case 'subtaskActions':
-      content = <div className="cv-subtask-actions">
-        <div className="cv-subtask-actions-task">
-          <div className="cv-subtask-actions-title"><span className="cv-subtask-actions-check parent" /><strong>Rebuild the home page</strong></div>
-          <div className="cv-subtask-actions-box">
-            <div className="cv-subtask-actions-label">Subtasks <span>◌ 0/3</span></div>
-            <div className="cv-subtask-actions-row selected"><span className="cv-subtask-actions-check" /><span>Write the copy</span><Icon name="more" size="sm" /></div>
-            <div className="cv-subtask-actions-row"><span className="cv-subtask-actions-check" /><span>Choose the images</span></div>
-            <div className="cv-subtask-actions-row"><span className="cv-subtask-actions-check" /><span>Build the layout</span></div>
-          </div>
-        </div>
-        <div className="cv-subtask-actions-menu">
-          <div className="cv-subtask-actions-item"><Icon name="edit" size="sm" />Edit task</div>
-          <div className="cv-subtask-actions-separator" />
-          <div className="cv-subtask-actions-label">Start date</div>
-          <div className="cv-subtask-actions-dates">{(['sun', 'sofa', 'calendar-arrow-right', 'reset', 'calendar-x', 'calendar'] as IconName[]).map((icon) => <Icon key={icon} name={icon} size="sm" />)}</div>
-          <div className="cv-subtask-actions-separator" />
-          <div className="cv-subtask-actions-item"><Icon name="deadline" size="sm" />Deadline</div>
-          <div className="cv-subtask-actions-separator" />
-          <div className="cv-subtask-actions-label">Priority</div>
-          <div className="cv-subtask-actions-priorities">{[1, 2, 3, 4].map((p) => <span key={p} style={{ color: `var(--p${p})` }}><Icon name="flag" size="sm" />P{p}</span>)}</div>
-          <div className="cv-subtask-actions-separator" />
-          <div className="cv-subtask-actions-item"><Icon name="project" size="sm" />Move to project</div>
-        </div>
-      </div>; break;
+      return <img className="changelog-preview changelog-illustration" data-changelog-preview={kind} src={subtaskActions} alt="" />;
     case 'uncompletableMenu':
       content = <img className="cv-uncompletable-menu" src={uncompletableMenu} alt="" />; break;
     case 'tableSection':
@@ -166,11 +143,6 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
         </svg>
         <strong>No tasks in this project</strong><span>Add a task to get started.</span>
         <b>+ Add task</b>
-      </div>; break;
-    case 'projectProgress':
-      content = <div className="cv-progress-example">
-        <div className="cv-progress-sidebar">{([['Website', 1, 3, 'purple'], ['Travel', 2, 2, 'blue'], ['Reading', 4, 0, 'green']] as const).map(([name, open, completed, color], i) => <div className={`cv-progress-project${i === 0 ? ' selected' : ''}`} key={name}><span className={`cv-progress-${color}`}><ProjectProgress open={open} completed={completed} label={name} /></span><span>{name}</span></div>)}</div>
-        <div className="cv-progress-page"><div className="cv-progress-page-title"><span className="cv-progress-purple"><ProjectProgress open={1} completed={3} label="Website" /></span><b>Website</b></div><div className="cv-progress-task done"><i />Plan the pages</div><div className="cv-progress-task done"><i />Write the copy</div><div className="cv-progress-task done"><i />Choose the images</div><div className="cv-progress-task"><i />Publish the site</div></div>
       </div>; break;
     case 'darkAmoled':
       content = <div className="cv-amoled">{[['Classic', ''], ['AMOLED', ' black']].map(([label, tone]) => <div key={label} className={`cv-amoled-screen${tone}`}>
