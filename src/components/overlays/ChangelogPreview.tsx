@@ -15,6 +15,7 @@ import iHaveTimeSurprise from '@/assets/changelog-i-have-time-surprise.png';
 import projectIconSync from '@/assets/changelog-project-icons-sync.png';
 import dateFilters248 from '@/assets/changelog-date-filters.png';
 import todoistIcons248 from '@/assets/changelog-icon-todoist.png';
+import status248 from '@/assets/changelog-status.svg';
 
 const PAD = 15;
 
@@ -72,6 +73,7 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
   let content: ReactNode;
   switch (kind) {
     case null: return null;
+    case 'status248': return <img className="changelog-preview changelog-illustration" data-changelog-preview={kind} src={status248} alt="" />;
     case 'excludeTags': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={excludeTags} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
     case 'activityHistory': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={activityHistory} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
     case 'iHaveTimeSurprise': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={iHaveTimeSurprise} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;

@@ -30,6 +30,7 @@ import { karmaStanding } from '@/domain/karma';
 import { PomodoroDisplayChoice } from '@/components/PomodoroDisplayChoice';
 import { projectTree } from '@/store/selectors';
 import { intlDate } from '@/lib/intl';
+import { openStatusEditor, useUserStatus } from '@/hooks/useUserStatus';
 
 /** Where the things this app only reads are changed. */
 const TODOIST_ACCOUNT_URL = 'https://app.todoist.com/app/settings/account?utm_source=todoist_enhanced&utm_medium=referral&utm_campaign=product&utm_content=settings-account';
@@ -56,6 +57,7 @@ const SECTION_ICON: Record<Section, IconName> = {
  */
 export function SettingsView() {
   const { t, locale } = useT();
+  const status = useUserStatus();
   const prefs = useStore((s) => s.prefs);
   const demo = useStore((s) => s.demo);
   const setPrefs = useStore((s) => s.setPrefs);
@@ -153,6 +155,7 @@ export function SettingsView() {
                   </button>
                 </span>
               </div>
+              <button type="button" className="settings-status-row" onClick={(event) => openStatusEditor(event.currentTarget)}><span><strong>{t('status.title')}</strong><small>{status ? `${status.emoji ?? ''} ${status.message ?? ''}` : t('status.set')}</small></span><Icon name="edit" size="sm" /></button>
               {karma && (
                 <div className="karma-in">
                   <div className="karma-top">

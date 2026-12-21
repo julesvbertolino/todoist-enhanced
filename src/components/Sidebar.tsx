@@ -44,6 +44,8 @@ import type { ProjectSheetTarget } from './overlays/ProjectSheet';
 import { byChildOrder, byLabelOrder } from '@/domain/orderKey';
 import { visibleSidebarNav, type SidebarItemId } from '@/domain/sidebar';
 import { useOutsidePress } from '@/hooks/useOutsidePress';
+import { openStatusEditor, useUserStatus, writeUserStatus } from '@/hooks/useUserStatus';
+import { statusEndParts } from '@/domain/userStatus';
 
 interface SidebarProps {
   route: Route;
@@ -103,6 +105,7 @@ export function Sidebar({
     return () => observer.disconnect();
   }, []);
   const { t, locale } = useT();
+  const status = useUserStatus();
   const filterDay = useToday();
   const updateReady = useUpdateReady();
   const announcing = useUpdateCard();
@@ -536,10 +539,13 @@ export function Sidebar({
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((v) => !v)}
         >
-          <span className="avatar">
-            {avatar
-              ? <img src={avatar} alt="" width={30} height={30} referrerPolicy="no-referrer" />
-              : initials}
+          <span className="profile-picture">
+            <span className="avatar">
+              {avatar
+                ? <img src={avatar} alt="" width={30} height={30} referrerPolicy="no-referrer" />
+                : initials}
+            </span>
+            {status?.emoji && <span className="profile-status-emoji" aria-label={status.message ?? undefined}>{status.emoji}</span>}
           </span>
           <span className="identity">
             <span className="idname">
@@ -587,6 +593,15 @@ export function Sidebar({
 
         {menuOpen && (
           <div ref={menuKeys} className="menu" style={{ display: 'block' }}>
+            {status ? <div className="account-status">
+              <span className="account-status-emoji" aria-hidden="true">{status.emoji || <Icon name="react" size="sm" />}</span>
+              <div className="account-status-copy"><span>{status.message}</span>{status.active_until && Number.isFinite(Date.parse(status.active_until)) && (() => {
+                const end = statusEndParts(new Date(status.active_until), locale, filterDay);
+                return <small>{end.day === 'date' ? t('status.ends', { date: end.value }) : t(end.day === 'today' ? 'status.endsToday' : 'status.endsTomorrow', { time: end.value })}</small>;
+              })()}</div>
+              <div className="account-status-actions"><button type="button" aria-label={t('status.edit')} title={t('status.edit')} onClick={() => { setMenuOpen(false); openStatusEditor(profileRef.current); }}><Icon name="edit" size="sm" /></button><button type="button" aria-label={t('status.clear')} title={t('status.clear')} onClick={() => { setMenuOpen(false); void writeUserStatus(null); profileRef.current?.focus(); }}><Icon name="trash" size="sm" /></button></div>
+            </div> : <button onClick={() => { setMenuOpen(false); openStatusEditor(profileRef.current); }}><Icon name="react" />{t('status.set')}</button>}
+            <hr />
             <button onClick={() => { setMenuOpen(false); navigate('settings'); }}>
               <Icon name="settings" />
               {t('nav.settings')}

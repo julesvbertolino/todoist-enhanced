@@ -16,7 +16,7 @@ import { useT } from '@/hooks/useT';
  * the arrows walk the grid, Enter picks, Escape closes and goes no further.
  */
 
-interface Emoji { unicode: string; label: string; tags: string[]; group: number; order: number }
+interface Emoji { unicode: string; label: string; tags: string[]; group: number; order: number; skins?: Emoji[] }
 interface Data { emojis: Emoji[]; groups: Array<{ order: number; message: string }> }
 
 /** One row of the grid. */
@@ -49,12 +49,12 @@ function loadData(locale: 'en' | 'fr'): Promise<Data> {
     locale === 'fr' ? import('emojibase-data/fr/compact.json') : Promise.resolve(null),
     import(locale === 'fr' ? 'emojibase-data/fr/messages.json' : 'emojibase-data/en/messages.json'),
   ]).then(([en, fr, messages]) => {
-    const french = new Map<string, { label: string; tags?: string[] }>();
-    for (const entry of (fr?.default ?? []) as Array<{ hexcode: string; label: string; tags?: string[] }>) {
+    const french = new Map<string, { label: string; tags?: string[]; skins?: Array<{ hexcode: string; label: string }> }>();
+    for (const entry of (fr?.default ?? []) as Array<{ hexcode: string; label: string; tags?: string[]; skins?: Array<{ hexcode: string; label: string }> }>) {
       french.set(entry.hexcode, entry);
     }
     const emojis: Emoji[] = [];
-    for (const entry of en.default as Array<{ hexcode: string; label: string; tags?: string[]; group?: number; order?: number; unicode: string }>) {
+    for (const entry of en.default as Array<{ hexcode: string; label: string; tags?: string[]; group?: number; order?: number; unicode: string; skins?: Array<{ hexcode: string; unicode: string; label: string; order?: number }> }>) {
       if (entry.group === undefined || entry.group === COMPONENT_GROUP) continue;
       const other = french.get(entry.hexcode);
       emojis.push({
@@ -63,6 +63,10 @@ function loadData(locale: 'en' | 'fr'): Promise<Data> {
         tags: [entry.label, ...(entry.tags ?? []), ...(other ? [other.label, ...(other.tags ?? [])] : [])].map(fold),
         group: entry.group,
         order: entry.order ?? 0,
+        skins: entry.skins?.map((skin) => {
+          const translated = other?.skins?.find((item) => item.hexcode === skin.hexcode)?.label;
+          return { unicode: skin.unicode, label: locale === 'fr' && translated ? translated : skin.label, tags: [entry.label, ...(entry.tags ?? []), ...(other ? [other.label, ...(other.tags ?? [])] : []), skin.label, ...(translated ? [translated] : [])].map(fold), group: entry.group!, order: skin.order ?? 0 };
+        }),
       });
     }
     emojis.sort((a, b) => a.order - b.order);
@@ -88,11 +92,13 @@ function writeRecent(emoji: string) {
   } catch { /* a private window: the palette simply has no recent row */ }
 }
 
-export function EmojiPalette({ anchor, onPick, onClose }: {
+export function EmojiPalette({ anchor, onPick, onClose, includeSkinTones = false, label }: {
   /** The button that opened it: the palette sits beside it. */
   anchor: HTMLElement | null;
   onPick: (emoji: string) => void;
   onClose: () => void;
+  includeSkinTones?: boolean;
+  label?: string;
 }) {
   const { t, locale } = useT();
   const [data, setData] = useState<Data | null>(null);
@@ -120,12 +126,13 @@ export function EmojiPalette({ anchor, onPick, onClose }: {
      which is what the arrows walk. */
   const sections = useMemo(() => {
     if (!data) return [];
+    const emojis = includeSkinTones ? data.emojis.flatMap((emoji) => [emoji, ...(emoji.skins ?? [])]) : data.emojis;
     const words = fold(query).trim().split(/\s+/).filter(Boolean);
     if (words.length > 0) {
-      const found = data.emojis.filter((emoji) => words.every((word) => emoji.tags.some((tag) => tag.includes(word))));
+      const found = emojis.filter((emoji) => words.every((word) => emoji.tags.some((tag) => tag.includes(word))));
       return [{ key: 'results', title: t('reaction.results'), items: found.slice(0, 240) }];
     }
-    const byUnicode = new Map(data.emojis.map((emoji) => [emoji.unicode, emoji]));
+    const byUnicode = new Map(emojis.map((emoji) => [emoji.unicode, emoji]));
     const recentItems = recent.map((unicode) => byUnicode.get(unicode) ?? { unicode, label: unicode, tags: [], group: -1, order: -1 });
     return [
       ...(recentItems.length > 0 ? [{ key: 'recent', title: t('reaction.recent'), items: recentItems }] : []),
@@ -134,11 +141,11 @@ export function EmojiPalette({ anchor, onPick, onClose }: {
         .map((group) => ({
           key: `g${group.order}`,
           title: group.message.charAt(0).toUpperCase() + group.message.slice(1),
-          items: data.emojis.filter((emoji) => emoji.group === group.order),
+          items: emojis.filter((emoji) => emoji.group === group.order),
         }))
         .filter((section) => section.items.length > 0),
     ];
-  }, [data, query, recent, t]);
+  }, [data, query, recent, t, includeSkinTones]);
   const flat = useMemo(() => sections.flatMap((section) => section.items), [sections]);
 
   useEffect(() => { setAt(0); }, [query]);
@@ -217,7 +224,9 @@ export function EmojiPalette({ anchor, onPick, onClose }: {
       className="emojipalette"
       ref={root}
       role="dialog"
-      aria-label={t('comment.react')}
+      data-picker-layer
+      data-status-picker={includeSkinTones || undefined}
+      aria-label={label ?? t('comment.react')}
       /* Transparent rather than hidden until placed: a hidden field cannot take the focus. */
       style={place ? { top: place.top, left: place.left } : { opacity: 0, pointerEvents: 'none' }}
       onKeyDown={onKey}
@@ -232,7 +241,7 @@ export function EmojiPalette({ anchor, onPick, onClose }: {
           onChange={(event) => setQuery(event.target.value)}
         />
       </label>
-      <div className="emojipalette-grid" ref={grid} role="listbox" aria-label={t('comment.react')}>
+      <div className="emojipalette-grid" ref={grid} role="listbox" aria-label={label ?? t('comment.react')}>
         {failed && <p className="emojipalette-empty">{t('reaction.unavailable')}</p>}
         {!data && !failed && <p className="emojipalette-empty">{t('reaction.loading')}</p>}
         {data && flat.length === 0 && <p className="emojipalette-empty">{t('reaction.none')}</p>}

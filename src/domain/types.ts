@@ -252,10 +252,19 @@ export interface UserPlanInfo {
 
 export interface UserPlanLimits { current: UserPlanInfo; next?: UserPlanInfo | null }
 
+/** Status fields are merged by Todoist; unknown effect properties must survive edits. */
+export interface UserStatus {
+  message?: string | null;
+  emoji?: string | null;
+  active_until?: string | null;
+  effects?: { pause_notifications?: object | null; pause_activity?: object | null; [key: string]: unknown } | null;
+}
+
 export interface TodoistUser {
   id: string;
   email: string;
   full_name: string;
+  status?: UserStatus | null;
   inbox_project_id: string;
   tz_info: { timezone: string; hours: number; minutes: number; is_dst: number };
   start_day: number; // 1 = Monday .. 7 = Sunday
