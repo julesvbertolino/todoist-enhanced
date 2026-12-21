@@ -27,12 +27,12 @@ describe('editorial changelog illustrations', () => {
     }
   });
   it('illustrates the sidebar filters and keeps unrelated corrections text-only', () => {
-    expect(changelogVisual('2.2.0', 0)).toBe('sidebarFilters');
-    expect(changelogVisual('2.2.0', 1)).toBe('filterEditor');
+    expect(changelogVisual('2.2.0', 0)).toBe('illustration:2.2.0-0');
+    expect(changelogVisual('2.2.0', 1)).toBe('illustration:2.2.0-1');
     expect(changelogVisual('2.9.0', 6)).toBeNull();
     expect(changelogVisual('2.9.0', 3)).toBeNull();
     expect(changelogVisual('2.6.0', 0)).toBeNull();
     expect(changelogVisual('99.0.0', 0)).toBeNull();
-    expect(changelogVisual('2.0.0', 6)).toBe('projectView');
+    expect(changelogVisual('2.0.0', 6)).toBe('illustration:2.0.0-6');
   });
 });

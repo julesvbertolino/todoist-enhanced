@@ -16,6 +16,8 @@ import projectIconSync from '@/assets/changelog-project-icons-sync.png';
 import dateFilters248 from '@/assets/changelog-date-filters.png';
 import todoistIcons248 from '@/assets/changelog-icon-todoist.png';
 
+const illustrations = import.meta.glob<string>('../../assets/changelog-illustrations/*.svg', { eager: true, query: '?url', import: 'default' });
+
 const PAD = 15;
 
 /**
@@ -58,6 +60,10 @@ function Fit({ kind, children }: { kind: string; children: ReactNode }) {
  * The pictures are always in English, whatever language the text around them is in.
  */
 export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
+  if (kind?.startsWith('illustration:')) {
+    const src = illustrations[`../../assets/changelog-illustrations/${kind.slice('illustration:'.length)}.svg`];
+    return src ? <img className="changelog-preview changelog-illustration" data-changelog-preview={kind} src={src} alt="" /> : null;
+  }
   const say = (en: string, _french?: string) => en;
   const chip = (text: string, tone = '') => <span className={`cv-chip ${tone}`}>{text}</span>;
   const row = (text: string, icon: IconName = 'checkbox', end?: ReactNode, selected = false) => <div className={`cv-row${selected ? ' selected' : ''}`}><Icon name={icon} size="sm" /><span>{text}</span>{end && <small>{end}</small>}</div>;

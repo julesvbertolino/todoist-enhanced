@@ -10,6 +10,8 @@ Chaque ligne est marquée :
 
 ## 2.48.0
 
+🆕 **Créez et modifiez des rappels pour vos tâches.** Choisissez une date et une heure ou un délai avant le début de la tâche. Pour les rappels importants, activez le mode urgent. Les rappels définis avant une tâche répétitive suivent chacune de ses occurrences.
+
 🆕 **Filtrez vos tâches par date.** Dans le menu Affichage d’un projet, filtrez les tâches par date de début, échéance ou date de création.
 
 🎨 **Repérez les icônes synchronisées avec Todoist.** Le sélecteur d’icônes de vos projets indique celles qui apparaissent aussi dans l’application Todoist.
