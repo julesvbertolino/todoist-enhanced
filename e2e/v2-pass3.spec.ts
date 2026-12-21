@@ -192,7 +192,7 @@ test.describe('the open task (third pass)', () => {
     await expect.poll(() => rows(page).count()).toBeGreaterThan(before);
   });
 
-  test('a link in the title reads as the list shows it, and opens its Markdown when clicked', async ({ demo: page }) => {
+  test('a link in the title reads as the list shows it, and keeps its URL in the rich editor', async ({ demo: page }) => {
     await go(page, '#/project/site');
     await rows(page).first().locator('.ttitle').click();
     const dialog = page.getByRole('dialog', { name: 'Task', exact: true });
@@ -202,7 +202,9 @@ test.describe('the open task (third pass)', () => {
     await expect(dialog.locator('.titleview a')).toHaveText('video');
     await expect(dialog.locator('.titleview')).toContainText('Watch the intro (video)');
     await dialog.locator('.titleview').click({ position: { x: 5, y: 5 } });
-    await expect(dialog.getByRole('textbox', { name: 'Task' })).toHaveValue(/\[video\]\(https:\/\/example\.com\/intro\)/);
+    const link = dialog.getByRole('textbox', { name: 'Task' }).locator('.md-link');
+    await expect(link).toHaveText('video');
+    await expect(link).toHaveAttribute('data-href', 'https://example.com/intro');
   });
 });
 

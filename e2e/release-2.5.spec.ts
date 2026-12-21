@@ -72,7 +72,7 @@ test('a Mac that cannot say its chip: the line points at the app, and the button
   await page.goto('/');
   const line = page.locator('.macapp-line');
   await expect(line).toBeVisible();
-  await expect(line.getByRole('link', { name: 'Download and install' })).toHaveAttribute('href', REPO);
+  await expect(line.getByRole('link', { name: 'Download for Mac' })).toHaveAttribute('href', `${REPO}#install-in-three-steps`);
   await expect(line.locator('a[href$=".dmg"]')).toHaveCount(0);
 
   await openAccount(page, []);

@@ -302,14 +302,14 @@ test('#349 the rectangle starts from the margins, the header and the gap under s
   }
 });
 
-test('#343 the task menu sets Deadline between two separators', async ({ demo: page }) => {
+test('#343 the task menu groups Deadline and Reminders between separators', async ({ demo: page }) => {
   await row(page, 'Rebuild the home page').click({ button: 'right' });
   const deadline = page.getByRole('button', { name: 'Deadline', exact: true });
-  const [above, button, below] = await deadline.evaluate((node) => {
+  const [above, button, reminders, below] = await deadline.evaluate((node) => {
     const rule = (el: Element | null) => el?.tagName === 'HR';
-    return [rule(node.previousElementSibling), node.tagName === 'BUTTON', rule(node.nextElementSibling)];
+    return [rule(node.previousElementSibling), node.tagName === 'BUTTON', node.nextElementSibling?.textContent?.trim(), rule(node.nextElementSibling?.nextElementSibling ?? null)];
   });
-  expect([above, button, below]).toEqual([true, true, true]);
+  expect([above, button, reminders, below]).toEqual([true, true, 'Reminders', true]);
   const mark = page.getByRole('button', { name: 'Open in Todoist' }).locator('svg');
   await expect(mark).toHaveCSS('stroke', 'none');
   /* A light grey of its own: the solid mark is heavier than the line icons around it. */

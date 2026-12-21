@@ -29,14 +29,12 @@ test('a formatted title toggles on selection and can be saved', async ({ demo: p
 });
 
 test('an existing formatted title stays single-line with Shift Enter', async ({ demo: page }) => {
-  const target = row(page, 'Rebuild the home page');
-  const id = await target.getAttribute('data-task-id');
-  await page.evaluate((taskId) => {
-    const store = (window as unknown as { __store: { getState(): { snapshot: { items: Record<string, { content: string }> } }; setState(patch: object): void } }).__store;
-    const state = store.getState();
-    store.setState({ snapshot: { ...state.snapshot, items: { ...state.snapshot.items, [taskId!]: { ...state.snapshot.items[taskId!], content: '**Rebuild** the home page' } } } });
-  }, id);
-  await page.locator(`[data-task-id="${id}"] .ttitle`).first().click();
+  await row(page, 'Rebuild the home page').locator('.ttitle').click();
+  const field = page.locator('.detail-content .titlefield');
+  await field.click();
+  await field.fill('**Rebuild** the home page');
+  await page.locator('.titleactions .primary').click();
+  await expect(page.locator('.titleactions')).toHaveCount(0);
   await page.locator('.detail-content .titleview').click();
   const rich = page.locator('.detail-content .mdedit.title .cm-content');
   await expect(rich.locator('.md-strong')).toHaveText('Rebuild');

@@ -17,8 +17,11 @@ async function drop(page:Page,fromId:string,toId:string,position:'above'|'below'
  await expect.poll(async () => {
    const box = (await to.boundingBox())!;
    await page.mouse.move(x + (indent ? 60 : 0), box.y + box.height * (position === 'below' ? .8 : .2), { steps: 12 });
-   return await to.getAttribute('class');
- }).toMatch(indent ? /nesttarget/ : /landing|nesttarget/);
+   const cue = await to.getAttribute('class') ?? '';
+   if (cue.includes('nesttarget')) return indent || position === 'below';
+   if (indent) return false;
+   return cue.includes('landing') && cue.includes('landing-before') === (position === 'above');
+ }).toBe(true);
  await page.mouse.up();
 }
 test('new subtasks follow the upper and lower drop position; nested child can drop just below its parent',async({demo:page})=>{
