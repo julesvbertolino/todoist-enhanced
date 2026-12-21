@@ -84,6 +84,8 @@ the control and understand the result without reading a second explanation.
 
 🆕 **Set your status.** From the account menu, add an emoji and a message to share what you’re doing. Choose when your status ends.
 
+🆕 **Create and edit reminders for your tasks.** Choose a date and time or a time before the task starts. Mark important reminders as urgent. Reminders set before a recurring task follow each occurrence.
+
 🆕 **Filter your tasks by date.** In a project’s Display menu, filter tasks by start date, deadline or creation date.
 
 🎨 **See which icons sync with Todoist.** The icon selector for your projects shows which icons also appear in the official Todoist app.

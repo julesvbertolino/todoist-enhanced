@@ -20,10 +20,11 @@ describe('editorial changelog illustrations', () => {
       const release = parseChangelog(source).find((item) => item.version === '2.48.0')!;
       expect(release.changes[0].text).toContain(statusText);
       expect(changelogVisual(release.version, 0)).toBe('status248');
-      expect(release.changes[1].text).toContain(dateText);
-      expect(changelogVisual(release.version, 1)).toBe('dateFilters248');
-      expect(release.changes[2].text).toContain(iconText);
-      expect(changelogVisual(release.version, 2)).toBe('todoistIcons248');
+      expect(changelogVisual(release.version, 1)).toBe('illustration:2.48.0-0');
+      expect(release.changes[2].text).toContain(dateText);
+      expect(changelogVisual(release.version, 2)).toBe('illustration:2.48.0-1');
+      expect(release.changes[3].text).toContain(iconText);
+      expect(changelogVisual(release.version, 3)).toBe('illustration:2.48.0-2');
     }
   });
   it('keeps illustrated entries aligned with both source histories', () => {
@@ -38,12 +39,12 @@ describe('editorial changelog illustrations', () => {
     }
   });
   it('illustrates the sidebar filters and keeps unrelated corrections text-only', () => {
-    expect(changelogVisual('2.2.0', 0)).toBe('sidebarFilters');
-    expect(changelogVisual('2.2.0', 1)).toBe('filterEditor');
+    expect(changelogVisual('2.2.0', 0)).toBe('illustration:2.2.0-0');
+    expect(changelogVisual('2.2.0', 1)).toBe('illustration:2.2.0-1');
     expect(changelogVisual('2.9.0', 6)).toBeNull();
     expect(changelogVisual('2.9.0', 3)).toBeNull();
     expect(changelogVisual('2.6.0', 0)).toBeNull();
     expect(changelogVisual('99.0.0', 0)).toBeNull();
-    expect(changelogVisual('2.0.0', 6)).toBe('projectView');
+    expect(changelogVisual('2.0.0', 6)).toBe('illustration:2.0.0-6');
   });
 });
