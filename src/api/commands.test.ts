@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { command, MAX_COMMANDS_PER_CALL, sendCommands, resolveCommandIds } from './commands';
-import { ApiError, request } from './client';
+import { ApiError, request, resetRetryPauses, retryDeadline } from './client';
 import { SYNC_RESOURCE_TYPES } from './sync';
 
 vi.mock('@/db/idb', () => ({ loadPrefs: vi.fn(async () => null), savePrefs: vi.fn(async () => {}) }));
@@ -27,6 +27,17 @@ function answerOk(mapping: Record<string, string> = {}) {
 beforeEach(() => { sent.mockReset(); });
 
 describe('sendCommands', () => {
+  it('retains a deferred status update and honours the 503 retry_after without retrying immediately', async () => {
+    resetRetryPauses();
+    const update = command('user_update', { status: { message: 'Away' } });
+    sent.mockResolvedValue({ sync_token: 'next', sync_status: { [update.uuid]: { error_code: 10000, error: 'Unavailable', error_tag: 'SERVICE_UNAVAILABLE', error_extra: { retry_after: 30 } } } } as never);
+    const before = Date.now();
+    const result = await sendCommands('token', [update]);
+    expect(result.undelivered).toEqual([update]);
+    expect(sent).toHaveBeenCalledTimes(1);
+    expect(retryDeadline()).toBeGreaterThanOrEqual(before + 30_000);
+    resetRetryPauses();
+  });
   it('asks for every resource a read asks for, since its token becomes the next read\'s (#467)', async () => {
     answerOk();
     await sendCommands('token', [command('item_update', { id: 'a' })]);

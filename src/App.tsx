@@ -74,6 +74,7 @@ import { UpdateCard } from './components/UpdateCard';
 import { MacUpdateCard } from './components/MacUpdateCard';
 import { YearlyRecapEntry } from './components/YearlyRecapEntry';
 import { setRecapAnnounce } from './components/yearlyRecapState';
+import { StatusDialog } from './components/overlays/StatusDialog';
 
 export function App() {
   useLabelRenames();
@@ -988,6 +989,7 @@ function AppShell({
       className={`app${demo ? ' demo' : ''}${sidebarCollapsed ? ' collapsed' : ''}`}
       data-density={density}
     >
+      <StatusDialog />
       <Sidebar
         route={liveRoute}
         onAddTask={addTask}

@@ -4,8 +4,21 @@ import { command } from '@/api/commands';
 import { emptySnapshot } from '@/domain/types';
 import { item } from '@/test/items';
 import { overlayQueuedIntent } from './queuedIntent';
+import { revertRefused } from './helpers';
+import type { TodoistUser } from '@/domain/types';
 
 describe('pending intent', () => {
+  it('replays a status patch without overwriting fields read from another client, and rolls it back on refusal', () => {
+    const server = emptySnapshot();
+    server.user = { id: 'me', email: '', full_name: '', inbox_project_id: '', start_day: 1, tz_info: { timezone: 'UTC', hours: 0, minutes: 0, is_dst: 0 }, status: { message: 'Old', emoji: '🌴', effects: { pause_notifications: { scope: 'all' }, other: { keep: true } } } } satisfies TodoistUser;
+    const local = { ...server, user: { ...server.user, status: { ...server.user.status, message: 'Away' } } };
+    const update = command('user_update', { status: { message: 'Away', effects: { pause_notifications: null } } });
+    const replay = overlayQueuedIntent(server, local, [update], {});
+    expect(replay.user?.status).toEqual({ message: 'Away', emoji: '🌴', effects: { pause_notifications: null, other: { keep: true } } });
+    expect(revertRefused(replay, server, [update], [{ uuid: update.uuid }]).user?.status).toEqual(server.user.status);
+    const another = { ...server, user: { ...server.user, id: 'another' } };
+    expect(overlayQueuedIntent(another, local, [update], {}).user?.status).toEqual(another.user.status);
+  });
   it('keeps a queued edit visible after an older server response', () => {
     const server = emptySnapshot();
     server.items.a = item({ id: 'a', content: 'old' });

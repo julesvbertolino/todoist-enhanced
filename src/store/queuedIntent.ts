@@ -3,12 +3,18 @@ import type { Command } from '@/api/commands';
 import { resolveTempIds } from '@/api/sync';
 import type { Snapshot } from '@/domain/types';
 import { collectionOf, idsTouchedBy } from '@/domain/commandTouches';
+import { mergeStatus } from '@/domain/userStatus';
 
 /** Preserve visible intent for commands still awaiting acknowledgement. */
 export function overlayQueuedIntent(base: Snapshot, optimistic: Snapshot, commands: Command[], mapping: Record<string, string>): Snapshot {
   const source = resolveTempIds(optimistic, mapping);
   let result = base;
   for (const command of resolveCommandIds(commands, mapping)) {
+    if (command.type === 'user_update' && 'status' in command.args && result.user && source.user?.id === result.user.id) {
+      const patch = command.args.status as Record<string, unknown> | null;
+      result = { ...result, user: { ...result.user, status: mergeStatus(result.user.status, patch) } };
+      continue;
+    }
     const collection = command.type.startsWith('filter_') ? 'filters' : collectionOf(command.type);
     if (!collection) continue;
     const ids = idsTouchedBy(command);

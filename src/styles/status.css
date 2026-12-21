@@ -1,0 +1,40 @@
+.profile-picture{position:relative;flex:none;width:36px;height:36px}
+.profile-status-emoji{position:absolute;right:-4px;bottom:-4px;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;background:var(--surface);box-shadow:0 0 0 2px var(--sidebar);font-size:13px;line-height:1}
+.profile .idname strong{min-width:0}
+.account-status{display:flex;align-items:center;gap:8px;padding:8px 10px 10px;min-width:0}
+.account-status-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.account-status-emoji{width:16px;flex:none;text-align:center}
+.account-status-copy span{overflow-wrap:anywhere;font-size:13px;color:var(--text)}
+.account-status-copy small{overflow-wrap:anywhere;font-size:11px;color:var(--muted)}
+.account-status-actions{display:flex;opacity:0}
+.menu .account-status-actions button{width:30px;min-width:30px;height:30px;padding:6px;justify-content:center}
+.account-status:hover .account-status-actions,.account-status:focus-within .account-status-actions{opacity:1}
+.settings-status-row{display:none}
+.status-body{padding:16px 22px 4px;overflow-y:auto}
+.status-field{display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--border-strong);border-radius:var(--r-full);padding:0 12px}
+.status-field:focus-within{border-color:var(--accent);box-shadow:var(--focus-ring)}
+.status-field input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit}
+.status-field small{color:var(--muted);font-size:11px}
+.status-emoji{display:grid;place-items:center;width:22px;height:28px;font-size:19px}
+.status-suggestions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 18px}
+.status-suggestions button{background:var(--btn-soft);border-radius:var(--r-full);padding:7px 12px;text-align:left;font-size:12px;font-weight:600;min-width:0}
+.status-suggestions button:hover{background:var(--btn-soft-hover)}
+.status-toggle{display:flex;align-items:center;gap:18px;padding:14px 0;border-top:1px solid var(--border)}
+.status-toggle div{flex:1;min-width:0}
+.status-toggle strong{font-size:13px}
+.status-toggle p{font-size:12px;color:var(--muted);line-height:1.45;margin:3px 0 0}
+.status-toggle .switch{flex:none}
+.status-end-fields{display:flex;gap:12px;flex-wrap:wrap;padding:0 0 14px}
+.status-end-fields label{display:flex;flex:1;min-width:120px;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+.status-end-fields input{width:100%;min-width:0;background:var(--subtle);color:var(--text);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px;font:inherit}
+.status-end-fields p,.status-error{width:100%;color:var(--late);font-size:12px;margin:0 0 10px}
+.status-foot{justify-content:flex-end;gap:8px}
+.sheet:has(> .status-body){width:min(496px,calc(100vw - 32px))}
+.emojipalette[data-status-picker]{z-index:var(--z-dialog-list)}
+@media(max-width:720px){
+ .account-status-actions{opacity:1}
+ .sheet:has(> .status-body){width:100%;border-radius:var(--r-lg) var(--r-lg) 0 0;align-self:end;margin:0;max-height:calc(100dvh - 16px)}
+ .settings-status-row{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;padding:14px 0;border-top:1px solid var(--border)}
+ .settings-status-row span{display:flex;flex-direction:column;gap:4px}
+ .settings-status-row strong{font-size:13px}.settings-status-row small{color:var(--muted);font-size:12px}
+}
