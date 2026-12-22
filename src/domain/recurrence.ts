@@ -42,6 +42,8 @@
 
 import { MONTH_WORDS, WEEKDAY_WORDS } from './dateVocabulary';
 import type { TodoistDue } from './types';
+import { packOf, readPackRule } from './languagePacks';
+import type { Locale } from '@/i18n';
 
 export type RecurrenceLang = 'en' | 'fr';
 
@@ -146,7 +148,9 @@ const REFUSED = [
  * refuses — the caller cannot tell the two apart and must not: both mean
  * "leave this text alone".
  */
-export function readRecurrence(raw: string): RecurrenceReading | null {
+export function readRecurrence(raw: string, locale?: Locale): RecurrenceReading | null {
+  const pack = packOf(locale);
+  if (pack) return readPackRule(raw, pack, locale!);
   const text = fold(raw);
   if (REFUSED.some((pattern) => pattern.test(text))) return null;
 

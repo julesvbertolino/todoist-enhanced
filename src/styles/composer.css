@@ -536,7 +536,7 @@ html.dragging-row .subtaskrow{transition:margin .16s ease}
 .comment-attached > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .estinput{border-radius:999px}
 @media (max-width:1100px){
-:root.panel-open .app{padding-right:0!important}
+:root.panel-open .app{padding-right:0}
 }
 .comment-attached{justify-self:start;max-width:100%;margin:6px 0 2px -9px;padding:3px 4px 3px 10px;border-radius:999px;
   background:var(--btn-soft);color:var(--text);font-size:12.5px;gap:6px}
@@ -608,6 +608,7 @@ html.dragging-row .subtaskrow{transition:margin .16s ease}
 .composer-chips .tagpicker{padding:8px;scrollbar-gutter:stable both-edges}
 .composer-chips .tagpicker{width:min(260px,calc(100vw - 32px))}
 @media (hover:none) and (pointer:coarse){
+/* A guard, not a style: iOS zooms on any field under 16px, so this must beat every field rule. */
 :is(input,textarea,select):not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],.composer-name,.titlefield){font-size:16px!important}
 .descedit,.descedit.composer{font-size:16px}
 }
@@ -626,7 +627,7 @@ html.dragging-row .subtaskrow{transition:margin .16s ease}
 .mdedit .checkdel-holder{display:inline-block;width:0;height:0;overflow:visible}
 .descedit.composer .cm-editor{margin-left:-2px}
 .descedit.composer .cm-content{padding-left:2px}
-.mdedit .cm-editor:not(.cm-focused) .cm-content:focus{caret-color:var(--text)!important}
+.mdedit .cm-editor:not(.cm-focused) .cm-content:focus{caret-color:var(--text)}
 .detail-side .priopills { position:relative; isolation:isolate; display:flex; border-radius:12px; }
 .detail-side .priopills::before { content:""; position:absolute; z-index:-1; top:3px; bottom:3px; left:3px; width:calc((100% - 6px)/4); border-radius:9px; background:var(--surface); transform:translateX(calc((var(--selected) - 1) * 100%)); transition:transform .2s ease; }
 .detail-side .priopills[data-priority="1"] { --selected:1; }

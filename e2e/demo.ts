@@ -29,6 +29,12 @@ export const test = base.extend<{ demo: Page }>({
 
 export { expect };
 
+/** Choose the interface language from its list, on sign-in or in Settings. */
+export async function chooseLanguage(page: Page, name: string) {
+  await page.getByRole('button', { name: /^(Language|Langue)$/ }).click();
+  await page.getByRole('option', { name }).click();
+}
+
 /** The task rows on the page in front. */
 export const rows = (page: Page): Locator => page.locator('.screen.active [data-task-id]');
 

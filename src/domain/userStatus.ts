@@ -1,5 +1,6 @@
 import type { UserStatus } from './types';
 import { differenceInCalendarDays } from 'date-fns';
+import { intlTag, type Locale } from '@/i18n';
 
 export interface StatusDraft {
   message: string;
@@ -10,9 +11,9 @@ export interface StatusDraft {
 }
 
 /** Use calendar days, not elapsed hours, so midnight and DST stay accurate. */
-export function statusEndParts(date: Date, locale: 'en' | 'fr', now: Date): { day: 'today' | 'tomorrow' | 'date'; value: string } {
+export function statusEndParts(date: Date, locale: Locale, now: Date): { day: 'today' | 'tomorrow' | 'date'; value: string } {
   const days = differenceInCalendarDays(date, now);
-  const intl = locale === 'fr' ? 'fr-FR' : 'en-GB';
+  const intl = intlTag(locale);
   const day = days === 0 ? 'today' : days === 1 ? 'tomorrow' : 'date';
   const options: Intl.DateTimeFormatOptions = day === 'date' ? { dateStyle: 'medium', timeStyle: 'short' } : { timeStyle: 'short' };
   return { day, value: new Intl.DateTimeFormat(intl, options).format(date) };

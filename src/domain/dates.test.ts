@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import type { Item } from './types';
 import { dateTone, formatDayHeading, formatTimeAgo, msUntilNextDay, weekStartsOnOf } from './dates';
+import { loadLocale } from '@/i18n';
+
+beforeAll(() => loadLocale('fr'));
 
 describe('msUntilNextDay (#146)', () => {
   it('counts to the next local midnight', () => {

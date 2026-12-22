@@ -282,6 +282,7 @@
 .table-head > div:has(.head-sort[title][aria-label]) .head-sort{justify-content:center;margin-inline:auto}
 .boarddots{display:none}
 @media (max-width:720px){
+/* !important: the table takes its minimum width from an inline style. */
 .task-table{--table-title-min:150px;--table-title-max:150px;min-width:0!important;width:max-content}
 .task-table .task{min-height:58px}
 .task-table .task .ttitle{-webkit-line-clamp:2;line-height:1.25}

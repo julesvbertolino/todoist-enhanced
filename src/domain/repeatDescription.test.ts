@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { repeatDescription } from './repeatDescription';
+import { loadLocale } from '@/i18n';
+
+beforeAll(() => loadLocale('fr'));
 
 describe('repeatDescription', () => {
   it('distinguishes due-date and completion rules in both interface languages', () => {

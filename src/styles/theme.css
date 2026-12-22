@@ -688,6 +688,7 @@
   position:absolute;grid-row:-2 / -1;grid-column:1 / -1;
   top:calc(var(--frame-gap) + 10px);left:calc(var(--frame-gap) + 10px);z-index:var(--z-pop);display:block;
 }
+@media (max-width:720px){.app.collapsed .expand-wrap{display:none}}
 .app.collapsed .workspace .page,
 .app.collapsed .workspace .page.wide{padding-left:64px}
 
@@ -2083,6 +2084,7 @@ html.desktop-app.quickadd body::before{display:none}
 /* The multi-select's own 8px margin and hover border are for a form row. */
 .comment-notify .multiselect>.fselect-face:hover{box-shadow:none;background:var(--hover)}
 /* The same size as the @ list beside it. */
+/* !important: MultiSelect sizes its list with an inline style. */
 .notify-options{font-size:13px;padding:4px;width:max-content!important;min-width:200px;max-width:min(320px,calc(100vw - 16px))!important}
 .notify-options label .multiselect-label{flex:1;margin-right:12px}
 .notify-options label,.notify-options .multiselect-all{padding:5px 8px;gap:8px;min-height:32px}

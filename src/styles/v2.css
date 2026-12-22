@@ -282,6 +282,7 @@ input:focus,input:focus-visible,textarea:focus,textarea:focus-visible,select:foc
 .gtime::before{content:"·";margin-right:6px}
 
 /* Priorities in Display start grey and take their colour once chosen. */
+/* !important: the dot takes its colour from an inline style. */
 .chip:not([aria-pressed="true"]) .flagdot{background:var(--faint)!important;opacity:.7}
 
 /* A little less between the checkbox and the title. */
@@ -390,6 +391,7 @@ input:focus,input:focus-visible,textarea:focus,textarea:focus-visible,select:foc
   border-radius:999px;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.12);pointer-events:none;
 }
 .seg-slide.seg-ready::before{transition:left .26s cubic-bezier(.3,.7,.2,1),width .26s cubic-bezier(.3,.7,.2,1),top .26s,height .26s}
+/* !important: under a sliding thumb no control keeps its own button background, whatever styles it. */
 .seg-slide > button{position:relative;z-index:1;background:transparent !important;box-shadow:none !important}
 .seg-slide > button[aria-pressed="true"],.seg-slide > button[aria-checked="true"]{color:var(--text);font-weight:600}
 @media (prefers-reduced-motion:reduce){.seg-slide.seg-ready::before{transition:none}}
@@ -649,6 +651,8 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 /* A 28px target to fold a section (#385), in the 22px the heading row already takes: the extra height is given back in negative margin, so nothing in the sidebar moves. */
 /* The workspace's picture, or its initial, sits in the same 20px marker slot as a project's hash, and the title starts where the project names do, so the icons share one vertical line (#262). */
 .workspace-avatar.small{width:18px;height:18px;font-size:10px;margin:0 2px 0 -7px}
+/* In a select the avatar is a leading mark like any other: no pull to the left. */
+.fselect-face .workspace-avatar.small,.listbox .workspace-avatar.small{margin:0}
 
 /* Over a column or a group rather than over one of its rows, the place the task would take is drawn at the end of it. */
 .dropbar{
@@ -786,7 +790,7 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
   :root[data-layout="sidebar-float"].panel-open .app{padding-right:444px}
 }
 @media (max-width:1100px){
-  :root.insights-open .app,:root[data-sidepanel="time"] .app{padding-right:0!important}
+  :root.insights-open .app,:root[data-sidepanel="time"] .app{padding-right:0}
 }
 @media (prefers-reduced-motion:reduce){:root .app{transition:none!important}}
 @media (min-width:721px){.timepanel.leaving{animation:panelOut .32s cubic-bezier(.8,0,.8,.2) forwards;pointer-events:none}}
@@ -947,7 +951,8 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 .fselect .fselect-face.rowface:hover,.fselect .fselect-face.rowface.open{background:var(--hover);border-color:transparent}
 .fselect .fselect-face.rowface:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .accessmark{display:grid;place-items:center;width:32px;height:32px;margin:0;border-radius:50%;background:var(--subtle);color:var(--muted);overflow:hidden}
-.accessmark .workspace-avatar{width:32px;height:32px;border-radius:0}
+.accessmark .workspace-avatar{width:32px;height:32px;border-radius:inherit}
+.accessmark .workspace-avatar img{width:100%;height:100%;border-radius:inherit}
 .rowtext{min-width:0;line-height:1.35}
 .rowtext strong{display:block;font-size:13.5px}
 .rowtext small{display:block;margin-top:1px;color:var(--muted);font-size:12.5px}
@@ -998,6 +1003,7 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
    only: the sizes on a desktop stay as drawn. The name fields (18 px or more)
    are left alone, and a subtask field is set together with its mirror. */
 @media (hover:none) and (pointer:coarse){
+  /* Same iOS zoom guard as in composer.css. */
   .namefield .subtaskfield,.namefield:has(.subtaskfield) .namemirror{font-size:16px!important}
 }
 
@@ -1118,6 +1124,7 @@ html{-webkit-tap-highlight-color:transparent}
 .project-section-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 /* Selection fills the card shell as well as its inner task row, on boards and on the Matrix (#453). */
 /* Keep text-field focus styling; suppress only navigation outlines after pointer/dismissal. */
+/* !important: a guard over every focus outline, which the pointer should not draw. */
 html[data-navigation="pointer"] :focus-visible{outline:none !important}
 
 .workspace-page{max-width:1100px;margin:0 auto;padding:24px}

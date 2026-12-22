@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEve
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
 import { useT } from '@/hooks/useT';
+import type { Locale } from '@/i18n';
 
 /**
  * Every emoji, to react to a comment with (#27).
@@ -41,13 +42,21 @@ export function reactionKey(unicode: string): string {
   return /^\p{Emoji_Presentation}$/u.test(bare) ? bare : unicode;
 }
 
-const loading: Partial<Record<'en' | 'fr', Promise<Data>>> = {};
+const loading: Partial<Record<Locale, Promise<Data>>> = {};
 
-function loadData(locale: 'en' | 'fr'): Promise<Data> {
+/** The names and group titles of each language but English, each in a chunk of its own. */
+const LOCALISED = {
+  fr: [() => import('emojibase-data/fr/compact.json'), () => import('emojibase-data/fr/messages.json')],
+  it: [() => import('emojibase-data/it/compact.json'), () => import('emojibase-data/it/messages.json')],
+  nl: [() => import('emojibase-data/nl/compact.json'), () => import('emojibase-data/nl/messages.json')],
+  'pt-BR': [() => import('emojibase-data/pt/compact.json'), () => import('emojibase-data/pt/messages.json')],
+} as const;
+
+function loadData(locale: Locale): Promise<Data> {
   loading[locale] ??= Promise.all([
     import('emojibase-data/en/compact.json'),
-    locale === 'fr' ? import('emojibase-data/fr/compact.json') : Promise.resolve(null),
-    import(locale === 'fr' ? 'emojibase-data/fr/messages.json' : 'emojibase-data/en/messages.json'),
+    locale === 'en' ? Promise.resolve(null) : LOCALISED[locale][0](),
+    locale === 'en' ? import('emojibase-data/en/messages.json') : LOCALISED[locale][1](),
   ]).then(([en, fr, messages]) => {
     const french = new Map<string, { label: string; tags?: string[]; skins?: Array<{ hexcode: string; label: string }> }>();
     for (const entry of (fr?.default ?? []) as Array<{ hexcode: string; label: string; tags?: string[]; skins?: Array<{ hexcode: string; label: string }> }>) {
@@ -59,13 +68,13 @@ function loadData(locale: 'en' | 'fr'): Promise<Data> {
       const other = french.get(entry.hexcode);
       emojis.push({
         unicode: reactionKey(entry.unicode),
-        label: locale === 'fr' && other ? other.label : entry.label,
+        label: other ? other.label : entry.label,
         tags: [entry.label, ...(entry.tags ?? []), ...(other ? [other.label, ...(other.tags ?? [])] : [])].map(fold),
         group: entry.group,
         order: entry.order ?? 0,
         skins: entry.skins?.map((skin) => {
           const translated = other?.skins?.find((item) => item.hexcode === skin.hexcode)?.label;
-          return { unicode: skin.unicode, label: locale === 'fr' && translated ? translated : skin.label, tags: [entry.label, ...(entry.tags ?? []), ...(other ? [other.label, ...(other.tags ?? [])] : []), skin.label, ...(translated ? [translated] : [])].map(fold), group: entry.group!, order: skin.order ?? 0 };
+          return { unicode: skin.unicode, label: translated ? translated : skin.label, tags: [entry.label, ...(entry.tags ?? []), ...(other ? [other.label, ...(other.tags ?? [])] : []), skin.label, ...(translated ? [translated] : [])].map(fold), group: entry.group!, order: skin.order ?? 0 };
         }),
       });
     }

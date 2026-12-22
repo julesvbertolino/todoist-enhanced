@@ -42,6 +42,7 @@ import { plainTitle } from '@/domain/markdown';
 import { PanelSheet } from '@/components/SheetChrome';
 import { YearlyRecapLine, useRecapLineVisible } from '@/components/YearlyRecapBanner';
 import { useOutsidePress } from '@/hooks/useOutsidePress';
+import { intlTag } from '@/i18n';
 
 type Tab = 'overview' | 'logbook';
 
@@ -129,7 +130,7 @@ export function InsightsView({ onOpen }: { onOpen?: (id: string) => void }) {
     [previous, roots, snapshot],
   );
 
-  const intl = locale === 'fr' ? 'fr-FR' : 'en-GB';
+  const intl = intlTag(locale);
 
   /* The layout can be edited on the dashboard only, and leaving it ends it. */
   const [editing, setEditing] = useState(false);
@@ -459,7 +460,7 @@ export function InsightsView({ onOpen }: { onOpen?: (id: string) => void }) {
         <div className="pactions">
           {tab === 'overview' && <>
             {!recapLine && <button className="btn" onClick={() => window.dispatchEvent(new Event('enhanced:yearly-recap'))}>
-              {locale === 'fr' ? 'Récap annuel' : 'Yearly recap'}
+              {t('recap.banner')}
             </button>}
             <button className={`btn dash-layout-edit${editing ? ' is-editing' : ''}`}
               aria-label={t(editing ? 'dashboard.doneEditing' : 'dashboard.editLayout')}
@@ -662,7 +663,7 @@ function Logbook({ completed, onOpen }: { completed: CompletedItem[]; onOpen?: (
       : cut.priority !== null
         ? `P${cut.priority}`
         : cut.at !== null && group === 'month'
-          ? intlDate(locale === 'fr' ? 'fr-FR' : 'en-GB', { month: 'long', year: 'numeric' }).format(cut.at)
+          ? intlDate(intlTag(locale), { month: 'long', year: 'numeric' }).format(cut.at)
           : cut.at !== null ? formatRelativeDay(cut.at, locale) : '—';
     return { ...cut, title };
   }), [filtered, group, sort, snapshot.projects, locale]);

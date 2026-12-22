@@ -1,4 +1,4 @@
-import { expect, go, row, rows, test as demoTest } from './demo';
+import { expect, go, row, rows, test as demoTest, chooseLanguage } from './demo';
 import type { Locator, Page } from '@playwright/test';
 
 // Seed the demo on a Monday: Water the plants recurs on Mondays, and the
@@ -206,7 +206,7 @@ test('#154 the keyboard walks through the Quick group and on into the next group
 
 test('#154 in French the group and the settings hint say where it appears', async ({ demo: page }) => {
   await go(page, '#/settings');
-  await page.getByRole('radiogroup', { name: 'Language' }).getByRole('radio', { name: 'Français' }).click();
+  await chooseLanguage(page, 'Français');
   await go(page, '#/project/site');
   await expect(page.locator('.screen.active .group.accent-quick .gname')).toHaveText('Tâches rapides');
   await expect(page.locator('.screen.active .group.accent-quick .sect').first()).toBeVisible();
@@ -332,7 +332,7 @@ test('#161 the keyboard reaches the actions, and Shift+K keeps the task under th
 
 test('#161 in French the group has its name and its ages', async ({ demo: page }) => {
   await go(page, '#/settings');
-  await page.getByRole('radiogroup', { name: 'Language' }).getByRole('radio', { name: 'Français' }).click();
+  await chooseLanguage(page, 'Français');
   await go(page, '#/someday');
   const dust = group(page, 'Elles prennent la poussière');
   await expect(dust).toHaveCount(1);
@@ -548,7 +548,7 @@ test('#159 on a phone the panel is a full-screen sheet with 44px choices', async
 
 test('#159 in French and in dark', async ({ demo: page }) => {
   await go(page, '#/settings');
-  await page.getByRole('radiogroup', { name: 'Language' }).getByRole('radio', { name: 'Français' }).click();
+  await chooseLanguage(page, 'Français');
   await page.emulateMedia({ colorScheme: 'dark' });
   await go(page, '#/week');
   await expect(pill(page)).toContainText('J’ai du temps');

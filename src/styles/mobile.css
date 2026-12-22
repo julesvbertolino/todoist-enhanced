@@ -174,9 +174,7 @@
   .sheet:has(> .detail-top) .propchips .fselect{width:auto}
 
   /* ---- Sign-in: the promise and the app on top, the way in on a sheet (#292) ---- */
-  .signin-lang{top:calc(14px + env(safe-area-inset-top));right:16px;background:rgba(255,255,255,.24)}
-  .signin-lang button{color:#fff}
-  .signin-lang button[aria-pressed="true"]{color:var(--text)}
+  .signin-lang{top:calc(14px + env(safe-area-inset-top));right:16px}
   .demo-long{display:none}.demo-short{display:inline}
   .connect-privacy-line{display:flex;gap:6px;align-items:center;justify-content:center;margin:2px 0 0;color:var(--muted);font-size:12.5px}
   .connect-privacy-line button{border:0;background:none;padding:0;color:var(--muted);font:inherit;text-decoration:underline}

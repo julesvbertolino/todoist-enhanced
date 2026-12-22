@@ -1088,7 +1088,6 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
   .app{height:100dvh;display:flex;flex-direction:column}
   .workspace{flex:1;min-height:0;height:auto;padding-bottom:0;display:flex;flex-direction:column}
   .screen.active{flex:1;min-height:0;height:auto}
-  .expand-wrap{display:none!important}
 
   .mobile-top{flex:0 0 auto;min-height:48px;
     padding:env(safe-area-inset-top) var(--s3) 0;
@@ -1203,7 +1202,7 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
 /* The list reads at the size of the field that opens it, not the page's body text. */
 .multiselect-options { font-size: var(--fs-14, 14px); }
 /* In a table cell the list is as light as the cell: smaller type, tighter lines (#430). */
-.multiselect-any { margin-bottom: 5px; padding-bottom: 7px !important; border-bottom: 1px solid var(--border); border-radius: 7px 7px 0 0 !important; }
+.multiselect-options label.multiselect-any { margin-bottom: 5px; padding-bottom: 7px; border-bottom: 1px solid var(--border); border-radius: 7px 7px 0 0; }
 
 .row-assignee:not(.assigned) .fselect-face:is(:hover, .open) .person-avatar { color: var(--text); }
 

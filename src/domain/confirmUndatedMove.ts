@@ -1,6 +1,7 @@
 import type { DropTarget } from './dnd';
 import type { Item } from './types';
 import { translate } from '@/i18n';
+import type { Locale } from '@/i18n';
 
 type Ask = (request: { title: string; body: string; confirmLabel: string; destructive: boolean }) => Promise<boolean>;
 let ask: Ask | null = null;
@@ -10,7 +11,7 @@ export function registerMoveConfirmation(next: Ask): () => void {
 }
 
 /** Dates carry Todoist's repeat rule: an undated destination (the week, the month, Someday) ends that series. */
-export async function confirmUndatedMove(items: Item[], target: DropTarget | undefined, locale: 'en' | 'fr', removeDate = false): Promise<boolean> {
+export async function confirmUndatedMove(items: Item[], target: DropTarget | undefined, locale: Locale, removeDate = false): Promise<boolean> {
   if ((target?.kind !== 'anytime' && target?.kind !== 'month' && target?.kind !== 'someday') || !items.some((it) => it.due?.is_recurring)) return true;
   // No UI available: preserve the series rather than silently removing it.
   if (!ask) return false;

@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { advanceDemoRecurrence, branchOf, deletionRoots, explainFailure, explainFailures, partitionQueue, restoreOrder } from './helpers';
 import type { QueuedCommand } from '@/db/idb';
 import { emptySnapshot, type Item } from '@/domain/types';
 import { due, item } from '@/test/items';
+import { loadLocale } from '@/i18n';
+
+beforeAll(() => loadLocale('fr'));
 
 const tree = (...items: Item[]): Record<string, Item> =>
   Object.fromEntries(items.map((entry) => [entry.id, entry]));

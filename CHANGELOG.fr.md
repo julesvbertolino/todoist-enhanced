@@ -10,6 +10,8 @@ Chaque ligne est marquée :
 
 ## 2.48.0
 
+🆕 **Utilisez Enhanced dans votre langue.** L’italien, le néerlandais et le portugais du Brésil rejoignent l’anglais et le français. Choisissez la vôtre dans les paramètres ou à la connexion, puis écrivez aussi vos dates avec : « domani », « morgen », « amanhã ».
+
 🆕 **Définissez votre statut.** Depuis le menu du compte, ajoutez un emoji et un message pour indiquer ce que vous faites. Choisissez quand votre statut prend fin.
 
 🆕 **Créez et modifiez des rappels pour vos tâches.** Choisissez une date et une heure ou un délai avant le début de la tâche. Pour les rappels importants, activez le mode urgent. Les rappels définis avant une tâche répétitive suivent chacune de ses occurrences.
@@ -20,13 +22,17 @@ Chaque ligne est marquée :
 
 🎨 **Les pages gardent leur en-tête quand vous défilez.** Le nom de la page et le bouton Affichage restent en haut, pour changer la vue depuis n’importe où dans une liste. Sur téléphone, Affichage rejoint la recherche dans la barre du haut.
 
-🎨 **Visualisez la mise en forme des titres.** Le texte mis en forme s’affiche pendant que vous modifiez un titre, sans que les marqueurs Markdown gênent la lecture.
+🎨 **Visualisez la mise en forme des titres.** Le texte mis en forme s’affiche pendant que vous modifiez un titre, sans les marqueurs Markdown. Un lien écrit [nom](adresse), tapé ou collé, ne montre que son nom.
+
+🎨 **Repérez le projet parent d’un coup d’œil.** Quand vous modifiez un projet, la liste Projet parent affiche chacun avec son icône et sa couleur.
 
 🎨 **Un accueil plus clair.** La page de connexion présente plus simplement l’app et garde les moyens de connexion et les informations de confidentialité à portée de main.
 
 🎨 **Repérez-vous mieux dans les paramètres.** Les sections sont plus faciles à parcourir et les choix illustrés sont réunis pour les comparer d’un coup d’œil.
 
 🎨 **Personnalisez l’app plus facilement.** La configuration initiale explique la barre latérale et vous aide à trouver le choix de stockage des estimations.
+
+🐛 **Corrigez l’orthographe au clic droit.** Pendant que vous écrivez dans un champ d’une tâche en liste, le clic droit ouvre le menu du navigateur, avec les suggestions.
 
 🐛 **Retrouvez les commandes de mise en forme par leur nom.** Dans une description, tapez /h1, /h2, /quote, /code, /todo, /ul ou /ol pour trouver la commande correspondante dans les deux langues.
 

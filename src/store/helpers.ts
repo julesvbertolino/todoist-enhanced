@@ -8,7 +8,7 @@ import type { QueuedCommand } from '@/db/idb';
 import { dueDate, hasTime, toApiDate, toApiDateTime } from '@/domain/dates';
 import { WEEKDAY_WORDS } from '@/domain/dateVocabulary';
 import type { Item, Snapshot } from '@/domain/types';
-import type { Locale } from '@/i18n';
+import { translate, type Locale, type TranslationKey } from '@/i18n';
 import type { AppState } from './types';
 
 /**
@@ -318,34 +318,26 @@ export function explainFailure(error: string, locale: Locale): string {
   /* "Item not found" on a task that is on screen (#28): Todoist does not let
      this account write to it, typically a task of a team project it can see
      but has not joined. Said plainly rather than as Todoist's two words. */
-  if (/^item not found$/i.test(said)) {
-    return locale === 'fr'
-      ? 'Todoist ne permet pas à ce compte de modifier cette tâche (souvent un projet d’équipe que vous voyez sans l’avoir rejoint). Rien n’a été enregistré.'
-      : 'Todoist does not let this account change this task (often a team project you can see but have not joined). Nothing was saved.';
-  }
-  if (locale === 'fr') {
-    /* Todoist's sentence is English, and a French message with an English
-       sentence in the middle reads as a bug. A limit is named in French from
-       what it counts; anything else keeps Todoist's words, quoted, so it is
-       clear whose they are. */
+  if (/^item not found$/i.test(said)) return translate(locale, 'refusal.notFound');
+  /* Todoist's sentence is English. In another language a limit is named from
+     what it counts; anything else keeps Todoist's words, quoted, so it is
+     clear whose they are. */
+  if (locale !== 'en') {
     if (limit) {
-      const what = /project/i.test(said) ? ' de projets'
-        : /section/i.test(said) ? ' de sections'
-          : /label|tag/i.test(said) ? " d’étiquettes"
-            : /comment|note/i.test(said) ? ' de commentaires'
-              : /collaborator|member/i.test(said) ? ' de collaborateurs'
-                : /task|item/i.test(said) ? ' de tâches'
-                  : '';
-      return `Limite${what} atteinte : c’est une limite de votre compte ou de votre espace de travail Todoist, pas de cette application. La modification n’a pas été enregistrée.`;
+      const what: TranslationKey = /project/i.test(said) ? 'refusal.limit.projects'
+        : /section/i.test(said) ? 'refusal.limit.sections'
+          : /label|tag/i.test(said) ? 'refusal.limit.labels'
+            : /comment|note/i.test(said) ? 'refusal.limit.comments'
+              : /collaborator|member/i.test(said) ? 'refusal.limit.people'
+                : /task|item/i.test(said) ? 'refusal.limit.tasks'
+                  : 'refusal.limit';
+      return translate(locale, what);
     }
-    return said
-      ? `Todoist a refusé cette modification (« ${said} »). Elle n’a pas été enregistrée.`
-      : 'Todoist a refusé cette modification. Elle n’a pas été enregistrée.';
+    return said ? translate(locale, 'refusal.quoted', { said }) : translate(locale, 'refusal.plain');
   }
-  const english = said || 'Todoist refused it';
   return limit
-    ? `${english} — this is a limit on your Todoist account or workspace, not on this app. The change was not saved.`
-    : `Todoist refused this: ${english}. The change was not saved.`;
+    ? translate(locale, 'refusal.englishLimit', { said: said || 'Todoist refused it' })
+    : translate(locale, 'refusal.english', { said: said || 'Todoist refused it' });
 }
 
 /**
@@ -372,17 +364,13 @@ export function explainFailures(
 ): string {
   const failure = failures[0];
   const reason = failure.errorTag === 'DEADLINE_REQUIRES_PRO'
-    ? (locale === 'fr' ? 'Todoist réserve les deadlines aux abonnements Pro et Business. La modification n’a pas été enregistrée.' : 'Todoist deadlines require Pro or Business. The change was not saved.')
+    ? translate(locale, 'refusal.deadlinePro')
     : failure.errorTag === 'INVALID_DATE' && failure.commandType === 'item_close'
-    ? (locale === 'fr'
-      ? 'Todoist ne peut pas interpréter la répétition de cette tâche. Ouvrez-la dans Todoist et vérifiez sa règle de répétition avant de réessayer. La tâche n’a pas été terminée.'
-      : 'Todoist could not read this task’s repeat rule. Open the task in Todoist and check its repeat rule before trying again. The task was not completed.')
+    ? translate(locale, 'refusal.repeatRule')
     : explainFailure(failure.error, locale);
   const saved = total - failures.length;
   if (saved <= 0) return reason;
-  return locale === 'fr'
-    ? `${saved} modification${saved > 1 ? 's' : ''} sur ${total} enregistrée${saved > 1 ? 's' : ''}. ${reason}`
-    : `${saved} of ${total} changes saved. ${reason}`;
+  return translate(locale, 'refusal.partial', { count: saved, saved, total, reason });
 }
 
 /** The collection a command acts on, read from its type. */

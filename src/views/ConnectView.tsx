@@ -10,6 +10,8 @@ import { useStore } from '@/store/store';
 import { looksLikeToken } from '@/api/auth';
 import { beginSignIn, builtForElsewhere } from '@/api/oauth';
 import { AUTHOR, GITHUB_URL, TODOIST_DEVELOPER_URL, VERSION } from '@/app-info';
+import { Select } from '@/components/Select';
+import { LANGUAGE_OPTIONS, type Locale } from '@/i18n';
 
 
 /**
@@ -56,12 +58,8 @@ export function ConnectView() {
 
   return (
     <div className="signin">
-      <div className="signin-lang seg2" role="group" aria-label={t('settings.language')}>
-        {(['en', 'fr'] as const).map((value) => (
-          <button key={value} aria-pressed={locale === value} onClick={() => setLocale(value)}>
-            {value === 'en' ? '🇬🇧 English' : '🇫🇷 Français'}
-          </button>
-        ))}
+      <div className="signin-lang">
+        <Select ariaLabel={t('settings.language')} value={locale} options={LANGUAGE_OPTIONS} onChange={(value) => setLocale(value as Locale)} />
       </div>
 
       {/* What the app is for, on the bubble. Decorative as far as the sign-in

@@ -113,3 +113,29 @@ test('a link in a title has the same colour while editing and after saving', asy
   await expect(saved).toBeVisible();
   expect(editing).toBe(await saved.evaluate(el => getComputedStyle(el).color));
 });
+
+test('a link typed in the composer shows its label alone, and typing goes on', async ({ demo: page }) => {
+  await page.getByRole('button', { name: 'Add task', exact: true }).first().click();
+  const plain = page.locator('.composer-name').first();
+  await plain.click(); await plain.pressSequentially('See [the doc](https://example.com)');
+  const rich = page.locator('.rich-composer-name .cm-content');
+  await expect(rich).toBeFocused();
+  await rich.pressSequentially(' today');
+  await expect(rich).toHaveText('See the doc today');
+});
+
+test('a link typed in an open task can be reopened to change its address', async ({ demo: page }) => {
+  await row(page, 'Rebuild the home page').locator('.ttitle').click();
+  const field = page.locator('.detail-content .titlefield');
+  await field.click(); await field.fill(''); await field.pressSequentially('See [the doc](https://example.com)');
+  const rich = page.locator('.detail-content .mdedit.title .cm-content');
+  await expect(rich).toHaveText('See the doc');
+  await rich.locator('.md-link').click();
+  await rich.press('Control+k');
+  const dialog = page.getByRole('dialog', { name: 'Link' });
+  await expect(dialog.getByLabel('URL')).toHaveValue('https://example.com');
+  await dialog.getByLabel('URL').fill('https://example.org');
+  await dialog.getByRole('button', { name: 'Apply' }).click();
+  await rich.press('Enter');
+  await expect(page.locator('.detail-content .titleview a')).toHaveAttribute('href', 'https://example.org');
+});

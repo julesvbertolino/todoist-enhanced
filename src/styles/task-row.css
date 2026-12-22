@@ -372,6 +372,7 @@ html.dragging-row .col .taskwrap{transition:margin .16s ease}
 .task:not(:has(.tdesc, .meta > *, .subtaskrow)){padding-top:8px;padding-bottom:8px;--task-pt:8px}
 .task .meta:empty{display:none}
 .task{padding-top:13px;padding-bottom:13px;--task-pt:13px}
+/* !important: a subtask draws no ::after in any state (focus, drop mark), however specific that state's rule. */
 .task[data-depth]::after{display:none !important}
 .task .tdesc{
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;

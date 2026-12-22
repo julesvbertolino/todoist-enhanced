@@ -287,6 +287,7 @@ html.desktop-app .sidebar{padding-top:44px}
   background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-md);box-shadow:var(--sh-md)}
 .sidemenu h5{margin:2px 4px 8px;font-size:var(--fs-11);font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.04em}
 @media (max-width:720px){
+/* !important: the columns menu is placed with an inline style. */
 .sidemenu{left:0!important;right:0;top:auto!important;bottom:0;width:auto;max-width:none;max-height:70vh;border-radius:18px 18px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 }
 @media (min-width:721px){

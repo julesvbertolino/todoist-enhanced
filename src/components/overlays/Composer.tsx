@@ -29,6 +29,7 @@ import {
   parseShorthand, type HighlightKind, type Shorthand, type TextRange,
 } from '@/domain/shorthand';
 import { byLabelOrder } from '@/domain/orderKey';
+import { translate } from '@/i18n';
 
 interface ComposerProps {
   open: boolean;
@@ -435,7 +436,7 @@ export function Composer({
     const dueDate = date;
     const repeat = recurrence;
     if (reminderDrafts.some(r => r.type === 'relative') && !dueDate.includes('T')) {
-      useStore.getState().toast(locale === 'fr' ? 'Ajoute une date et une heure à la tâche pour conserver son rappel.' : 'Add a date and time to the task to keep its reminder.', undefined, { tone: 'error' });
+      useStore.getState().toast(translate(locale, 'composer.reminderNeedsDate'), undefined, { tone: 'error' });
       return null;
     }
     const pending = subtaskDraft.trim();

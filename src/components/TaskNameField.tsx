@@ -21,6 +21,10 @@ import { isLinkUrl } from '@/domain/markdown';
 import { inlineSpans } from '@/domain/inlineMarks';
 const MarkdownEditor = lazy(() => import('./MarkdownEditor').then((module) => ({ default: module.MarkdownEditor })));
 
+/** Whether the text holds a finished `[label](address)`, as opposed to a bare address. */
+const hasWrittenLink = (text: string): boolean =>
+  inlineSpans(text).some((span) => span.kind === 'link' && span.open[1] > span.open[0]);
+
 /** A name with its spaces, case and accents set aside, as the parser reads it. */
 const squash = (text: string): string =>
   text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '');
@@ -169,6 +173,25 @@ export function TaskNameField({
   });
   const [caret, setCaret] = useState(0);
   const [pick, setPick] = useState(0);
+
+  /* A link that has just been finished, typed or pasted, is shown by its label
+     alone: the plain field cannot hide characters, so the title editor takes over. */
+  const before = useRef(value);
+  const composing = useRef(false);
+  useEffect(() => {
+    const previous = before.current;
+    before.current = value;
+    const field = inputRef.current;
+    if (richComposer || composing.current || !field || document.activeElement !== field) return;
+    if (!hasWrittenLink(value) || hasWrittenLink(previous)) return;
+    // Read after the paste handlers have put the caret where it belongs.
+    requestAnimationFrame(() => {
+      const at = field.selectionStart ?? value.length;
+      setRichBefore(previous);
+      setRichSelection({ from: at, to: field.selectionEnd ?? at });
+      setRichComposer(true);
+    });
+  }, [value, richComposer]);
 
   const read = parseShorthand(value, snapshot, naturalDates, refusals, dateFormat, peopleOf, undefined, locale);
   const tail = estimateOnly ? trailingEstimate(value) : null;
@@ -656,6 +679,8 @@ export function TaskNameField({
           track(e.target);
         },
         onSelect: (e: SyntheticEvent<HTMLInputElement>) => track(e.currentTarget),
+        onCompositionStart: () => { composing.current = true; },
+        onCompositionEnd: () => { composing.current = false; },
         onClick: (e: MouseEvent<HTMLInputElement>) => {
           track(e.currentTarget);
           clicked(e.currentTarget.selectionStart ?? 0);
