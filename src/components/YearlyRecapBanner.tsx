@@ -34,14 +34,13 @@ export function useRecapLineVisible(): boolean {
 
 /** Once the announcement has gone, the recap stays one line away in the dashboard until the end of January. */
 export function YearlyRecapLine() {
-  const { locale } = useT();
-  const fr = locale === 'fr';
+  const { t } = useT();
   const { seen } = useRecapSeen();
   const year = recapYear();
   if (!useRecapLineVisible()) return null;
-  return <aside className="yrl" aria-label={fr ? 'Récap annuel' : 'Yearly recap'}>
+  return <aside className="yrl" aria-label={t('recap.banner')}>
     <b className="yrl-year" aria-hidden="true">{year}</b>
-    <div className="yrl-text"><strong>{fr ? `Votre ${year} en revue` : `Your ${year} in review`}</strong><span>{fr ? 'Revoyez-le ou partagez votre image, jusqu’au 7 janvier.' : 'Watch it again or share your picture, until 7 January.'}</span></div>
-    <button className="btn primary" onClick={openRecap}>{seen ? (fr ? 'Revoir' : 'Watch again') : (fr ? 'Voir' : 'See it')}</button>
+    <div className="yrl-text"><strong>{t('recap.yourYear', { year })}</strong><span>{t('recap.watchOrShare')}</span></div>
+    <button className="btn primary" onClick={openRecap}>{seen ? (t('recap.watchAgain')) : (t('recap.seeIt'))}</button>
   </aside>;
 }

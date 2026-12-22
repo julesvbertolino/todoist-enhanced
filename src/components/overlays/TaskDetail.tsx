@@ -55,6 +55,7 @@ import { dropMutation, type DropTarget } from '@/domain/dnd';
 import { taskShortcuts } from '../DatePicker';
 import { byLabelOrder } from '@/domain/orderKey';
 import { intlDate } from '@/lib/intl';
+import type { TranslationKey } from '@/i18n';
 
 interface TaskDetailProps {
   taskId: string | null;
@@ -669,13 +670,13 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
      `item_update` takes neither a project nor a section, so the field used to
      move the task on screen only. One row, in one place: first on a wide
      screen, last of the chips on a phone. */
-  const propertyTip = (prop: string, en: string, fr: string) => ({
-    'data-tip-label': locale === 'fr' ? fr : en,
+  const propertyTip = (prop: string, label: TranslationKey) => ({
+    'data-tip-label': t(label),
     'data-tip-shortcut': KEY_FOR_PROP[prop],
     'data-tip-above': 'true',
   });
   const projectProp = (
-          <div className="prop" data-prop="project" {...propertyTip('project', 'Change project', 'Changer de projet')}>
+          <div className="prop" data-prop="project" {...propertyTip('project', 'tip.project')}>
             <span className="proplabel">{t('detail.project')}</span>
             <PlacementField
               plainProject
@@ -1086,7 +1087,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
 
         <aside className="detail-side">
           {!phone && projectProp}
-          <div className={!due && !item.due?.is_recurring ? 'prop empty-date' : 'prop'} data-prop="start" {...(due ? propertyTip('start', 'Change start date', 'Modifier la date de début') : propertyTip('start', 'Add a start date', 'Ajouter une date de début'))}>
+          <div className={!due && !item.due?.is_recurring ? 'prop empty-date' : 'prop'} data-prop="start" {...(due ? propertyTip('start', 'tip.startChange') : propertyTip('start', 'tip.startAdd'))}>
             <span className="proplabel">{t('detail.startDate')}</span>
             <DateField
               compactEmpty
@@ -1137,7 +1138,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
               the composer; on a wide screen this wrapper draws nothing and they are the
               rows they always were, project first (#294). */}
           <div className="propchips">
-          <div className={!deadline ? 'prop empty-date' : 'prop'} data-prop="deadline" {...(deadline ? propertyTip('deadline', 'Change deadline', 'Modifier l’échéance') : propertyTip('deadline', 'Add a deadline', 'Ajouter une échéance'))}>
+          <div className={!deadline ? 'prop empty-date' : 'prop'} data-prop="deadline" {...(deadline ? propertyTip('deadline', 'tip.deadlineChange') : propertyTip('deadline', 'tip.deadlineAdd'))}>
             <span className="proplabel">{t('detail.deadline')}</span>
             <DateField
               compactEmpty
@@ -1154,7 +1155,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
             />
           </div>
 
-          <div className={minutes === null ? 'prop empty-date' : 'prop'} data-prop="estimate" {...(minutes !== null ? propertyTip('estimate', 'Change duration', 'Modifier la durée') : propertyTip('estimate', 'Add a duration', 'Ajouter une durée'))}>
+          <div className={minutes === null ? 'prop empty-date' : 'prop'} data-prop="estimate" {...(minutes !== null ? propertyTip('estimate', 'tip.durationChange') : propertyTip('estimate', 'tip.durationAdd'))}>
             <span className="proplabel">{t('detail.estimate')}</span>
             {/* The same face as the date, the deadline and the project beside it; the chooser is the
                 one the row's menu opens, with the usual durations and a field for the others. */}
@@ -1176,7 +1177,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
             />
           </div>
 
-          <div className="prop" data-prop="priority" {...propertyTip('priority', 'Change priority', 'Modifier la priorité')}>
+          <div className="prop" data-prop="priority" {...propertyTip('priority', 'tip.priority')}>
             <span className="proplabel">{t('detail.priority')}</span>
             {/* One chip on a phone, as in the composer: four pills would be most of the row. */}
             {phone ? (
@@ -1228,7 +1229,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
             </div>
           )}
 
-          <div className="prop" data-prop="tags" {...propertyTip('tags', 'Add tags', 'Ajouter des étiquettes')}>
+          <div className="prop" data-prop="tags" {...propertyTip('tags', 'tip.tags')}>
             <span className="prophead">
               <span className="proplabel">{t('detail.labels')}</span>
               <button

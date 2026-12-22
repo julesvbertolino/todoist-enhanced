@@ -151,9 +151,19 @@ export function ProjectSheet({ target, onClose }: ProjectSheetProps) {
       ...(target?.mode === 'edit' && snapshot.projects[target.projectId]?.is_folder ? [] : folders.map((folder) => ({
         value: `${FOLDER_PREFIX}${folder.id}`, label: folder.name, icon: 'project' as const,
       }))),
-      ...parents.map((choice) => ({
-        value: choice.id, label: choice.name, marker: snapshot.projects[choice.id]?.color, sub: choice.depth > 0,
-      })),
+      // The same mark as in the sidebar: the project's own icon, or a # in its colour.
+      ...parents.map((choice) => {
+        const project = snapshot.projects[choice.id];
+        const own = projectIconOf(project);
+        return {
+          value: choice.id, label: choice.name, sub: choice.depth > 0,
+          visual: (
+            <span className="hash" style={markerStyle(project?.color)}>
+              {own ? <ProjectIcon iconId={own} size="sm" style={{ color: 'inherit' }} /> : '#'}
+            </span>
+          ),
+        };
+      }),
     ],
     [parents, folders, snapshot.projects, target, t],
   );
@@ -236,7 +246,7 @@ export function ProjectSheet({ target, onClose }: ProjectSheetProps) {
       label={isEdit ? t('project.edit') : t('project.create')}
       size="sm"
     >
-      <div className="sheet-head">
+      <div className="sheet-head centered">
         <h2>{isEdit ? t('project.edit') : t('project.create')}</h2>
         <button className="iconbtn" aria-label={t('common.close')} onClick={onClose}>
           <Icon name="close" />

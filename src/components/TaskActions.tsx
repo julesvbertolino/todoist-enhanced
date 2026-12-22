@@ -233,6 +233,8 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
     const byFinger = (event: Event) => setMenu((event as CustomEvent<RowMenu>).detail);
     const byContext = (event: MouseEvent) => {
       if (item.projection) return;
+      // In a field being typed into, the right click is the browser's: spelling suggestions, copy and paste.
+      if ((event.target as Element).closest('input:not([type="checkbox"]), textarea, [contenteditable="true"]')) return;
       event.preventDefault(); event.stopPropagation();
       setContextPoint({ x: event.clientX, y: event.clientY });
       setMenu('more');

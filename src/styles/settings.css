@@ -145,6 +145,7 @@
 }
 .tour-skip:hover{background:var(--hover);color:var(--text)}
 @media (max-width:520px){
+/* !important: the tour places the card with an inline style. */
 .tour-card{left:12px!important;right:12px;width:auto!important;
     top:auto!important;bottom:12px}
 }
@@ -449,8 +450,8 @@
 .setup[data-step="welcome"] .setup-progress{position:static;margin-bottom:26px}
 .setup-welcome{display:grid;justify-items:center;gap:10px;text-align:center;animation:none}
 .setup-welcome > *{animation:rise .6s both}
-.setup-avatar{width:104px;height:104px;animation:pop .7s cubic-bezier(.2,1.4,.4,1) both !important}
-.setup-greeting{animation:none !important;margin:8px 0 0}
+.setup-welcome > .setup-avatar{width:104px;height:104px;animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
+.setup-welcome > .setup-greeting{animation:none;margin:8px 0 0}
 .setup-greeting .setup-hello{display:inline-block;color:var(--muted);animation:rise .7s .5s both}
 .setup-greeting .setup-name{display:inline-block;animation:rise .7s 1.15s both}
 .setup-welcome .setup-lead{max-width:440px;margin:0;animation-delay:1.5s}
@@ -603,7 +604,7 @@
 .setup:focus,.setup:focus-visible{outline:none}
 .setup-switch{padding-left:0}
 .setup-switch > .ic{margin-left:0}
-.setup.leave > *:not(.setup-progress){animation:leave .2s ease-in-out both !important}
+.setup.leave > *:not(.setup-progress){animation:leave .2s ease-in-out both}
 .setup-body .setup-preview,.setup-view[data-motion="enter"] .setup-preview{animation:rise .55s .1s cubic-bezier(.2,.7,.2,1) both}
 .setup-title h2,.setup-view[data-motion="enter"] .setup-heads{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
 .setup-title p{animation:rise .5s .06s cubic-bezier(.2,.7,.2,1) both}
@@ -613,7 +614,6 @@
 .tour-line{margin-bottom:8px}
 .tour-card h3{margin:0 0 -3px}
 .tour-card{gap:8px}
-.signin-lang.seg-slide{position:absolute}
 .tour-foot .btn.soft{margin-right:auto}
 .setsection h2{font-size:22px;letter-spacing:-.015em;margin-bottom:var(--s4)}
 .setbody .setsubhead{border-top:0;padding-top:0;margin-top:36px}
@@ -653,7 +653,8 @@
 .setup{padding-bottom:0}
 .setup-body{grid-template-columns:minmax(0,1fr)}
 .setup-body .setup-controls,.setup-track > .setup-controls{padding:2px 2px calc(130px + env(safe-area-inset-bottom))}
-.setup-track{gap:12px;height:100%;transform:none!important}
+.setup-track{gap:12px;height:100%}
+.setup-track[data-pos]{transform:none}
 .setup-track > .setup-preview{order:-1;flex:none;align-self:center;width:min(100%,250px);max-height:24dvh;overflow:hidden}
 .setup-track > .setup-controls{flex:1 1 0;min-height:0}
 .setup-track[data-pos="a"] > .setup-controls.b,.setup-track[data-pos="b"] > .setup-controls.a{display:none}

@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { chooseLanguage } from './demo';
 
 test('sign-in keeps privacy, language and all entry routes available', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /Français/ }).click();
+  await chooseLanguage(page, 'Français');
   await expect(page.getByRole('button', { name: /Todoist/ }).first()).toBeVisible();
   await expect(page.locator('.connect-demo')).toBeVisible();
   await page.locator('.connect-token summary').click();

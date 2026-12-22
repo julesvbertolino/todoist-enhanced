@@ -1356,7 +1356,7 @@ html.desktop-app .macapp,html.desktop-app .macapp-line{display:none}
 .sheet .detail-side [data-prop="project"] .hash{display:inline-flex;align-items:center}
 .sheet .detail-side .empty-date .est-feedback{right:25px}
 .detail-side .empty-date{position:relative}
-.detail-side .empty-date>.proplabel{pointer-events:none;position:absolute;inset:0 26px 0 0;margin:0!important;z-index:1}
+.detail-side .prop.empty-date>.proplabel{pointer-events:none;position:absolute;inset:0 26px 0 0;margin:0;z-index:1}
 .detail-side .empty-date .datefield{display:block;width:100%}
 .detail-side .empty-date .datefield .fselect-face{width:100%;justify-content:flex-end;height:26px;min-height:26px;padding:0;border-radius:var(--r-sm)}
 .sheet .detail-side .empty-date .datefield .fselect-face.empty{border:0;box-shadow:none;background:transparent}

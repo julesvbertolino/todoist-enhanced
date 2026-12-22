@@ -31,6 +31,7 @@ import { PomodoroDisplayChoice } from '@/components/PomodoroDisplayChoice';
 import { projectTree } from '@/store/selectors';
 import { intlDate } from '@/lib/intl';
 import { openStatusEditor, useUserStatus } from '@/hooks/useUserStatus';
+import { intlTag, LANGUAGE_OPTIONS } from '@/i18n';
 
 /** Where the things this app only reads are changed. */
 const TODOIST_ACCOUNT_URL = 'https://app.todoist.com/app/settings/account?utm_source=todoist_enhanced&utm_medium=referral&utm_campaign=product&utm_content=settings-account';
@@ -69,7 +70,7 @@ export function SettingsView() {
 
   const current = useCurrentSection();
   const avatar = avatarUrl(user);
-  const intl = locale === 'fr' ? 'fr-FR' : 'en-GB';
+  const intl = intlTag(locale);
 
   /* Monday-first labels. 8 January 2024 was a Monday; the capacity array is
      indexed Sunday-first, so the two are mapped rather than assumed equal. */
@@ -206,14 +207,11 @@ export function SettingsView() {
             <h2>{t('settings.general')}</h2>
 
             <Row title={t('settings.language')} hint={t('settings.languageHint')}>
-              <Choice
-                label={t('settings.language')}
+              <Select
+                ariaLabel={t('settings.language')}
                 value={prefs.locale}
+                options={LANGUAGE_OPTIONS}
                 onChange={(value) => setLocale(value as Locale)}
-                options={[
-                  { value: 'en', label: '🇬🇧 English' },
-                  { value: 'fr', label: '🇫🇷 Français' },
-                ]}
               />
             </Row>
 
@@ -573,8 +571,8 @@ export function SettingsView() {
               everyone who has. */}
           <section className="setsection" id="recaps">
             <h2>{t('settings.recaps')}</h2>
-            <Row title={locale === 'fr' ? 'Récap annuel' : 'Yearly recap'} hint={locale === 'fr' ? 'Recevoir une annonce en décembre pour découvrir votre année.' : 'Receive an announcement in December to revisit your year.'}>
-              <Switch checked={prefs.yearlyRecap} onChange={() => setPrefs({ yearlyRecap: !prefs.yearlyRecap })} label={locale === 'fr' ? 'Récap annuel' : 'Yearly recap'} />
+            <Row title={t('recap.banner')} hint={t('recap.hint')}>
+              <Switch checked={prefs.yearlyRecap} onChange={() => setPrefs({ yearlyRecap: !prefs.yearlyRecap })} label={t('recap.banner')} />
             </Row>
           </section>
           <section className="setsection" id="about">

@@ -172,7 +172,7 @@
 .datepanel:has(.datepicker){max-height:calc(100dvh - 16px);overflow-y:auto}
 .bulkpop:has(.datepicker){max-height:calc(100dvh - 100px);overflow-y:auto}
 @media (max-height:700px) and (min-width:700px){
-.datepanel:has(.datepicker){width:min(540px,calc(100vw - 16px)) !important}
+.datepanel:has(.datepicker){width:min(540px,calc(100vw - 16px))}
 }
 @media (min-width:721px){
 :root[data-background="colored"] .sidebar :is(.menu, .updatecard){

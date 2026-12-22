@@ -275,7 +275,7 @@
 .review-controls{justify-content:space-between}
 .reviewrail{overflow:visible;row-gap:10px}
 .reviewrail > li{flex:0 0 33.333%;min-width:0}
-.reviewrail > li::after{display:none!important}
+.reviewrail > li::after{display:none}
 .reviewstep{margin-top:14px;padding:16px 14px 14px;border-radius:18px}
 .reviewrow{flex-wrap:wrap;padding:10px 12px}
 .reviewrow .reviewactions{flex:1 0 100%;flex-wrap:wrap;justify-content:flex-start;overflow:visible}

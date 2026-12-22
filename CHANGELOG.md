@@ -82,6 +82,8 @@ the control and understand the result without reading a second explanation.
 
 ## 2.48.0
 
+🆕 **Use Enhanced in your language.** Italian, Dutch and Brazilian Portuguese join English and French. Pick yours in Settings or on the sign-in page, then type dates in it too: “domani”, “morgen”, “amanhã”.
+
 🆕 **Set your status.** From the account menu, add an emoji and a message to share what you’re doing. Choose when your status ends.
 
 🆕 **Create and edit reminders for your tasks.** Choose a date and time or a time before the task starts. Mark important reminders as urgent. Reminders set before a recurring task follow each occurrence.
@@ -92,7 +94,9 @@ the control and understand the result without reading a second explanation.
 
 🎨 **Pages keep their header as you scroll.** The page name and the Display button stay at the top, so you can change the view from anywhere in a list. On your phone, Display joins the search button in the top bar.
 
-🎨 **See formatting while editing task titles.** Formatted text appears as you edit a title, without the Markdown markers getting in the way.
+🎨 **See formatting while editing task titles.** Formatted text appears as you edit a title, without the Markdown markers. A link written as [name](address), typed or pasted, shows only its name.
+
+🎨 **Spot the parent project at a glance.** When you edit a project, the Parent project list shows each one with its icon and color.
 
 🎨 **A clearer welcome.** The sign-in page keeps the ways to connect and the privacy information close at hand, with a simpler introduction to the app.
 
@@ -101,6 +105,8 @@ the control and understand the result without reading a second explanation.
 🎨 **Make the app yours more easily.** The first-run setup explains your sidebar and helps you find the choice for storing estimates.
 
 🐛 **Find formatting commands by name.** Type /h1, /h2, /quote, /code, /todo, /ul or /ol in a description to find the corresponding command in either language.
+
+🐛 **Right-click to fix spelling.** While you type in a task field inside a list, right-click now opens your browser’s menu with spelling suggestions.
 
 🐛 **Find or create a tag from Table view.** In the Tags column, type to find a tag or create a new one without opening the task. Tags now work the same way everywhere you add them, and Enter picks the first match.
 

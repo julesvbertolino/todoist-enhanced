@@ -3,8 +3,8 @@
 .pomo-control button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;color:inherit;font:inherit;font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:999px}
 .pomo-main{padding:0 12px}
 .pomo-control.is-running .pomo-main{padding:0 6px 0 11px}
-.pomo-pause{width:30px;padding:0;color:var(--muted)!important}
-.pomo-pause:hover,.pomo-pause:focus-visible{background:var(--border);color:var(--text)!important}
+.pomo-control .pomo-pause{width:30px;padding:0;color:var(--muted)}
+.pomo-control .pomo-pause:hover,.pomo-control .pomo-pause:focus-visible{background:var(--border);color:var(--text)}
 .pomo-control.is-paused .pomo-time{color:var(--muted)}
 .pomo-control.is-paused .pomo-ring{opacity:.6}
 .pomo-ring .ring-track,.pomo-ring .ring-value{fill:none;stroke-width:1.8}

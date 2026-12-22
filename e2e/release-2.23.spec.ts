@@ -1,4 +1,4 @@
-import { expect, go, test } from './demo';
+import { expect, go, test, chooseLanguage } from './demo';
 
 test('secondary text has more contrast while hints and dark theme keep their colours', async ({ demo: page }) => {
   await expect(page.locator('html')).toHaveCSS('--faint', '#6b6b6b');
@@ -20,7 +20,7 @@ test('project picker uses a short hint in English and French', async ({ demo: pa
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Add task' })).toHaveCount(0);
   await go(page, '#/settings');
-  await page.getByRole('radiogroup', { name: 'Language' }).getByRole('radio', { name: 'Français' }).click();
+  await chooseLanguage(page, 'Français');
   await go(page, '#/week');
   await page.getByRole('button', { name: 'Ajouter une tâche', exact: true }).first().click();
   await page.locator('.composer-name').fill('#');

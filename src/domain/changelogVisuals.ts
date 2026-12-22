@@ -9,10 +9,11 @@ export type ChangelogVisual =
  * Add a preview deliberately, including an occasional design entry with a concrete UI change.
  */
 export const CHANGELOG_VISUALS = {
-  '2.48.0:0': 'status248',
-  '2.48.0:1': 'illustration:2.48.0-0',
-  '2.48.0:2': 'illustration:2.48.0-1',
-  '2.48.0:3': 'illustration:2.48.0-2',
+  '2.48.0:0': 'illustration:2.48.0-3', // The language list, open in Settings.
+  '2.48.0:1': 'status248',
+  '2.48.0:2': 'illustration:2.48.0-0',
+  '2.48.0:3': 'illustration:2.48.0-1',
+  '2.48.0:4': 'illustration:2.48.0-2',
   '2.47.0:0': 'illustration:2.47.0-0', // Include or exclude tags in Display.
   '2.47.0:1': 'illustration:2.47.0-1', // A task with its history.
   '2.47.0:2': 'illustration:2.47.0-2', // Surprise me picks one task.

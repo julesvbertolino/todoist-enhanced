@@ -285,7 +285,7 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
       {current && <>
         <div className="yearly-progress" aria-hidden="true">{slides.map((s, i) => <span key={s.id} className={i <= slide ? 'active' : ''} />)}</div>
         <div className="yearly-viewport">
-          <div className="yearly-stage"><RecapStage html={current.html} wash={current.wash} locale={fr ? 'fr-FR' : 'en-GB'} playKey={current.id} /></div>
+          <div className="yearly-stage"><RecapStage html={current.html} wash={current.wash} locale={(fr ? 'fr-FR' : 'en-GB')} playKey={current.id} /></div>
         </div>
         <p className="yearly-sr-only" role="status" aria-live="polite">{current.summary}</p>
         {(built?.excluded ?? 0) > 0 && <p className="yearly-recap-notice" role="status">{fr ? `${built!.excluded} ${built!.excluded > 1 ? 'tâches ont été exclues' : 'tâche a été exclue'} : Todoist ne précise pas qui les a terminées.` : `${built!.excluded} ${built!.excluded === 1 ? 'task was' : 'tasks were'} excluded because Todoist did not identify who completed them.`}</p>}
