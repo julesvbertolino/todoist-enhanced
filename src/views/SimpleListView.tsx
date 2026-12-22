@@ -1,3 +1,5 @@
+import { FilterMark } from '@/components/FilterMark';
+import { markerStyle } from '@/domain/colors';
 import { useToday } from '@/hooks/useToday';
 import { FavouriteStar } from '@/components/FavouriteStar';
 import { PageMenu } from '@/components/PageMenu';
@@ -279,6 +281,10 @@ function SimpleListBody({
   return (
     <div className={pageClass(current)}>
       <PageHeader
+        name={filter?.name ?? title}
+        icon={filter ? <span className="hash" style={markerStyle(filter.color)}><FilterMark filter={filter} style={{ color: 'inherit' }} /></span>
+          : kind === 'label' ? <Icon name="tag" className="taglabel" style={markerStyle(label?.color, false)} />
+            : <Icon name={kind === 'month' ? 'calendar' : kind === 'someday' ? 'someday' : 'inbox'} />}
         recap={kind === 'month' || kind === 'someday' || kind === 'inbox'}
         hireNote={!hireInList}
         title={filter ? <FilterTitle filter={filter} /> : kind === 'label' ? <><LabelTitle name={title} /> {label && <FavouriteStar on={label.is_favorite} onToggle={() => void useStore.getState().setLabelFavourite(label.id, !label.is_favorite)} />}</> : title}

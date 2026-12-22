@@ -231,6 +231,8 @@ function WeekBody({
   return (
     <div className={pageClass(current)}>
       <PageHeader
+        name={title}
+        icon={<Icon name={scope === 'today' ? 'calendar' : 'week'} />}
         recap
         hireNote={current.mode === 'board'}
         title={scope === 'today' && dayNav ? <>{title}{dayNav}</> : title}

@@ -1,10 +1,10 @@
-import { useContext, useMemo } from 'react';
+import { useContext } from 'react';
 import { TableContext } from './TableContext';
 import { Icon } from './Icon';
 import { DateField } from './DateField';
 import { taskShortcuts } from './DatePicker';
 import { DurationField } from './DurationField';
-import { MultiSelect } from './MultiSelect';
+import { TagCell } from './TagCell';
 import { Select } from './Select';
 import { useStore } from '@/store/store';
 import { useT } from '@/hooks/useT';
@@ -12,7 +12,6 @@ import { effectiveEstimate, formatDuration } from '@/domain/estimates';
 import { dateTone, isOverdue } from '@/domain/dates';
 import { monthLabel, toDisplayPriority, toTodoistPriority, weekLabel, type Item, type TableColumn, type DisplayPriority } from '@/domain/types';
 import { tableColumnLabel } from '@/domain/table';
-import { byLabelOrder } from '@/domain/orderKey';
 import { markerStyle } from '@/domain/colors';
 import { ProjectIcon } from './ProjectIcon';
 import { AssigneeField } from './AssigneeField';
@@ -25,20 +24,15 @@ import { dropMutation, type DropTarget } from '@/domain/dnd';
 /** Inline values use the same controls and store commands as task details. */
 export function TableCells({ item, columns, childrenOf, hideProject = false }: { hideProject?: boolean; item: Item; columns: TableColumn[]; childrenOf: (id: string) => Item[] }) {
   const { t, locale } = useT();
-  const allLabels = useStore((s) => s.snapshot.labels);
   const allProjects = useStore((s) => s.snapshot.projects);
   const allSections = useStore((s) => s.snapshot.sections);
   const alone = useStore((s) => Boolean(s.snapshot.projects[item.project_id]?.inbox_project) || (!item.responsible_uid && assignees(s.snapshot, item.project_id).length === 0));
   const updateTask = useStore((s) => s.updateTask);
   const assignTask = useStore((s) => s.assignTask);
   const setEstimates = useStore((s) => s.setEstimates);
-  const setTaskLabels = useStore((s) => s.setTaskLabels);
   const setRecurrence = useStore((s) => s.setRecurrence);
   const { minutes, computed } = effectiveEstimate(item, childrenOf);
   const freeze = useContext(TableContext)?.freeze;
-  /* The tag picker lists the tags in the order of Todoist's own tag list (#430). */
-  const orderedTags = useMemo(() => Object.values(allLabels)
-    .filter((label) => !label.is_deleted && !label.name.startsWith('est-')).sort(byLabelOrder), [allLabels]);
   return <>{columns.filter((column) => column !== 'title').map((column) => {
     let content;
     if (column === 'date' || column === 'deadline') {
@@ -72,20 +66,7 @@ export function TableCells({ item, columns, childrenOf, hideProject = false }: {
     else if (column === 'estimate') content = computed ? <span>{formatDuration(minutes ?? 0, locale)} *</span>
       : <DurationField compact minutes={minutes} placeholder={t('table.noDuration')}
         onCommit={async (value) => { await setEstimates([{ id: item.id, minutes: value }]); }} />;
-    else if (column === 'labels') content = <MultiSelect compact label={t('detail.labels')} allLabel={t('filter.anyTag')} value={item.labels.filter((label) => !label.startsWith('est-'))}
-      face={item.labels.some((label) => !label.startsWith('est-'))
-        ? <span className="cell-tags">{(() => {
-          const names = item.labels.filter((label) => !label.startsWith('est-'));
-          return <>{names.slice(0, 2).map((label) => <span className="tag" key={label}
-            style={markerStyle(Object.values(allLabels).find((entry) => entry.name === label)?.color)}><Icon name="tag" size="sm" />{label}</span>)}
-          {/* In a narrow column the second tag gives way to a count that includes it (see .table-labels). */}
-          {names.length > 2 && <span className="tag-more tag-more-wide">+{names.length - 2}</span>}
-          {names.length > 1 && <span className="tag-more tag-more-narrow">+{names.length - 1}</span>}</>;
-        })()}</span>
-        : <span className="cell-tags is-none"><Icon name="plus" size="sm" /></span>}
-      options={orderedTags.map((label) => ({ value: label.name, label: label.name }))}
-      onChange={(labels) => void setTaskLabels(item.id, [...item.labels.filter((label) => label.startsWith('est-')),
-        ...(labels ?? orderedTags.map((label) => label.name))])} />;
+    else if (column === 'labels') content = <TagCell item={item} />;
     else if (column === 'project') {
       const project = allProjects[item.project_id];
       const section = item.section_id ? allSections[item.section_id] : undefined;

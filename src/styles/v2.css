@@ -1033,10 +1033,10 @@ html{-webkit-tap-highlight-color:transparent}
 
 /* The navigation page on a phone (#289): white on white made the search field
    and the selected row vanish. The page takes a wash of the accent, so it
-   follows the theme (red, blue, graphite...), and the field gets an edge. */
+   follows the theme (red, blue, graphite...), which the field stands out on
+   without an edge, as on a wide screen (#482). */
 @media (max-width:720px){
   .browse,.browse .sidebar-sheet{background:color-mix(in srgb,var(--accent) 7%,var(--subtle))}
-  .browse .sidebar-sheet .searchbtn{border:1px solid var(--border-strong);background:var(--surface)}
   .browse .sidebar-sheet{--side-sel:var(--surface)}
 }
 @media (hover:none){.searchbtn kbd{display:none}}

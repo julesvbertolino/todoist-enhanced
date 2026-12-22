@@ -192,7 +192,7 @@
 .table-head button{text-align:left;min-height:34px;width:100%}
 .task-table .task .tmain{min-width:0}
 .table-cell{min-width:0;max-height:90px;overflow:hidden;color:var(--muted)}
-.table-cell .fselect,.table-cell .estimatefield,.table-cell .multiselect{width:100%;min-width:0}
+.table-cell .fselect,.table-cell .estimatefield,.table-cell .tagcell{width:100%;min-width:0}
 .table-cell .datefield-face,.table-cell .fselect-face{border-color:transparent;background:transparent}
 .table-cell.tone-late .fselect-face{color:var(--late)}
 .table-cell.tone-today .fselect-face{color:var(--accent)}
@@ -239,7 +239,6 @@
 .task-table .estfield input{width:100%;min-width:0}
 .task-table{border:1px solid var(--border);border-radius:var(--r-md)}
 .task-table .table-cell.tone-late .fselect-face{color:var(--late)}
-.task-table .table-labels .multiselect{margin:0}
 .table-priority-mark{display:inline-flex;color:var(--priority-color)}
 .table-priority-mark.p1{--priority-color:var(--p1)}
 .table-priority-mark.p2{--priority-color:var(--p2)}

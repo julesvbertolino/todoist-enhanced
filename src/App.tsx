@@ -1,4 +1,5 @@
 import { PropertiesPrototype } from './components/PropertiesPrototype';
+import { screenTop } from '@/hooks/usePageActions';
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
 import { openItems } from './store/selectors';
 import { useLabelRenames } from './hooks/useLabelRenames';
@@ -43,9 +44,9 @@ import { ConnectView } from './views/ConnectView';
 import { EstimateStorageDialog } from './components/overlays/EstimateStorageDialog';
 const Walkthrough = lazy(() => import('./components/overlays/Walkthrough').then((module) => ({ default: module.Walkthrough })));
 import { PomodoroFocus } from './components/overlays/PomodoroFocus';
-import { PomodoroAsk } from './components/overlays/PomodoroAsk';
+const PomodoroAsk = lazy(() => import('./components/overlays/PomodoroAsk').then((module) => ({ default: module.PomodoroAsk })));
 import { usePomodoro } from './store/pomodoro';
-import { Tour } from './components/overlays/Tour';
+const Tour = lazy(() => import('./components/overlays/Tour').then((module) => ({ default: module.Tour })));
 import { InstallPrompt } from './components/overlays/InstallPrompt';
 import type { WhatsNewScope } from './components/overlays/WhatsNew';
 const WhatsNew = lazy(() => import('./components/overlays/WhatsNew').then((module) => ({ default: module.WhatsNew })));
@@ -495,7 +496,7 @@ export function App() {
       <MacUpdateCard enabled={!QUICK_ADD && ready && (connected || demo) && !tourOpen && !walkthroughOpen && !whatsNew} />
       {!QUICK_ADD && ready && (connected || demo) && <YearlyRecapEntry />}
       {(connected || demo) && <ProjectLogHost onOpen={setOpenTaskId} />}
-      <PomodoroAsk open={askPomodoro && !pomodoroAsked} onClose={() => setAskPomodoro(false)} />
+      {askPomodoro && !pomodoroAsked && <Suspense fallback={null}><PomodoroAsk open onClose={() => setAskPomodoro(false)} /></Suspense>}
       {walkthroughOpen && <Suspense fallback={null}>
         <Walkthrough
         open={walkthroughOpen}
@@ -509,14 +510,14 @@ export function App() {
         }}
       />
       </Suspense>}
-      <Tour
+      {tourOpen && <Suspense fallback={null}><Tour
         open={tourOpen}
         versions={tourVersions}
         onDone={() => {
           setTourOpen(false);
           setTourVersions(null);
         }}
-      />
+      /></Suspense>}
       {whatsNew !== null && <Suspense fallback={null}>
         <WhatsNew
         scope={whatsNew}
@@ -880,7 +881,8 @@ function AppShell({
     if (!screen) return;
     const watch = new IntersectionObserver(
       ([entry]) => mobileTitleRef.current?.classList.toggle('shown', !entry.isIntersecting),
-      { root: screen, threshold: 0 },
+      // Out of sight is under the bar, not past the top of the screen behind it.
+      { root: screen, threshold: 0, rootMargin: `-${screenTop(screen)}px 0px 0px` },
     );
     const attach = () => {
       const heading = screen.querySelector('.ptitle');
@@ -1018,6 +1020,8 @@ function AppShell({
               needed rather than a second one standing beside it. */}
           <strong ref={mobileTitleRef}>{contextLabel}</strong>
           <span className="mobile-top-end">
+            {/* The page's Display button comes here once its header has scrolled away (#703). */}
+            <span className="mobile-top-actions" />
             {/* The demo said so in a banner that cost a row of a short screen;
                 it is a chip now, and the way out is where it always was, in
                 the navigation (#291). */}

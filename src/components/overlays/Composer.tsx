@@ -7,7 +7,7 @@ import { AssigneeField } from '../AssigneeField';
 import { canAssign } from '@/domain/assignees';
 import { assignees } from '@/domain/sharing';
 import { DescriptionEditor } from '../Checklist';
-import { useCreateTag } from '@/hooks/useCreateTag';
+import { TagPicker } from '../TagPicker';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Overlay } from './Overlay';
 import { useConfirm } from './Confirm';
@@ -28,7 +28,6 @@ import { taskShortcuts } from '../DatePicker';
 import {
   parseShorthand, type HighlightKind, type Shorthand, type TextRange,
 } from '@/domain/shorthand';
-import { matchesSearch } from '@/domain/search';
 import { byLabelOrder } from '@/domain/orderKey';
 
 interface ComposerProps {
@@ -130,9 +129,6 @@ export function Composer({
     mode: 'create', workspaceId: null,
     onCreated: (id) => { setProjectId(id); setSectionId(''); },
   } : null, [newProject]);
-  const [tagQuery, setTagQuery] = useState('');
-  const [activeTag, setActiveTag] = useState(-1);
-  const newTag = useCreateTag(tagQuery);
   const [subtasks, setSubtasks] = useState<string[]>([]);
   const [subtaskDraft, setSubtaskDraft] = useState('');
   /** What each subtask line has turned down, by line; and the line being typed. */
@@ -156,7 +152,6 @@ export function Composer({
     setPriority(defaultPriority ?? 4);
     setMinutes(defaultMinutes ?? null);
     setTagsOpen(false);
-    setTagQuery('');
     setSubtasks([]);
     setSubtaskDraft('');
     setSubtaskRefusals({});
@@ -182,7 +177,6 @@ export function Composer({
   const tags = Object.values(snapshot.labels)
     .filter((l) => !l.is_deleted && !l.name.startsWith('est-'))
     .sort(byLabelOrder);
-  const filteredTags = tags.filter((label) => matchesSearch(label.name, tagQuery));
 
   /* Who `+name` can give the task to: the people of the project the name has
      settled on, or of the one chosen so far. Nobody in the Inbox or in a
@@ -227,11 +221,6 @@ export function Composer({
     if (allTags.some((l) => sameTag(l, tag))) dropTag(tag);
     else setLabels((prev) => [...prev, tag]);
   };
-
-  async function createAndPickTag() {
-    const name = await newTag.create();
-    if (name) { setLabels((previous) => [...new Set([...previous, name])]); setTagQuery(''); }
-  }
 
   /* The default the project field falls back to, which is where a refused
      `#project` leaves it: the composer was opened on somewhere, and "nowhere"
@@ -673,10 +662,7 @@ export function Composer({
             type="button"
             className="fselect-face chipface unset"
             aria-expanded={tagsOpen}
-            onClick={() => setTagsOpen((openNow) => {
-              if (!openNow) { setTagQuery(''); setActiveTag(-1); }
-              return !openNow;
-            })}
+            onClick={() => setTagsOpen((openNow) => !openNow)}
           >
             <Icon name="tag" size="sm" />
             <span className="fselect-value">{t('composer.tag')}</span>
@@ -700,49 +686,11 @@ export function Composer({
                 node?.scrollIntoView({ block: 'nearest' });
               }}
             >
-              <div className="pickersearch">
-                <Icon name="search" size="sm" />
-                <input
-                  autoFocus
-                  value={tagQuery}
-                  placeholder={t('nav.search')}
-                  aria-label={t('nav.search')}
-                  onChange={(event) => { setTagQuery(event.target.value); setActiveTag(-1); }}
-                  onKeyDown={(event) => {
-                    event.stopPropagation();
-                    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                      event.preventDefault();
-                      if (filteredTags.length) {
-                        const next = event.key === 'ArrowDown' ? (activeTag + 1) % filteredTags.length : activeTag <= 0 ? filteredTags.length - 1 : activeTag - 1;
-                        setActiveTag(next);
-                        tagPickerRef.current?.querySelectorAll('.checkrow')[next]?.scrollIntoView({ block: 'nearest' });
-                      }
-                    } else if (event.key === 'Enter' && activeTag >= 0 && filteredTags[activeTag]) {
-                      event.preventDefault(); toggleTag(filteredTags[activeTag].name);
-                    } else if (event.key === 'Enter' && newTag.available) {
-                      event.preventDefault(); void createAndPickTag();
-                    } else if (event.key === 'Enter' && filteredTags[0]) {
-                      event.preventDefault();
-                      toggleTag(filteredTags[0].name);
-                    }
-                    if (event.key === 'Escape') { setTagsOpen(false); tagButtonRef.current?.focus(); }
-                  }}
-                />
-              </div>
-              {newTag.available && <button className="opt" disabled={newTag.busy} onClick={() => void createAndPickTag()}><Icon name="plus" size="sm" />{t('estimates.createTag', { name: newTag.name })}</button>}
-              {tags.length === 0 && <p className="menuhint">{t('labels.none')}</p>}
-              {tags.length > 0 && filteredTags.length === 0 && <p className="menuhint">{t('search.noResults')}</p>}
-              {filteredTags.map((label, index) => (
-                <label className={`checkrow${activeTag === index ? ' active' : ''}`} key={label.id}>
-                  <input
-                    type="checkbox"
-                    checked={allTags.some((l) => sameTag(l, label.name))}
-                    onChange={() => toggleTag(label.name)}
-                  />
-                  <Icon name="tag" size="sm" className="taglabel" style={markerStyle(label.color, false)} />
-                  <span>{label.name}</span>
-                </label>
-              ))}
+              <TagPicker
+                stateOf={(tag) => (allTagsHas(allTags, tag) ? 'on' : 'off')}
+                onToggle={toggleTag}
+                onCreated={(tag) => setLabels((previous) => [...new Set([...previous, tag])])}
+              />
             </div>
           )}
           <EstimateChip minutes={minutes} onChange={setMinutes} />

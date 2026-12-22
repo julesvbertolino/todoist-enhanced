@@ -14,7 +14,8 @@ import { coffeeUrl } from '@/app-info';
 import type { TranslationKey } from '@/i18n';
 
 /* The pictures are only drawn once the list is open: they stay out of the first screen's code. */
-const ChangelogPreview = lazy(() => import('./ChangelogPreview').then((module) => ({ default: module.ChangelogPreview })));
+const loadPreview = () => import('./ChangelogPreview');
+const ChangelogPreview = lazy(() => loadPreview().then((module) => ({ default: module.ChangelogPreview })));
 
 /**
  * Which releases the dialog is showing: the ones not seen yet after an
@@ -41,6 +42,8 @@ function useChangelog(open: boolean, locale: string) {
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
+    /* Beside the text, not after it (#710). A failure is the lazy component's to report. */
+    loadPreview().catch(() => {});
     void Promise.all([
       import('../../../CHANGELOG.md?raw').then((m) => m.default),
       locale === 'fr'
@@ -111,7 +114,7 @@ export function WhatsNew({ scope, onClose, onShowMe, onSeeChangelog }: WhatsNewP
     () => (history ? null : unseenFeed(shown, changelogVisual)),
     [history, shown],
   );
-  const renderChange = (change: Change, visual: ChangelogVisual | null, provenance?: ReactNode) => {
+  const renderChange = (change: Change, visual: ChangelogVisual | null, version: string, provenance?: ReactNode) => {
     const { title, description } = changePresentation(change.text);
     return (
       <>
@@ -129,7 +132,7 @@ export function WhatsNew({ scope, onClose, onShowMe, onSeeChangelog }: WhatsNewP
             {description && <span className="whatsnew-para" dangerouslySetInnerHTML={{ __html: renderTitle(description) }} />}
           </span>
         </div>
-        {visual && <Suspense fallback={<div className="changelog-preview" aria-hidden="true" />}><ChangelogPreview kind={visual} /></Suspense>}
+        {visual && <Suspense fallback={<div className="changelog-preview" aria-hidden="true" />}><ChangelogPreview kind={visual} priority={version === shown[0]?.version} /></Suspense>}
       </>
     );
   };
@@ -206,7 +209,7 @@ export function WhatsNew({ scope, onClose, onShowMe, onSeeChangelog }: WhatsNewP
                 <ul className="whatsnew-feed">
                   {entries.map((entry) => (
                     <li className={`whatsnew-change ${entry.change.kind}${entry.visual ? ' whatsnew-illustrated' : ''}`} key={`${entry.version}:${entry.index}`}>
-                      {renderChange(entry.change, entry.visual, <>
+                      {renderChange(entry.change, entry.visual, entry.version, <>
                         <small className="whatsnew-version">{t('whatsNew.version', { version: entry.version })}</small>
                         {entry.untranslated && <small className="whatsnew-lang">{t('whatsNew.untranslated')}</small>}
                       </>)}
@@ -236,7 +239,7 @@ export function WhatsNew({ scope, onClose, onShowMe, onSeeChangelog }: WhatsNewP
                         <ul>
                           {group.map(({ index, change, visual }) => (
                             <li className={`whatsnew-change ${change.kind}${visual ? ' whatsnew-illustrated' : ''}`} key={index}>
-                              {renderChange(change, visual)}
+                              {renderChange(change, visual, release.version)}
                             </li>
                           ))}
                         </ul>

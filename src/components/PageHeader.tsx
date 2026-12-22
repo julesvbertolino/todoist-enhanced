@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
 import { LoadRing } from './LoadRing';
 import { useT } from '@/hooks/useT';
+import { usePageActions } from '@/hooks/usePageActions';
+import { usePhone } from '@/hooks/usePhone';
 import { HireNote } from './HireNote';
 import { SurveyBanner } from './SurveyBanner';
 import { YearlyRecapBanner } from './YearlyRecapBanner';
@@ -21,6 +24,10 @@ export interface TimePillProps {
 interface PageHeaderProps {
   /** A node, not a string: a project's title renames in place. */
   title: ReactNode;
+  /** The same name in plain text, for the compact bar shown once the header has scrolled away. */
+  name?: string;
+  /** The mark the sidebar gives this page, in front of that name. */
+  icon?: ReactNode;
   /** Real content only — a project's description. Never a description of the view. */
   subtitle?: ReactNode;
   /** Display and Insights: the controls for this page, on the title line. */
@@ -45,9 +52,10 @@ interface PageHeaderProps {
  * which the caller decides by passing it or not (#173).
  */
 export function PageHeader({
-  title, subtitle, actions, load, onOpenUnestimated, time, hireNote = true, hideMetrics = false, recap = false,
+  title, name, icon, subtitle, actions, load, onOpenUnestimated, time, hireNote = true, hideMetrics = false, recap = false,
 }: PageHeaderProps) {
   const { t, locale } = useT();
+  const { host, head, home, bar, away } = usePageActions(usePhone());
 
   /* What the duration stands for, in words: how much is estimated, how many
      tasks have no estimate, and the capacity it is measured against. */
@@ -62,15 +70,22 @@ export function PageHeader({
 
   return (
     <>
-      <div className="phead">
+      <div className="phead" ref={head}>
         <div className="phead-text">
           <h1 className="ptitle">{title}</h1>
           {/* A div, not a p: the project description is an editable block and
               markup cannot legally sit inside a paragraph. */}
           {subtitle && <div className="psub">{subtitle}</div>}
         </div>
-        {actions && <div className="pactions">{actions}</div>}
+        <div className="pactions-home" ref={home} />
       </div>
+      {/* No height of its own: boards and tables measure where they start. */}
+      <div className="pagebar">
+        <div className={`pagebar-in${away && actions ? ' on' : ''}`} ref={bar}>
+          <span className="pagebar-title" aria-hidden="true">{icon}<span>{name}</span></span>
+        </div>
+      </div>
+      {actions && createPortal(actions, host)}
 
       {!hideMetrics && <div className="metrics">
         <span className="metric">

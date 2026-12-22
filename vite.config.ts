@@ -168,7 +168,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
         // The share card is fetched by link scrapers, never by the app. There
         // is no reason to spend a fifth of the offline cache on it.
         globIgnores: ['**/og-image*.png'],

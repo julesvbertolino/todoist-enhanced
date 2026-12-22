@@ -41,6 +41,16 @@
     font-size:16px;font-weight:700;transform:translate(-50%,4px)}
   .mobile-top strong.shown{transform:translate(-50%,0)}
   .mobile-top-end{display:flex;align-items:center;gap:2px;margin-left:auto}
+  /* Display alone joins the bar (#703): the timer and Insights stay with the
+     header, and the demo's chip makes way, so the bar never holds more than
+     the menu, the title and two buttons. */
+  .pagebar{display:none}
+  .mobile-top-actions .pactions > :not(.displaywrap),.mobile-top-actions:has(.displaywrap) ~ .demochip{display:none}
+  .mobile-top .mobile-top-actions .displaywrap > .btn{width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:var(--r-full);background:transparent}
+  .mobile-top .mobile-top-actions .displaywrap > .btn .ic{width:22px;height:22px;color:var(--muted)}
+  .mobile-top .mobile-top-actions .displaywrap > .btn .displaycount{top:3px;right:1px}
+  /* The Display sheet covers the tab bar, as it does from the header. */
+  .mobile-top:has(.displaypanel){z-index:var(--z-overlay)}
   .demochip{height:24px;padding:0 10px;border:0;border-radius:var(--r-full);background:var(--accent-soft);
     color:var(--accent-dark);font-size:12px;font-weight:700}
 
@@ -49,6 +59,7 @@
     -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top-color:var(--border-strong)}
   .mobile-nav button{height:56px;gap:2px;font-size:11px;white-space:nowrap}
   .mobile-nav button .ic-lg{width:24px;height:24px}
+  .mobile-nav .fab .ic{width:24px;height:24px}
   /* Pages sit a little further in from both edges: a list reads better with air at its sides. */
   .page{padding-inline:22px;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
   .group.tinted-late,.group.tinted-quick{padding-inline:14px}
@@ -59,8 +70,13 @@
   .phead{flex-wrap:nowrap;align-items:center;gap:var(--s2)}
   .phead-text{flex:1 1 auto;min-width:0}
   .pactions{flex:0 0 auto;margin-left:auto;gap:8px}
-  .pactions > .btn,.pactions > .displaywrap > .btn{width:40px;height:40px;min-height:40px;padding:0;border-radius:var(--r-full);position:relative}
+  .pactions > .btn,.pactions > .displaywrap > .btn{padding:0;border-radius:var(--r-full);position:relative}
   .pactions .btn .tb-label{display:none}
+  /* A shorter header: 36px buttons that still answer on 44 (#482). */
+  .screen > .page{padding-top:var(--s2)}
+  .pactions > .btn,.pactions > .displaywrap > .btn{width:36px;height:36px;min-height:36px}
+  .pactions > .btn::after,.pactions > .displaywrap > .btn::after{content:"";position:absolute;inset:-4px}
+  .pactions .pomo-control,.pactions .pomo-control > button{height:36px}
   .pactions .displaycount{position:absolute;top:-3px;right:-3px;margin:0}
   .phead:has(.dash-layout-edit) .ptitle,[data-density="compact"] .phead:has(.dash-layout-edit) .ptitle{font-size:25px}
   .phead:has(.dash-layout-edit) .pactions > .btn,.phead:has(.dash-layout-edit) .pactions > .displaywrap > .btn{width:36px;height:36px;min-height:36px}
@@ -70,10 +86,30 @@
 
   /* ---- Navigation page: the desktop sidebar's colours, rows a thumb can hit (#291) ---- */
   .browse,.browse .sidebar-sheet{background:var(--sidebar)}
+  /* One scale (#482): 44px rows, a 22px marker box so every label starts on one line, and
+     every count in one right-aligned column, whatever else the row carries. */
+  .browse .sidebar-sheet .navitem{height:var(--ctl-h-touch);min-height:var(--ctl-h-touch);padding-right:var(--s4)}
+  .browse .sidebar-sheet .navrow .navitem{padding-right:52px}
+  .browse .sidebar-sheet .navrow.folderlike .navitem{padding-right:84px}
   .browse .sidebar-sheet .navitem .ic{width:22px;height:22px}
+  .browse .sidebar-sheet .navrow:not(.folderrow) .navitem:is(.folderitem,:has(> .count)){padding-right:var(--s4)}
+  .browse .sidebar-sheet .navitem .hash{flex:none;display:grid;place-items:center;width:22px;height:22px;font-size:18px}
+  .browse .sidebar-sheet :is(.navitem,.navend) .count{flex:none;min-width:28px;text-align:right;font-size:13px}
+  .browse .sidebar-sheet .navrow:not(.folderrow) .navend{right:var(--s4)}
+  .browse .sidebar-sheet .navtwist.foldertoggle{right:44px;width:40px;height:var(--ctl-h-touch)}
+  .browse .sidebar-sheet .side-head{padding-right:var(--s3);font-size:13px}
+  .browse .sidebar-sheet .side-head .side-add{min-width:40px;min-height:40px;margin-block:-6px}
+  .browse .sidebar-sheet :is(.profile-picture,.profile .avatar){width:40px;height:40px}
+  .browse .sidebar-sheet .identity strong{font-size:17px}
+  .browse .sidebar-sheet .karma small{font-size:12.5px}
+  .browse .sidebar-sheet .bellbtn{width:var(--ctl-h-touch);height:var(--ctl-h-touch)}
+  .browse .sidebar-sheet .bellbtn .ic{width:22px;height:22px}
+  .browse .sidebar-sheet .belldot{top:10px;right:11px}
   .browse .sidebar-sheet .nav-gap{display:none}
   .browse .sidebar-sheet .searchbtn kbd{display:none}
-  .browse .sidebar-sheet .searchbtn{height:42px;border-radius:var(--r-full);font-size:15px}
+  :root[data-theme="dark"] .browse .sidebar-sheet{--side-sel:var(--hover)}
+  :root[data-theme="dark"]:not([data-dark="amoled"]) .browse .sidebar-sheet .searchbtn{background:var(--hover)}
+  .browse .sidebar-sheet .searchbtn{height:var(--ctl-h-touch);border-radius:var(--r-full);font-size:15px}
   .browse-head{border-bottom:0;padding:var(--s2) var(--s2) 0 var(--s4)}
   .browse-head strong{font-size:19px}
 
@@ -118,7 +154,15 @@
      subtasks and the comments, with the comment bar held at the bottom. */
   .sheet:has(> .detail-top) > .detail-top{position:static;flex:none;height:auto;min-height:52px;
     padding:14px 6px 0 18px;border-bottom:0;background:var(--surface)}
-  .sheet:has(> .detail-top) .detail-top .iconbtn{width:44px;height:44px}
+  .sheet:has(> .detail-top) .detail-top .iconbtn{width:44px;height:44px;color:var(--text)}
+  /* The tools on one line, then where the task is, on a line of its own: a project's name is never cut (#482). */
+  .sheet:has(> .detail-top) > .detail-top{flex-wrap:wrap;gap:0;padding:18px 6px 0 18px}
+  .sheet:has(> .detail-top) .detail-top .detail-tools{flex:1 0 100%}
+  .sheet:has(> .detail-top) .detail-top .pomo-control{margin-right:auto}
+  .sheet:has(> .detail-top) .detail-top .detail-tools:not(:has(.pomo-control)){justify-content:flex-end}
+  .sheet:has(> .detail-top) .detail-top .crumb{order:1;flex:1 0 100%;padding:6px 12px 4px 0;overflow:visible;white-space:normal;overflow-wrap:anywhere}
+  .sheet:has(> .detail-top) .detail-top .crumblink{max-width:none;text-align:left;white-space:normal}
+  .sheet:has(> .detail-top) .propchips{flex-wrap:wrap;align-items:center;overflow:visible}
 
   /* ---- Composer: docked on the keyboard, growing upward, send always in sight (#294) ---- */
   /* The foot's blur reaches 22px up into the sheet: the last subtask line needs that much below it, or its box is washed out (#379). */
@@ -193,4 +237,4 @@
   .phead:has(.dash-layout-edit) .ptitle,[data-density="compact"] .phead:has(.dash-layout-edit) .ptitle{font-size:21px}
 }
 /* Keep the contextual Insights button aligned with the other mobile actions. */
-@media(max-width:720px){.pactions .btn.insights-control{width:40px;height:40px;min-height:40px}}
+@media(max-width:720px){.pactions .btn.insights-control{width:36px;height:36px;min-height:36px}}

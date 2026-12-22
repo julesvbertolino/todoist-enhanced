@@ -90,6 +90,8 @@ the control and understand the result without reading a second explanation.
 
 🎨 **See which icons sync with Todoist.** The icon selector for your projects shows which icons also appear in the official Todoist app.
 
+🎨 **Pages keep their header as you scroll.** The page name and the Display button stay at the top, so you can change the view from anywhere in a list. On your phone, Display joins the search button in the top bar.
+
 🎨 **See formatting while editing task titles.** Formatted text appears as you edit a title, without the Markdown markers getting in the way.
 
 🎨 **A clearer welcome.** The sign-in page keeps the ways to connect and the privacy information close at hand, with a simpler introduction to the app.
@@ -99,6 +101,12 @@ the control and understand the result without reading a second explanation.
 🎨 **Make the app yours more easily.** The first-run setup explains your sidebar and helps you find the choice for storing estimates.
 
 🐛 **Find formatting commands by name.** Type /h1, /h2, /quote, /code, /todo, /ul or /ol in a description to find the corresponding command in either language.
+
+🐛 **Find or create a tag from Table view.** In the Tags column, type to find a tag or create a new one without opening the task. Tags now work the same way everywhere you add them, and Enter picks the first match.
+
+🐛 **More comfortable on your phone.** Menu rows and buttons are easier to tap, and labels and counts line up. An open task shows its full project name, and you can close it by swiping down from anywhere at the top of its page.
+
+🐛 **Pictures in What’s New appear sooner.** Open What’s New from the account menu: the pictures of the latest version now load along with the text.
 
 ## 2.47.0
 

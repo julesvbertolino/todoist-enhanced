@@ -182,6 +182,8 @@ function UpcomingBody({ onOpen, onInsights, onUnestimated, onAddTaskTo }: Upcomi
   return (
     <div className={pageClass(current)}>
       <PageHeader
+        name={t('nav.upcoming')}
+        icon={<Icon name="upcoming" />}
         recap
         hireNote={!hireInList}
         title={t('nav.upcoming')}
