@@ -44,9 +44,9 @@ import { ConnectView } from './views/ConnectView';
 import { EstimateStorageDialog } from './components/overlays/EstimateStorageDialog';
 const Walkthrough = lazy(() => import('./components/overlays/Walkthrough').then((module) => ({ default: module.Walkthrough })));
 import { PomodoroFocus } from './components/overlays/PomodoroFocus';
-import { PomodoroAsk } from './components/overlays/PomodoroAsk';
+const PomodoroAsk = lazy(() => import('./components/overlays/PomodoroAsk').then((module) => ({ default: module.PomodoroAsk })));
 import { usePomodoro } from './store/pomodoro';
-import { Tour } from './components/overlays/Tour';
+const Tour = lazy(() => import('./components/overlays/Tour').then((module) => ({ default: module.Tour })));
 import { InstallPrompt } from './components/overlays/InstallPrompt';
 import type { WhatsNewScope } from './components/overlays/WhatsNew';
 const WhatsNew = lazy(() => import('./components/overlays/WhatsNew').then((module) => ({ default: module.WhatsNew })));
@@ -496,7 +496,7 @@ export function App() {
       <MacUpdateCard enabled={!QUICK_ADD && ready && (connected || demo) && !tourOpen && !walkthroughOpen && !whatsNew} />
       {!QUICK_ADD && ready && (connected || demo) && <YearlyRecapEntry />}
       {(connected || demo) && <ProjectLogHost onOpen={setOpenTaskId} />}
-      <PomodoroAsk open={askPomodoro && !pomodoroAsked} onClose={() => setAskPomodoro(false)} />
+      {askPomodoro && !pomodoroAsked && <Suspense fallback={null}><PomodoroAsk open onClose={() => setAskPomodoro(false)} /></Suspense>}
       {walkthroughOpen && <Suspense fallback={null}>
         <Walkthrough
         open={walkthroughOpen}
@@ -510,14 +510,14 @@ export function App() {
         }}
       />
       </Suspense>}
-      <Tour
+      {tourOpen && <Suspense fallback={null}><Tour
         open={tourOpen}
         versions={tourVersions}
         onDone={() => {
           setTourOpen(false);
           setTourVersions(null);
         }}
-      />
+      /></Suspense>}
       {whatsNew !== null && <Suspense fallback={null}>
         <WhatsNew
         scope={whatsNew}
