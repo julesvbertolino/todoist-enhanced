@@ -10,7 +10,8 @@ import { usePhone } from '@/hooks/usePhone';
 import { useProjectPeople } from '@/hooks/useProjectPeople';
 import { AssigneeBadge } from '../AssigneeBadge';
 import { AssigneeField } from '../AssigneeField';
-import { useCreateTag } from '@/hooks/useCreateTag';
+import { TagPicker } from '../TagPicker';
+import { withTagToggled } from '@/domain/labels';
 import { Fragment, Suspense, lazy, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { copyText, isTemporaryId, todoistTaskUrl } from '@/api/links';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
@@ -52,7 +53,6 @@ import { assignees } from '@/domain/sharing';
 import { ESTIMATE_PREFIX, displayTaskContent, isUncompletable, toggleUncompletableContent, toDisplayPriority, toTodoistPriority, weekLabel, type Item, monthLabel } from '@/domain/types';
 import { dropMutation, type DropTarget } from '@/domain/dnd';
 import { taskShortcuts } from '../DatePicker';
-import { matchesSearch } from '@/domain/search';
 import { byLabelOrder } from '@/domain/orderKey';
 import { intlDate } from '@/lib/intl';
 
@@ -362,8 +362,6 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
   const tagsButton = useRef<HTMLButtonElement>(null);
   const tagsPanel = useRef<HTMLDivElement | null>(null);
   const moreButton = useRef<HTMLButtonElement>(null);
-  const [tagQuery, setTagQuery] = useState('');
-  const newTagChoice = useCreateTag(tagQuery);
   const createLabelOn = useStore((s) => s.createLabelOn);
   const panelRef = useRef<HTMLDivElement>(null);
   const menuRef = useMenuKeys(menuOpen, () => setMenuOpen(false));
@@ -524,27 +522,6 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
     const right = Object.values(snapshot.labels).find((l) => l.name === b);
     return (left && right ? byLabelOrder(left, right) : 0) || a.localeCompare(b);
   });
-  const allTags = Object.values(snapshot.labels)
-    .filter((l) => !l.is_deleted && !l.name.startsWith('est-'))
-    .sort(byLabelOrder);
-  const filteredTags = allTags.filter((label) => matchesSearch(label.name, tagQuery));
-
-  const { name: newTag, available: canCreateTag, busy: creatingTag } = newTagChoice;
-  async function createAndAttachTag() {
-    if (!item) return;
-    if (!newTagChoice.available || newTagChoice.busy) return;
-    const taskId = item.id;
-    const query = newTagChoice.name;
-    setTagQuery('');
-    await createLabelOn(taskId, query);
-  }
-
-  const toggleTag = (name: string) => void updateTask(item.id, {
-    labels: item.labels.includes(name)
-      ? item.labels.filter((label) => label !== name)
-      : [...item.labels, name],
-  });
-
   /**
    * Saves the title, and everything the title turned out to be saying.
    *
@@ -1260,10 +1237,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
                 aria-label={t('composer.labels')}
                 title={t('composer.labels')}
                 aria-expanded={tagPickerOpen}
-                onClick={() => setTagPickerOpen((openNow) => {
-                  if (!openNow) setTagQuery('');
-                  return !openNow;
-                })}
+                onClick={() => setTagPickerOpen((openNow) => !openNow)}
               >
                 <Icon name="plus" size="sm" />
               </button>
@@ -1301,41 +1275,11 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
                    the list it opens can land below the fold. Bring it up. */
                 ref={(node) => { tagsPanel.current = node; node?.scrollIntoView({ block: 'nearest' }); }}
               >
-                <div className="pickersearch">
-                  <Icon name="search" size="sm" />
-                  <input
-                    autoFocus
-                    value={tagQuery}
-                    placeholder={t('nav.search')}
-                    aria-label={t('nav.search')}
-                    onChange={(event) => setTagQuery(event.target.value)}
-                    onKeyDown={(event) => {
-                      event.stopPropagation();
-                      if (event.key === 'Enter' && canCreateTag) {
-                        event.preventDefault();
-                        void createAndAttachTag();
-                      } else if (event.key === 'Enter' && filteredTags[0]) {
-                        event.preventDefault();
-                        toggleTag(filteredTags[0].name);
-                      }
-                      if (event.key === 'Escape') setTagPickerOpen(false);
-                    }}
-                  />
-                </div>
-                {canCreateTag && <button className="opt" disabled={creatingTag} onClick={() => void createAndAttachTag()}><Icon name="plus" size="sm" />{t('estimates.createTag', { name: newTag })}</button>}
-                {allTags.length === 0 && <p className="menuhint">{t('labels.none')}</p>}
-                {allTags.length > 0 && filteredTags.length === 0 && <p className="menuhint">{t('search.noResults')}</p>}
-                {filteredTags.map((label) => (
-                  <label className="checkrow" key={label.id}>
-                    <input
-                      type="checkbox"
-                      checked={item.labels.includes(label.name)}
-                      onChange={() => toggleTag(label.name)}
-                    />
-                    <Icon name="tag" size="sm" className="taglabel" style={markerStyle(label.color, false)} />
-                    <span>{label.name}</span>
-                  </label>
-                ))}
+                <TagPicker
+                  stateOf={(name) => (item.labels.includes(name) ? 'on' : 'off')}
+                  onToggle={(name) => void updateTask(item.id, { labels: withTagToggled(item.labels, name) })}
+                  create={(name) => createLabelOn(item.id, name)}
+                />
               </div>
             )}
           </div>

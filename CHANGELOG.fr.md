@@ -18,6 +18,8 @@ Chaque ligne est marquée :
 
 🎨 **Repérez les icônes synchronisées avec Todoist.** Le sélecteur d’icônes de vos projets indique celles qui apparaissent aussi dans l’application Todoist.
 
+🎨 **Les pages gardent leur en-tête quand vous défilez.** Le nom de la page et le bouton Affichage restent en haut, pour changer la vue depuis n’importe où dans une liste. Sur téléphone, Affichage rejoint la recherche dans la barre du haut.
+
 🎨 **Visualisez la mise en forme des titres.** Le texte mis en forme s’affiche pendant que vous modifiez un titre, sans que les marqueurs Markdown gênent la lecture.
 
 🎨 **Un accueil plus clair.** La page de connexion présente plus simplement l’app et garde les moyens de connexion et les informations de confidentialité à portée de main.
@@ -27,6 +29,12 @@ Chaque ligne est marquée :
 🎨 **Personnalisez l’app plus facilement.** La configuration initiale explique la barre latérale et vous aide à trouver le choix de stockage des estimations.
 
 🐛 **Retrouvez les commandes de mise en forme par leur nom.** Dans une description, tapez /h1, /h2, /quote, /code, /todo, /ul ou /ol pour trouver la commande correspondante dans les deux langues.
+
+🐛 **Trouvez ou créez un tag depuis la vue Tableau.** Dans la colonne Tags, tapez pour trouver un tag ou en créer un sans ouvrir la tâche. Les tags s’ajoutent maintenant de la même façon partout, et Entrée choisit le premier résultat.
+
+🐛 **Plus confortable sur téléphone.** Les lignes du menu et les boutons sont plus faciles à toucher, les noms et les compteurs sont alignés. Une tâche ouverte affiche le nom complet de son projet et se ferme en glissant vers le bas depuis le haut de sa page.
+
+🐛 **Les images des nouveautés s’affichent plus vite.** Ouvrez les nouveautés depuis le menu du compte : les images de la dernière version se chargent maintenant en même temps que le texte.
 
 ## 2.47.0
 

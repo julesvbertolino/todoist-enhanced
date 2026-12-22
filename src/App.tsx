@@ -1,4 +1,5 @@
 import { PropertiesPrototype } from './components/PropertiesPrototype';
+import { screenTop } from '@/hooks/usePageActions';
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
 import { openItems } from './store/selectors';
 import { useLabelRenames } from './hooks/useLabelRenames';
@@ -880,7 +881,8 @@ function AppShell({
     if (!screen) return;
     const watch = new IntersectionObserver(
       ([entry]) => mobileTitleRef.current?.classList.toggle('shown', !entry.isIntersecting),
-      { root: screen, threshold: 0 },
+      // Out of sight is under the bar, not past the top of the screen behind it.
+      { root: screen, threshold: 0, rootMargin: `-${screenTop(screen)}px 0px 0px` },
     );
     const attach = () => {
       const heading = screen.querySelector('.ptitle');
@@ -1018,6 +1020,8 @@ function AppShell({
               needed rather than a second one standing beside it. */}
           <strong ref={mobileTitleRef}>{contextLabel}</strong>
           <span className="mobile-top-end">
+            {/* The page's Display button comes here once its header has scrolled away (#703). */}
+            <span className="mobile-top-actions" />
             {/* The demo said so in a banner that cost a row of a short screen;
                 it is a chip now, and the way out is where it always was, in
                 the navigation (#291). */}

@@ -13,6 +13,7 @@
      bottom (things that stick to the page) to the top (what follows the
      pointer). The values are the ones each layer already had. */
   --z-board-dots:10;
+  --z-page-bar:11;
   --z-expand:12;
   --z-toolbar:14;
   --z-mobile-top:15;
@@ -635,6 +636,24 @@ ul{margin:0;padding:0;list-style:none}
 .ptitle{display:flex;align-items:center;gap:10px;font-size:var(--fs-26);font-weight:700;letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
 .psub{margin-top:4px;max-width:68ch;color:var(--muted);font-size:var(--fs-13);line-height:1.55;text-wrap:pretty}
 .pactions{display:flex;align-items:center;gap:var(--s2);flex:0 0 auto}
+.pactions-home{display:contents}
+/* The compact bar (#703): it sticks from where the header ends, takes no room,
+   and paints its background to both edges of the page without widening it. */
+.pagebar{position:sticky;top:0;z-index:var(--z-page-bar);height:0}
+.pagebar:has(.popover){z-index:var(--z-pop)}
+.pagebar-in{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:var(--s5);
+  height:52px;opacity:0;visibility:hidden}
+.pagebar-in.on{opacity:1;visibility:visible;transition:opacity .15s ease-out}
+.pagebar-in::before,.pagebar-in::after{content:"";position:absolute;z-index:-1;inset:0;background:var(--surface);
+  box-shadow:0 0 0 100vmax var(--surface);clip-path:inset(0 -100vmax);pointer-events:none}
+.pagebar-in::after{top:auto;height:1px;background:var(--border);box-shadow:0 0 0 100vmax var(--border)}
+.pagebar-title{display:flex;align-items:center;gap:var(--s2);min-width:0;font-size:var(--fs-14);font-weight:650;letter-spacing:-.01em}
+.pagebar-title > span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pagebar-title .ic{flex:0 0 auto}
+.pagebar-title .hash{width:16px;height:16px}
+.pagebar-title .hash .ic{width:16px;height:16px}
+.mobile-top-actions{display:contents}
+@media (prefers-reduced-motion:reduce){.pagebar-in.on{transition:none}}
 
 .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;
   border:1px solid transparent;border-radius:var(--r-ctl);background:var(--btn-soft);letter-spacing:-.02em;white-space:nowrap;
@@ -1184,10 +1203,6 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
 /* The list reads at the size of the field that opens it, not the page's body text. */
 .multiselect-options { font-size: var(--fs-14, 14px); }
 /* In a table cell the list is as light as the cell: smaller type, tighter lines (#430). */
-.multiselect-options.compact { font-size: var(--fs-13, 13px); padding: 4px; }
-.multiselect-options.compact label { gap: 8px; padding: 4px 6px; }
-.multiselect-options.compact .multiselect-check { width: 16px; height: 16px; border-radius: 4px; }
-.multiselect-options.compact .multiselect-all { padding: 5px 8px; font-size: inherit; margin-bottom: 3px; }
 .multiselect-any { margin-bottom: 5px; padding-bottom: 7px !important; border-bottom: 1px solid var(--border); border-radius: 7px 7px 0 0 !important; }
 
 .row-assignee:not(.assigned) .fselect-face:is(:hover, .open) .person-avatar { color: var(--text); }

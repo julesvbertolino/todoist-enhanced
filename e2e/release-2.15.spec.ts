@@ -50,16 +50,16 @@ test.describe('the phone shell (#291)', () => {
     for (const name of ['Display', 'Insights']) {
       const button = page.locator('.screen.active .pactions').getByRole('button', { name });
       const box = (await button.boundingBox())!;
-      expect(Math.round(box.width)).toBe(40);
+      expect(Math.round(box.width)).toBe(36); // Its tap area reaches 44 (#482).
       expect(Math.abs(box.y + box.height / 2 - (title!.y + title!.height / 2))).toBeLessThan(24);
     }
   });
 
-  test('the navigation page has rows of 40px and no keyboard hints', async ({ demo: page }) => {
+  test('the navigation page has rows of 44px and no keyboard hints', async ({ demo: page }) => {
     await page.getByRole('button', { name: 'Open navigation' }).click();
     const nav = page.locator('.browse .sidebar-sheet');
     const height = await nav.locator('.navitem').first().evaluate((el) => el.getBoundingClientRect().height);
-    expect(height).toBe(40);
+    expect(height).toBe(44);
     await expect(nav.locator('.searchbtn kbd')).toBeHidden();
   });
 });
@@ -141,7 +141,7 @@ test.describe('bottom sheets (#293)', () => {
 test.describe('the task panel and the composer (#294)', () => {
   test.use({ viewport: PHONE });
 
-  test('a task opens as a full-width sheet: its properties on one row, the comment bar held at the bottom', async ({ demo: page }) => {
+  test('a task opens as a full-width sheet: its properties under the date, the comment bar held at the bottom', async ({ demo: page }) => {
     await go(page, '#/week');
     await row(page, 'Check the quote before sending').locator('.ttitle').click();
     const sheet = page.locator('.sheet:has(> .detail-top)');
@@ -157,7 +157,7 @@ test.describe('the task panel and the composer (#294)', () => {
     const date = (await sheet.locator('[data-prop="start"]').boundingBox())!;
     const first = (await chips.boundingBox())!;
     expect(first.y).toBeGreaterThanOrEqual(date.y + date.height);
-    // One row of chips: priority is a single chip, not four pills.
+    // Chips: priority is a single chip, not four pills.
     await expect(chips.locator('.priopill')).toHaveCount(0);
     await expect(chips.getByRole('button', { name: /Priority/ })).toBeVisible();
 

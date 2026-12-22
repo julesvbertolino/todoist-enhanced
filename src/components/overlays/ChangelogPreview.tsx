@@ -6,12 +6,12 @@ import { colorValue } from '@/domain/colors';
 import type { ChangelogVisual } from '@/domain/changelogVisuals';
 import './changelog-preview.css';
 import subtaskActions from '@/assets/changelog-subtask-actions.svg';
-import slashFormatting from '@/assets/changelog-slash.png';
+import slashFormatting from '@/assets/changelog-slash.webp';
 import uncompletableMenu from '@/assets/changelog-uncompletable.png';
-import yearInReview from '@/assets/changelog-year-in-review.png';
+import yearInReview from '@/assets/changelog-year-in-review.webp';
 import excludeTags from '@/assets/changelog-exclude-tags.png';
-import activityHistory from '@/assets/changelog-activity-history.png';
-import iHaveTimeSurprise from '@/assets/changelog-i-have-time-surprise.png';
+import activityHistory from '@/assets/changelog-activity-history.webp';
+import iHaveTimeSurprise from '@/assets/changelog-i-have-time-surprise.webp';
 import projectIconSync from '@/assets/changelog-project-icons-sync.png';
 import dateFilters248 from '@/assets/changelog-date-filters.png';
 import todoistIcons248 from '@/assets/changelog-icon-todoist.png';
@@ -62,10 +62,15 @@ function Fit({ kind, children }: { kind: string; children: ReactNode }) {
  * Illustrative, offline UI examples. No live task data or interactive controls.
  * The pictures are always in English, whatever language the text around them is in.
  */
-export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
+export function ChangelogPreview({ kind, priority }: {
+  kind: ChangelogVisual | null;
+  /** In the release shown first: loaded at once. The others wait to be scrolled to. */
+  priority: boolean;
+}) {
+  const load = { decoding: 'async', loading: priority ? 'eager' : 'lazy' } as const;
   if (kind?.startsWith('illustration:')) {
     const src = illustrations[`../../assets/changelog-illustrations/${kind.slice('illustration:'.length)}.svg`];
-    return src ? <div className="changelog-preview changelog-illustration" data-changelog-preview={illustrationNames[kind.slice('illustration:'.length)]}><img src={src} alt="" width="100%" height="100%" /></div> : null;
+    return src ? <div className="changelog-preview changelog-illustration" data-changelog-preview={illustrationNames[kind.slice('illustration:'.length)]}><img {...load} src={src} alt="" width="100%" height="100%" /></div> : null;
   }
   const say = (en: string, _french?: string) => en;
   const chip = (text: string, tone = '') => <span className={`cv-chip ${tone}`}>{text}</span>;
@@ -81,11 +86,11 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
   let content: ReactNode;
   switch (kind) {
     case null: return null;
-    case 'status248': return <img className="changelog-preview changelog-illustration" data-changelog-preview={kind} src={status248} alt="" />;
-    case 'excludeTags': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={excludeTags} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
-    case 'activityHistory': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={activityHistory} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
-    case 'iHaveTimeSurprise': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={iHaveTimeSurprise} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
-    case 'projectIconSync': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={projectIconSync} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
+    case 'status248': return <img {...load} className="changelog-preview changelog-illustration" data-changelog-preview={kind} src={status248} alt="" />;
+    case 'excludeTags': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img {...load} src={excludeTags} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
+    case 'activityHistory': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img {...load} src={activityHistory} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
+    case 'iHaveTimeSurprise': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img {...load} src={iHaveTimeSurprise} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
+    case 'projectIconSync': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img {...load} src={projectIconSync} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
     case 'textFormatting':
       content = <div className="cv-format-example">
         <div className="cv-format-toolbar">{(['bold', 'italic', 'strike', 'code', 'link'] as const).map((icon) => <span key={icon}><Icon name={icon} /></span>)}</div>
@@ -113,13 +118,13 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
         <div className="cv-undo-toast"><Icon name="check" size="sm" />{say('Task completed')}<b>{say('Undo')}</b></div>
       </div>; break;
     }
-    case 'dateFilters248': case 'todoistIcons248': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={kind === 'dateFilters248' ? dateFilters248 : todoistIcons248} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
-    case 'yearInReview': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={yearInReview} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
-    case 'slashFormatting': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={slashFormatting} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
+    case 'dateFilters248': case 'todoistIcons248': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img {...load} src={kind === 'dateFilters248' ? dateFilters248 : todoistIcons248} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
+    case 'yearInReview': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img {...load} src={yearInReview} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
+    case 'slashFormatting': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img {...load} src={slashFormatting} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
     case 'subtaskActions':
-      return <img className="changelog-preview changelog-illustration" data-changelog-preview={kind} src={subtaskActions} alt="" />;
+      return <img {...load} className="changelog-preview changelog-illustration" data-changelog-preview={kind} src={subtaskActions} alt="" />;
     case 'uncompletableMenu':
-      content = <img className="cv-uncompletable-menu" src={uncompletableMenu} alt="" />; break;
+      content = <img {...load} className="cv-uncompletable-menu" src={uncompletableMenu} alt="" />; break;
     case 'tableSection':
       content = <div className="cv-seam">
         {row(say('Pick the typefaces', 'Choisir les polices'), 'checkbox', 'Fri')}

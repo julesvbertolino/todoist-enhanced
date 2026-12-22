@@ -320,6 +320,11 @@ function ProjectBody({
   return (
     <div className={pageClass(current)}>
       <PageHeader
+        name={project.name}
+        icon={<span className="hash" style={markerStyle(project.color)}>
+          {project.inbox_project ? <Icon name="inbox" />
+            : projectIconOf(project) ? <ProjectIcon iconId={projectIconOf(project)!} style={{ color: 'inherit' }} /> : '#'}
+        </span>}
         recap={Boolean(project.inbox_project)}
         hireNote={!hireInList}
         title={

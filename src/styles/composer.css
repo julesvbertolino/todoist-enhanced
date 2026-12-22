@@ -596,10 +596,17 @@ html.dragging-row .subtaskrow{transition:margin .16s ease}
 .composer-chips .fselect-face.chipface.tinted:not(.tone-later):is(:hover,.open){background:color-mix(in srgb,var(--marker) 20%,var(--surface))}
 .estfield:not(:has(.estunit)) .estinput{padding-right:28px}
 .estfield[data-save-state="failed"] .estinput{border-color:var(--accent)}
-.tagpicker .checkrow.active{background:var(--hover);border-radius:8px;outline:1px solid var(--border)}
+.taglist .active{background:var(--hover);border-radius:8px;outline:1px solid var(--border)}
+/* The one tag list (#704), whatever popover holds it. */
+.taglist .checkrow{padding-inline:8px}
+.popover .taglist button.tagcreate{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:32px;padding:0 8px;border-radius:var(--r-sm);font-size:var(--fs-13);text-align:left}
+.taglist .tagcreate > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.taglist .tagcreate > .ic{flex:none}
+.bulkpop .taglist{max-height:240px;overflow-y:auto}
+.tagpop{position:fixed;top:auto;right:auto;z-index:var(--z-anchored);max-height:270px}
+@media (max-width:720px){.tagpop{left:12px;right:12px;bottom:calc(var(--kb,0px) + 76px);max-height:45dvh}.taglist .checkrow,.popover .taglist button.tagcreate{min-height:var(--ctl-h-touch)}}
 .composer-chips .tagpicker{padding:8px;scrollbar-gutter:stable both-edges}
 .composer-chips .tagpicker{width:min(260px,calc(100vw - 32px))}
-.composer-chips .tagpicker .checkrow{padding-inline:8px}
 @media (hover:none) and (pointer:coarse){
 :is(input,textarea,select):not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],.composer-name,.titlefield){font-size:16px!important}
 .descedit,.descedit.composer{font-size:16px}

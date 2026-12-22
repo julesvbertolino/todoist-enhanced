@@ -1,3 +1,4 @@
+import { Icon } from '@/components/Icon';
 import { HireNote } from '@/components/HireNote';
 import { useMemo } from 'react';
 import { EisenhowerDisplayMenu } from '@/components/EisenhowerDisplayMenu';
@@ -39,6 +40,8 @@ export function EisenhowerView({ onOpen, onUnestimated }: EisenhowerViewProps) {
   return (
     <div className="page eisenhower-page">
       <PageHeader
+        name={t('matrix.title')}
+        icon={<Icon name="dashboard" />}
         hireNote={false}
         title={t('matrix.title')}
         load={load}

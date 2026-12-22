@@ -109,16 +109,19 @@ composer is one more chip on that line, using the same variant.
 Same values and flags everywhere; the bulk list should become the same
 `Select` option rendering.
 
-### Labels — 🔴
+### Labels — ✅
 
-| Where | Now |
+`TagPicker` everywhere a tag is chosen for a task: search, the matching tags,
+then a line that creates the name typed when no tag has it. The place that
+hosts it only says what is on (`on`, `off`, or `mixed` for a selection) and
+where it opens.
+
+| Where | Host |
 | --- | --- |
-| Composer, task panel | `.tagpicker` popover, built twice (`Composer.tsx`, `TaskDetail.tsx`) |
-| Bulk bar → Tags | own checkbox list (`.checkrow`), tri-state |
-| Title shorthand `@tag` | `TaskNameField` list |
-
-Canonical to converge on: one **tag picker** with the bulk bar's tri-state as
-its variant for a selection.
+| Composer, task panel | `.tagpicker` popover under the Tags chip |
+| Bulk bar → Tags | the bar's own popover, tri-state |
+| Table view → Tags column | `TagCell`, a popover hung from the cell |
+| Title shorthand `@tag` | `TaskNameField` list, a completion and not a picker |
 
 ### Duration / estimate — ✅
 
@@ -196,9 +199,8 @@ On a phone it is a full-screen sheet with 44px targets.
 ## Next migrations, in order
 
 1. Project and section: one destination list (Move, bulk Move, `PlacementField`).
-2. Labels: one tag picker with a tri-state variant.
-3. Inline-edit fields: one style.
-4. Priority in the bulk bar through `Select`'s option rendering.
+2. Inline-edit fields: one style.
+3. Priority in the bulk bar through `Select`'s option rendering.
 
 ## Estimate storage and tag creation (1.20)
 
