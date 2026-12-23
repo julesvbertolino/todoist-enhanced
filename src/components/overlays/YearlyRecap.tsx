@@ -5,7 +5,7 @@ import { request } from '@/api/client';
 import { buildDemoCompleted } from '@/demo/demoData';
 import { firstName } from '@/domain/karma';
 import { avatarUrl } from '@/domain/colors';
-import { accountStart, comparisonStart, sameDateIn } from '@/domain/wrapped';
+import { accountStart, comparisonStart, periodBounds, periodKey, previousPeriod, quarterComparisonStart, sameDateIn } from '@/domain/wrapped';
 import { fetchWorkspaceArchive } from '@/api/workspaces';
 import type { CompletedItem, Project } from '@/domain/types';
 import type { TranslationKey } from '@/i18n';
@@ -21,9 +21,6 @@ import { canvasBlob, drawShareImage } from './recap/exportImage';
 import { currentAccent, inkOn } from './recap/ink';
 
 type History = { current: CompletedItem[]; previous: CompletedItem[] | null; productivity: Productivity | null; archivedProjects: Record<string, Project> | null };
-/** Todoist's upper bound is exclusive: the next midnight covers the entire year. */
-const bounds = (year: number) => [new Date(year, 0, 1), new Date(year + 1, 0, 1)] as const;
-
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Resolves after `ms`, or at once when the recap is closed. */
 const pause = (ms: number, signal: AbortSignal) => new Promise<void>((resolve) => {
@@ -64,7 +61,7 @@ function usePhone(): boolean {
 }
 
 /** Read on explicit request, never just because the dashboard rendered. */
-export function YearlyRecap({ year, onClose }: { year: number; onClose: () => void }) {
+export function YearlyRecap({ year, quarter = null, onClose }: { year: number; quarter?: number | null; onClose: () => void }) {
   const { locale, t } = useT();
   const fr = locale === 'fr';
   const label = (en: string, french: string) => fr ? french : en;
@@ -73,9 +70,11 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
   const accountId = snapshot.user?.id;
   const phone = usePhone();
   const [now] = useState(() => new Date());
-  const partial = year === now.getFullYear();
+  const partial = quarter === null && year === now.getFullYear();
   /* Where the comparison starts in the year before: 1 January, or the day the account was created then. Null: nothing fair to compare with, and nothing is read for it. */
-  const compareFrom = comparisonStart(year, accountStart(snapshot.user), partial ? now : null);
+  const compareFrom = quarter === null
+    ? comparisonStart(year, accountStart(snapshot.user), partial ? now : null)
+    : quarterComparisonStart({ year, quarter }, accountStart(snapshot.user));
   const compareKey = compareFrom?.getTime() ?? null;
   const [history, setHistory] = useState<History | null>(null);
   const [error, setError] = useState(false);
@@ -97,7 +96,9 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
     const { signal } = controller;
     if (!demo && !accountId) { setHistory(null); setError(true); return () => controller.abort(); }
     // Opened again a moment after being closed: what was read is still good, nothing is sent.
-    const cacheKey = `${demo ? 'demo' : accountId}:${year}:${partial ? 'running' : 'whole'}`;
+    const period = { year, quarter };
+    const earlier = previousPeriod(period);
+    const cacheKey = `${demo ? 'demo' : accountId}:${periodKey(period)}:${partial ? 'running' : 'whole'}`;
     if (attempt > 0) forgetRecap();
     const kept = cachedRecap<{ history: History; previousError: string | null }>(cacheKey);
     if (kept) {
@@ -105,12 +106,13 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
       return () => controller.abort();
     }
     setError(false); setPreviousError(null); setHistory(null); setReading(true); setReadShare(0); setChecked(0); setSlide(0);
-    const [since, end] = bounds(year);
+    const [since, end] = periodBounds(period);
     const until = partial ? now : end;
-    const previousEnd = bounds(year - 1)[1];
+    const previousEnd = periodBounds(earlier)[1];
     // Only the dates the comparison uses: from the day the account was created, when that was in the year before.
     const previousSince = compareKey === null ? previousEnd : new Date(compareKey);
     const previousUntil = partial ? sameDateIn(year - 1, now) : previousEnd;
+    /* The demo's history is one set of dates: moved into the period asked for. */
     const options = { recurring: true, requireRecurring: true } as const;
     // The size of the whole reading is known up front: both periods, window by window.
     const stepsNow = demo ? 0 : readSteps(since, until, options);
@@ -119,11 +121,12 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
     let doneNow = 0;
     let doneBefore = 0;
     const share = () => setReadShare(demo ? 1 : Math.min(1, (doneNow + doneBefore) / total));
-    const read = async (from: Date, to: Date, target: number, which: 'now' | 'before') => {
+    const read = async (from: Date, to: Date, which: 'now' | 'before') => {
       if (demo) {
         return buildDemoCompleted(localeRef.current).map((item) => {
           const at = new Date(item.completed_at);
-          at.setFullYear(target);
+          if (quarter === null) at.setFullYear(from.getFullYear());
+          else at.setFullYear(from.getFullYear(), from.getMonth() + at.getMonth() % 3, Math.min(at.getDate(), 28));
           return { ...item, completed_at: at.toISOString() };
         });
       }
@@ -141,13 +144,13 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
     const stats = demo ? Promise.resolve(null) : request<Productivity>('/tasks/completed/stats', { signal }).catch(() => null);
     void (async () => {
       try {
-        const current = await read(since, until, year, 'now');
+        const current = await read(since, until, 'now');
         if (signal.aborted) return;
         const archivedProjects = archivedNames(current);
         let previous: CompletedItem[] | null = null;
         let previousFailure: string | null = null;
         if (current.length && compareKey !== null) {
-          try { previous = await read(previousSince, previousUntil, year - 1, 'before'); } catch (cause) { if (signal.aborted) return; /* The comparison is optional, but its absence is told. */ previousFailure = cause instanceof Error ? cause.message : String(cause); setPreviousError(previousFailure); }
+          try { previous = await read(previousSince, previousUntil, 'before'); } catch (cause) { if (signal.aborted) return; /* The comparison is optional, but its absence is told. */ previousFailure = cause instanceof Error ? cause.message : String(cause); setPreviousError(previousFailure); }
         }
         doneNow = stepsNow; doneBefore = stepsBefore; share();
         if (signal.aborted) return;
@@ -170,15 +173,15 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
       }
     })();
     return () => controller.abort();
-  }, [year, partial, now, demo, accountId, attempt, compareKey]);
+  }, [year, quarter, partial, now, demo, accountId, attempt, compareKey]);
 
   const built = useMemo(() => history ? buildRecapView({
-    current: history.current, previous: history.previous, snapshot, personId: demo ? undefined : accountId, year,
+    current: history.current, previous: history.previous, snapshot, personId: demo ? undefined : accountId, year, quarter,
     through: partial ? now : null, productivity: history.productivity, archivedProjects: history.archivedProjects,
     rankName: (key) => t(`karma.${key}` as TranslationKey),
     user: { first: firstName(snapshot.user?.full_name), avatar: avatarUrl(snapshot.user) },
     site: SITE_URL.replace('https://', ''),
-  }) : null, [history, snapshot, demo, accountId, year, partial, now, t]);
+  }) : null, [history, snapshot, demo, accountId, year, quarter, partial, now, t]);
   const slides = useMemo(() => built && built.view.total > 0 ? buildStory(built.view, { fr, portrait: phone }) : [], [built, fr, phone]);
   const current = slides[Math.min(slide, Math.max(0, slides.length - 1))];
   const last = slides.length > 0 && slide >= slides.length - 1;
@@ -254,8 +257,10 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
   };
 
   const chapters = [
-    label('Your tasks of the year', 'Vos tâches de l’année'), label('Your standout days', 'Vos jours forts'), label('Your peak hour', 'Votre heure de pointe'),
-    label('Your projects', 'Vos projets'), label('Your karma', 'Votre karma'), label('Your share image', 'Votre image à partager'),
+    quarter === null ? label('Your tasks of the year', 'Vos tâches de l’année') : label('Your tasks of the quarter', 'Vos tâches du trimestre'),
+    label('Your standout days', 'Vos jours forts'), label('Your peak hour', 'Votre heure de pointe'),
+    label('Your projects', 'Vos projets'), quarter === null ? label('Your karma', 'Votre karma') : label('Your consistency', 'Votre régularité'),
+    quarter === null ? label('Your share image', 'Votre image à partager') : label('Your finishing touches', 'Les derniers détails'),
   ];
   const eased = useEased(readShare);
   const percent = Math.floor(eased * 100);
@@ -265,7 +270,7 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
   const cover = !!current?.wash;
   const style = { '--on-accent': ink, '--cover-button-text': ink === '#fff' ? 'color-mix(in srgb, var(--accent) 62%, #000)' : 'var(--accent)' } as CSSProperties;
 
-  return <Overlay open onClose={onClose} label={label('Yearly recap', 'Récap annuel')} size="full">
+  return <Overlay open onClose={onClose} label={quarter === null ? label('Yearly recap', 'Récap annuel') : label('Quarterly recap', 'Récap trimestriel')} size="full">
     <div className="yearly-recap" data-cover={cover || undefined} data-phone={phone || undefined} style={style}>
       <div className="yearly-cover" aria-hidden="true" />
       <button className="iconbtn yearly-close" aria-label={t('common.close')} title={t('common.close')} onClick={onClose}><Icon name="close" /></button>
@@ -281,7 +286,7 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
         </div>
       </div>}
       {error && <div className="yearly-empty" role="alert"><h2>{label('Your recap could not be loaded', 'Impossible de charger votre récap')}</h2><p>{label('Todoist did not provide the complete history. Please try again later.', 'Todoist n’a pas fourni l’historique complet. Réessayez plus tard.')}</p><button className="btn primary" onClick={() => setAttempt((n) => n + 1)}>{label('Retry', 'Réessayer')}</button></div>}
-      {history && built && !slides.length && <div className="yearly-empty"><h2>{label('No completed tasks found', 'Aucune tâche terminée trouvée')}</h2><p>{label('There is no recap to show for this year.', 'Il n’y a pas de récap à afficher pour cette année.')}</p></div>}
+      {history && built && !slides.length && <div className="yearly-empty"><h2>{label('No completed tasks found', 'Aucune tâche terminée trouvée')}</h2><p>{label('There is no recap to show for this period.', 'Il n’y a pas de récap à afficher pour cette période.')}</p></div>}
       {current && <>
         <div className="yearly-progress" aria-hidden="true">{slides.map((s, i) => <span key={s.id} className={i <= slide ? 'active' : ''} />)}</div>
         <div className="yearly-viewport">
@@ -289,10 +294,10 @@ export function YearlyRecap({ year, onClose }: { year: number; onClose: () => vo
         </div>
         <p className="yearly-sr-only" role="status" aria-live="polite">{current.summary}</p>
         {(built?.excluded ?? 0) > 0 && <p className="yearly-recap-notice" role="status">{fr ? `${built!.excluded} ${built!.excluded > 1 ? 'tâches ont été exclues' : 'tâche a été exclue'} : Todoist ne précise pas qui les a terminées.` : `${built!.excluded} ${built!.excluded === 1 ? 'task was' : 'tasks were'} excluded because Todoist did not identify who completed them.`}</p>}
-        {previousError && <p className="yearly-recap-notice" role="status" title={previousError}>{fr ? `La comparaison avec ${year - 1} n’a pas pu être chargée. Rouvrez le récap pour réessayer.` : `The comparison with ${year - 1} could not be loaded. Open the recap again to retry.`}</p>}
+        {previousError && <p className="yearly-recap-notice" role="status" title={previousError}>{fr ? `La comparaison n’a pas pu être chargée. Rouvrez le récap pour réessayer.` : `The comparison could not be loaded. Open the recap again to retry.`}</p>}
         {slide > 0 && <button className="yearly-arrow yearly-arrow-prev" aria-label={label('Previous', 'Précédent')} onClick={previous}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>}
         {!last && <button className="yearly-arrow yearly-arrow-next" aria-label={label('Next', 'Suivant')} onClick={next}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5" /></svg></button>}
-        {last && <footer ref={footerRef} className="yearly-recap-nav">
+        {last && quarter === null && <footer ref={footerRef} className="yearly-recap-nav">
           <div className="yearly-share-actions"><button className="btn primary yearly-share-btn" onClick={() => { void shareImage('save'); }}><Icon name="download" size="sm" />{label('Save image', 'Enregistrer l’image')}</button><button className="btn yearly-share-btn" onClick={() => { void shareImage('copy'); }}><Icon name="copy" size="sm" />{label('Copy image', 'Copier l’image')}</button><button className="btn yearly-share-btn" title={label('Copies the image, then opens X with a text. Paste the image into your post.', 'Copie l’image, puis ouvre X avec un texte. Collez l’image dans votre message.')} onClick={() => { void shareOnX(); }}><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M18.2 2.3h3.3l-7.2 8.3 8.5 11.2h-6.7l-5.2-6.8-6 6.8H1.6l7.7-8.9L1.2 2.3H8l4.7 6.2zm-1.2 17.5h1.8L7 4.2H5.1z" /></svg>{label('Share on X', 'Partager sur X')}</button><button className="btn" onClick={onClose}>{label('Done', 'Terminer')}</button><span role="status">{shareState === 'saved' ? label('Image saved', 'Image enregistrée') : shareState === 'copied' ? label('Image copied', 'Image copiée') : shareState === 'error' ? label('Could not export the image', 'Impossible d’exporter l’image') : ''}</span></div>
         </footer>}
       </>}

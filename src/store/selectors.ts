@@ -9,7 +9,7 @@ import {
 } from '@/domain/types';
 import { estimateOf, effectiveEstimate } from '@/domain/estimates';
 import { dueDate, deadlineDate, hasTime } from '@/domain/dates';
-import { differenceInCalendarDays, startOfMonth, startOfWeek, startOfYear } from 'date-fns';
+import { differenceInCalendarDays, startOfDay, startOfMonth, startOfWeek, startOfYear } from 'date-fns';
 import { bucketOf, hasLabel, isOpen, isQuick, splitQuick } from '@/domain/views';
 import type { RowOrder } from '@/domain/dnd';
 import { PREFERENCES_TASK_CONTENT } from './prefs';
@@ -275,12 +275,15 @@ export function projectRanks(snapshot: Snapshot, workspaceOrder: string[] = []):
  * equal.
  */
 const compareDue = (a: Item, b: Item): number => {
-  const da = dueDate(a)?.getTime();
-  const db = dueDate(b)?.getTime();
-  if (da === undefined && db === undefined) return 0;
-  if (da === undefined) return 1;
-  if (db === undefined) return -1;
-  return da - db;
+  const da = dueDate(a);
+  const db = dueDate(b);
+  if (!da && !db) return 0;
+  if (!da) return 1;
+  if (!db) return -1;
+  /* On one day, a task with a time comes before one without, as in Todoist. */
+  return startOfDay(da).getTime() - startOfDay(db).getTime()
+    || Number(hasTime(b.due)) - Number(hasTime(a.due))
+    || da.getTime() - db.getTime();
 };
 
 /** Todoist stores labels by id while a task carries their names. */
@@ -304,24 +307,23 @@ export function sortItems(
      `day_order`, and a task never put in place by hand has neither. */
   order: RowOrder = 'project',
   snapshot?: Snapshot,
-  /* Ties broken by the project's place in the sidebar (#182). Only the pages
-     that read like Todoist's Today ask for it: elsewhere (Gathering dust, a
-     tag) the order of arrival is the meaningful tiebreak. */
-  byProject = false,
   /* The sidebar's order of spaces, so a tie is settled the way the sidebar
-     reads (#407); without it "My projects" always comes first. */
-  workspaceOrder: string[] = [],
+     reads (#407); without it "My projects" always comes first. Null for a
+     list that is not about projects (Gathering dust reads by age). */
+  workspaceOrder: string[] | null = [],
 ): Item[] {
   const copy = [...items];
   const estimate = (i: Item) => effectiveEstimate(i, childrenOf).minutes;
 
   // Only the label sort needs this, and needs it built once rather than
   // once per comparison.
-  /* Same for the project ranks: only the two sorts that read like Todoist's
-     Today use them, and only on a list drawn from several projects. */
-  const ranks = byProject && snapshot && order === 'day' && (sort === 'priority' || sort === 'due' || sort === 'smart')
-    ? projectRanks(snapshot, workspaceOrder)
-    : undefined;
+  /* A list drawn from several projects reads in the sidebar's order (#182).
+     A sort settles its ties by project first; only the manual sort lets the
+     order placed by hand (`day_order`) come before it, as in Todoist. */
+  const ranks = snapshot && (workspaceOrder || sort === 'project') && (order === 'day' || sort === 'project')
+    ? projectRanks(snapshot, workspaceOrder ?? []) : undefined;
+  const tie = (a: Item, b: Item) => (order === 'day' ? projectRankOf(ranks, a) - projectRankOf(ranks, b) : 0)
+    || manualCompare(a, b, order, ranks);
   const labelPositions = snapshot ? labelOrderByName(snapshot) : new Map<string, number>();
   const labelRank = (item: Item): [bucket: number, position: number, unknown: string] => {
     const labels = item.labels.filter((label) => !label.toLowerCase().startsWith('est-'));
@@ -341,32 +343,32 @@ export function sortItems(
            order and finally the day the task was added. */
         return compareDue(a, b) || b.priority - a.priority
           || (a.deadline?.date ?? '9999').localeCompare(b.deadline?.date ?? '9999')
-          || manualCompare(a, b, order, ranks) || (a.added_at ?? '').localeCompare(b.added_at ?? '');
+          || tie(a, b) || (a.added_at ?? '').localeCompare(b.added_at ?? '');
       case 'priority':
         // Todoist stores 4 as the most urgent, so the higher number comes first.
         // Same priority, then the sooner date: two P1s read in the order
         // they are due, not in whatever order they happen to sit in.
-        return b.priority - a.priority || compareDue(a, b) || manualCompare(a, b, order, ranks);
+        return b.priority - a.priority || compareDue(a, b) || tie(a, b);
       case 'deadline':
-        return (a.deadline?.date ?? '9999').localeCompare(b.deadline?.date ?? '9999') || manualCompare(a, b, order);
+        return (a.deadline?.date ?? '9999').localeCompare(b.deadline?.date ?? '9999') || tie(a, b);
       case 'project':
-        return (snapshot?.projects[a.project_id]?.name ?? '').localeCompare(snapshot?.projects[b.project_id]?.name ?? '') || manualCompare(a, b, order);
+        return projectRankOf(ranks, a) - projectRankOf(ranks, b) || tie(a, b);
       case 'description':
-        return (a.description ?? '').localeCompare(b.description ?? '') || manualCompare(a, b, order);
+        return (a.description ?? '').localeCompare(b.description ?? '') || tie(a, b);
       case 'due':
-        return compareDue(a, b) || manualCompare(a, b, order, ranks);
+        return compareDue(a, b) || tie(a, b);
       case 'added-asc':
       case 'added-desc': {
         const direction = sort === 'added-asc' ? 1 : -1;
         return (a.added_at ?? '').localeCompare(b.added_at ?? '') * direction
-          || manualCompare(a, b, order);
+          || tie(a, b);
       }
       case 'assignee': {
         if (!a.responsible_uid && b.responsible_uid) return 1;
         if (a.responsible_uid && !b.responsible_uid) return -1;
         return (snapshot ? assigneeName(snapshot, a.responsible_uid).localeCompare(assigneeName(snapshot, b.responsible_uid)) : 0)
           || (a.responsible_uid ?? '').localeCompare(b.responsible_uid ?? '')
-          || manualCompare(a, b, order);
+          || tie(a, b);
       }
       case 'alphabetical':
         return displayTaskContent(a).localeCompare(displayTaskContent(b));
@@ -375,10 +377,10 @@ export function sortItems(
         const direction = sort === 'estimate-asc' ? 1 : -1;
         const ea = estimate(a);
         const eb = estimate(b);
-        if (ea === null && eb === null) return manualCompare(a, b, order);
+        if (ea === null && eb === null) return tie(a, b);
         if (ea === null) return 1;
         if (eb === null) return -1;
-        return (ea - eb) * direction || manualCompare(a, b, order);
+        return (ea - eb) * direction || tie(a, b);
       }
       case 'label': {
         const [bucketA, positionA, unknownA] = labelRank(a);
@@ -386,7 +388,7 @@ export function sortItems(
         return bucketA - bucketB
           || positionA - positionB
           || unknownA.localeCompare(unknownB)
-          || manualCompare(a, b, order);
+          || tie(a, b);
       }
       case 'manual':
       default:
@@ -422,10 +424,11 @@ export function pullQuick(
   snapshot: Snapshot,
   now = new Date(),
   threshold = 5,
+  workspaceOrder: string[] = [],
 ): { quick: Item[]; rest: Item[] } {
   if (!enabled) return { quick: [], rest: items };
   const { quick, rest } = splitQuick(items, now, threshold);
-  return { quick: sortItems(quick, sort, childrenOf, order, snapshot), rest };
+  return { quick: sortItems(quick, sort, childrenOf, order, snapshot, workspaceOrder), rest };
 }
 
 export interface Group {

@@ -1,7 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { isTopOverlay, overlayCount, pushOverlay, removeOverlay } from './overlayStack';
+import { isTopOverlay, pushOverlay, removeOverlay } from './overlayStack';
 import { SheetGrip } from '../SheetChrome';
+import { usePhone } from '@/hooks/usePhone';
 
 interface OverlayProps {
   open: boolean;
@@ -35,8 +36,10 @@ interface OverlayProps {
 /** How long a side panel takes to leave. The enter is 160ms; leaving is quicker. */
 const SIDE_EXIT_MS = 320;
 
-/** What the page's scroll was set to before the first dialog took it. */
+/** What the page's scroll was set to before the first modal dialog took it. */
 let scrollWas = '';
+/** Modal dialogs holding it. A side panel beside the page is not one (#490). */
+let scrollLocks = 0;
 
 /**
  * Something open in front of the dialog: a menu, a date picker, a select.
@@ -95,10 +98,14 @@ function returnFocus(el: HTMLElement | null | undefined, byPointer: boolean) {
  * The shell every dialog shares: a scrim that closes on click, Escape to
  * dismiss, focus moved inside on open, kept inside while it is up, returned to
  * where it came from on close, and the page behind held still throughout.
+ * A side panel on a wider screen is not modal: no scrim, no trap, no held page.
  */
 export function Overlay({
   open, onClose, children, label, variant = 'sheet', size = 'md', returnFocusTo, overlayId, anchor,
 }: OverlayProps) {
+  /* A side panel stands beside the page, which stays usable (#490). On a phone it covers it. */
+  const phone = usePhone();
+  const modal = variant !== 'side' || phone;
   const ownId = useId();
   const id = overlayId ?? ownId;
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -133,12 +140,16 @@ export function Overlay({
     if (!open) return;
 
     restoreTo.current = opener.current;
+    const panel = sheetRef.current;
     /* The first dialog to open remembers the scroll setting and the last one to
        close gives it back, whatever order they close in: a second dialog used
        to remember the "hidden" the first had just set. */
-    if (overlayCount() === 0) scrollWas = document.body.style.overflow;
     pushOverlay(id);
-    document.body.style.overflow = 'hidden';
+    if (modal) {
+      if (scrollLocks === 0) scrollWas = document.body.style.overflow;
+      scrollLocks += 1;
+      document.body.style.overflow = 'hidden';
+    }
 
     const onKey = (e: KeyboardEvent) => {
       /* Every open dialog hears every key, and the oldest hears it first. Only
@@ -158,6 +169,10 @@ export function Overlay({
            The pickers draw themselves into the document rather than into the
            sheet, which is why this looks for them there. */
         if (document.querySelector(OPEN_INSIDE)) return;
+        /* Beside the page, a field being typed in on the page keeps its own Escape. */
+        const target = e.target as HTMLElement | null;
+        if (!modal && target?.closest('input, textarea, [contenteditable="true"]')
+          && !sheetRef.current?.contains(target)) return;
         e.stopPropagation();
         closeRef.current();
         return;
@@ -168,7 +183,7 @@ export function Overlay({
          through a sidebar there was no point reaching, and the only way back
          was to keep tabbing until it came round again. It comes round at the
          edges of the dialog instead. */
-      if (e.key !== 'Tab') return;
+      if (e.key !== 'Tab' || !modal) return;
       const sheet = sheetRef.current;
       if (!sheet) return;
       const stops = [...sheet.querySelectorAll<HTMLElement>(FOCUSABLE)]
@@ -209,11 +224,17 @@ export function Overlay({
     return () => {
       document.removeEventListener('keydown', onKey);
       removeOverlay(id);
-      if (overlayCount() === 0) document.body.style.overflow = scrollWas;
+      if (modal) {
+        scrollLocks -= 1;
+        if (scrollLocks === 0) document.body.style.overflow = scrollWas;
+      }
+      /* Beside the page, someone who has gone back to it keeps their place there. */
+      const on = document.activeElement;
+      if (!modal && on && on !== document.body && !panel?.contains(on)) return;
       returnFocus(returnRef.current?.() ?? restoreTo.current, openedByPointer.current);
     };
-    /* `open` and nothing else. See closeRef above. */
-  }, [open, id]);
+    /* Nothing a render changes. See closeRef above. */
+  }, [open, id, modal]);
 
   /* A side panel takes a moment to leave: it is not unmounted until its exit
      has played (`SIDE_EXIT_MS`, matched by the stylesheet), and in that time
@@ -254,9 +275,10 @@ export function Overlay({
      dialog inside `.app` made every change in it, each letter typed included,
      restyle thousands of rows behind it on a long list (#366, #367). */
   return createPortal(
-    <div className={`overlay${open ? ' open' : ' leaving'}${hung ? ' hung' : ''}`} role="dialog" aria-modal="true" aria-label={label}>
-      <div className="scrim" onClick={open ? onClose : undefined} />
-      <div className={sheetClass} ref={sheetRef} style={hung ?? undefined}>
+    <div className={`overlay${open ? ' open' : ' leaving'}${hung ? ' hung' : ''}${modal ? '' : ' nonmodal'}`}
+      role="dialog" aria-modal={modal || undefined} aria-label={label}>
+      {modal && <div className="scrim" onClick={open ? onClose : undefined} />}
+      <div className={sheetClass} ref={sheetRef} style={hung ?? undefined} tabIndex={modal ? undefined : -1}>
         {/* A phone's sheet comes up from the bottom and goes back down under a finger (#293). */}
         <SheetGrip onClose={onClose} close={false} />
         {children}

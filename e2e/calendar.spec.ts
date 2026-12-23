@@ -458,7 +458,7 @@ test('historical features show relevant previews, in English even when the app i
   expect(await history.locator('.whatsnew-change.design .changelog-preview').count()).toBe(await history.locator('.whatsnew-change.design.whatsnew-illustrated').count());
   await expect(history.locator('.whatsnew-change.fix .changelog-preview')).toHaveCount(0);
   await history.getByRole('button', { name: 'Versions', exact: true }).click();
-  await page.getByRole('option', { name: 'Version 2.2.0', exact: true }).click();
+  await page.getByRole('option', { name: 'Version 2.2', exact: true }).click();
   const sidebar = history.locator('#whatsnew-2-2-0 [data-changelog-preview="sidebarFilters"]');
   await expect(sidebar).toBeInViewport();
   const sidebarImage = sidebar.locator('img');
@@ -474,7 +474,7 @@ test('historical features show relevant previews, in English even when the app i
   await expect(sidebarImage).toBeVisible();
   expect(await sidebarImage.evaluate((image: HTMLImageElement) => image.src)).toContain('2.2.0-0');
   await history.getByRole('button', { name: 'Versions', exact: true }).click();
-  await page.getByRole('option', { name: 'Version 2.2.0', exact: true }).click();
+  await page.getByRole('option', { name: 'Version 2.2', exact: true }).click();
   await page.screenshot({ path: testInfo.outputPath('changelog-filtres-francais.png'), fullPage: true, animations: 'disabled' });
   await page.setViewportSize({ width: 390, height: 844 });
   await sidebar.scrollIntoViewIfNeeded();
@@ -500,7 +500,7 @@ test('every changelog entry has a title, old big features have a picture in the 
   const frames = await history.locator('.changelog-preview:not(.changelog-illustration)').evaluateAll((els) => els.map((el) => `${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`));
   expect(new Set(frames).size).toBe(1);
   await history.getByRole('button', { name: 'Versions', exact: true }).click();
-  await page.getByRole('option', { name: 'Version 2.0.0', exact: true }).click();
+  await page.getByRole('option', { name: 'Version 2.0', exact: true }).click();
   const example = history.locator('[data-changelog-preview="projectView"]');
   await example.scrollIntoViewIfNeeded();
   const image = example.locator('img');

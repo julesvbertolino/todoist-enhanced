@@ -5,7 +5,7 @@ test('after an update, What’s new says "since your last visit" and labels each
   await page.evaluate(() => window.dispatchEvent(new CustomEvent('enhanced:changelog', { detail: { versions: ['2.3.0'] } })));
   const dialog = page.getByRole('dialog', { name: 'What’s new since your last visit' });
   await expect(dialog.getByRole('heading', { name: 'What’s new since your last visit' })).toBeVisible();
-  await expect(dialog.locator('.whatsnew-version').first()).toContainText('2.3.0');
+  await expect(dialog.locator('.whatsnew-version').first()).toContainText('2.3');
   await expect(dialog.locator('.whatsnew-release')).toHaveCount(0);
 });
 

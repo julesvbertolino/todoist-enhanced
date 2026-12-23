@@ -1,5 +1,7 @@
-.changelog-preview{position:relative;aspect-ratio:5/2;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:0 8px 25px #00000008;font-size:11px;line-height:1.5;min-width:0;overflow:hidden;user-select:none;pointer-events:none;color:var(--text)}
-.cv-fit{position:absolute;left:15px;transform-origin:0 0}
+.changelog-preview{position:relative;aspect-ratio:16/9;border:1px solid var(--border);border-radius:12px;background:linear-gradient(160deg,#fff,var(--preview-tint,#f6f6f8));box-shadow:0 8px 25px #00000008;font-size:11px;line-height:1.5;min-width:0;overflow:hidden;user-select:none;pointer-events:none;color:var(--text)}
+/* One pale backdrop for every picture; a drawing made in the page stands on it as a white card. */
+.cv-fit{position:absolute;left:15px;transform-origin:0 0;padding:10px 12px;border-radius:10px;background:var(--surface);box-shadow:0 4px 14px #25253214}
+:root[data-theme="dark"] .changelog-preview:not(.changelog-illustration){background:var(--subtle)}
 .changelog-preview *{box-sizing:border-box}
 .cv-title{display:block;font-size:11px;margin:0 0 10px;font-weight:650;line-height:1.5}
 .cv-row{display:flex;align-items:center;gap:7px;padding:7px 5px;min-width:0;border-radius:6px;font-size:10px}
@@ -142,7 +144,7 @@
 .cv-focus-actions{display:flex;gap:5px;margin-top:3px}
 .cv-pill.cv-paused{color:var(--muted);font-weight:500}
 .cv-states{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-around;align-items:start;gap:10px;padding:14px 0 6px}.cv-states>div{display:grid;justify-items:center;gap:8px}.cv-states .cv-pill{height:26px;font-size:11px;padding:0 11px;gap:6px}.cv-states small{font-size:9px;color:var(--muted)}
-.cv-states{gap:6px!important;justify-content:center!important}.cv-states .cv-pill{white-space:nowrap;height:22px;font-size:9.5px;padding:0 8px;gap:4px}.cv-states .cv-pill svg{flex:none}
+.cv-states{gap:6px;justify-content:center}.cv-states .cv-pill{white-space:nowrap;height:22px;font-size:9.5px;padding:0 8px;gap:4px}.cv-states .cv-pill svg{flex:none}
 
 /* Subtask details: the same three subtasks, bare on the left and complete on the right. */
 .cv-before-after{display:grid;grid-template-columns:1fr 16px 1.3fr;gap:10px;align-items:center}
@@ -166,8 +168,8 @@
 .cv-empty-project span { color:var(--muted); }
 .cv-empty-project b { padding:6px 12px; border-radius:999px; color:white; background:var(--accent); margin-top:4px; }
 
-.cv-picker.ptitle-icons{position:static;width:340px!important}
-.cv-picker .iconpickergrid{height:38px!important;overflow:hidden}
+.cv-picker.ptitle-icons{position:static;width:340px}
+.cv-picker.ptitle-icons .iconpickergrid{height:38px;overflow:hidden}
 .cv-picker .project-picker-color-label{margin:8px 0 4px}
 .cv-picker{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--sh-md);padding:12px}
 
@@ -221,4 +223,9 @@
 /* The menu fills its frame instead of floating in it as a card. */
 .changelog-preview .cv-quick-menu{max-width:none;margin:0;border:0;border-radius:0;padding:4px 18px}
 
-.changelog-preview.changelog-illustration{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#fde6e3}
+.changelog-preview.changelog-illustration{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:linear-gradient(160deg,#fff,var(--preview-tint,#f6f6f8))}
+
+/* Nearly white, in the hue of the section around it: a flat grey read as dirt on the coloured panels. Light in both themes, like the drawings. */
+.whatsnew-category.new .changelog-preview{--preview-tint:#f8f4fd}
+.whatsnew-category.design .changelog-preview{--preview-tint:#f2f8fe}
+.whatsnew-category.fix .changelog-preview{--preview-tint:#fefaed}

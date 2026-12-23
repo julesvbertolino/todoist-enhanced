@@ -18,7 +18,7 @@ import { HireNote } from '@/components/HireNote';
 import { useMemo, useState } from 'react';
 import { ProjectMenu } from '@/components/ProjectMenu';
 import { PageHeader } from '@/components/PageHeader';
-import { SubtasksProvider } from '@/components/TaskRow';
+import { SubtaskSortProvider, SubtasksProvider } from '@/components/TaskRow';
 import { DisplayMenu } from '@/components/DisplayMenu';
 import { PomodoroButton } from '@/components/PomodoroButton';
 import { MatrixSurface } from '@/components/MatrixBoard';
@@ -160,8 +160,8 @@ function SimpleListBody({
        tasks stay in the lists the query draws rather than leaving for Quick. */
     () => current.mode === 'table' || kind === 'filter' || (current.mode === 'board' && current.group !== 'none')
       ? { quick: [], rest: scoped }
-      : pullQuick(scoped, prefs.showQuickGroup, current.sort, childrenOf, order, snapshot, new Date(), prefs.quickThreshold),
-    [kind, scoped, current.mode, current.group, current.sort, prefs.showQuickGroup, prefs.quickThreshold, childrenOf, order, snapshot],
+      : pullQuick(scoped, prefs.showQuickGroup, current.sort, childrenOf, order, snapshot, new Date(), prefs.quickThreshold, prefs.workspaceOrder),
+    [kind, scoped, current.mode, current.group, current.sort, prefs.showQuickGroup, prefs.quickThreshold, childrenOf, order, snapshot, prefs.workspaceOrder],
   );
   /* Under Quick, on Someday only: what has sat there for months (#161). Quick
      has taken its own already, so nothing is listed twice. The group is oldest
@@ -175,7 +175,7 @@ function SimpleListBody({
       months: prefs.dustAfterMonths, kept: dustKept,
     });
     return {
-      dust: current.sort === 'manual' ? dust : sortItems(dust, current.sort, childrenOf, order, snapshot),
+      dust: current.sort === 'manual' ? dust : sortItems(dust, current.sort, childrenOf, order, snapshot, null),
       rest,
     };
   }, [kind, split.rest, prefs.showDustGroup, prefs.dustAfterMonths, dustKept,
@@ -183,8 +183,8 @@ function SimpleListBody({
   const pool = dustSplit.rest;
 
   const ordered = useMemo(
-    () => sortItems(pool, current.sort, childrenOf, order, snapshot),
-    [pool, current.sort, childrenOf, order, snapshot],
+    () => sortItems(pool, current.sort, childrenOf, order, snapshot, prefs.workspaceOrder),
+    [pool, current.sort, childrenOf, order, snapshot, prefs.workspaceOrder],
   );
 
   const load = useMemo(
@@ -432,7 +432,7 @@ function SimpleListBody({
             const ownMatches = new Set(part.ids);
             const partChildrenOf = (id: string) => allChildrenOf(id).filter((child) => ownMatches.has(child.id));
             return { id: `query-${index}`, title: part.query,
-              items: sortItems(applyFilters(filterPool(part.ids), current.filters, snapshot, partChildrenOf), current.sort, partChildrenOf, order, snapshot),
+              items: sortItems(applyFilters(filterPool(part.ids), current.filters, snapshot, partChildrenOf), current.sort, partChildrenOf, order, snapshot, prefs.workspaceOrder),
               childrenOf: partChildrenOf };
           }) : current.mode === 'board' && current.group === 'none'
             ? [
@@ -461,8 +461,8 @@ export function SimpleListView(props: SimpleListViewProps) {
   const prefs = useStore((s) => s.prefs);
   const viewKey = viewKeyOf(props);
   return (
-    <SubtasksProvider value={viewPrefs(prefs, viewKey).filters.showSubtasks}>
+    <SubtasksProvider value={viewPrefs(prefs, viewKey).filters.showSubtasks}><SubtaskSortProvider value={viewPrefs(prefs, viewKey).sort}>
       <SimpleListBody {...props} />
-    </SubtasksProvider>
+    </SubtaskSortProvider></SubtasksProvider>
   );
 }

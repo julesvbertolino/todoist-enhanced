@@ -12,6 +12,8 @@ import { bentoHtml } from './bento';
 
 export interface RecapView {
   year: number;
+  /** A quarter of that year (1 to 4): three months, no karma and no picture to share. */
+  quarter?: number | null;
   /** The year is not over: figures cover January to `through`. */
   partial: boolean;
   /** Today's date, for a year in progress. */
@@ -57,8 +59,9 @@ export interface StoryEnv { fr: boolean; portrait: boolean }
  * What this year is compared with, in words that name the stretch when it is
  * not the whole year before: "than from 15 September to 8 December 2025".
  */
-export function comparedThan(v: Pick<RecapView, 'year' | 'partial' | 'through' | 'comparison'>, L: (en: string, fr: string) => string, intl: string): string {
+export function comparedThan(v: Pick<RecapView, 'year' | 'quarter' | 'partial' | 'through' | 'comparison'>, L: (en: string, fr: string) => string, intl: string): string {
   const since = v.comparison?.since;
+  if ('quarter' in v && v.quarter) return L('than the quarter before', 'qu’au trimestre précédent');
   if (!since) return v.partial ? L(`than at this point in ${v.year - 1}`, `qu’à la même date en ${v.year - 1}`) : L('than last year', 'que l’an dernier');
   const day = (month: number, date: number, year?: number) => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'long', ...(year ? { year: 'numeric' } : {}) }).format(new Date(year ?? 2001, month, date));
   const from = day(Number(since.slice(5, 7)) - 1, Number(since.slice(8, 10)));
@@ -98,14 +101,20 @@ export function buildStory(v: RecapView, env: StoryEnv): StorySlide[] {
   const day = (i: number) => v.scene[i % v.scene.length];
   const argmax = (a: number[]) => a.indexOf(Math.max(...a));
   const slides: StorySlide[] = [];
+  const quarter = v.quarter ?? null;
+  const firstMonth = quarter === null ? 0 : (quarter - 1) * 3;
+  const monthCount = quarter === null ? 12 : 3;
+  /** How the period is named on its own, and the one it is compared with. */
+  const periodName = quarter === null ? String(v.year) : `${L('Q', 'T')}${quarter} ${v.year}`;
+  const earlierName = quarter === null ? String(v.year - 1) : quarter === 1 ? `${L('Q', 'T')}4 ${v.year - 1}` : `${L('Q', 'T')}${quarter - 1} ${v.year}`;
   const dayLabel = (date: string, withYear = false) => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'long', ...(withYear ? { year: 'numeric' } : {}) }).format(parseDay(date));
 
   /* ---------- Opening: the months roll, the year lands ---------- */
-  const months = Array.from({ length: 12 }, (_, i) => monthName(i));
+  const months = Array.from({ length: monthCount }, (_, i) => monthName(firstMonth + i));
   slides.push({
     id: 'opening', wash: true,
-    summary: L(`Your ${v.year} in tasks.`, `Votre année ${v.year} en tâches.`),
-    html: `<div class="c"><div class="mid" style="color:inherit;font-size:12cqi">${reel(months.concat([String(v.year)]), { t: 200, dur: 2600, style: '--ease:cubic-bezier(.5,0,.15,1)' })}</div>${block('fi sub', L('Your year in tasks', 'Votre année en tâches'), 2900, 'margin-top:-2.2cqi')}</div>`,
+    summary: quarter === null ? L(`Your ${v.year} in tasks.`, `Votre année ${v.year} en tâches.`) : L(`Your ${periodName} in tasks.`, `Votre trimestre ${periodName} en tâches.`),
+    html: `<div class="c"><div class="mid" style="color:inherit;font-size:12cqi">${reel(months.concat([periodName]), { t: 200, dur: 2600, style: '--ease:cubic-bezier(.5,0,.15,1)' })}</div>${block('fi sub', quarter === null ? L('Your year in tasks', 'Votre année en tâches') : L('Your quarter in tasks', 'Votre trimestre en tâches'), 2900, 'margin-top:-2.2cqi')}</div>`,
   });
 
   /* ---------- Total: a carpet of real tasks, the count rolls ---------- */
@@ -120,7 +129,7 @@ export function buildStory(v: RecapView, env: StoryEnv): StorySlide[] {
     carpet += `<div style="width:48cqi;flex:none;display:flex;flex-direction:column;gap:2cqi;margin-top:${c % 2 ? -20 : 0}cqi">${column}</div>`;
   }
   const digits = nf(v.total).replace(/\D/g, '').length;
-  const totalTail = v.partial ? L(`tasks completed so far in ${v.year}`, `tâches terminées depuis janvier ${v.year}`) : L(`tasks completed in ${v.year}`, `tâches terminées en ${v.year}`);
+  const totalTail = quarter !== null ? L(`tasks completed in ${periodName}`, `tâches terminées au ${periodName}`) : v.partial ? L(`tasks completed so far in ${v.year}`, `tâches terminées depuis janvier ${v.year}`) : L(`tasks completed in ${v.year}`, `tâches terminées en ${v.year}`);
   // The scenery spreads over the whole screen, not only the stage; a soft veil keeps the figure readable.
   const field = 'position:absolute;left:50%;top:50%;width:400cqi;height:260cqi;margin:-130cqi 0 0 -200cqi';
   slides.push({
@@ -146,7 +155,7 @@ export function buildStory(v: RecapView, env: StoryEnv): StorySlide[] {
         ? L(`That’s <em>${timesText} times as many</em> tasks ${than}`, `C’est <em>${timesText} fois plus</em> de tâches ${than}`)
         : delta > 0
           ? L(`That’s <em>${rounded}% more</em> ${than}`, `C’est <em>${rounded}\u00a0% de plus</em> ${than}`)
-          : L(`<em>${rounded}% less</em> ${than}. A calmer year.`, `<em>${rounded}\u00a0% de moins</em> ${than}. Une année plus calme.`);
+          : L(`<em>${rounded}% less</em> ${than}. ${quarter === null ? 'A calmer year.' : 'A calmer quarter.'}`, `<em>${rounded}\u00a0% de moins</em> ${than}. ${quarter === null ? 'Une année plus calme.' : 'Un trimestre plus calme.'}`);
     const top = Math.max(P, T);
     const unit = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000].find((u) => top / u <= 12) ?? 100000;
     const angle = Math.max(-9, Math.min(9, delta * 48));
@@ -178,11 +187,11 @@ export function buildStory(v: RecapView, env: StoryEnv): StorySlide[] {
     const label = (x: number, name: string, n: number, acc: boolean, at: number) => `<text class="fo" style="--t:${at}" x="${x}" y="80" text-anchor="middle" font-size="${axis}" font-weight="800" fill="${acc ? 'var(--accent-dark)' : 'var(--text)'}">${name}</text><text class="fo" style="--t:${at + 150}" x="${x}" y="89.5" text-anchor="middle" font-size="${axis * .8}" font-weight="450" fill="var(--muted)">${nf(n)}</text>`;
     const balance = `<style>.bm{transform-origin:100px 30px}.on .bm{animation:tilt ${total}ms both}.on .pL{animation:pL ${total}ms both}.on .pR{animation:pR ${total}ms both}${keyframes('tilt', (a) => `rotate(${a.toFixed(2)}deg)`)}${keyframes('pL', (a) => `translateY(${(-dyOf(a)).toFixed(2)}px)`)}${keyframes('pR', (a) => `translateY(${dyOf(a).toFixed(2)}px)`)}</style>`
       + `<svg viewBox="0 0 200 96" style="width:${portrait ? '92cqi' : '60cqi'}"><path d="M100 30V92M82 92h36" stroke="var(--idle)" stroke-width="3" stroke-linecap="round"/><g class="bm"><line x1="30" y1="30" x2="170" y2="30" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/></g><circle cx="100" cy="30" r="4" fill="var(--text)"/>`
-      + `<g class="pL"><path d="M30 30L14 56M30 30L46 56" stroke="var(--idle)" stroke-width="1"/><path d="M10 56h40a20 8 0 0 1-40 0z" fill="var(--idle)"/>${weights(mL, 30, false, 250, 70)}${label(30, String(v.year - 1), P, false, 250)}</g>`
-      + `<g class="pR"><path d="M170 30L154 56M170 30L186 56" stroke="var(--idle)" stroke-width="1"/><path d="M150 56h40a20 8 0 0 1-40 0z" fill="var(--accent-soft)"/>${weights(mR, 170, true, rightStart, step)}${label(170, String(v.year), T, true, tEnd - 200)}</g></svg>`;
+      + `<g class="pL"><path d="M30 30L14 56M30 30L46 56" stroke="var(--idle)" stroke-width="1"/><path d="M10 56h40a20 8 0 0 1-40 0z" fill="var(--idle)"/>${weights(mL, 30, false, 250, 70)}${label(30, earlierName, P, false, 250)}</g>`
+      + `<g class="pR"><path d="M170 30L154 56M170 30L186 56" stroke="var(--idle)" stroke-width="1"/><path d="M150 56h40a20 8 0 0 1-40 0z" fill="var(--accent-soft)"/>${weights(mR, 170, true, rightStart, step)}${label(170, periodName, T, true, tEnd - 200)}</g></svg>`;
     slides.push({
       id: 'comparison',
-      summary: `${v.comparison.since || v.partial ? L('Over the same dates', 'Sur la même période') + ', ' : ''}${v.year}: ${nf(T)}, ${v.year - 1}: ${nf(P)}.`,
+      summary: `${v.comparison.since || v.partial ? L('Over the same dates', 'Sur la même période') + ', ' : ''}${periodName}: ${nf(T)}, ${earlierName}: ${nf(P)}.`,
       html: `<div class="c" style="gap:.6cqi"><div class="ttl" style="margin-bottom:1cqi">${reveal(text, tEnd - 100)}</div><div style="margin-top:2cqi">${balance}</div></div>`,
     });
   }
@@ -236,7 +245,8 @@ export function buildStory(v: RecapView, env: StoryEnv): StorySlide[] {
     const dateWords = new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'long' }).format(parseDay(best.date));
     const recordMonth = Number(best.date.slice(5, 7)) - 1;
     let idx = 0;
-    const cals = Array.from({ length: 12 }, (_, m) => {
+    const cals = Array.from({ length: monthCount }, (_, offset) => {
+      const m = firstMonth + offset;
       const head = letters.split('').map((c) => `<span style="font-size:${portrait ? 1.9 : 1.1}cqi;color:var(--faint);text-align:center;line-height:1.5">${c}</span>`).join('');
       const pad = '<i></i>'.repeat((new Date(v.year, m, 1).getDay() + 6) % 7);
       const count = new Date(v.year, m + 1, 0).getDate();
@@ -259,7 +269,7 @@ export function buildStory(v: RecapView, env: StoryEnv): StorySlide[] {
     slides.push({
       id: 'record',
       summary: `${L('Your busiest day was', 'Votre plus grosse journée :')} ${new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'long' }).format(parseDay(best.date))}${L(', with ', ', avec ')}${tasksOf(best.count)}.`,
-      html: `<div class="c" style="gap:2.2cqi;padding:4cqi 7cqi"><div style="display:flex;flex-direction:column;align-items:center;gap:.4cqi"><div class="mid" style="font-size:7.2cqi;font-weight:820;white-space:nowrap">${mk(esc(cap(new Intl.DateTimeFormat(intl, { weekday: 'long' }).format(parseDay(best.date))) + ' ' + dateWords), 200)}</div><div style="font-size:3.4cqi;font-weight:600;color:var(--muted)">${reveal(L('was your busiest day of the year', 'a été votre plus grosse journée de l’année'), 900)}</div></div><div class="fo" style="--t:0;display:grid;grid-template-columns:repeat(${portrait ? 3 : 6},1fr);gap:2.4cqi 2cqi;width:100%">${cals}</div></div>`,
+      html: `<div class="c" style="gap:2.2cqi;padding:4cqi 7cqi"><div style="display:flex;flex-direction:column;align-items:center;gap:.4cqi"><div class="mid" style="font-size:7.2cqi;font-weight:820;white-space:nowrap">${mk(esc(cap(new Intl.DateTimeFormat(intl, { weekday: 'long' }).format(parseDay(best.date))) + ' ' + dateWords), 200)}</div><div style="font-size:3.4cqi;font-weight:600;color:var(--muted)">${reveal(quarter === null ? L('was your busiest day of the year', 'a été votre plus grosse journée de l’année') : L('was your busiest day of the quarter', 'a été votre plus grosse journée du trimestre'), 900)}</div></div><div class="fo" style="--t:0;display:grid;grid-template-columns:repeat(${portrait || quarter !== null ? 3 : 6},1fr);gap:2.4cqi 2cqi;width:${quarter === null || portrait ? '100%' : '64%'}">${cals}</div></div>`,
     });
   }
 
@@ -445,8 +455,8 @@ export function buildStory(v: RecapView, env: StoryEnv): StorySlide[] {
     if (cards.length) {
       slides.push({
         id: 'karma',
-        summary: `${L('Your karma and consistency', 'Votre karma et votre régularité')}${k ? `: ${k.name}, ${nf(k.points)} ${pl(k.points, L('point', 'point'), L('points', 'points'))}` : ''}${v.streak ? `. ${streakTitle(v.streak, L, false)}: ${daysOf(v.streak.count)}` : ''}${v.goal ? `. ${L('Goal reached', 'Objectif atteint')}: ${daysOf(v.goal.reached)}` : ''}.`,
-        html: `<div class="c l" style="gap:2cqi;padding:4.5cqi 7cqi"><div class="ttl" style="font-size:4.2cqi">${reveal(L('Your karma and consistency', 'Votre karma et votre régularité'), 100)}</div><div style="display:grid;grid-template-columns:${cards.length === 1 || portrait ? '1fr' : '1fr 1fr'};gap:1.6cqi;width:100%">${cards.join('')}</div></div>`,
+        summary: `${quarter === null ? L('Your karma and consistency', 'Votre karma et votre régularité') : L('Your consistency', 'Votre régularité')}${k ? `: ${k.name}, ${nf(k.points)} ${pl(k.points, L('point', 'point'), L('points', 'points'))}` : ''}${v.streak ? `. ${streakTitle(v.streak, L, false)}: ${daysOf(v.streak.count)}` : ''}${v.goal ? `. ${L('Goal reached', 'Objectif atteint')}: ${daysOf(v.goal.reached)}` : ''}.`,
+        html: `<div class="c l" style="gap:2cqi;padding:4.5cqi 7cqi"><div class="ttl" style="font-size:4.2cqi">${reveal(quarter === null ? L('Your karma and consistency', 'Votre karma et votre régularité') : L('Your consistency', 'Votre régularité'), 100)}</div><div style="display:grid;grid-template-columns:${cards.length === 1 || portrait ? '1fr' : '1fr 1fr'};gap:1.6cqi;width:100%">${cards.join('')}</div></div>`,
       });
     }
   }
@@ -467,6 +477,6 @@ export function buildStory(v: RecapView, env: StoryEnv): StorySlide[] {
   }
 
   /* ---------- The picture to share ---------- */
-  slides.push({ id: 'share', summary: L(`Your ${v.year} at a glance: a picture you can save and share.`, `Votre année ${v.year} en un regard : une image à enregistrer et à partager.`), html: bentoHtml(v, env) });
+  if (quarter === null) slides.push({ id: 'share', summary: L(`Your ${v.year} at a glance: a picture you can save and share.`, `Votre année ${v.year} en un regard : une image à enregistrer et à partager.`), html: bentoHtml(v, env) });
   return slides;
 }

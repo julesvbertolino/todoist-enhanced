@@ -8,7 +8,7 @@
 .chead small{display:block;margin-top:1px;color:var(--muted);font-size:var(--fs-12)}
 .chead-title{align-items:baseline;gap:7px}
 .chead-title small{white-space:nowrap}
-.col.today .chead small{color:var(--accent)}
+.col.today .chead small{color:var(--accent-ink)}
 .col.accent-quick{background:var(--wash-quick-deep);border-color:transparent}
 .col.accent-quick .chead strong{color:var(--p3)}
 .capacity{margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border);
@@ -114,11 +114,11 @@
 .chead strong{font-size:14px}
 .chead-title small{display:block;margin-top:1px;color:var(--faint);font-size:12px}
 .chead{display:flex;align-items:flex-start;justify-content:space-between}
-.chead .linklike{color:var(--accent);font-size:12.5px;font-weight:600;padding:0}
+.chead .linklike{color:var(--accent-ink);font-size:12.5px;font-weight:600;padding:0}
 .chead .linklike:hover{text-decoration:underline}
 .eisenhower-grid .quadrant{border:0;box-shadow:none}
 :root[data-theme="dark"] .quadrant.not-urgent-not-important{background:var(--subtle)}
-.chead-title small.over{color:var(--accent);font-weight:600}
+.chead-title small.over{color:var(--accent-ink);font-weight:600}
 .pvframe:not([data-stage="organisation"]) .pvscale .board > *{flex:1 1 0;min-width:0}
 .eisenhower-grid{gap:14px}
 .eisenhower-grid .quadrant{padding:16px 18px 10px;border-radius:18px;min-height:170px}
@@ -195,10 +195,10 @@
 .table-cell .fselect,.table-cell .estimatefield,.table-cell .tagcell{width:100%;min-width:0}
 .table-cell .datefield-face,.table-cell .fselect-face{border-color:transparent;background:transparent}
 .table-cell.tone-late .fselect-face{color:var(--late)}
-.table-cell.tone-today .fselect-face{color:var(--accent)}
+.table-cell.tone-today .fselect-face{color:var(--accent-ink)}
 .table-column-options{margin:var(--s3) 0}
 .table-column-options .chipgroup{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s2) 0}
-.table-column-options button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
+.table-column-options button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-ink)}
 .table-footer{padding:var(--s4) 12px;color:var(--muted);border-top:1px solid var(--border)}
 .task-table .taskacts{right:0}
 .task-table .task>:is(.check,.tmain,.cell-frozen){position:sticky}

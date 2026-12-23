@@ -63,8 +63,9 @@ the control and understand the result without reading a second explanation.
    keep the target legible. Avoid generic diagrams, cropped screenshots
    and unnecessary nested cards.
 4. Draw a standalone 1600 × 900 SVG with a 500 × 281.25 viewBox. Allow
-   roughly 20–32 drawing units around the scene. Use pale red #FDE6E3,
-   white surfaces, #252532 text, #706D70 secondary text, #E8E7EC dividers
+   roughly 20–32 drawing units around the scene. Draw it on the shared
+   backdrop, a gradient from #FAFAFC (top left) to #E9EAF0 (bottom right),
+   the same for every picture, with white surfaces, #252532 text, #706D70 secondary text, #E8E7EC dividers
    and #BC3830 accents on #FFF0ED. Keep meaningful colors for priorities,
    tags, project icons and themes. Use rounded corners, consistent line
    icons and subtle shadows on raised surfaces. Preserve icon licenses.
@@ -82,15 +83,19 @@ the control and understand the result without reading a second explanation.
 
 ## 2.48.0
 
-🆕 **Use Enhanced in your language.** Italian, Dutch and Brazilian Portuguese join English and French. Pick yours in Settings or on the sign-in page, then type dates in it too: “domani”, “morgen”, “amanhã”.
+🆕 **Three new languages in beta.** Enhanced now supports Italian, Dutch and Brazilian Portuguese. Choose your language in the settings and use natural language with your tasks like “domani”, “morgen”, “amanhã”.
 
-🆕 **Set your status.** From the account menu, add an emoji and a message to share what you’re doing. Choose when your status ends.
+🆕 **Define your status.** Define your status directly from the user menu: choose an emoji and a name, define when it should end and pause your notifications and karma if you want. Your status syncs with Todoist.
 
-🆕 **Create and edit reminders for your tasks.** Choose a date and time or a time before the task starts. Mark important reminders as urgent. Reminders set before a recurring task follow each occurrence.
+🆕 **Tasks can have reminders.** Choose a date and time or a time before the task starts, or make it urgent. Location reminders are not supported.
 
 🆕 **Filter your tasks by date.** In a project’s Display menu, filter tasks by start date, deadline or creation date.
 
-🎨 **See which icons sync with Todoist.** The icon selector for your projects shows which icons also appear in the official Todoist app.
+🆕 **Your quarter in review.** The yearly review now has a sibling: you can choose to have a quarter review every three months. This can be turned on or off in the settings.
+
+🆕 **Restore an archived project.** On My projects or a workspace page, show archived projects and press Restore. It comes back at the top level with its tasks. Archived by mistake? Press Undo.
+
+🎨 **See which icons sync with Todoist.** The icon selector for your projects shows which icons also appear in the official Todoist app, and which ones only stay in Enhanced.
 
 🎨 **Pages keep their header as you scroll.** The page name and the Display button stay at the top, so you can change the view from anywhere in a list. On your phone, Display joins the search button in the top bar.
 
@@ -98,11 +103,17 @@ the control and understand the result without reading a second explanation.
 
 🎨 **Spot the parent project at a glance.** When you edit a project, the Parent project list shows each one with its icon and color.
 
-🎨 **A clearer welcome.** The sign-in page keeps the ways to connect and the privacy information close at hand, with a simpler introduction to the app.
+🎨 **Keep working beside an open task.** On a computer, the task panel no longer blocks the page. Click another task to switch, or keep changing your list. Close it with Escape or ✕.
 
-🎨 **Find your way through settings.** Sections are easier to scan, and illustrated choices sit together so you can compare them at a glance.
+🎨 **Easier to read accent colours.** Coloured text stands out better, especially in dark mode, and buttons keep their colour with a soft highlight under the pointer.
 
-🎨 **Make the app yours more easily.** The first-run setup explains your sidebar and helps you find the choice for storing estimates.
+🎨 **Projects open in your order.** A project and the Inbox now show tasks as you arranged them, like in Todoist. Choose Priority or another sort in Display whenever you prefer.
+
+🐛 **Your lists follow your sidebar’s order.** When tasks share a date and a priority, My week, tags and filters now list them project by project, as in your sidebar. A task with a time comes first.
+
+🐛 **No more empty Today in My week.** Switch off today’s tasks in Display and the Today section now goes with them.
+
+🐛 **Sorting now applies to subtasks.** Sort a view by date, priority or name and the subtasks under each task follow the same order.
 
 🐛 **Find formatting commands by name.** Type /h1, /h2, /quote, /code, /todo, /ul or /ol in a description to find the corresponding command in either language.
 

@@ -97,12 +97,13 @@ export function ModeSurface(props: ModeSurfaceProps) {
 }
 
 function useGrouped(props: ModeSurfaceProps) {
+  const workspaceOrder = useStore((s) => s.prefs.workspaceOrder);
   const { t, locale } = useT();
   const snapshot = useDataSnapshot();
   const { items, group, sort, childrenOf, order, viewKey } = props;
 
   return useMemo(() => {
-    const sorted = sortItems(items, sort, childrenOf, order, snapshot);
+    const sorted = sortItems(items, sort, childrenOf, order, snapshot, workspaceOrder);
     const grouped = groupItems(sorted, group, snapshot, {
       step: (step) => t(`step.${step}`),
       none: t('common.none'),
@@ -132,7 +133,7 @@ function useGrouped(props: ModeSurfaceProps) {
       available: t('section.available'),
     });
     return [...(props.leadingGroups ?? []).map((g) => ({ key: g.id, title: g.title, items: g.items })), ...grouped];
-  }, [items, group, sort, childrenOf, order, viewKey, snapshot, t, locale, props.leadingGroups]);
+  }, [items, group, sort, childrenOf, order, viewKey, snapshot, t, locale, props.leadingGroups, workspaceOrder]);
 }
 
 function GroupedTable(props: ModeSurfaceProps) {

@@ -36,24 +36,20 @@
 @media(max-width:600px){.yearly-recap-nav{padding-inline:52px;box-sizing:border-box}.yearly-arrow{width:40px;height:40px;top:auto;bottom:14px;translate:none}.yearly-recap{padding:12px 10px;gap:10px}.yearly-stage{border-radius:12px}}
 @media(prefers-reduced-motion:reduce){.yearly-cover{transition:none}.yearly-loading-chapters i{animation:none!important}}
 
-/* The announcement at the top of the home page */
-.yrb-wrap{width:100%;margin:6px 0 18px;box-sizing:border-box}
-.yrb{position:relative;display:flex;align-items:center;gap:24px;padding:28px 32px;border-radius:22px;overflow:hidden;color:var(--on-accent,#fff);background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent) 55%,color-mix(in srgb,var(--accent) 78%,#000))}
-.yrb-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;position:relative;z-index:1}
-.yrb-kicker{font-size:13px;font-weight:600;opacity:.85}.yrb h2{margin:0;font-size:clamp(22px,2.6vw,30px);letter-spacing:-.03em;line-height:1.1}.yrb p{margin:0;max-width:460px;opacity:.9;font-size:14px}
-.yrb-actions{display:flex;align-items:center;gap:14px;margin-top:10px}
-.yrb-open{border:0;border-radius:12px;padding:10px 18px;font:inherit;font-weight:650;background:var(--on-accent,#fff);color:var(--yrb-ink,var(--accent));cursor:pointer}
-.yrb-later{border:0;background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer;opacity:.9}
-.yrb small{opacity:.8;font-size:12.5px;margin-top:4px}
-.yrb-close{position:absolute;top:12px;right:12px;z-index:2;width:30px;height:30px;border-radius:9px;border:0;background:rgba(0,0,0,.18);color:inherit;display:grid;place-items:center;cursor:pointer}
-.yrb-art{position:relative;flex:none;width:min(46%,430px);height:150px}
-.yrb-card{position:absolute;background:#fff;color:#8a8a8a;border-radius:12px;padding:8px 10px;box-shadow:0 8px 22px rgba(0,0,0,.18);font-size:10.5px;font-weight:500;display:flex;flex-direction:column;gap:6px}
-.yrb-bars{display:flex;align-items:flex-end;gap:3px;height:34px}.yrb-bars i{flex:1;min-width:4px;background:#ececee;border-radius:2px}.yrb-bars i.peak{background:var(--accent)}
-.yrb-card.c1{left:0;top:26px;width:58%;transform:rotate(-4deg)}.yrb-card.c2{left:54%;top:0;width:30%;transform:rotate(3deg)}.yrb-card.c3{right:0;top:62px;width:30%;transform:rotate(-3deg)}.yrb-card.c4{left:40%;top:78px;width:24%;transform:rotate(4deg)}
-.yrb-card svg{width:34px;height:34px}
+/* The announcement at the top of the home page: one slim line (#444). */
+.yrb-wrap{width:100%;margin:4px 0 12px;box-sizing:border-box}
+.yrb{display:flex;align-items:center;gap:14px;padding:10px 10px 10px 16px;border-radius:14px;color:var(--on-accent,#fff);background:radial-gradient(120% 220% at 0% 0%,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent) 55%,color-mix(in srgb,var(--accent) 78%,#000))}
+.yrb h2{flex:1;min-width:0;margin:0;font-size:15px;font-weight:650;letter-spacing:-.01em;line-height:1.3}
+.yrb-art{display:flex;align-items:flex-end;gap:3px;width:26px;height:24px;flex:none}
+.yrb-art i{flex:1;border-radius:2px;background:currentColor;opacity:.55}.yrb-art i:last-child{opacity:1}
+.yrb-actions{display:flex;align-items:center;gap:12px;flex:none}
+.yrb-open{border:0;border-radius:10px;padding:6px 12px;font:inherit;font-size:13px;font-weight:650;background:var(--on-accent,#fff);color:var(--yrb-ink,var(--accent));cursor:pointer}
+.yrb-later{border:0;background:none;color:inherit;font:inherit;font-size:13px;font-weight:600;cursor:pointer;opacity:.9}
+.yrb-close{flex:none;width:28px;height:28px;border-radius:8px;border:0;background:rgba(0,0,0,.18);color:inherit;display:grid;place-items:center;cursor:pointer}
 .yrb-open:focus-visible,.yrb-later:focus-visible,.yrb-close:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 /* The discreet line in the dashboard */
 .yrl{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);background:color-mix(in srgb,var(--accent) 7%,var(--surface,#fff));margin:0 0 16px}
 .yrl-year{flex:none;display:grid;place-items:center;height:42px;padding:0 10px;border-radius:12px;font-size:14px;color:var(--on-accent,#fff);background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent))}
 .yrl-text{flex:1;min-width:0;display:flex;flex-direction:column}.yrl-text strong{font-size:14px}.yrl-text span{font-size:13px;color:var(--muted,#777)}
-@media(max-width:700px){.yrb-wrap{margin:4px 0 14px}.yrb{padding:20px 18px}.yrb-art{display:none}.yrl{padding:10px 12px}}
+@media(max-width:700px){.yrb{flex-wrap:wrap;gap:8px 10px;padding:10px 10px 10px 14px}.yrb-art{display:none}.yrb h2{font-size:14px}.yrb-close{order:1}.yrb-actions{order:2;width:100%}.yrl{padding:10px 12px}}
+.yrq{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:4px 0;border:0;background:none;color:var(--accent-ink);font:inherit;font-size:var(--fs-13);font-weight:600;cursor:pointer}

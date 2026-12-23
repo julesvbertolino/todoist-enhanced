@@ -100,7 +100,7 @@
   background:var(--surface);font-size:10px;font-weight:700;
 }
 .reviewpip-dot .ic{width:11px;height:11px}
-.reviewpip .reviewpip-dot{border-color:var(--accent);color:var(--accent)}
+.reviewpip .reviewpip-dot{border-color:var(--accent);color:var(--accent-ink)}
 .reviewpip.seen{color:var(--accent-dark)}
 .reviewpip.seen .reviewpip-dot{
   border-color:var(--accent);background:var(--accent-tint);color:var(--accent-dark);

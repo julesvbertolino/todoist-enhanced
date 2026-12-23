@@ -1,6 +1,9 @@
 /* sheets: every rule of this component, in the order it had. */
 .overlay{position:fixed;inset:0;z-index:var(--z-overlay);display:grid;pointer-events:none}
 .overlay.open{pointer-events:auto}
+/* A side panel beside the page: clicks outside it reach the page (#490). */
+.overlay.open.nonmodal{pointer-events:none}
+.overlay.open.nonmodal .side-sheet{pointer-events:auto}
 .scrim{position:absolute;inset:0;background:var(--scrim);opacity:0;transition:opacity .2s ease-out}
 .overlay.open .scrim{opacity:1}
 .overlay.open .sheet{opacity:1;transform:none}
@@ -133,7 +136,7 @@
 .conversion-title small{display:block;margin-top:3px}
 .conversion-list li[data-state="done"] > .ic{color:var(--green,#22a06b)}
 .conversion-list li[data-state="done"] .conversion-title{color:var(--muted);text-decoration:line-through}
-.conversion-list li[data-state="failed"] > .ic{color:var(--accent)}
+.conversion-list li[data-state="failed"] > .ic{color:var(--accent-ink)}
 .conversion-list li[data-state="skipped"]{opacity:.65}
 .conversion-foot{display:block}
 .conversion-foot > p{margin:0 0 12px;font-size:var(--fs-12);color:var(--muted);line-height:1.5}
@@ -215,7 +218,7 @@ html.quickadd .scrim{background:transparent}
 .overlay.hung .notifswitch{margin:0 22px 8px}
 .overlay.hung .notiflist{padding:0 22px 14px;overflow-y:auto}
 .overlay.hung .notifbar{display:none}
-.overlay.hung .headmark{display:inline-flex;margin-left:auto;color:var(--accent);font-size:12.5px;font-weight:600}
+.overlay.hung .headmark{display:inline-flex;margin-left:auto;color:var(--accent-ink);font-size:12.5px;font-weight:600}
 }
 .whatsnew-change{grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:start}
 .whatsnew-badge{justify-self:start;margin-top:1px;padding:2px 9px;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
@@ -305,7 +308,7 @@ html.quickadd .scrim{background:transparent}
 .whatsnew-head::after{content:"";position:absolute;left:24px;right:24px;bottom:0;height:1px;background:var(--border)}
 .whatsnew-foot{position:absolute;left:0;right:0;bottom:0;z-index:2;border-top:0}
 .whatsnew-body{padding-top:72px;padding-bottom:84px}
-.whatsnew-release h3{font-size:21px;line-height:1.25;font-weight:700;color:var(--accent);letter-spacing:-.01em}
+.whatsnew-release h3{font-size:21px;line-height:1.25;font-weight:700;color:var(--accent-ink);letter-spacing:-.01em}
 .whatsnew-release:first-child h3{margin-top:4px}
 .whatsnew-latest,.whatsnew-intro{display:none}
 .whatsnew-foot .btn.coffee,:root[data-theme="dark"] .whatsnew-foot .btn.coffee{background:#f9dc6b}
@@ -319,7 +322,7 @@ html.quickadd .scrim{background:transparent}
 }
 :root[data-layout="page-float"][data-background="colored"] .side-sheet:has(.icard) > div:first-child :is(h2,.psub,.iconbtn){color:var(--on-accent,#fff)}
 :root[data-layout="page-float"][data-background="colored"] .side-sheet:has(.icard) > div:first-child .psub{opacity:.8}
-:root[data-layout="page-float"][data-background="colored"] .side-sheet:has(.icard) .btn.primary{background:var(--surface);color:var(--accent);box-shadow:none}
+:root[data-layout="page-float"][data-background="colored"] .side-sheet:has(.icard) .btn.primary{background:var(--surface);color:var(--accent-ink);box-shadow:none}
 .sheet-foot .filterform-delete{margin-right:auto}
 .whatsnew-release h3 .whatsnew-count{font-size:var(--fs-13);font-weight:500;color:var(--faint);letter-spacing:0}
 @media (max-width:720px){

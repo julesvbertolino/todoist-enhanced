@@ -10,15 +10,19 @@ Chaque ligne est marquée :
 
 ## 2.48.0
 
-🆕 **Utilisez Enhanced dans votre langue.** L’italien, le néerlandais et le portugais du Brésil rejoignent l’anglais et le français. Choisissez la vôtre dans les paramètres ou à la connexion, puis écrivez aussi vos dates avec : « domani », « morgen », « amanhã ».
+🆕 **Trois nouvelles langues en bêta.** Enhanced parle désormais italien, néerlandais et portugais du Brésil. Choisissez votre langue dans les paramètres et écrivez vos dates avec : « domani », « morgen », « amanhã ».
 
-🆕 **Définissez votre statut.** Depuis le menu du compte, ajoutez un emoji et un message pour indiquer ce que vous faites. Choisissez quand votre statut prend fin.
+🆕 **Définissez votre statut.** Depuis le menu du compte, choisissez un emoji et un nom, fixez une fin et mettez en pause vos notifications et votre karma si vous voulez. Le statut se synchronise avec Todoist.
 
-🆕 **Créez et modifiez des rappels pour vos tâches.** Choisissez une date et une heure ou un délai avant le début de la tâche. Pour les rappels importants, activez le mode urgent. Les rappels définis avant une tâche répétitive suivent chacune de ses occurrences.
+🆕 **Des rappels sur vos tâches.** Choisissez une date et une heure ou un délai avant le début de la tâche, ou rendez le rappel urgent. Les rappels de lieu ne sont pas pris en charge.
 
 🆕 **Filtrez vos tâches par date.** Dans le menu Affichage d’un projet, filtrez les tâches par date de début, échéance ou date de création.
 
-🎨 **Repérez les icônes synchronisées avec Todoist.** Le sélecteur d’icônes de vos projets indique celles qui apparaissent aussi dans l’application Todoist.
+🆕 **Votre récap trimestriel.** Le récap annuel a désormais un petit frère : vous pouvez choisir un récap tous les trois mois. Activez-le ou désactivez-le dans les paramètres.
+
+🆕 **Restaurez un projet archivé.** Sur la page Mes projets ou d’un espace, affichez les archives et choisissez Restaurer. Il revient au premier niveau avec ses tâches. Archivé par erreur ? Annulez.
+
+🎨 **Repérez les icônes synchronisées avec Todoist.** Le sélecteur d’icônes de vos projets indique celles qui apparaissent aussi dans l’application Todoist, et celles qui restent dans Enhanced.
 
 🎨 **Les pages gardent leur en-tête quand vous défilez.** Le nom de la page et le bouton Affichage restent en haut, pour changer la vue depuis n’importe où dans une liste. Sur téléphone, Affichage rejoint la recherche dans la barre du haut.
 
@@ -26,11 +30,17 @@ Chaque ligne est marquée :
 
 🎨 **Repérez le projet parent d’un coup d’œil.** Quand vous modifiez un projet, la liste Projet parent affiche chacun avec son icône et sa couleur.
 
-🎨 **Un accueil plus clair.** La page de connexion présente plus simplement l’app et garde les moyens de connexion et les informations de confidentialité à portée de main.
+🎨 **Travaillez à côté d’une tâche ouverte.** Sur ordinateur, le volet d’une tâche ne bloque plus la page. Cliquez sur une autre tâche pour en changer, ou continuez à modifier la liste. Fermez avec Échap ou ✕.
 
-🎨 **Repérez-vous mieux dans les paramètres.** Les sections sont plus faciles à parcourir et les choix illustrés sont réunis pour les comparer d’un coup d’œil.
+🎨 **Des couleurs plus lisibles.** Le texte coloré ressort mieux, surtout en mode sombre, et les boutons gardent leur couleur avec un léger reflet au survol.
 
-🎨 **Personnalisez l’app plus facilement.** La configuration initiale explique la barre latérale et vous aide à trouver le choix de stockage des estimations.
+🎨 **Vos projets dans votre ordre.** Un projet et la Boîte de réception affichent les tâches comme vous les avez rangées, comme dans Todoist. Choisissez Priorité ou un autre tri dans Affichage quand vous voulez.
+
+🐛 **Vos listes suivent l’ordre de la barre latérale.** À date et priorité égales, Ma semaine, les tags et les filtres classent les tâches par projet, comme dans la barre latérale. Une tâche avec une heure passe devant.
+
+🐛 **Plus de section Aujourd’hui vide.** Dans Ma semaine, masquez les tâches du jour depuis Affichage : la section Aujourd’hui disparaît avec elles.
+
+🐛 **Le tri s’applique aux sous-tâches.** Triez une vue par date, priorité ou nom : les sous-tâches de chaque tâche suivent le même ordre.
 
 🐛 **Corrigez l’orthographe au clic droit.** Pendant que vous écrivez dans un champ d’une tâche en liste, le clic droit ouvre le menu du navigateur, avec les suggestions.
 

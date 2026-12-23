@@ -13,13 +13,15 @@ export const CHANGELOG_VISUALS = {
   '2.48.0:1': 'status248',
   '2.48.0:2': 'illustration:2.48.0-0',
   '2.48.0:3': 'illustration:2.48.0-1',
-  '2.48.0:4': 'illustration:2.48.0-2',
+  '2.48.0:4': 'illustration:2.48.0-4',
+  '2.48.0:5': 'illustration:2.48.0-5',
+  '2.48.0:6': 'illustration:2.48.0-2',
   '2.47.0:0': 'illustration:2.47.0-0', // Include or exclude tags in Display.
   '2.47.0:1': 'illustration:2.47.0-1', // A task with its history.
   '2.47.0:2': 'illustration:2.47.0-2', // Surprise me picks one task.
   '2.47.0:3': 'illustration:2.47.0-3', // The same project icons in Enhanced and in Todoist.
 
-  '2.47.0:8': 'taskQuickActions', // The ··· menu offers the same choices as the right-click.
+  '2.47.0:8': 'illustration:2.47.0-8', // The ··· menu offers the same choices as the right-click.
   '2.46.0:0': 'illustration:2.46.0-0', // The share image of the yearly recap.
   '2.46.0:1': 'illustration:2.46.0-1',
   '2.46.0:2': 'illustration:2.46.0-2',

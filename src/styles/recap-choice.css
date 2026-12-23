@@ -1,0 +1,16 @@
+.sheet:has(> .recap-choice){width:min(440px,calc(100vw - 32px))}
+.recap-choice{position:relative;padding:0 24px 24px}
+.recap-choice > img{display:block;width:calc(100% + 48px);max-width:none;height:auto;margin:0 -24px 20px}
+.recap-choice-close{position:absolute;z-index:8;top:10px;right:10px;color:#202020;background:#fff;box-shadow:var(--sh-sm)}
+.recap-choice h2{font-size:20px;letter-spacing:-.4px}
+.recap-choice p{margin:4px 0 8px;font-size:13px;color:var(--muted)}
+.recap-choice-row{display:flex;align-items:center;gap:16px;padding:14px 0}
+.recap-choice-row + .recap-choice-row{border-top:1px solid var(--border)}
+.recap-choice-row > div{flex:1}
+.recap-choice-row strong{display:block;font-size:13px}
+.recap-choice-row span{display:block;font-size:12px;line-height:1.5;color:var(--muted)}
+.recap-choice footer{display:flex;justify-content:flex-end;margin-top:12px}
+@media (max-width:720px){
+  .sheet:has(> .recap-choice){width:100%}
+  .recap-choice footer .btn{width:100%;justify-content:center;min-height:44px}
+}

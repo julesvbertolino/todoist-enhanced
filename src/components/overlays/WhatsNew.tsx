@@ -1,4 +1,5 @@
 import './whatsnew.css';
+import { displayVersion } from '@/app-info';
 import { changelogVisual, type ChangelogVisual } from '@/domain/changelogVisuals';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Overlay } from './Overlay';
@@ -184,7 +185,7 @@ export function WhatsNew({ scope, onClose, onShowMe, onSeeChangelog }: WhatsNewP
               onChange={jump}
               options={shown.map((release) => ({
                 value: release.version,
-                label: t('whatsNew.version', { version: release.version }),
+                label: t('whatsNew.version', { version: displayVersion(release.version) }),
               }))}
             />
           )}
@@ -210,7 +211,7 @@ export function WhatsNew({ scope, onClose, onShowMe, onSeeChangelog }: WhatsNewP
                   {entries.map((entry) => (
                     <li className={`whatsnew-change ${entry.change.kind}${entry.visual ? ' whatsnew-illustrated' : ''}`} key={`${entry.version}:${entry.index}`}>
                       {renderChange(entry.change, entry.visual, entry.version, <>
-                        <small className="whatsnew-version">{t('whatsNew.version', { version: entry.version })}</small>
+                        <small className="whatsnew-version">{t('whatsNew.version', { version: displayVersion(entry.version) })}</small>
                         {entry.untranslated && <small className="whatsnew-lang">{t('whatsNew.untranslated')}</small>}
                       </>)}
                     </li>
@@ -223,9 +224,9 @@ export function WhatsNew({ scope, onClose, onShowMe, onSeeChangelog }: WhatsNewP
             const entries = releaseDisplay(release, changelogVisual);
             return (
               <section className="whatsnew-release" key={release.version} id={anchorOf(release.version)}
-                aria-label={t('whatsNew.version', { version: release.version })}>
+                aria-label={t('whatsNew.version', { version: displayVersion(release.version) })}>
                 <div className="whatsnew-release-meta">
-                  <h3>{t('whatsNew.version', { version: release.version })}</h3>
+                  <h3>{t('whatsNew.version', { version: displayVersion(release.version) })}</h3>
                   <small className="whatsnew-count">{t('whatsNew.changes', { count: release.changes.length })}</small>
                   {release.untranslated && <small className="whatsnew-lang">{t('whatsNew.untranslated')}</small>}
                 </div>

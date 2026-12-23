@@ -113,7 +113,7 @@ export function TableSurface({ groups, viewKey, childrenOf, onOpen, onAddSection
           onChange={(patch) => setViewPrefs(viewKey, patch)} onClose={() => setMenu(null)} />}
         {groups.map((group, index) => {
           const groupChildren = group.childrenOf ?? childrenOf;
-          const sorted = sortItems(group.items, current.sort, groupChildren, group.reorderable || 'project', snapshot);
+          const sorted = sortItems(group.items, current.sort, groupChildren, group.reorderable || 'project', snapshot, prefs.workspaceOrder);
           return <Fragment key={`${group.sectionId ?? group.title ?? ''}-${index}`}>
             {onAddSection && index > 0 && <AddSectionLine label={t('section.add')} slotId={String(index - 1)} onAdd={() => onAddSection(index - 1)} />}
             <TaskGroup {...group} viewKey={viewKey}

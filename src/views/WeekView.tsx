@@ -9,7 +9,7 @@ import { addDays } from 'date-fns';
 import { useToday } from '@/hooks/useToday';
 import { DayPicker, dayTitle } from '@/components/DayNav';
 import { PageHeader } from '@/components/PageHeader';
-import { SubtasksProvider } from '@/components/TaskRow';
+import { SubtaskSortProvider, SubtasksProvider } from '@/components/TaskRow';
 import { DisplayMenu } from '@/components/DisplayMenu';
 import { PomodoroButton } from '@/components/PomodoroButton';
 import { TaskGroup } from '@/components/TaskGroup';
@@ -126,6 +126,9 @@ function WeekBody({
     [pool, current.filters, snapshot, childrenOf, scope, today],
   );
 
+  /* With today's tasks switched off, an empty Today must go with them. Another day chosen from its heading stays. */
+  const todayHidden = scope === 'all' && !day && !current.filters.includeScheduled;
+
   const groups = useMemo(
     () => {
       void today; // Refresh today’s groups at midnight without losing time-of-day precision.
@@ -176,7 +179,7 @@ function WeekBody({
 
   /* A week is drawn from every project at once, so the order it is put into
      is the one Todoist keeps for lists like this one. */
-  const sortedGroup = (list: typeof scoped) => sortItems(list, current.sort, childrenOf, 'day', snapshot, true, prefs.workspaceOrder);
+  const sortedGroup = (list: typeof scoped) => sortItems(list, current.sort, childrenOf, 'day', snapshot, prefs.workspaceOrder);
   /* Dropping a task into a place in a list is always offered, whatever the
      list is sorted by: it is how you ask this view for an order of your own,
      and the drop makes it manual rather than being refused for not being
@@ -209,9 +212,9 @@ function WeekBody({
     const columns =
       scope === 'today' ? today : scope === 'anytime' ? anytime : [...today, ...anytime];
     return columns
-      .filter((column) => column.items.length > 0 || column.dropTarget)
+      .filter((column) => (column.items.length > 0 || column.dropTarget) && !(todayHidden && column.id === 'untimed'))
       .map((column) => ({
-        ...column, items: sortItems(column.items, current.sort, childrenOf, 'day', snapshot, true, prefs.workspaceOrder),
+        ...column, items: sortItems(column.items, current.sort, childrenOf, 'day', snapshot, prefs.workspaceOrder),
         /* Each column a task can be added to has the line to do it, empty or full. */
         onAddTask: column.id === 'quick' ? (day ? undefined : () => onAddTaskTo(placementFor({ kind: 'quick' })))
           : column.id === 'untimed' || column.id === 'timed' ? () => onAddTaskTo(placementFor(here))
@@ -219,7 +222,7 @@ function WeekBody({
               : undefined,
       }));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- placementFor and onAddTaskTo are stable for a page.
-  }, [groups, prefs.showQuickGroup, current.sort, childrenOf, snapshot, t, scope, day]);
+  }, [groups, prefs.showQuickGroup, current.sort, childrenOf, snapshot, t, scope, day, todayHidden]);
 
   /* Whether one of the groups below is drawn with its own "Add task" line. */
   const quickLeads = current.group !== 'none' && prefs.showQuickGroup && groups.quick.length > 0;
@@ -305,7 +308,7 @@ function WeekBody({
             />
           )}
 
-          <TaskGroup
+          {(!todayHidden || hireNoteOpen) && <TaskGroup
             title={day ? dayTitle(offset, locale, t) : t('group.untimed')}
             titleExtra={scope === 'all' ? dayNav : undefined}
             items={sortedGroup(groups.untimed)}
@@ -318,7 +321,7 @@ function WeekBody({
             viewKey={viewKey}
             dropTarget={here}
             onAddTask={() => onAddTaskTo(placementFor(here))}
-          />
+          />}
 
           <TaskGroup
             title={t('group.timed')}
@@ -411,10 +414,10 @@ function WeekBody({
  */
 export function WeekView(props: WeekViewProps) {
   const prefs = useStore((s) => s.prefs);
-  const { filters } = viewPrefs(prefs, props.scope === 'today' ? 'today' : 'week');
+  const { filters, sort } = viewPrefs(prefs, props.scope === 'today' ? 'today' : 'week');
   return (
-    <SubtasksProvider value={filters.showSubtasks}>
+    <SubtasksProvider value={filters.showSubtasks}><SubtaskSortProvider value={sort}>
       <WeekBody {...props} />
-    </SubtasksProvider>
+    </SubtaskSortProvider></SubtasksProvider>
   );
 }

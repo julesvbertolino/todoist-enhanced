@@ -40,7 +40,8 @@ import type { TranslationKey } from '@/i18n';
 import { byChildOrder } from '@/domain/orderKey';
 import { plainTitle } from '@/domain/markdown';
 import { PanelSheet } from '@/components/SheetChrome';
-import { YearlyRecapLine, useRecapLineVisible } from '@/components/YearlyRecapBanner';
+import { YearlyRecapLine, QuarterlyRecapButton, useRecapLineVisible } from '@/components/YearlyRecapBanner';
+import { openRecap } from '@/components/yearlyRecapState';
 import { useOutsidePress } from '@/hooks/useOutsidePress';
 import { intlTag } from '@/i18n';
 
@@ -459,7 +460,7 @@ export function InsightsView({ onOpen }: { onOpen?: (id: string) => void }) {
         </div>
         <div className="pactions">
           {tab === 'overview' && <>
-            {!recapLine && <button className="btn" onClick={() => window.dispatchEvent(new Event('enhanced:yearly-recap'))}>
+            {!recapLine && <button className="btn" onClick={() => openRecap()}>
               {t('recap.banner')}
             </button>}
             <button className={`btn dash-layout-edit${editing ? ' is-editing' : ''}`}
@@ -481,6 +482,7 @@ export function InsightsView({ onOpen }: { onOpen?: (id: string) => void }) {
       <HireNote />
       <SurveyBanner />
       {tab === 'overview' && <YearlyRecapLine />}
+      {tab === 'overview' && <QuarterlyRecapButton />}
       {tab === 'overview' && missingFilterData > 0 && <p role="status" className="displayhelp">{t('dashboard.incompleteFilterHistory', { count: missingFilterData })}</p>}
       {tab === 'overview' && editing && <div className="dashboard-layout-tools">
         <button className="btn" disabled={isDefaultDashboardOrder(order)} onClick={resetLayout}>{t('dashboard.resetLayout')}</button>

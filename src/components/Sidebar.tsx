@@ -35,7 +35,7 @@ import { applyUpdate, useUpdateCard, useUpdateReady } from '@/lib/appUpdate';
 import { UpdateCard } from './UpdateCard';
 import { Droppable } from './dnd/Droppable';
 import { ProjectDropRow, ProjectRowSortable } from './dnd/ProjectRowSortable';
-import { coffeeUrl, FEEDBACK_URL, VERSION } from '@/app-info';
+import { coffeeUrl, FEEDBACK_URL, VERSION, displayVersion } from '@/app-info';
 import { ProjectMenu } from './ProjectMenu';
 import { FolderMenu } from './FolderMenu';
 import { DraggableTag } from './dnd/DraggableTag';
@@ -614,7 +614,7 @@ export function Sidebar({
             <button onClick={() => { setMenuOpen(false); window.dispatchEvent(new Event('enhanced:changelog')); }}>
               <Icon name="sparkles" />
               {t('nav.whatsNew')}
-              <small>{VERSION}</small>
+              <small>{displayVersion(VERSION)}</small>
             </button>
             <button onClick={() => { setMenuOpen(false); window.open(FEEDBACK_URL, '_blank', 'noopener,noreferrer'); }}>
               <Icon name="bug" />

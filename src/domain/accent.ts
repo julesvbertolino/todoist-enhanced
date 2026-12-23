@@ -8,6 +8,7 @@
  *
  *   `--accent`       a solid fill carrying white glyphs
  *   `--accent-dark`  ink, read as text on the page, on the wash and in a badge
+ *   `--accent-ink`   the accent as text: itself when it reads, else the ink above
  *   `--accent-soft`  the selected navigation pill
  *   `--accent-tint`  a quiet button
  *   `--accent-line`  the border of an outlined control
@@ -31,7 +32,7 @@
  */
 
 export const ACCENT_TOKENS = [
-  'accent', 'accent-dark', 'accent-soft', 'accent-tint', 'accent-line',
+  'accent', 'accent-dark', 'accent-ink', 'accent-soft', 'accent-tint', 'accent-line',
   'accent-wash', 'accent-wash-deep', 'accent-badge',
   'sidebar', 'tb-on-line', 'today-line', 'today-wash', 'on-accent',
 ] as const;
@@ -44,6 +45,7 @@ type Profile = Record<AccentToken, [number, number, number]>;
 const LIGHT: Profile = {
   accent: [0, 62, 52.5],
   'accent-dark': [-0.2, 57.1, 43.9],
+  'accent-ink': [0, 62, 52.5],
   'accent-soft': [0, 92.6, 94.7],
   'accent-tint': [-4, 100, 97.3],
   'accent-line': [-4, 29.4, 90],
@@ -60,6 +62,7 @@ const LIGHT: Profile = {
 const DARK: Profile = {
   accent: [0, 62, 52.5],
   'accent-dark': [0.9, 100, 76.1],
+  'accent-ink': [0, 62, 52.5],
   'accent-soft': [1, 25.5, 18.4],
   'accent-tint': [-0.7, 22, 16.1],
   'accent-line': [0.4, 22, 24.1],
@@ -147,7 +150,8 @@ function solve(h: number, s: number, l: number, on: string, target: number, step
 export function accentFamily(hex: string, scheme: 'light' | 'dark'): Record<AccentToken, string> {
   const picked = hexToHsl(hex) ?? { h: 4, s: 62, l: 52.5 };
   const profile = scheme === 'light' ? LIGHT : DARK;
-  const page = scheme === 'light' ? '#ffffff' : '#1e1e1e';
+  /* The hardest of the plain surfaces text sits on: white, or the raised dark one. */
+  const page = scheme === 'light' ? '#ffffff' : '#282828';
   const hue = picked.h;
 
   /* Relative to the red family's own saturation, and allowed all the way to
@@ -180,6 +184,10 @@ export function accentFamily(hex: string, scheme: 'light' | 'dark'): Record<Acce
          faintly pink approximation of itself. */
       s = picked.s;
       l = picked.l;
+    } else if (token === 'accent-ink') {
+      /* Listed after `accent` and `accent-dark`, which it chooses between (#485). */
+      out[token] = contrast(out.accent, page) >= TEXT_MIN ? out.accent : out['accent-dark'];
+      continue;
     } else if (token === 'on-accent') {
       /* The ink on the colour is chosen to suit the colour, rather than the
          colour being bent to suit the ink: a light green stays the light green
@@ -196,6 +204,8 @@ export function accentFamily(hex: string, scheme: 'light' | 'dark'): Record<Acce
       const step = scheme === 'light' ? -0.5 : 0.5;
       l = solve(h, s, l, page, TEXT_MIN, step);
       l = solve(h, s, l, hardest, BADGE_MIN, step);
+      // And on the selected pill, where it is read as body text too.
+      l = solve(h, s, l, ground('accent-soft'), TEXT_MIN, step);
     }
 
     out[token] = hslToHex(h, s, l);

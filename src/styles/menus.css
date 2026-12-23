@@ -136,7 +136,7 @@
   padding:0;border:0;border-radius:var(--r-sm);background:transparent;color:var(--accent-dark);
 }
 .pickerrow-clear:hover,
-.pickerrow-clear:focus-visible{background:transparent;color:var(--accent)}
+.pickerrow-clear:focus-visible{background:transparent;color:var(--accent-ink)}
 .pickerrow-clear:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .datepicker button.datepicker-back{position:relative;margin-bottom:9px}
 .datepicker button.datepicker-back::after{content:'';position:absolute;left:-4px;right:-4px;bottom:-5px;border-bottom:1px solid var(--border)}
@@ -200,8 +200,8 @@
 .projectmenu .opt{justify-content:flex-start;gap:10px}
 .projectmenu .opt > span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .projectmenu .opt:hover .ic{color:var(--muted)}
-.projectmenu .opt.danger{color:var(--accent)}
-.projectmenu .opt.danger .ic{color:var(--accent)}
+.projectmenu .opt.danger{color:var(--accent-ink)}
+.projectmenu .opt.danger .ic{color:var(--accent-ink)}
 .projectmenu .opt.danger:hover{background:var(--accent-tint)}
 .listbox{
   position:fixed;z-index:var(--z-sheet-menu);
@@ -233,7 +233,7 @@
 .listbox .opt .hash{flex:0 0 auto;width:18px;height:18px;font-size:var(--fs-12)}
 .listbox .opt.active{background:var(--hover)}
 .listbox .opt[aria-selected="true"]{color:var(--accent-dark);font-weight:600}
-.listbox .opt[aria-selected="true"] > .ic{color:var(--accent);margin-left:auto}
+.listbox .opt[aria-selected="true"] > .ic{color:var(--accent-ink);margin-left:auto}
 .listbox .opt.sectionopt{padding-left:22px}
 .listbox .opt.sectionopt .listbox-label{color:var(--muted)}
 .listbox .opt.sectionopt .ic{color:var(--faint)}

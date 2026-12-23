@@ -37,7 +37,7 @@
 .setlinks{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4)}
 .setlinks a{
   display:inline-flex;align-items:center;gap:6px;
-  color:var(--accent);font-size:var(--fs-13);font-weight:600;
+  color:var(--accent-ink);font-size:var(--fs-13);font-weight:600;
 }
 .setlinks a:hover{color:var(--accent-dark);text-decoration:underline}
 .setlinks .ic{color:currentColor}
@@ -47,7 +47,7 @@
 .setbody .accentcard{min-width:0}
 .setbody .accentcard.selected .accentlabel::before{background:var(--on-accent,#fff);box-shadow:none}
 .setbody .setsubhead,.setbody .setsection h2{color:var(--muted)}
-.setbody .setsection:not(#account) > h2{color:var(--accent)}
+.setbody .setsection:not(#account) > h2{color:var(--accent-ink)}
 .group.accent-late,
 .group.accent-quick,
 .group.accent-dust{
@@ -155,7 +155,7 @@
 .setactions-row .btn{border:0;background:var(--btn-soft,var(--surface-2))}
 .themehalf.dark{background:#1e1e1e}
 .chipssample .meta{margin:0}
-.setsection h2{color:var(--accent)}
+.setsection h2{color:var(--accent-ink)}
 #appearance .setrow-wide{padding-bottom:0;margin-top:var(--s5)}
 #appearance h2 + .setrow-wide{margin-top:0}
 #appearance .setrow-wide + .setrow{border-top:0}
@@ -196,7 +196,7 @@
 .preview-active{background:var(--accent-soft);color:var(--accent-dark);font-weight:600}
 .preview-projects{display:grid;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid var(--border-strong);font-size:10px}
 .preview-projects small{font-size:9px;color:var(--faint)}
-.preview-add{margin-top:auto;color:var(--accent);font-weight:600}
+.preview-add{margin-top:auto;color:var(--accent-ink);font-weight:600}
 .preview-content{min-height:0;overflow:hidden;padding:18px 22px;background:var(--surface)}
 .preview-pagehead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .preview-pagehead h3{margin:0;font-size:17px;font-weight:700;letter-spacing:-.015em;text-transform:none;color:var(--text)}
@@ -317,7 +317,7 @@
   grid-template-rows:minmax(0,1fr);place-items:center;
 }
 .setup-hello{margin:0;font-size:clamp(28px,5vw,40px);font-weight:500;letter-spacing:-.03em;color:var(--muted)}
-.setup-name{margin:0;font-size:clamp(40px,7vw,64px);font-weight:700;letter-spacing:-.04em;color:var(--accent)}
+.setup-name{margin:0;font-size:clamp(40px,7vw,64px);font-weight:700;letter-spacing:-.04em;color:var(--accent-ink)}
 .setup-lead{margin:8px 0 14px;color:var(--muted);font-size:var(--fs-14);line-height:1.6}
 .setup-go{width:auto}
 .setup-endactions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}

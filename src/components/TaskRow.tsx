@@ -25,7 +25,8 @@ import { usePhoneBehaviour } from '@/hooks/useTouchLayout';
 import { useRowGesture } from '@/hooks/useRowGesture';
 import { useStore } from '@/store/store';
 import { completionTick } from '@/store/tick';
-import { displayTaskContent, isUncompletable, toDisplayPriority, weekLabel, type Item, monthLabel } from '@/domain/types';
+import { displayTaskContent, isUncompletable, toDisplayPriority, weekLabel, type Item, monthLabel, type SortKey } from '@/domain/types';
+import { sortItems } from '@/store/selectors';
 import { effectiveEstimate, formatDuration } from '@/domain/estimates';
 import { dateTone, deadlineDate, dueDate, formatRelativeDay, formatTime, hasTime, isOverdue, isToday, overdueBy } from '@/domain/dates';
 import { markerStyle } from '@/domain/colors';
@@ -62,6 +63,10 @@ const FOLD_SETTLE_MS = 400;
 const ShowSubtasks = createContext(true);
 
 export const SubtasksProvider = ShowSubtasks.Provider;
+
+/** The page's Display sort, which open subtasks follow too unless it is manual (#700). */
+const SubtaskSort = createContext<SortKey>('manual');
+export const SubtaskSortProvider = SubtaskSort.Provider;
 
 /** A subtask listed on its own, away from its parent, says whose it is (#448). */
 /** The Matrix folds every task's subtasks until asked, on this page only: Todoist's own fold flag is left alone (#448). */
@@ -120,7 +125,8 @@ function TaskRowView({
     const onMove = (event: Event) => {
       if (!list) return;
       const move = (event as CustomEvent<RowMove>).detail;
-      const siblings = item.parent_id
+      /* A nested subtask's list is its siblings, in the order they are drawn. */
+      const siblings = item.parent_id && depth === 0
         ? childrenOf(item.parent_id).filter((task) => !task.checked).map((task) => task.id)
         : list.ids;
       if (move === 'top' || move === 'bottom') {
@@ -170,7 +176,7 @@ function TaskRowView({
     };
     node.addEventListener(ROW_MOVE_EVENT, onMove);
     return () => node.removeEventListener(ROW_MOVE_EVENT, onMove);
-  }, [item.id, item.parent_id, list, childrenOf]);
+  }, [item.id, item.parent_id, depth, list, childrenOf]);
   const { t, locale } = useT();
   /* Narrow reads: a row follows its own project, parent, section and the tag
      colours, so a change elsewhere in the account leaves it alone (#364). */
@@ -252,7 +258,12 @@ function TaskRowView({
 
   const uncompletable = isUncompletable(item);
   const children = childrenOf(item.id);
-  const openChildren = children.filter((c) => !c.checked);
+  const subtaskSort = useContext(SubtaskSort);
+  const openChildren = useMemo(() => {
+    const open = children.filter((c) => !c.checked);
+    if (subtaskSort === 'manual' || open.length < 2) return open;
+    return sortItems(open, subtaskSort, childrenOf, 'project', useStore.getState().snapshot);
+  }, [children, subtaskSort, childrenOf]);
   const countableChildren = children.filter((c) => !isUncompletable(c));
   const doneChildren = countableChildren.filter((c) => c.checked).length;
 
@@ -579,8 +590,9 @@ function TaskRowView({
 
             {dust && <DustAge item={item} />}
 
+            {/* The page already is the project, so the section is enough; the full path is a hover away (#486). */}
             {section && !showProject && (
-              <span className="sect">
+              <span className="sect" title={project ? `${project.name} / ${section.name}` : undefined}>
                 <Icon name="section" size="sm" />
                 {section.name}
               </span>

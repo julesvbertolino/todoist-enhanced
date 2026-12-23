@@ -233,7 +233,7 @@ html.desktop-app .sidebar{padding-top:44px}
 .sidebar .side-foot::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--side-blur);backdrop-filter:blur(10px) saturate(1.1);-webkit-backdrop-filter:blur(10px) saturate(1.1);-webkit-mask-image:linear-gradient(to top,#000 55%,transparent);mask-image:linear-gradient(to top,#000 55%,transparent);border-radius:0 0 var(--frame-r) var(--frame-r)}
 .sidebar .side-foot > *{pointer-events:auto}
 .sidebar .side-foot .addbtn{width:100%;height:40px;min-height:40px;border-radius:999px;font-size:13.5px;box-shadow:0 6px 18px -4px rgba(0,0,0,.28),0 1px 2px rgba(0,0,0,.12)}
-.sidebar .side-foot .addbtn:hover{filter:brightness(1.05);background:var(--accent)}
+.sidebar .side-foot .addbtn:hover{background:var(--accent);box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--on-accent,#fff) 12%,transparent)}
 .sidebar .footrow{width:100%;justify-content:center}
 .sidebar .footrow .syncstatus{flex:0 1 auto;font-size:11.5px;color:var(--muted)}
 :root[data-background="colored"] .sidebar .updatebtn{color:rgba(255,255,255,.82);background:rgba(255,255,255,.14)}

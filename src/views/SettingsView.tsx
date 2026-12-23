@@ -25,7 +25,7 @@ import { FALLBACK_HOME, HOME_VIEWS, type HomeView } from '@/store/prefs';
 import { DEFAULT_MONTH_LABEL, DEFAULT_WEEK_LABEL } from '@/domain/types';
 import { DUST_MONTHS, isDustMonths } from '@/domain/views';
 import type { Locale, TranslationKey } from '@/i18n';
-import { APP_NAME, AUTHOR, AUTHOR_AVATAR_URL, AUTHOR_GITHUB_URL, coffeeUrl, GITHUB_URL, LINKEDIN_URL, VERSION, X_URL } from '@/app-info';
+import { APP_NAME, AUTHOR, AUTHOR_AVATAR_URL, AUTHOR_GITHUB_URL, coffeeUrl, GITHUB_URL, LINKEDIN_URL, VERSION, X_URL, displayVersion } from '@/app-info';
 import { karmaStanding } from '@/domain/karma';
 import { PomodoroDisplayChoice } from '@/components/PomodoroDisplayChoice';
 import { projectTree } from '@/store/selectors';
@@ -574,13 +574,16 @@ export function SettingsView() {
             <Row title={t('recap.banner')} hint={t('recap.hint')}>
               <Switch checked={prefs.yearlyRecap} onChange={() => setPrefs({ yearlyRecap: !prefs.yearlyRecap })} label={t('recap.banner')} />
             </Row>
+            <Row title={t('recap.quarterBanner')} hint={t('recap.quarterHint')}>
+              <Switch checked={prefs.quarterlyRecap} onChange={() => setPrefs({ quarterlyRecap: !prefs.quarterlyRecap })} label={t('recap.quarterBanner')} />
+            </Row>
           </section>
           <section className="setsection" id="about">
             <h2>{t('settings.about')}</h2>
             <div className="setrow">
               <div>
                 <strong>{APP_NAME}</strong>
-                <span>{t('connect.version', { version: VERSION })}</span>
+                <span>{t('connect.version', { version: displayVersion(VERSION) })}</span>
               </div>
             </div>
 

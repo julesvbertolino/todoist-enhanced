@@ -91,7 +91,7 @@
 .pomo-fs-meta{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin:0 0 4px 30px}
 .pomo-fs-meta span{display:inline-flex;align-items:center;gap:6px}
 
-.pomo-linked{color:var(--accent);flex:none}
+.pomo-linked{color:var(--accent-ink);flex:none}
 .pomo-popover-link{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:11px;color:var(--muted)}
 .pomo-popover-link button{margin-left:auto;font-size:11px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 .pomo-popover-linkbtn{display:inline-flex;align-items:center;gap:7px;justify-self:start;margin-top:12px;padding:6px 10px;border-radius:8px;background:var(--hover);font-size:12px}
