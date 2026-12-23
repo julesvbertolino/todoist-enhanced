@@ -17,7 +17,6 @@ const Search = lazy(() => import('./components/overlays/Search').then((module) =
 const Shortcuts = lazy(() => import('./components/overlays/Shortcuts').then((module) => ({ default: module.Shortcuts })));
 import { InsightsPanel } from './components/overlays/InsightsPanel';
 import { unreadCount } from './domain/notifications';
-import { ShareSheet } from './components/overlays/ShareSheet';
 import { ProjectSheet, type ProjectSheetTarget } from './components/overlays/ProjectSheet';
 import { Unestimated } from './components/overlays/Unestimated';
 import { ConfirmProvider } from './components/overlays/Confirm';
@@ -44,6 +43,7 @@ import { ConnectView } from './views/ConnectView';
 import { EstimateStorageDialog } from './components/overlays/EstimateStorageDialog';
 const Walkthrough = lazy(() => import('./components/overlays/Walkthrough').then((module) => ({ default: module.Walkthrough })));
 import { PomodoroFocus } from './components/overlays/PomodoroFocus';
+const ShareSheet = lazy(() => import('./components/overlays/ShareSheet').then((module) => ({ default: module.ShareSheet })));
 const RecapChoice = lazy(() => import('./components/overlays/RecapChoice').then((module) => ({ default: module.RecapChoice })));
 const PomodoroAsk = lazy(() => import('./components/overlays/PomodoroAsk').then((module) => ({ default: module.PomodoroAsk })));
 import { usePomodoro } from './store/pomodoro';
@@ -155,6 +155,8 @@ export function App() {
   const [projectSheet, setProjectSheet] = useState<ProjectSheetTarget>(null);
   const [unestimatedOpen, setUnestimatedOpen] = useState(false);
   const [shareProject, setShareProject] = useState<string | null>(null);
+  const shareUsed = useRef(false);
+  if (shareProject) shareUsed.current = true;
   useEffect(() => {
     const open = (event: Event) =>
       setShareProject((event as CustomEvent<{ projectId: string }>).detail.projectId);
@@ -509,7 +511,8 @@ export function App() {
           page behind it, which is the point of showing them here. */}
       <EstimateStorageDialog onConvert={(target) => setConversionRequest((previous) => ({ target, request: previous.request + 1 }))} open={storageOpen && !demo && !tourOpen && !walkthroughOpen && !whatsNew} onClose={() => { setStorageDismissed(userId ?? null); }} />
       <EstimateConversion target={conversionRequest.target} openRequest={conversionRequest.request} hideTrigger />
-      <ShareSheet projectId={shareProject} onClose={() => setShareProject(null)} />
+      {/* Fetched on first use, then kept so that it can play its way out. */}
+      {shareUsed.current && <Suspense fallback={null}><ShareSheet projectId={shareProject} onClose={() => setShareProject(null)} /></Suspense>}
       <PomodoroFocus />
       <MacUpdateCard enabled={!QUICK_ADD && ready && (connected || demo) && !tourOpen && !walkthroughOpen && !whatsNew} />
       {!QUICK_ADD && ready && (connected || demo) && <YearlyRecapEntry />}
