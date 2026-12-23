@@ -98,7 +98,7 @@
 :root[data-properties-prototype="rows"] .detailschips .chip {justify-content:flex-start;width:100%;border:0;background:transparent;border-radius:7px;min-height:36px}
 :root[data-properties-prototype="rows"] .detailschips .chip[aria-pressed="true"] {background:var(--surface);color:var(--text)}
 :root[data-properties-prototype="rows"] .detailschips .chip::after {content:'○';margin-left:auto;color:var(--muted)}
-:root[data-properties-prototype="rows"] .detailschips .chip[aria-pressed="true"]::after {content:'✓';color:var(--accent)}
+:root[data-properties-prototype="rows"] .detailschips .chip[aria-pressed="true"]::after {content:'✓';color:var(--accent-ink)}
 :root[data-properties-prototype="rows"] .detailschips .mhint {grid-column:1 / -1}
 :root[data-properties-prototype="tiles"] .detailschips {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 :root[data-properties-prototype="tiles"] .detailschips .chip {justify-content:flex-start;width:100%;min-height:44px;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}

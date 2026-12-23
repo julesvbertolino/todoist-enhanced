@@ -44,6 +44,7 @@ import { ConnectView } from './views/ConnectView';
 import { EstimateStorageDialog } from './components/overlays/EstimateStorageDialog';
 const Walkthrough = lazy(() => import('./components/overlays/Walkthrough').then((module) => ({ default: module.Walkthrough })));
 import { PomodoroFocus } from './components/overlays/PomodoroFocus';
+const RecapChoice = lazy(() => import('./components/overlays/RecapChoice').then((module) => ({ default: module.RecapChoice })));
 const PomodoroAsk = lazy(() => import('./components/overlays/PomodoroAsk').then((module) => ({ default: module.PomodoroAsk })));
 import { usePomodoro } from './store/pomodoro';
 const Tour = lazy(() => import('./components/overlays/Tour').then((module) => ({ default: module.Tour })));
@@ -173,6 +174,15 @@ export function App() {
     document.documentElement.classList.toggle('panel-open', on);
     return () => document.documentElement.classList.remove('panel-open');
   }, [taskAsPanel, openTaskId]);
+
+  /* Beside the page, the task panel and Insights cannot both be up: the newer one replaces the other (#490). */
+  const phone = usePhone();
+  useEffect(() => {
+    if (taskAsPanel && !phone && openTaskId !== null) closeSidePanel('insights');
+  }, [taskAsPanel, phone, openTaskId, closeSidePanel]);
+  useEffect(() => {
+    if (taskAsPanel && !phone && insightsOpen) setOpenTaskId(null);
+  }, [taskAsPanel, phone, insightsOpen]);
 
   useEffect(() => { void init(); }, [init]);
   useParentEstimates();
@@ -365,6 +375,8 @@ export function App() {
      asked how it should open, once, after What's new. */
   const pomodoroAsked = useStore((s) => s.prefs.pomodoroAsked || !s.prefs.pomodoroEnabled);
   const [askPomodoro, setAskPomodoro] = useState(false);
+  const recapChoiceSeen = useStore((s) => s.prefs.recapChoiceSeen);
+  const [recapPreviewClosed, setRecapPreviewClosed] = useState(false);
   useEffect(() => {
     if (QUICK_ADD || demo || !ready || !connected || !settled || !hasOnboarded(userId)) return;
     if (tourOpen || walkthroughOpen || whatsNew || !setupDone || seenVersion !== VERSION) return;
@@ -450,7 +462,13 @@ export function App() {
     );
   }
 
-  const recapAnnounce = ready && connected && !demo && settled && setupDone && Boolean(seenVersion && compareVersions(seenVersion, VERSION) >= 0) && !announcedWhatsNew.current && !tourOpen && !walkthroughOpen && !whatsNew && !storageOpen && pomodoroAsked && !askPomodoro;
+  /* Nothing else is asking for the page: the recap question waits its turn, and the announcements wait for its answer.
+     The question also waits for the account's settings: another device may already have answered it. */
+  const pageFree = ready && connected && !demo && settled && setupDone && Boolean(seenVersion && compareVersions(seenVersion, VERSION) >= 0) && !tourOpen && !walkthroughOpen && !whatsNew && !storageOpen && pomodoroAsked && !askPomodoro;
+  /* `?recaps` puts the question up on the demo, for a look at it in development. */
+  const recapPreview = import.meta.env.DEV && demo && !recapPreviewClosed && new URLSearchParams(window.location.search).has('recaps');
+  const askRecaps = !QUICK_ADD && (recapPreview || (pageFree && settingsChecked && !recapChoiceSeen && hasOnboarded(userId)));
+  const recapAnnounce = pageFree && recapChoiceSeen && !announcedWhatsNew.current;
   return (
     <>
       <IconTooltips />
@@ -496,6 +514,7 @@ export function App() {
       <MacUpdateCard enabled={!QUICK_ADD && ready && (connected || demo) && !tourOpen && !walkthroughOpen && !whatsNew} />
       {!QUICK_ADD && ready && (connected || demo) && <YearlyRecapEntry />}
       {(connected || demo) && <ProjectLogHost onOpen={setOpenTaskId} />}
+      {askRecaps && <Suspense fallback={null}><RecapChoice onClose={() => setRecapPreviewClosed(true)} /></Suspense>}
       {askPomodoro && !pomodoroAsked && <Suspense fallback={null}><PomodoroAsk open onClose={() => setAskPomodoro(false)} /></Suspense>}
       {walkthroughOpen && <Suspense fallback={null}>
         <Walkthrough

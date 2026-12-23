@@ -363,8 +363,8 @@
   display:flex;align-items:center;gap:8px;margin-top:var(--s2);
   padding:6px 0;color:var(--muted);font-size:var(--fs-13);
 }
-.addline:hover{color:var(--accent)}
-.addline .ic{color:var(--accent)}
+.addline:hover{color:var(--accent-ink)}
+.addline .ic{color:var(--accent-ink)}
 
 /* Right-hand property column */
 .propinput,.propselect{
@@ -392,7 +392,7 @@
 
 /* Board columns hold the same rows the list does. */
 
-.btn.linklike{border:0;color:var(--accent);background:transparent;padding:0 4px}
+.btn.linklike{border:0;color:var(--accent-ink);background:transparent;padding:0 4px}
 .btn.linklike:hover{text-decoration:underline;background:transparent}
 
 /* ==========================================================================
@@ -420,7 +420,7 @@
 .folderitem .label{font-weight:600}
 
 /* The sidebar footer: the add button, then status and icons on one baseline. */
-.side-foot .addbtn:hover{background:var(--accent-dark)}
+.side-foot .addbtn:hover{background:var(--accent);box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--on-accent,#fff) 12%,transparent)}
 .side-foot .addbtn .ic{color:var(--on-accent,#fff)}
 .footrow{
   display:flex;align-items:center;justify-content:space-between;
@@ -501,7 +501,7 @@
 /* Insights is a destination, not a state. A filled red button reads as
    "you are here", so it stays white and lets its glyph carry the accent. */
 .btn.accent{color:var(--text);border-color:var(--border-strong);background:var(--surface)}
-.btn.accent .ic{color:var(--accent)}
+.btn.accent .ic{color:var(--accent-ink)}
 .btn.accent:hover{background:var(--subtle);border-color:var(--accent)}
 
 /* ==========================================================================
@@ -537,7 +537,7 @@
   width:20px;height:20px;display:grid;place-items:center;border-radius:var(--r-xs);
   color:var(--muted);
 }
-.propadd:hover{color:var(--accent);background:var(--accent-soft)}
+.propadd:hover{color:var(--accent-ink);background:var(--accent-soft)}
 
 /* ==========================================================================
    Charts — thin marks, recessive axes, a read-out under every plot
@@ -805,7 +805,7 @@
 .confirmbody{color:var(--muted);font-size:var(--fs-13);line-height:1.55}
 .confirmactions{display:flex;justify-content:flex-end;gap:var(--s2);margin-top:var(--s2)}
 .btn.danger{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff);font-weight:600}
-.btn.danger:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+.btn.danger:hover{background:var(--accent);box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--on-accent,#fff) 12%,transparent);border-color:var(--accent)}
 
 /* ==========================================================================
    Charts — part-to-whole, splits, and period comparison
@@ -928,7 +928,7 @@
 .sstat .ic{align-self:center}
 .sstat.completed .ic{color:var(--ok)}
 .sstat.active .ic{color:var(--info)}
-.sstat.streak .ic{color:var(--accent)}
+.sstat.streak .ic{color:var(--accent-ink)}
 
 /* ---------- Focus score ---------- */
 .focuscardv{display:grid;gap:var(--s3);align-content:start}
@@ -1531,7 +1531,7 @@
   color:var(--text);font-size:var(--fs-13);font-weight:600;
 }
 .denscard.selected .denslabel{color:var(--accent-dark)}
-.denscard.selected .denslabel .ic{color:var(--accent)}
+.denscard.selected .denslabel .ic{color:var(--accent-ink)}
 .denscard:not(.selected) .denslabel .ic{display:none}
 
 /* ---------- Accent ----------
@@ -1557,7 +1557,7 @@
   color:var(--text);font-size:var(--fs-13);font-weight:600;
 }
 .themecard.selected .themelabel{color:var(--accent-dark)}
-.themecard.selected .themelabel .ic{color:var(--accent)}
+.themecard.selected .themelabel .ic{color:var(--accent-ink)}
 .themecard:not(.selected) .themelabel .ic{display:none}
 
 /* The frame, in miniature: a sidebar and a page, arranged as the layout
@@ -1607,7 +1607,7 @@
   height:16px;margin-top:auto;border-radius:var(--r-sm);background:var(--accent);
 }
 .accentcard.selected .accentlabel{color:var(--accent-dark)}
-.accentcard.selected .accentlabel .ic{color:var(--accent)}
+.accentcard.selected .accentlabel .ic{color:var(--accent-ink)}
 .accentcard:not(.selected) .accentlabel .ic{display:none}
 
 /* The custom card carries its own controls, so it is a little taller than the
@@ -1733,7 +1733,7 @@
 /* Today is named by a ring; the chosen day is filled. The two can coincide. */
 .dateday.today{box-shadow:inset 0 0 0 1px var(--border-strong);font-weight:700}
 .dateday.chosen{background:var(--accent);color:var(--on-accent,#fff);font-weight:700;box-shadow:none}
-.dateday.chosen:hover{background:var(--accent-dark)}
+.dateday.chosen:hover{background:var(--accent);box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--on-accent,#fff) 12%,transparent)}
 /* The day the keyboard is on. Outside the cell, so it still reads on the
    filled chosen day and beside today's ring. */
 .dateday:focus-visible{outline:2px solid var(--accent);outline-offset:1px;position:relative;z-index:1}
@@ -1839,7 +1839,7 @@
 .wt-features{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
 .wt-features > h3{grid-column:1/-1}
 .wt-feature{display:flex;gap:var(--s3);padding:var(--s3);border:1px solid var(--border);border-radius:var(--r-md)}
-.wt-feature > .ic{flex:0 0 auto;color:var(--accent)}
+.wt-feature > .ic{flex:0 0 auto;color:var(--accent-ink)}
 .wt-feature div{display:grid;gap:2px}.wt-feature strong{font-size:var(--fs-13)}.wt-feature span{color:var(--muted);font-size:var(--fs-12);line-height:1.45}
 .wt-setup{display:grid;gap:var(--s2)}.wt-setup > label{display:flex;align-items:flex-start;gap:var(--s3);padding:var(--s3);border:1px solid var(--border);border-radius:var(--r-md)}
 .wt-setup input{margin-top:3px;accent-color:var(--accent)}.wt-setup label span{display:grid;gap:2px}.wt-setup small{color:var(--muted);line-height:1.45}
@@ -1865,7 +1865,7 @@
 .wt-week-visual i{border-radius:4px;background:var(--surface);border:1px solid var(--border)}
 .wt-week-visual.unified{grid-template-columns:1fr}.wt-week-visual.split i:first-child{opacity:.45}
 .wt-option{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--s3);padding:var(--s3);text-align:left;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface)}
-.wt-option:hover,.wt-option.selected{border-color:var(--accent-line);background:var(--accent-soft)}.wt-option > .ic{color:var(--accent)}
+.wt-option:hover,.wt-option.selected{border-color:var(--accent-line);background:var(--accent-soft)}.wt-option > .ic{color:var(--accent-ink)}
 .wt-option > span:nth-child(2){display:grid;gap:2px}.wt-option small{color:var(--muted);font-size:var(--fs-11);line-height:1.4}
 .wt-coffee{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:var(--s2);color:var(--muted);font-size:var(--fs-11)}.wt-coffee a{color:var(--text);font-weight:600}
 
@@ -2035,7 +2035,7 @@ html.desktop-app.quickadd body::before{display:none}
   .connect-pitch h2{font-size:clamp(28px,3vw,38px);line-height:1.1;font-weight:700;letter-spacing:-.035em;color:var(--accent-dark,var(--accent))}
   .connect-pitch ul{display:grid;gap:var(--s3);list-style:none;margin:0;padding:0}
   .connect-pitch li{display:flex;align-items:flex-start;gap:10px;font-size:var(--fs-14);line-height:1.45}
-  .connect-pitch li .ic{flex:0 0 auto;margin-top:2px;color:var(--accent)}
+  .connect-pitch li .ic{flex:0 0 auto;margin-top:2px;color:var(--accent-ink)}
 }
 
 /* Changelog, 2.0: a wide window, a version picker drawn by the app, badges that say

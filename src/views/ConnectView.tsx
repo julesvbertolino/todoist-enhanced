@@ -9,7 +9,7 @@ import { useT } from '@/hooks/useT';
 import { useStore } from '@/store/store';
 import { looksLikeToken } from '@/api/auth';
 import { beginSignIn, builtForElsewhere } from '@/api/oauth';
-import { AUTHOR, GITHUB_URL, TODOIST_DEVELOPER_URL, VERSION } from '@/app-info';
+import { AUTHOR, GITHUB_URL, TODOIST_DEVELOPER_URL, VERSION, displayVersion } from '@/app-info';
 import { Select } from '@/components/Select';
 import { LANGUAGE_OPTIONS, type Locale } from '@/i18n';
 
@@ -174,7 +174,7 @@ export function ConnectView() {
         </div>
 
         <footer className="signin-brand">
-          <strong className="signin-brand-name">{t('connect.appName')} · v {VERSION}</strong>
+          <strong className="signin-brand-name">{t('connect.appName')} · v {displayVersion(VERSION)}</strong>
           <p className="connect-legal">{legal[0]}<strong>{AUTHOR}</strong>{legal[1]}</p>
           <MacAppLine />
         </footer>
@@ -192,7 +192,7 @@ export function ConnectView() {
               <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">{t('connect.github')}</a></span>
           </p>
           <p className="connect-legal">{legal[0]}<strong>{AUTHOR}</strong>{legal[1]}</p>
-          <p className="connect-version">{t('connect.appName')} · {t('connect.version', { version: VERSION })}</p>
+          <p className="connect-version">{t('connect.appName')} · {t('connect.version', { version: displayVersion(VERSION) })}</p>
         </div>
       </Overlay>
     </div>

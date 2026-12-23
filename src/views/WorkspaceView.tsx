@@ -42,6 +42,8 @@ export function WorkspaceView({ workspaceId }: { workspaceId: string }) {
   const [showArchive, setShowArchive] = useState(false);
   const [roles, setRoles] = useState<Record<string, string>>({});
   const [roleFailed, setRoleFailed] = useState(false);
+  const [restoring, setRestoring] = useState<Record<string, boolean>>({});
+  const unarchiveProject = useStore((s) => s.unarchiveProject);
   const personal = workspaceId === 'personal';
   const account = snapshot.user?.id;
   /* Not the sync time (#527): only a change to what the figures count asks for a new read. */
@@ -160,7 +162,14 @@ export function WorkspaceView({ workspaceId }: { workspaceId: string }) {
   </section>;
   const meta = (done: number | undefined, open: number | undefined) => done === undefined || open === undefined ? null : <span className="workspace-meta">
     <i aria-hidden="true">·</i><span><b>{done}</b>/{done + open} {t('workspace.completedLabel')}</span><i aria-hidden="true">·</i><span>{t('workspace.openLabel', { count: open })}</span></span>;
-  const archived = (archive ?? []).filter((p) => !p.is_deleted && !p.is_folder);
+  /* A project restored here is active in the snapshot before the archive is read again. */
+  /* The personal endpoint also returns the shared spaces' archives: keep this page's own. */
+  const archived = (archive ?? []).filter((p) => !p.is_deleted && !p.is_folder && (!personal || !p.workspace_id) && snapshot.projects[p.id]?.is_archived !== false);
+  const restore = async (project: Project) => {
+    setRestoring((all) => ({ ...all, [project.id]: true }));
+    await unarchiveProject(project);
+    setRestoring((all) => ({ ...all, [project.id]: false }));
+  };
   const archivedProgress = (project: Project) => {
     const open = Object.values(snapshot.items).filter((item) => item.project_id === project.id && !item.is_deleted && !item.checked && !isUncompletable(item)).length;
     const done = demo ? demoCounts[project.id] : extra.counts?.[project.id];
@@ -215,14 +224,15 @@ export function WorkspaceView({ workspaceId }: { workspaceId: string }) {
           : <div className="workspace-projects">{archived.map((project) => {
             const when = project.archived_date ? new Date(project.archived_date) : null;
             const stats = archivedProgress(project);
-            return <a className="workspace-project workspace-archive" key={project.id} onClick={demo ? (event) => event.preventDefault() : undefined} href={`https://app.todoist.com/app/project/${encodeURIComponent(project.id)}`} target="_blank" rel="noopener noreferrer" style={markerStyle(project.color)}>
-              <span className="workspace-project-name">{marker(project)}
+            return <div className="workspace-project workspace-archive" key={project.id} style={markerStyle(project.color)}>
+              <a className="workspace-project-name" onClick={demo ? (event) => event.preventDefault() : undefined} href={`https://app.todoist.com/app/project/${encodeURIComponent(project.id)}`} target="_blank" rel="noopener noreferrer">{marker(project)}
                 <span className="workspace-name"><span>{project.name}</span>
-                  {meta(stats?.done, stats?.open)}</span></span>
+                  {meta(stats?.done, stats?.open)}</span></a>
               {ring(stats?.progress, project.name)}
-              <span />
               <span className="workspace-when">{when && Number.isFinite(when.getTime()) ? t('workspace.archivedOn', { date: dateFormat.format(when) }) : ''}</span>
-            </a>;
+              <button type="button" className="btn sm workspace-restore" disabled={restoring[project.id] || (offline && !demo)}
+                aria-label={t('project.restoreName', { name: project.name })} onClick={() => void restore(project)}>{t('project.restore')}</button>
+            </div>;
           })}</div>}
       </section>}
     </div>}

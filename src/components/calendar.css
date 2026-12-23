@@ -40,7 +40,7 @@
 .calendar-block:hover .calendar-resize::after,.calendar-resize:focus-visible::after{opacity:1}
 .calendar-now-line{position:absolute;left:0;right:0;border-top:2px solid var(--accent);z-index:3;pointer-events:none}
 .calendar-now-line::before{content:'';position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
-.calendar-gutter .calendar-now-label{position:absolute;right:4px;transform:translateY(-50%);padding:1px 4px;border-radius:20px;background:var(--accent);color:var(--on-accent,#fff);font-size:10px;font-weight:700;z-index:4;white-space:nowrap}
+.calendar-gutter .calendar-now-label{position:absolute;right:4px;transform:translateY(-50%);padding:1px 4px;border-radius:20px;background:var(--accent);color:var(--on-accent,#fff);font-size:10px;font-weight:700;z-index:4;white-space:nowrap;pointer-events:none}
 .calendar-undated{width:268px;flex:none;border-left:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;min-width:0}
 .calendar-undated header{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 14px;border-bottom:1px solid var(--border)}
 .calendar-undated h3{margin:0;font-size:15px}.calendar-undated h3 small{color:var(--faint);font-weight:400}
@@ -116,8 +116,8 @@
 .calendar-day-popover-list{display:flex;flex-direction:column;gap:5px;max-height:min(380px,60dvh);overflow:auto}
 .calendar-day-popover .calendar-chip{padding:7px 8px}
 .calendar-day-popover .calendar-card-title{font-size:13px;font-weight:400}
+/* !important: the row's hover and focus rules show these buttons, and here they never do. */
 .calendar-context-actions{display:none!important}
-.calendar-now-line,.calendar-now-label{pointer-events:none!important}
 @media(max-width:700px){.calendar-schedule{opacity:1}}
 .displaypanel .calendar-display-settings>h5{margin:0}
 .displaypanel .calendar-display-settings .calendar-presentations{margin:0 0 4px}

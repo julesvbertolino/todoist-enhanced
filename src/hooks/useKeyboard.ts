@@ -277,7 +277,9 @@ export function useKeyboard(bridge: KeyboardBridge) {
       /* A dialog or a row menu in front owns the keyboard. Each closes on
          Escape by itself, and nothing behind one should answer a letter typed
          into it. */
-      if (document.querySelector('.overlay.open, .rowmenu, .bulkpop, .popover, .repeatdialog-scrim, .sidemenu')) return;
+      /* A side panel beside the page only owns the keys while the focus is in it. */
+      if (target?.closest('.overlay.open.nonmodal')) return;
+      if (document.querySelector('.overlay.open:not(.nonmodal), .rowmenu, .bulkpop, .popover, .repeatdialog-scrim, .sidemenu')) return;
 
       /* `g`, then where to. A prefix rather than a letter each, so that the
          letters themselves stay available for typing — which is the other

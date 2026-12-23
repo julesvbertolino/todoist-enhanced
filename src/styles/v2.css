@@ -102,7 +102,7 @@
 /* A new version waiting: one quiet row under the sync line, never a message over the page. */
 .updatebtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:30px;margin-top:4px;padding:0 10px;
   border-radius:var(--r-ctl);font-size:11.5px;color:var(--muted);background:color-mix(in srgb,var(--accent) 8%,transparent)}
-.updatebtn .ic{color:var(--accent)}
+.updatebtn .ic{color:var(--accent-ink)}
 .updatebtn strong{font-weight:600;color:var(--accent-dark)}
 .updatebtn:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .hasdot{position:relative}
@@ -110,7 +110,7 @@
 .updatewrap{position:relative;width:100%}
 .updatecard-actions{display:flex;align-items:center;gap:6px;margin-top:9px}
 .updatecard-apply{height:30px;padding:0 14px;border-radius:var(--r-full);background:var(--accent);color:var(--on-accent,#fff);font-size:12.5px;font-weight:600;white-space:nowrap}
-.updatecard-apply:hover{background:var(--accent-dark)}
+.updatecard-apply:hover{background:var(--accent);box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--on-accent,#fff) 12%,transparent)}
 .updatecard-later{height:30px;padding:0 10px;border-radius:var(--r-full);color:var(--muted);font-size:12.5px;white-space:nowrap}
 .updatecard-later:hover{background:var(--hover);color:var(--text)}
 .updatebtn.announced{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
@@ -173,7 +173,7 @@
 .colcards{padding:3px 0 4px}
 /* The board fills what is left of the window, so nothing is left to scroll under it. */
 .cload{margin:0 6px 6px;color:var(--muted)}
-.cload.over{color:var(--accent);font-weight:600}
+.cload.over{color:var(--accent-ink);font-weight:600}
 /* On a board the title, the figures and the controls start where the first column starts. */
 .page:has(.board.fullwidth) > :is(.phead,.metrics,.viewbar){max-width:none}
 
@@ -520,7 +520,7 @@ input:focus,input:focus-visible,textarea:focus,textarea:focus-visible,select:foc
    rows of the estimate list stop short of the blurred foot. */
 .notifav-wrap{position:relative;display:block;width:34px;height:34px;flex:none}
 img.notifav{display:block;width:34px;height:34px;object-fit:cover}
-.notifav.todoist{background:var(--surface);color:var(--accent);box-shadow:inset 0 0 0 1px var(--border)}
+.notifav.todoist{background:var(--surface);color:var(--accent-ink);box-shadow:inset 0 0 0 1px var(--border)}
 .notifmark{width:18px;height:18px}
 .notifbadge{
   position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;
@@ -559,7 +559,7 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 .roundbtn:active{transform:scale(.94)}
 .roundbtn:disabled{opacity:.5;cursor:default}
 .roundbtn.send{background:var(--accent);color:var(--on-accent,#fff)}
-.roundbtn.send:hover:not(:disabled){background:var(--accent-dark,var(--accent))}
+.roundbtn.send:hover:not(:disabled){background:var(--accent);box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--on-accent,#fff) 12%,transparent)}
 .roundbtn.cancel{background:var(--btn-soft);color:var(--muted)}
 .roundbtn.cancel:hover{background:var(--btn-soft-hover);color:var(--text)}
 
@@ -910,12 +910,12 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 .estfield{position:relative}
 .est-feedback{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:14px;height:14px;pointer-events:none;color:var(--faint)}
 .est-feedback.accepted{color:var(--muted);animation:estimate-ack 1.4s both}
-.est-feedback.failed{color:var(--accent)}
+.est-feedback.failed{color:var(--accent-ink)}
 .est-pulse{width:5px;height:5px;border-radius:50%;background:currentColor;animation:estimate-pulse 1s ease-in-out infinite}
 @keyframes estimate-ack{0%{opacity:0;scale:.8}12%,70%{opacity:1;scale:1}100%{opacity:0;scale:1}}
 @keyframes estimate-pulse{0%,100%{opacity:.35}50%{opacity:.8}}
 @media(prefers-reduced-motion:reduce){.est-feedback.accepted,.est-pulse{animation:none}}
-.label-rename-error{display:block;font-size:var(--fs-12);color:var(--accent);font-weight:400;margin-top:8px}
+.label-rename-error{display:block;font-size:var(--fs-12);color:var(--accent-ink);font-weight:400;margin-top:8px}
 /* A future occurrence: a tight dashed outline in the priority colour. A CSS dashed border cannot be shortened, so the outline is a mask. */
 
 /* Equal page width for task lists, boards and their headers. */
@@ -1134,7 +1134,7 @@ html[data-navigation="pointer"] :focus-visible{outline:none !important}
 .workspace-columns span:last-child{text-align:right}
 .workspace-when{text-align:right;color:var(--muted);font-size:var(--fs-12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .workspace-project-name{padding:0;display:flex;align-items:center;gap:10px;min-width:0;text-align:left}
-.workspace-icon{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex:none;font-weight:700;font-size:14px;line-height:1;color:var(--marker);background:color-mix(in srgb,var(--marker) 14%,var(--surface))}
+.workspace-icon{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex:none;font-weight:700;font-size:14px;line-height:1;color:var(--marker)}
 .workspace-icon .ic{width:15px;height:15px}
 .workspace-name{display:flex;flex-direction:row;align-items:baseline;gap:8px;min-width:0;flex:1}
 .workspace-meta{display:inline-flex;align-items:baseline;gap:8px;flex:none;font-weight:400;font-size:var(--fs-13);color:var(--text);white-space:nowrap}
@@ -1151,7 +1151,7 @@ html[data-navigation="pointer"] :focus-visible{outline:none !important}
 .workspace-switch i{width:30px;height:18px;border-radius:99px;background:var(--border);position:relative;transition:background .15s}
 .workspace-switch i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:left .15s}
 .workspace-switch.on i{background:var(--accent)}.workspace-switch.on i::after{left:14px}
-.workspace-archive{opacity:.85}.workspace-archive .ic:last-child{justify-self:end;color:var(--faint)}
+.workspace-archive{grid-template-columns:minmax(180px,1fr) 100px 180px 84px}
 .workspace-spark{display:flex;align-items:flex-end;gap:3px;height:22px;color:var(--faint)}
 .workspace-spark i{width:8px;border-radius:2px;background:color-mix(in srgb,var(--marker,var(--accent)) 72%,var(--surface))}
 .workspace-progress{display:flex;flex-direction:column;align-items:stretch;gap:5px;font-size:var(--fs-12);color:var(--muted);font-variant-numeric:tabular-nums}
@@ -1171,7 +1171,7 @@ html[data-navigation="pointer"] :focus-visible{outline:none !important}
 .workspace-who{display:flex;flex-direction:column;min-width:0}.workspace-who small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .workspace-role{margin-left:auto;border:1px solid var(--border);border-radius:8px;padding:5px 10px;background:var(--surface);color:var(--text);font:inherit;font-size:var(--fs-13)}
 .workspace-role.static{border-color:transparent;color:var(--muted)}
-.workspace-archive{color:var(--text);text-decoration:none}.workspace-archive:hover{color:var(--accent)}
+.workspace-archive{color:var(--text)}.workspace-archive>a{color:inherit;text-decoration:none}.workspace-archive>a:hover{color:var(--accent-ink)}.workspace-restore{justify-self:end}
 @media(max-width:600px){
   .workspace-page{padding:16px 16px 28px}
   .workspace-toolbar{gap:12px;justify-content:space-between}
@@ -1185,12 +1185,12 @@ html[data-navigation="pointer"] :focus-visible{outline:none !important}
   .workspace-project>.workspace-progress{grid-area:progress;align-self:center;gap:5px;font-size:11px}
   .workspace-project>.workspace-spark{grid-area:spark;height:22px;margin-left:36px}
   .workspace-project>.workspace-when{grid-area:when;text-align:left;margin-left:36px;font-size:11px;color:var(--faint);white-space:normal}
-  .workspace-archive{grid-template-areas:"name name" "when progress"}.workspace-archive>span:empty{display:none}.workspace-archive>.workspace-when{text-align:left;margin-left:36px}
+  .workspace-archive{grid-template-areas:"name name" "when progress" "restore restore"}.workspace-archive>.workspace-restore{grid-area:restore;margin-left:36px}.workspace-archive>.workspace-when{text-align:left;margin-left:36px}
   .workspace-person{padding:14px 0}.workspace-role{max-width:46%}
 }
 
 .reschedule-overdue{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none;border:0;border-radius:50%;background:#d1453b;color:#fff;cursor:pointer}
-.reschedule-overdue:hover{filter:brightness(.9)}
+.reschedule-overdue:hover{box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--on-accent,#fff) 12%,transparent)}
 
 
 
@@ -1340,7 +1340,7 @@ html[data-navigation="pointer"] :focus-visible{outline:none !important}
 .ptitle-icons .swatch .ic { width:11px; height:11px; }
 .deadline-pro-notice { padding:14px; max-width:260px; font-size:var(--fs-13); }
 .deadline-pro-notice p { margin:0; }
-.deadline-pro-notice a { color:var(--accent); text-decoration:underline; text-underline-offset:2px; }
+.deadline-pro-notice a { color:var(--accent-ink); text-decoration:underline; text-underline-offset:2px; }
 
 /* Section titles start at the same edge as the task checkboxes. */
 @media (hover:hover) and (min-width:721px){

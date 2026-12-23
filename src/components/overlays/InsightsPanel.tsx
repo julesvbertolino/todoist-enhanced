@@ -140,7 +140,7 @@ export function InsightsPanel({
         <div className="icard late">
           <div className="ihead">
             <div className="ikicker">{t('insights.behindSchedule')}</div>
-            <strong style={{ color: 'var(--accent)', fontSize: 'var(--fs-16)' }}>{late.length}</strong>
+            <strong style={{ color: 'var(--accent-ink)', fontSize: 'var(--fs-16)' }}>{late.length}</strong>
           </div>
           <div className="latelist">
             {late.slice(0, 4).map((item) => (

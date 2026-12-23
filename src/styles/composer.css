@@ -241,7 +241,7 @@
   display:flex;align-items:center;gap:6px;margin:0 0 var(--s2);
   color:var(--muted);font-size:var(--fs-12);
 }
-.detail-done .ic{color:var(--accent)}
+.detail-done .ic{color:var(--accent-ink)}
 .detail-missing{margin:0;padding:var(--s5) var(--s4);color:var(--muted);text-align:center}
 .detail-missing.loading{color:var(--faint)}
 .detail-walk{display:inline-flex;gap:2px;margin-right:4px}

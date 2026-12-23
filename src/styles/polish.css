@@ -145,7 +145,7 @@
 /* ---------- Colour choices (#175, #177, #178) ---------- */
 .chipschoice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3);margin-top:var(--s3)}
 .chipslabel{display:flex;align-items:center;gap:6px;font-size:var(--fs-12);font-weight:600}
-.chipslabel .ic{color:var(--accent)}
+.chipslabel .ic{color:var(--accent-ink)}
 
 .accentchoice-wrap{display:grid;gap:var(--s3)}
 .custom-colour-editor{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 20px;font-size:var(--fs-12);color:var(--muted)}

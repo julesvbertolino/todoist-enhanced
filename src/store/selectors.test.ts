@@ -90,7 +90,7 @@ describe('sortItems by priority (#98 follow-up)', () => {
 describe('sortItems in a list drawn from several projects (#182)', () => {
   const today = due('2026-10-08');
   const ids = (list: ReturnType<typeof item>[], sort: 'priority' | 'due' | 'alphabetical' = 'priority') =>
-    sortItems(list, sort, () => [], 'day', snapshot, true).map((i) => i.id);
+    sortItems(list, sort, () => [], 'day', snapshot).map((i) => i.id);
 
   it('puts the project listed higher in the sidebar first at equal priority and date', () => {
     const list = [
@@ -113,12 +113,21 @@ describe('sortItems in a list drawn from several projects (#182)', () => {
     expect(ids(list)).toEqual(['work-p4', 'work-sooner', 'home-p3']);
   });
 
-  it('keeps a hand-made order ahead of the project', () => {
+  it('puts the project ahead of a hand-made order, except in the manual sort', () => {
     const list = [
       item({ id: 'home', project_id: 'home', priority: 3, due: today }),
       item({ id: 'work', project_id: 'work', priority: 3, due: today, day_order: 1 }),
     ];
-    expect(ids(list)).toEqual(['work', 'home']);
+    expect(ids(list)).toEqual(['home', 'work']);
+    expect(sortItems(list, 'manual', () => [], 'day', snapshot).map((i) => i.id)).toEqual(['work', 'home']);
+  });
+
+  it('puts a timed task before an untimed one of the same day and priority', () => {
+    const list = [
+      item({ id: 'untimed', project_id: 'home', priority: 4, due: today }),
+      item({ id: 'timed', project_id: 'work', priority: 4, due: due('2026-10-08T07:00:00') }),
+    ];
+    expect(ids(list, 'due')).toEqual(['timed', 'untimed']);
   });
 
   it('keeps the order within one project, and other sorts untouched', () => {
@@ -129,14 +138,6 @@ describe('sortItems in a list drawn from several projects (#182)', () => {
     ];
     expect(ids(list)).toEqual(['c', 'a', 'b']);
     expect(ids(list, 'alphabetical')).toEqual(['a', 'b', 'c']);
-  });
-
-  it('leaves the order of arrival alone when the page does not ask for projects', () => {
-    const list = [
-      item({ id: 'work', project_id: 'work', priority: 3, due: today, added_at: '2026-01-01T00:00:00Z' }),
-      item({ id: 'home', project_id: 'home', priority: 3, due: today, added_at: '2026-02-01T00:00:00Z' }),
-    ];
-    expect(sortItems(list, 'priority', () => [], 'day', snapshot).map((i) => i.id)).toEqual(['work', 'home']);
   });
 
   it('puts a project that is not in the sidebar after the others', () => {
@@ -334,7 +335,7 @@ describe('the tie between projects follows the sidebar (#407)', () => {
 
   it('puts a space above My projects when the sidebar does', () => {
     const tied = [item({ id: 'a', project_id: 'mine' }), item({ id: 'b', project_id: 'team' })];
-    const order = (workspaces: string[]) => sortItems(tied, 'smart', () => [], 'day', spaces, true, workspaces).map((i) => i.id);
+    const order = (workspaces: string[]) => sortItems(tied, 'smart', () => [], 'day', spaces, workspaces).map((i) => i.id);
     expect(order([])).toEqual(['a', 'b']);
     expect(order(['w1', 'personal'])).toEqual(['b', 'a']);
     expect(projectRanks(spaces, ['w1', 'personal']).get('team')).toBeLessThan(projectRanks(spaces, ['w1', 'personal']).get('mine')!);

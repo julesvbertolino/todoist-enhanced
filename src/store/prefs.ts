@@ -495,6 +495,11 @@ export interface Preferences {
   yearlyRecap: boolean;
   /** Last annual recap announcement dismissed or opened. */
   seenYearlyRecap: number | null;
+  /** The quarterly recap (#638): announced in the first week of a quarter. */
+  quarterlyRecap: boolean;
+  seenQuarterlyRecap: string | null;
+  /** The account has been asked which recaps it wants (#444). */
+  recapChoiceSeen: boolean;
   /**
    * The last version whose "What's new" was shown or skipped. Null on an
    * account that has not been past one yet.
@@ -564,6 +569,9 @@ export const defaultPreferences = (locale: Locale): Preferences => ({
   whatsNew: true,
   yearlyRecap: true,
   seenYearlyRecap: null,
+  quarterlyRecap: false,
+  seenQuarterlyRecap: null,
+  recapChoiceSeen: false,
   seenVersion: null,
   hireNoteSeen: false,
 });
@@ -684,6 +692,9 @@ export function hydratePreferences(stored: unknown, locale: Locale): Preferences
       : [],
     whatsNew: s.whatsNew !== false,
     yearlyRecap: s.yearlyRecap !== false,
+    quarterlyRecap: s.quarterlyRecap === true,
+    recapChoiceSeen: s.recapChoiceSeen === true,
+    seenQuarterlyRecap: typeof s.seenQuarterlyRecap === 'string' && /^\d{4}-Q[1-4]$/.test(s.seenQuarterlyRecap) ? s.seenQuarterlyRecap : null,
     seenYearlyRecap: typeof s.seenYearlyRecap === 'number' && Number.isInteger(s.seenYearlyRecap) && s.seenYearlyRecap >= 2000 && s.seenYearlyRecap <= 9999 ? s.seenYearlyRecap : null,
     seenVersion: typeof s.seenVersion === 'string' && /^\d+\.\d+\.\d+$/.test(s.seenVersion)
       ? s.seenVersion

@@ -13,6 +13,49 @@ export function recapAnnouncementYear(now: Date): number | null {
   return null;
 }
 
+/** What a recap is about: a whole year, or one of its quarters (#638). */
+export interface RecapPeriod { year: number; quarter: number | null }
+
+export const periodKey = (p: RecapPeriod): string => p.quarter === null ? `${p.year}` : `${p.year}-Q${p.quarter}`;
+/** First instant of the period, and first instant after it. */
+export const periodBounds = ({ year, quarter }: RecapPeriod): [Date, Date] => quarter === null
+  ? [new Date(year, 0, 1), new Date(year + 1, 0, 1)]
+  : [new Date(year, (quarter - 1) * 3, 1), new Date(year, quarter * 3, 1)];
+export const previousPeriod = ({ year, quarter }: RecapPeriod): RecapPeriod => quarter === null
+  ? { year: year - 1, quarter: null }
+  : quarter === 1 ? { year: year - 1, quarter: 4 } : { year, quarter: quarter - 1 };
+/** The last quarter that is over. */
+export const lastQuarter = (now: Date): RecapPeriod =>
+  previousPeriod({ year: now.getFullYear(), quarter: Math.floor(now.getMonth() / 3) + 1 });
+
+/** A quarter is announced during the first week of the one that follows. */
+export function quarterToAnnounce(now: Date): RecapPeriod | null {
+  return now.getMonth() % 3 === 0 && now.getDate() <= 7 ? lastQuarter(now) : null;
+}
+
+/**
+ * The one recap to announce on this launch, if any. A year not seen yet wins
+ * over the quarter that ends with it, so there are never two at once; seen (in
+ * December, say), it leaves the first week of January to the last quarter.
+ */
+export function recapToAnnounce(now: Date, prefs: { yearlyRecap: boolean; seenYearlyRecap: number | null; quarterlyRecap: boolean; seenQuarterlyRecap: string | null }): RecapPeriod | null {
+  const year = recapAnnouncementYear(now);
+  if (prefs.yearlyRecap && year !== null && (prefs.seenYearlyRecap === null || prefs.seenYearlyRecap < year)) return { year, quarter: null };
+  const quarter = quarterToAnnounce(now);
+  if (!prefs.quarterlyRecap || !quarter) return null;
+  return prefs.seenQuarterlyRecap === null || prefs.seenQuarterlyRecap < periodKey(quarter) ? quarter : null;
+}
+
+/**
+ * Where the comparison with the quarter before starts: its first day, or the
+ * day the account was created when that was during it. Null under four weeks.
+ */
+export function quarterComparisonStart(period: RecapPeriod, joined: Date | null): Date | null {
+  const [from, to] = periodBounds(previousPeriod(period));
+  const start = joined && joined > from ? startOfDay(joined) : from;
+  return differenceInCalendarDays(to, start) >= MIN_COMPARISON_DAYS ? start : null;
+}
+
 /** The recap is announced once per year, on a clear launch, inside the window. */
 export function shouldAnnounceAnnualRecap(now: Date, enabled: boolean, lastSeen: number | null, clearLaunch: boolean): boolean {
   const year = recapAnnouncementYear(now);
@@ -48,13 +91,14 @@ export function firstDayOf(year: number, joined: Date | null): Date {
  * created when that is later: a year in which the account existed for three
  * months is not averaged over twelve.
  */
-export function annualWrapped(items: CompletedItem[], snapshot: Snapshot, year: number, personId?: string, through?: Date, joined: Date | null = null) {
+export function annualWrapped(items: CompletedItem[], snapshot: Snapshot, year: number, personId?: string, through?: Date, joined: Date | null = null, quarter: number | null = null) {
   const partial = !!through && through.getFullYear() === year;
-  const end = partial ? through! : new Date(year + 1, 0, 1);
-  const first = firstDayOf(year, joined);
+  const [start, next] = periodBounds({ year, quarter });
+  const end = partial ? through! : next;
+  const first = joined && joined > start && joined < next ? joined : start;
   const inPeriod = items.filter((item) => {
     const date = new Date(item.completed_at);
-    return Number.isFinite(date.getTime()) && date.getFullYear() === year && date <= end && isCountableCompletion(item, snapshot);
+    return Number.isFinite(date.getTime()) && date >= start && date < next && date <= end && isCountableCompletion(item, snapshot);
   });
   const unknownCompleter = personId ? inPeriod.filter((item) => !item.completed_by_uid).length : 0;
   const completed = personId ? inPeriod.filter((item) => item.completed_by_uid === personId) : inPeriod;
@@ -62,7 +106,7 @@ export function annualWrapped(items: CompletedItem[], snapshot: Snapshot, year: 
   const months = Array<number>(12).fill(0);
   const weekdays = Array<number>(7).fill(0);
   const weekdayDays = Array<number>(7).fill(0);
-  for (let d = new Date(first.getFullYear(), first.getMonth(), first.getDate(), 12); d.getFullYear() === year && (partial ? d <= new Date(end.getFullYear(), end.getMonth(), end.getDate(), 12) : true); d.setDate(d.getDate() + 1)) weekdayDays[d.getDay()] += 1;
+  for (let d = new Date(first.getFullYear(), first.getMonth(), first.getDate(), 12); d < next && (partial ? d <= new Date(end.getFullYear(), end.getMonth(), end.getDate(), 12) : true); d.setDate(d.getDate() + 1)) weekdayDays[d.getDay()] += 1;
   let oldest: { task: CompletedItem; days: number } | null = null;
   const waits: Array<{ task: CompletedItem; days: number }> = [];
   for (const task of completed) {
@@ -86,7 +130,7 @@ export function annualWrapped(items: CompletedItem[], snapshot: Snapshot, year: 
       const created = Date.parse(task.added_at);
       return Number.isFinite(created) && created <= Date.parse(task.completed_at);
     }),
-    daysInYear: Math.max(1, partial ? differenceInCalendarDays(end, first) + 1 : differenceInCalendarDays(new Date(year + 1, 0, 1), first)),
+    daysInYear: Math.max(1, partial ? differenceInCalendarDays(end, first) + 1 : differenceInCalendarDays(next, first)),
     firstDay: format(first, 'yyyy-MM-dd') };
 }
 

@@ -44,7 +44,7 @@ export function MatrixBoard({ cards, childrenOf, sort, settings, layout, onOpen,
       sortItems(cards.filter((item) =>
         eisenhowerQuadrant(
           item, now, settings.urgentRules, settings.importantPriorities, settings.weekLabel,
-        ) === quadrant), sort, childrenOf, 'day', snapshot, true, workspaceOrder),
+        ) === quadrant), sort, childrenOf, 'day', snapshot, workspaceOrder),
     ])) as Record<EisenhowerQuadrant, Item[]>;
   }, [cards, settings, sort, childrenOf, snapshot, workspaceOrder]);
 

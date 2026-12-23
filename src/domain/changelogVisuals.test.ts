@@ -16,7 +16,7 @@ describe('changelog entry length', () => {
 
 describe('editorial changelog illustrations', () => {
   it('keeps the existing 2.48 visuals on their own entries in both languages', () => {
-    for (const [source, statusText, dateText, iconText] of [[english, 'Set your status', 'Filter your tasks by date', 'See which icons sync'], [french, 'Définissez votre statut', 'Filtrez vos tâches par date', 'Repérez les icônes synchronisées']] as const) {
+    for (const [source, statusText, dateText, iconText] of [[english, 'Define your status', 'Filter your tasks by date', 'See which icons sync'], [french, 'Définissez votre statut', 'Filtrez vos tâches par date', 'Repérez les icônes synchronisées']] as const) {
       const release = parseChangelog(source).find((item) => item.version === '2.48.0')!;
       expect(changelogVisual(release.version, 0)).toBe('illustration:2.48.0-3');
       expect(release.changes[1].text).toContain(statusText);
@@ -24,8 +24,8 @@ describe('editorial changelog illustrations', () => {
       expect(changelogVisual(release.version, 2)).toBe('illustration:2.48.0-0');
       expect(release.changes[3].text).toContain(dateText);
       expect(changelogVisual(release.version, 3)).toBe('illustration:2.48.0-1');
-      expect(release.changes[4].text).toContain(iconText);
-      expect(changelogVisual(release.version, 4)).toBe('illustration:2.48.0-2');
+      expect(release.changes[6].text).toContain(iconText);
+      expect(changelogVisual(release.version, 6)).toBe('illustration:2.48.0-2');
     }
   });
   it('keeps illustrated entries aligned with both source histories', () => {

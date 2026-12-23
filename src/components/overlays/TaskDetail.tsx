@@ -407,6 +407,9 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
          the question, and "." opened the panel's menu (#125). */
       if (!isTopOverlay(overlayId)) return;
       const target = event.target as HTMLElement | null;
+      /* Beside the page, keys pressed out there belong to the list (#490). */
+      const beside = panelRef.current?.closest('.overlay.nonmodal');
+      if (beside && !beside.contains(target)) return;
       if (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA'
         || target?.isContentEditable) return;
       // A picker already open is driving the keyboard itself.
@@ -454,6 +457,12 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
   }, [askThenDelete, item, overlayId]);
 
   // Re-seed the editable fields whenever a different task is opened.
+  /* Another row clicked beside the panel takes this one's place: what was typed is saved on the task it was
+     typed on first (#490). Keyed by task, as the next one renders before this one is left. */
+  const unsaved = useRef<Record<string, (() => void) | undefined>>({});
+  const shownId = item?.id;
+  useEffect(() => () => { if (shownId) unsaved.current[shownId]?.(); }, [shownId]);
+
   useEffect(() => {
     if (!item) return;
     setTitle(displayTaskContent(item));
@@ -616,6 +625,9 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
     setFocusDescription(false);
     releaseTitle();
   };
+  unsaved.current[item.id] = variant === 'side' && (editingTitle || editingDescription) && (titleDirty || description !== item.description)
+    ? commitTitle : undefined;
+
   /* The box is ticked on the text as it is now, not as it was when the panel
      opened: two ticks in a row, or one after a sync, lose neither (#157). */
   const tickChecklist = (line: number) => {

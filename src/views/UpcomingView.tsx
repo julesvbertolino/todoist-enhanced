@@ -4,7 +4,7 @@ import { InsightsButton } from '@/components/InsightsButton';
 import { HireNote } from '@/components/HireNote';
 import { useMemo, useState, type ReactNode } from 'react';
 import { PageHeader } from '@/components/PageHeader';
-import { SubtasksProvider } from '@/components/TaskRow';
+import { SubtaskSortProvider, SubtasksProvider } from '@/components/TaskRow';
 import { DisplayMenu } from '@/components/DisplayMenu';
 import { PomodoroButton } from '@/components/PomodoroButton';
 import { PageMenu } from '@/components/PageMenu';
@@ -105,7 +105,7 @@ function UpcomingBody({ onOpen, onInsights, onUnestimated, onAddTaskTo }: Upcomi
     await updateMany(overdue.map((item) => item.id), (item) => ({ due: dueForDate(item.due, target), labels: item.labels.filter((label) => label.toLowerCase() !== week) }), t('task.rescheduledMany', { count: overdue.length }));
   }
   const lateAction = <button className="reschedule-overdue" aria-label={t('group.rescheduleAll')} title={t('group.rescheduleAll')} onClick={() => void rescheduleOverdue()}><Icon name="calendar" size="sm" /></button>;
-  const sorted = (list: typeof scoped) => sortItems(list, current.sort, childrenOf, 'day', snapshot, true, prefs.workspaceOrder);
+  const sorted = (list: typeof scoped) => sortItems(list, current.sort, childrenOf, 'day', snapshot, prefs.workspaceOrder);
   const leadingGroups = [
     ...(overdue.length ? [{ id: 'overdue', title: t('group.overdue'), items: sorted(overdue), action: lateAction, accent: 'late' as const }] : []),
     { id: toApiDate(today), title: formatDayHeading(today, locale), items: sorted(dueToday) },
@@ -278,8 +278,8 @@ function UpcomingBody({ onOpen, onInsights, onUnestimated, onAddTaskTo }: Upcomi
 export function UpcomingView(props: UpcomingViewProps) {
   const prefs = useStore((s) => s.prefs);
   return (
-    <SubtasksProvider value={viewPrefs(prefs, 'upcoming').filters.showSubtasks}>
+    <SubtasksProvider value={viewPrefs(prefs, 'upcoming').filters.showSubtasks}><SubtaskSortProvider value={viewPrefs(prefs, 'upcoming').sort}>
       <UpcomingBody {...props} />
-    </SubtasksProvider>
+    </SubtaskSortProvider></SubtasksProvider>
   );
 }
