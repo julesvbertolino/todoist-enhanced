@@ -389,7 +389,7 @@ function TaskRowView({
       <span className="proj" key="project" style={markerStyle(project.color)} title={section ? `${project.name} / ${section.name}` : project.name}>
         {project.inbox_project
           ? <Icon name="inbox" size="sm" />
-          : projectIcon ? <ProjectIcon iconId={projectIcon} size="sm" /> : '#'}
+          : projectIcon ? <ProjectIcon iconId={projectIcon} size="sm" /> : <span className="projmark">#</span>}
         <span className="project-section-name">{project.name}{section ? ` / ${section.name}` : ''}</span>
       </span>
     ),

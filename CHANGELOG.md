@@ -97,6 +97,8 @@ the control and understand the result without reading a second explanation.
 
 🎨 **See which icons sync with Todoist.** The icon selector for your projects shows which icons also appear in the official Todoist app, and which ones only stay in Enhanced.
 
+🎨 **A clearer, calmer look.** Task titles stand out, projects and tags are quieter, and boards and settings are tighter. New tasks name each option. Density and task style settings are gone: one well-spaced look.
+
 🎨 **Pages keep their header as you scroll.** The page name and the Display button stay at the top, so you can change the view from anywhere in a list. On your phone, Display joins the search button in the top bar.
 
 🎨 **See formatting while editing task titles.** Formatted text appears as you edit a title, without the Markdown markers. A link written as [name](address), typed or pasted, shows only its name.

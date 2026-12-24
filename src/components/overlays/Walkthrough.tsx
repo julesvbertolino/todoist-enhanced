@@ -4,7 +4,7 @@ import { PomodoroDisplayChoice } from '../PomodoroDisplayChoice';
 import { Overlay } from './Overlay';
 import { Icon, type IconName } from '../Icon';
 import {
-  AccentChoice, BackgroundChoice, EstimateStorageChoice, LayoutChoice, TaskChipsChoice,
+  AccentChoice, BackgroundChoice, EstimateStorageChoice, LayoutChoice,
 } from '../Choosers';
 import { DetailsEditor } from '../DetailsEditor';
 import { SidebarNavEditor } from '../SidebarNavEditor';
@@ -273,10 +273,6 @@ export function Walkthrough({
                     <div>
                       <h3>{t('details.title')}</h3>
                       <DetailsEditor />
-                    </div>
-                    <div>
-                      <h3>{t('settings.taskChips')}</h3>
-                      <TaskChipsChoice value={prefs.taskChips} onChange={(taskChips) => setPrefs({ taskChips })} />
                     </div>
                     <div>
                       <h3>{t('settings.taskOpen')}</h3>

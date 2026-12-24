@@ -135,7 +135,6 @@
 }
 /* The headline below says the task's name; in a column this narrow the trail
    spends a second line repeating it. */
-.side-sheet:has(> .detail-top) .crumbself{display:none}
 .side-sheet:has(> .detail-top) .detail-top{border-radius:var(--frame-r) var(--frame-r) 0 0}
 
 /* A grid item's minimum height is its content's unless it is told otherwise. */
@@ -695,7 +694,9 @@
 /* A project reference takes the colour the project carries, like the sidebar. */
 .meta .proj,.logmeta,.search-place{--ink:var(--marker-ink-l,var(--marker,var(--muted)))}
 /* The colour as text (#384): the project's own, darkened only as far as AA needs. */
-.meta .proj{color:var(--ink)}
+/* The title leads the row: the project keeps its colour on its icon alone. */
+.meta :is(.proj,.sect){color:var(--muted);font-weight:400}
+.meta .proj :is(.ic,.projmark){color:var(--ink)}
 .logmeta{color:var(--ink,var(--faint))}
 
 /* ==========================================================================
@@ -1343,10 +1344,6 @@
    has the keyboard, except the caret of a folded section, which is what says
    there is something folded. */
 /* The caret is always there (v2): it is the one thing that says a group folds. */
-@media (hover:none),(max-width:720px){
-  /* No grip here: the whole heading is held and dragged (#360). */
-  /* Without this the browser takes a held finger for a scroll and the drag never starts. */
-}
 
 /* The preview of a section in flight. */
 
@@ -1434,48 +1431,6 @@
 }
 
 /* ==========================================================================
-   Compact density
-   ==========================================================================
-   One setting, one rule: take away space, never information. Nothing here
-   changes a type size, hides a field, or drops a row's contents. It closes the
-   gaps — around the page, between the groups, above and below each row — so a
-   screen holds more of the list without holding less of any part of it.
-
-   A list of tasks at comfortable density shows about nine rows on a laptop.
-   The same list here shows fourteen, and every one of them still carries its
-   description, its estimate, its date and its tags.
-   ========================================================================== */
-
-/* ---------- The page frame ---------- */
-[data-density="compact"] .page,
-[data-density="compact"] .page.wide{padding:22px 40px 72px}
-[data-density="compact"] .ptitle{font-size:var(--fs-22,var(--fs-26))}
-[data-density="compact"] .phead{margin-bottom:2px}
-[data-density="compact"] .metrics{margin-bottom:var(--s3);gap:6px}
-
-/* ---------- Groups ---------- */
-[data-density="compact"] .group{margin-top:18px}
-[data-density="compact"] .group:first-of-type{margin-top:var(--s3)}
-
-/* ---------- List rows ----------
-   The row keeps its full 18px control and its whole meta line; what goes is
-   the air above and below them. */
-[data-density="compact"] .meta{margin-top:3px;gap:3px 8px}
-
-/* ---------- Board cards ----------
-   A board row is drawn flush inside its card and has no padding to give up.
-   The card around it does, and so does the space between the cards. */
-[data-density="compact"] .col{padding:var(--s3)}
-
-/* ---------- The sidebar ---------- */
-
-/* A finger needs the same target whatever the setting says, so the row keeps
-   its height on a touch screen and only the page around it tightens. */
-@media (max-width:720px){
-  [data-density="compact"] .page{padding:var(--s3) var(--s4) 72px}
-}
-
-/* ==========================================================================
    Browse — the sidebar as a page
    ========================================================================== */
 /* A phone has no room for a column beside the app, so the column becomes a
@@ -1502,21 +1457,12 @@
 /* A sheet that stands in for a page: a column on a wide screen, the whole
    window on a phone, where it is the only thing that makes sense. */
 
-/* ---------- Choosing a density by looking at it ---------- */
+/* ---------- Choosing by looking: a card holding a small picture ---------- */
 /* Two boxes of the same height: one holds three rows, one holds five. That is
    the whole setting, and it needs no adjective to explain it. */
 /* A row that opens into a panel of cards needs a floor under it. Without one
    the cards sit directly against the next setting's label and the two read as
    one control with a heading in the middle of it. */
-.denschoice{display:flex;gap:var(--s3);margin-top:var(--s3);flex-wrap:wrap}
-
-.denspreview{
-  display:flex;flex-direction:column;justify-content:center;
-  height:86px;padding:8px 10px;overflow:hidden;
-  border-radius:var(--r-sm);background:var(--subtle);
-}
-.denspreview.comfortable{gap:12px}
-.denspreview.compact{gap:5px}
 .densrow{display:flex;align-items:center;gap:7px}
 .densdot{
   width:9px;height:9px;flex:0 0 auto;border-radius:var(--r-full);
@@ -1535,7 +1481,7 @@
 .denscard:not(.selected) .denslabel .ic{display:none}
 
 /* ---------- Accent ----------
-   The same shape as the density cards, because it answers the same kind of
+   The same shape as the other choice cards, because it answers the same kind of
    question: which of these, shown rather than described. Each card carries
    its own data-accent, so every var() inside it resolves to that accent's
    family in whichever scheme the page is wearing — the card is a window, not
@@ -1693,10 +1639,6 @@
 
 /* ---------- The end ---------- */
 
-@media (max-width:720px){
-  /* One under the next, where three across would be three narrow slivers. */
-}
-
 /* ==========================================================================
    The app's own pickers
    ==========================================================================
@@ -1831,8 +1773,7 @@
 }
 /* The choosers carry a top margin meant for a settings row; the heading above
    them already provides it. */
-.wt-body .themechoice,
-.wt-body .denschoice{margin-top:10px}
+.wt-body .themechoice{margin-top:10px}
 
 .wt-foot{display:flex;align-items:center;justify-content:flex-end;gap:var(--s2)}
 .wt-foot > span{margin-right:auto;color:var(--muted);font-size:var(--fs-12)}
@@ -1845,7 +1786,7 @@
 .wt-setup input{margin-top:3px;accent-color:var(--accent)}.wt-setup label span{display:grid;gap:2px}.wt-setup small{color:var(--muted);line-height:1.45}
 .wt-complete{text-align:center;display:grid;justify-items:center;gap:var(--s3);padding:var(--s5)}.wt-complete p{color:var(--muted);max-width:48ch}
 .wt-appearance-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);align-items:start}
-.wt-appearance-row > div{min-width:0}.wt-appearance-row .denschoice,.wt-appearance-row .themechoice{margin-top:10px}
+.wt-appearance-row > div{min-width:0}.wt-appearance-row .themechoice{margin-top:10px}
 .wt-week-layouts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
 .wt-week-layouts button{display:grid;gap:8px;padding:var(--s3);text-align:left;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface)}
 .wt-week-layouts button:hover,.wt-week-layouts button.selected{border-color:var(--accent);background:var(--accent-soft)}
@@ -1886,11 +1827,6 @@
 .tour{position:fixed;inset:0;z-index:var(--z-sheet-menu);pointer-events:none}
 @keyframes tourIn{from{opacity:0;transform:translateY(6px)}}
 .tour-card .btn .ic{margin-left:2px}
-
-@media (max-width:520px){
-  /* No room to sit beside anything: the card takes the foot of the screen and
-     the highlight keeps doing its job above it. */
-}
 
 /* The two things a row can mean while a task is over it, said the way the
    sidebar says them about a project: one line, and where it starts is the

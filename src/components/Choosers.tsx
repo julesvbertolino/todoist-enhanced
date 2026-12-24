@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
 import { useT } from '@/hooks/useT';
 import {
-  ACCENTS, BACKGROUNDS, DARK_STYLES, DENSITIES, LAYOUTS, TASK_CHIPS, TASK_OPENS, THEMES, isHexColour,
-  type Accent, type Background, type DarkStyle, type Density, type Layout, type TaskChips, type TaskOpen, type Theme,
+  ACCENTS, BACKGROUNDS, DARK_STYLES, LAYOUTS, TASK_OPENS, THEMES, isHexColour,
+  type Accent, type Background, type DarkStyle, type Layout, type TaskOpen, type Theme,
 } from '@/store/prefs';
 import { accentFamily, hexToHsl } from '@/domain/accent';
 import type { TranslationKey } from '@/i18n';
@@ -12,7 +12,7 @@ import type { TranslationKey } from '@/i18n';
 /**
  * The settings you can be shown rather than told.
  *
- * Appearance, colour and density are choices about how the product looks, and
+ * Appearance and colour are choices about how the product looks, and
  * a word for each explains less than one picture does. They live here rather
  * than inside SettingsView because the first run asks the same questions, and
  * asking them with a second set of components is how two answers to the same
@@ -38,7 +38,7 @@ function ChoiceTrack({ label, index, count, className, children }: { label: stri
 /**
  * Light, dark, or the device's, shown rather than named.
  *
- * The same argument as density: three words describing something you can
+ * Show rather than describe: three words describing something you can
  * simply be shown. Each card is a page in that scheme — a title, a rule, two
  * rows — and the one that follows the device is drawn as both at once, split
  * down the middle, because that is exactly what it does.
@@ -431,49 +431,6 @@ function customPreviewStyle(custom: string): React.CSSProperties | undefined {
 }
 
 /**
- * Choosing a density by looking at it.
- *
- * "Comfortable" and "compact" are words about a thing you can simply be shown:
- * two boxes of the same height, one holding three rows and the other holding
- * five. The picture is the explanation, and the label underneath is only there
- * to name what you already understood.
- */
-export function DensityChoice({
-  value, onChange,
-}: { value: Density; onChange: (next: Density) => void }) {
-  const { t } = useT();
-  return (
-    <ChoiceTrack className="denschoice" label={t('settings.density')} index={DENSITIES.indexOf(value)} count={DENSITIES.length}>
-      {DENSITIES.map((option) => (
-        <button
-          key={option}
-          type="button"
-          role="radio"
-          aria-checked={value === option}
-          className={`denscard${value === option ? ' selected' : ''}`}
-          onClick={() => onChange(option)}
-        >
-          <span className={`denspreview ${option}`} aria-hidden="true">
-            {/* Comfortable fits three of these rows in the box; compact fits
-                five. Nothing about a row is smaller — there is just less air. */}
-            {Array.from({ length: option === 'compact' ? 5 : 3 }).map((_, index) => (
-              <span className="densrow" key={index}>
-                <i className="densdot" />
-                <i className="densbar" />
-              </span>
-            ))}
-          </span>
-          <span className="denslabel">
-            {t(`settings.density.${option}` as TranslationKey)}
-            {value === option && <Icon name="check" size="sm" />}
-          </span>
-        </button>
-      ))}
-    </ChoiceTrack>
-  );
-}
-
-/**
  * Where an opened task appears, shown rather than described: a window over the
  * list, or a panel beside it.
  */
@@ -500,44 +457,6 @@ export function TaskOpenChoice({
           </span>
           <span className="denslabel">
             {t(`settings.taskOpen.${option}` as TranslationKey)}
-            {value === option && <Icon name="check" size="sm" />}
-          </span>
-        </button>
-      ))}
-    </ChoiceTrack>
-  );
-}
-
-/**
- * How the chips on a task's metadata are coloured, shown with two sample
- * chips each (#175). One choice for Settings and for the first run, so the
- * two can only ever say the same thing.
- */
-export function TaskChipsChoice({
-  value, onChange,
-}: { value: TaskChips; onChange: (next: TaskChips) => void }) {
-  const { t } = useT();
-  return (
-    <ChoiceTrack className="chipschoice" label={t('settings.taskChips')} index={TASK_CHIPS.indexOf(value)} count={TASK_CHIPS.length}>
-      {TASK_CHIPS.map((option) => (
-        <button
-          key={option}
-          type="button"
-          role="radio"
-          aria-checked={value === option}
-          className={`chipscard${value === option ? ' selected' : ''}`}
-          onClick={() => onChange(option)}
-        >
-          {/* The sample is drawn by the real chip rules, with the mode of this
-              card rather than the page's own. */}
-          <span className="chipssample" data-chips={option} aria-hidden="true">
-            <span className="task"><span className="sample-title">{t('preview.task.homepage')}</span><span className="meta">
-              <span className="est">45 min</span>
-              <span className="proj" style={{ '--marker': '#4073ff' } as React.CSSProperties}>#Website</span>
-            </span></span>
-          </span>
-          <span className="chipslabel">
-            {t(`settings.taskChips.${option}` as TranslationKey)}
             {value === option && <Icon name="check" size="sm" />}
           </span>
         </button>

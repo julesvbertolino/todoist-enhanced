@@ -24,6 +24,8 @@ Chaque ligne est marquée :
 
 🎨 **Repérez les icônes synchronisées avec Todoist.** Le sélecteur d’icônes de vos projets indique celles qui apparaissent aussi dans l’application Todoist, et celles qui restent dans Enhanced.
 
+🎨 **Une interface plus claire et plus calme.** Les titres ressortent, projets et tags sont plus discrets, tableaux et paramètres plus resserrés. La création nomme chaque option. Les réglages de densité et de style des tâches disparaissent au profit d’un seul affichage.
+
 🎨 **Les pages gardent leur en-tête quand vous défilez.** Le nom de la page et le bouton Affichage restent en haut, pour changer la vue depuis n’importe où dans une liste. Sur téléphone, Affichage rejoint la recherche dans la barre du haut.
 
 🎨 **Visualisez la mise en forme des titres.** Le texte mis en forme s’affiche pendant que vous modifiez un titre, sans les marqueurs Markdown. Un lien écrit [nom](adresse), tapé ou collé, ne montre que son nom.

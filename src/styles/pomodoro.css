@@ -1,6 +1,6 @@
 /* Pomodoro: one native pill in the toolbar, and a full-screen timer. */
-.pomo-control{display:inline-flex;align-items:center;position:relative;height:32px;border-radius:999px;background:var(--hover);color:var(--text);font-size:12px;overflow:visible}
-.pomo-control button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;color:inherit;font:inherit;font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:999px}
+.pomo-control{display:inline-flex;align-items:center;position:relative;height:34px;border-radius:999px;background:var(--hover);color:var(--text);font-size:12px;overflow:visible}
+.pomo-control button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;color:inherit;font:inherit;font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:999px}
 .pomo-main{padding:0 12px}
 .pomo-control.is-running .pomo-main{padding:0 6px 0 11px}
 .pomo-control .pomo-pause{width:30px;padding:0;color:var(--muted)}

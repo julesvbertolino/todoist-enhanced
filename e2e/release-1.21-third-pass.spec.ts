@@ -51,11 +51,6 @@ test('selected clipboard link ends before subsequent typing and undo restores se
   await page.keyboard.type(' normal'); await expect(body.locator('.md-link')).toHaveText('word'); await expect(body).toHaveText('word word normal');
   await page.keyboard.press('ControlOrMeta+z'); await page.keyboard.press('ControlOrMeta+z'); await expect(body.locator('.md-link')).toHaveCount(0);
 });
-test('three independent metadata choices, plain default',async({demo:page})=>{
-  await go(page,'#/settings'); const choices=page.locator('.chipschoice'); await expect(choices.getByRole('radio')).toHaveCount(3); await expect(choices.getByRole('radio',{name:'Text'})).toHaveAttribute('aria-checked','true');
-  if(process.env.REVIEW_SCREENSHOTS)await page.screenshot({path:`${process.env.REVIEW_SCREENSHOTS}/quatre-styles.png`});
-  await expect(page.getByRole('button',{name:'Notepad',exact:true})).toHaveCount(0);
-});
 test('layout controls add no card height and chart contents align on the same row',async({demo:page})=>{
   await go(page,'#/insights'); await page.getByRole('button',{name:'Year',exact:true}).click();
   const sizes=await page.locator('.dashboard-bento .card').evaluateAll(cards=>cards.map(c=>({id:(c as HTMLElement).dataset.card,height:c.getBoundingClientRect().height})));
@@ -84,11 +79,9 @@ test('link cancellation returns to the editor, shortcut stays inside it and savi
   await page.locator('.titleactions .primary').click();await expect(page.locator('.descview')).toHaveText('words');await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
-for(const width of [1280,390])test(`header keeps the published title size at either density at ${width}px`,async({demo:page})=>{
-  await page.setViewportSize({width,height:844});await go(page,'#/settings');
-  for(const density of ['Comfortable','Compact']){
-    await page.getByRole('radio',{name:density,exact:true}).click();await go(page,'#/week');await expect(page.locator('.screen.active .ptitle')).toHaveCSS('font-size',width>720?'27px':'28px');await go(page,'#/settings');
-  }
+for(const width of [1280,390])test(`header keeps the published title size at ${width}px`,async({demo:page})=>{
+  await page.setViewportSize({width,height:844});await go(page,'#/week');
+  await expect(page.locator('.screen.active .ptitle')).toHaveCSS('font-size',width>720?'27px':'28px');
 });
 
 for(const variant of ['composer','detail'])test(`bold and links stay rich across paragraph breaks in ${variant}`,async({demo:page})=>{
@@ -105,26 +98,10 @@ for(const variant of ['composer','detail'])test(`bold and links stay rich across
   await expect(body.locator('.md-link')).toHaveText('link');await expect(body.locator('.md-link')).toHaveAttribute('data-href','https://free.fr');
   await expect(body).not.toContainText('*');await expect(body).not.toContainText('](https');await expect(body).toContainText('plain text');
 });
-test('metadata preview type remains the same size across styles',async({demo:page})=>{
-  await go(page,'#/settings');
-  const font=()=>page.locator('.preview-task .meta > *').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).fontSize));
-  const before=await font();expect(before.length).toBeGreaterThan(0);
-  for(const name of ['Neutral chips','Colored chips','Text']){
-    await page.locator('.chipschoice').getByRole('radio',{name,exact:true}).click();expect(await font()).toEqual(before);
-  }
-});
-
 test('Enter replacing formatted words stays invisible and saves cleanly',async({demo:page})=>{
   await row(page,'Send this month’s invoice').locator('.ttitle').click();await page.locator('.descview').click();const body=page.locator('.descedit.detail .cm-content');
   await page.keyboard.press('ControlOrMeta+b');await page.keyboard.type('hello');for(let i=0;i<5;i++)await page.keyboard.press('Shift+ArrowLeft');
   await page.keyboard.press('Enter');await page.keyboard.type('normal');await expect(body).not.toContainText('*');await expect(body).toContainText('normal');
   await page.keyboard.press('ControlOrMeta+a');await page.keyboard.type('bold');await page.keyboard.press('ControlOrMeta+a');await page.keyboard.press('ControlOrMeta+b');
   await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowLeft');await page.keyboard.press('Enter');await page.keyboard.press('Escape');await expect(page.locator('.descview')).not.toContainText('*');
-});
-
-for(const theme of ['Light','Dark'])test(`neutral recurrence badge is grey in ${theme}`,async({demo:page})=>{
-  await go(page,'#/settings');await page.getByRole('radio',{name:theme,exact:true}).click();await page.getByRole('radiogroup',{name:'Task metadata'}).getByRole('radio',{name:'Neutral chips',exact:true}).click();await go(page,'#/week');
-  const badge=row(page,'Take out the recycling').locator('.repeatdot');
-  const colours=await badge.evaluate(n=>({actual:getComputedStyle(n).color,muted:getComputedStyle(n.parentElement!.querySelector('.est')!).color}));
-  await expect(badge).toHaveCSS('color',colours.muted);
 });

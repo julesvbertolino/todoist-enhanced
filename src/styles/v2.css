@@ -153,7 +153,7 @@
 .page > .phead,.page > .metrics,.page > .viewbar,.page > .tabs,.page > .mode,.page > .bento,.page > .logday,.page > .logbook,.page > .empty{max-width:1092px}
 .page.wide > .reviewhead,.page.wide > .reviewrail,.page.wide > .reviewstep,.page.wide > .reviewfoot,.page.wide > .reviewdone{max-width:1092px}
 .page.wide > .phead,.page.wide > .metrics,.page.wide > .viewbar,.page.wide > .tabs,.page.wide > .mode,.page.wide > .bento,.page.wide > .logday,.page.wide > .logbook,.page.wide > .empty{max-width:1092px}
-@media (min-width:721px){.ptitle,[data-density="compact"] .ptitle{font-size:27px;letter-spacing:-.02em}}
+@media (min-width:721px){.ptitle{font-size:27px;letter-spacing:-.02em}}
 .group{margin-top:26px}
 .check{border-radius:5px}
 /* The box sits on the title's first line, whatever the size: half of what is left of the line's height once
@@ -604,10 +604,10 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 /* Lists: the coloured callouts reach out by their own padding, so the checks and titles inside them
    line up with the ones in every other group; and no rule closes a task with subtasks. */
 
-/* "6 tasks · 9 h 25" is one grey pill, wherever a section shows it. */
+/* "6 tasks · 9 h 25" is quiet text, wherever a section shows it. */
 .gstats{
-  display:inline-flex;align-items:center;margin-left:10px;padding:2px 10px;border-radius:99px;
-  background:var(--btn-soft);color:var(--muted);font-size:12px;font-weight:500;white-space:nowrap;
+  display:inline-flex;align-items:center;margin-left:10px;
+  color:var(--muted);font-size:12px;font-weight:400;white-space:nowrap;
 }
 .gstats .gtime{margin:0;padding:0;background:transparent;color:inherit;font-size:inherit;font-weight:inherit}
 .gstats .gtime::before{content:"·";margin:0 6px;color:inherit;opacity:.7}
@@ -667,10 +667,13 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 
 /* Lists: the fold chevron sits inside the group's head, over the checkbox column, so it never
    hangs out of a tinted callout; the title then lines up with the task titles. One gap between
-   groups and sections in every list view, about twice the old one, smaller in compact density. */
-:root{--group-gap:40px}
-[data-density="compact"]{--group-gap:28px}
+   groups and sections in every list view, about twice the old one. */
+:root{--group-gap:32px}
 .group,.group:first-of-type,.group.collapsed{margin-top:var(--group-gap)}
+/* Two tinted groups in a row read as a pair. */
+.group.accent-late + .group.accent-quick{margin-top:16px}
+/* A project's sections already have their "Add task" line and the seam for a new section between them. */
+.group.has-section-slots{margin-top:16px}
 .group.collapsed{margin-bottom:0}
 .mode > .group:first-child,.mode > :first-child > .group:first-child{margin-top:var(--s4)}
 
@@ -895,10 +898,10 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
    The generic select face's ring and white fill belong to the forms, not to these pills. */
 
 /* Contextual Insights keeps a soft accent surface, including hover and open states. */
-.pactions .btn.insights-control{border:1px solid transparent;background:color-mix(in srgb,var(--accent) 14%,var(--surface));border-radius:999px;color:var(--text);box-shadow:none}
+.pactions .btn.insights-control{border:1px solid transparent;background:var(--btn-soft);border-radius:999px;color:var(--text);box-shadow:none}
 .pactions .btn.insights-control .ic{color:inherit}
-.pactions .btn.insights-control:is(:hover,[aria-expanded="true"]){background:color-mix(in srgb,var(--accent) 22%,var(--surface));border-color:transparent;box-shadow:none}
-.pactions .btn.insights-control:active{background:color-mix(in srgb,var(--accent) 22%,var(--surface));transform:none;box-shadow:none}
+.pactions .btn.insights-control:is(:hover,[aria-expanded="true"]){background:var(--btn-soft-hover);border-color:transparent;box-shadow:none}
+.pactions .btn.insights-control:active{background:var(--btn-soft-hover);transform:none;box-shadow:none}
 .pactions .btn.insights-control:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .search-destinations{display:flex;flex-wrap:wrap;gap:8px;margin:var(--s4) 0}
 .search-place{display:inline-flex;align-items:center;gap:6px;max-width:100%;border:1px solid transparent;border-radius:999px;padding:6px 11px;background:color-mix(in srgb,var(--marker,var(--muted)) 10%,var(--surface));color:var(--ink,var(--marker,var(--text)));font:inherit;font-size:var(--fs-13);cursor:pointer;text-align:left}
@@ -925,8 +928,6 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 .page.wide.dashboard-page > .periodbar{max-width:1092px}
 /* Equal space around the toggle group between separators. */
 .display-toggles{padding-top:var(--s4)}
-:root[data-theme="dark"] .pactions .btn.insights-control{background:color-mix(in srgb,var(--accent) 24%,var(--surface));color:var(--text)}
-:root[data-theme="dark"] .pactions .btn.insights-control:is(:hover,:active,[aria-expanded="true"]){background:color-mix(in srgb,var(--accent) 32%,var(--surface))}
 
 /* Composer pickers reserve the same scrollbar space on both edges. */
 .popover.composer-place-menu{width:280px}
@@ -1189,7 +1190,11 @@ html[data-navigation="pointer"] :focus-visible{outline:none !important}
   .workspace-person{padding:14px 0}.workspace-role{max-width:46%}
 }
 
-.reschedule-overdue{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none;border:0;border-radius:50%;background:#d1453b;color:#fff;cursor:pointer}
+.reschedule-overdue{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 12px;flex:none;border:0;border-radius:var(--r-full);background:#d1453b;color:#fff;font-family:inherit;font-size:var(--fs-12);font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}
+/* A phone and a board column have no room for the words: the round icon says it. */
+.chead .reschedule-overdue{width:30px;padding:0}
+.chead .reschedule-overdue span{display:none}
+@media (max-width:720px){.reschedule-overdue{width:30px;padding:0}.reschedule-overdue span{display:none}}
 .reschedule-overdue:hover{box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--on-accent,#fff) 12%,transparent)}
 
 
@@ -1303,7 +1308,7 @@ html[data-navigation="pointer"] :focus-visible{outline:none !important}
 .filtercard-query { white-space:normal; overflow-wrap:anywhere; overflow:visible; }
 .metrics .sep { display:inline; color:var(--muted); }
 .metrics { gap:6px; }
-.pactions .btn.insights-control { width:36px; height:36px; padding:0; display:inline-grid; place-items:center; }
+.pactions .btn.insights-control { width:34px; height:34px; padding:0; display:inline-grid; place-items:center; }
 .dfields .panelrow > span { display:inline-flex; align-items:center; }
 .dfields .columnsrow + .fselect { margin-top:calc(-1 * var(--s2)); }
 
@@ -1311,9 +1316,7 @@ html[data-navigation="pointer"] :focus-visible{outline:none !important}
 
 .summary-time:not(:disabled):hover { text-decoration-thickness:1px; text-decoration-color:color-mix(in srgb,currentColor 45%,transparent); text-underline-offset:4px; }
 .summary-time:not(:disabled) { transition:text-decoration-color .18s ease,color .18s ease; }
-.pactions .btn.insights-control { color:var(--accent-dark); }
-:root[data-theme="dark"] .pactions .btn.insights-control { color:var(--accent-dark); }
-/* The chosen priority uses the same surface as the neighbouring fields. */
+:root[data-theme="dark"] /* The chosen priority uses the same surface as the neighbouring fields. */
 .notiflist li:not(.unread) .notifline{color:var(--muted)}
 .notiflist li:not(.unread) .notifav-wrap{filter:grayscale(.8);opacity:.7}
 .propadd { padding:0; line-height:1; }

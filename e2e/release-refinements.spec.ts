@@ -108,13 +108,6 @@ test('task properties keep rounded borders and a quiet hover', async ({ demo: pa
 
 test('Insights does not move while pressed and its dark state stays readable', async ({ demo: page }) => {
   const button = page.locator('.insights-control');
-  const initial = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
-  await page.evaluate(async () => {
-    const path = performance.getEntriesByType('resource').map((entry) => entry.name).find((url) => /\/src\/store\/store\.ts(?:\?|$)/.test(url))!;
-    const { useStore } = await import(path); useStore.getState().setPrefs({ accent: 'blue' });
-  });
-  await expect(page.locator('html')).toHaveAttribute('data-accent', 'blue');
-  expect(await button.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(initial);
   const before = await button.boundingBox();
   await button.hover(); await page.mouse.down();
   const pressed = await button.boundingBox();

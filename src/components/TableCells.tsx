@@ -92,7 +92,7 @@ export function TableCells({ item, columns, childrenOf, hideProject = false }: {
               event.preventDefault(); pick(event.currentTarget);
             },
           })}>
-          {project.inbox_project ? <Icon name="inbox" size="sm" /> : projectIcon ? <ProjectIcon iconId={projectIcon} size="sm" /> : '#'}
+          {project.inbox_project ? <Icon name="inbox" size="sm" /> : projectIcon ? <ProjectIcon iconId={projectIcon} size="sm" /> : <span className="projmark">#</span>}
           <span className="project-section-name">{project.name}{section ? ` / ${section.name}` : ''}</span>
         </span></span>
       ) : '';

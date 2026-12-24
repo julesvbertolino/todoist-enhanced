@@ -15,7 +15,7 @@ const PREVIEW_COUNT: Partial<Record<SidebarItemId, string>> = {
 };
 
 /** What a preview is about, so it shows only what the choice beside it changes. */
-export type PreviewStage = 'appearance' | 'accent' | 'density' | 'organisation' | 'metadata' | 'login';
+export type PreviewStage = 'appearance' | 'accent' | 'organisation' | 'metadata' | 'login';
 
 /** The window the picture is drawn in, before it is scaled down to the room it has. */
 const WINDOW_W = 1280;
@@ -26,7 +26,7 @@ const WINDOW_H = 700;
  *
  * It is the app's own markup, drawn once at the size of a laptop window and
  * scaled down, so the sidebar, the columns, the chips, the colour, the layout,
- * the background and the density in it are the ones the real page wears; the
+ * the background in it are the ones the real page wears; the
  * tasks are illustrative and are not a second task store, and nothing in it
  * can be clicked, focused or changed (#177, #178). The Quick Tasks column is
  * blue whatever the accent is, Eisenhower is only ever a destination in the
@@ -38,7 +38,6 @@ export function WorkspacePreview({ stage, layout = 'inline' }: {
   layout?: 'inline' | 'stage';
 }) {
   const { t } = useT();
-  const density = useStore((s) => s.prefs.density);
   const weekLayout = useStore((s) => s.prefs.weekLayout);
   const showToday = useStore((s) => viewPrefs(s.prefs, 'week').filters.includeScheduled);
   const eisenhower = useStore((s) => s.prefs.eisenhowerEnabled);
@@ -76,7 +75,6 @@ export function WorkspacePreview({ stage, layout = 'inline' }: {
   return (
     <aside
       className={`polish-preview pvframe ${layout === 'stage' ? 'preview-stage-fill' : 'preview-inline'}`}
-      data-density={density}
       data-stage={stage}
       role="img"
       aria-label={t('preview.title')}
@@ -254,8 +252,7 @@ function PreviewCard({ title, minutes, sub, late }: {
 
 /**
  * The list a task row is drawn in, from the user's own choices: what a row
- * shows (taskFields), in what order (detailOrder), in which style (the page
- * carries it as data-chips). Illustrative, like the rest of the preview.
+ * shows (taskFields) and in what order (detailOrder). Illustrative, like the rest of the preview.
  */
 function PreviewList() {
   const { t } = useT();

@@ -832,7 +832,7 @@ ul{margin:0;padding:0;list-style:none}
    up with every completable one around it. */
 .check.nocheck{border-color:transparent;background:transparent;cursor:default}
 .check.nocheck:hover{background:transparent}
-.meta{display:flex;width:100%;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px;color:var(--muted);font-size:var(--fs-12)}
+.meta{display:flex;width:100%;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:4px;color:var(--muted);font-size:var(--fs-12)}
 .meta > span{display:inline-flex;align-items:center;gap:4px}
 .meta .ic{width:13px;height:13px}
 /* The recurring marker and the project hash are centred badges, not rows. */
@@ -853,6 +853,8 @@ ul{margin:0;padding:0;list-style:none}
   background:var(--marker-soft,var(--subtle));color:var(--muted);font-size:var(--fs-12)}
 /* In a task row it gets air above and below too, without making the row taller. */
 .tag .ic{width:11px;height:11px;color:var(--marker,var(--faint))}
+/* In a task's details a tag is words like the rest: only its icon is coloured. */
+.meta .tag{padding:0;background:none}
 /* project reference: ONE treatment everywhere (v1 had 3: coloured inline,
    plain grey inline, and a right-hand grey column) */
 .proj{display:inline-flex;align-items:center;gap:3px;font-weight:600}

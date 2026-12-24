@@ -22,7 +22,6 @@
 .tdesc strong{font-weight:600;color:var(--muted)}
 .tdesc code{padding:0 3px;border-radius:var(--r-xs);background:var(--subtle);font-size:.92em}
 .tdesc a{color:inherit;text-decoration:underline}
-.task .meta > .tag{padding-block:2px;margin-block:-2px}
 .trow-actions{display:flex;align-self:center;justify-self:end;gap:2px;visibility:hidden}
 .task:hover .trow-actions,.task:focus-within .trow-actions{visibility:visible}
 .trow-actions > button{width:30px;height:30px;display:grid;place-items:center;border-radius:var(--r-sm);color:var(--muted)}
@@ -173,8 +172,8 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
   grid-template-columns:18px minmax(0,1fr);
 }
 .col .taskwrap .task ~ .task{
-  margin-top:7px;
-  padding-top:7px;
+  margin-top:2px;
+  padding-top:2px;
   font-size:var(--fs-12);
 }
 .col .taskwrap .task ~ .task .ttitle{font-size:var(--fs-12);font-weight:400}
@@ -212,13 +211,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
   margin-left:calc(var(--depth) * 26px);
   width:calc(100% - var(--depth) * 26px);
 }
-[data-density="compact"] .task{padding-top:7px;padding-bottom:7px;min-height:0;--task-pt:7px}
-[data-density="compact"] .tdesc{margin-top:1px}
-[data-density="compact"] .col .task{padding-top:0;padding-bottom:0}
-[data-density="compact"] .col .taskwrap{padding:7px 10px;margin-bottom:5px}
-@media (max-width:720px){
-[data-density="compact"] .task{padding-top:10px;padding-bottom:10px;min-height:52px}
-}
 .reviewname .ttitle{
   display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   font-size:var(--fs-14);
@@ -245,71 +237,6 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 :root[data-dark="amoled"] :is(.detail-top, .popover, .sheet, .card, .menu, .updatecard, .comment-box, .emojipalette, .datepanel, .timepanel, .quadrant .taskwrap, .grouppreview, .shareinvite input, input:not([type="checkbox"]):not([type="radio"]), select, textarea){
   background-color:var(--raised);
 }
-:root[data-dark="amoled"]:not([data-chips="classic"]) :is(.task, .tcard, .preview-task) .meta > :where(.at, .late:not(.repeatdot), .deadline, .est, .proj, .tag, .sect, .task-comments){
-  --chip-bg:#1f1f1f;
-}
-:root[data-dark="amoled"][data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > .at{
-  --chip-bg:color-mix(in srgb, var(--date-fg,var(--info)) 20%, #0c0c0c);
-}
-:root[data-dark="amoled"][data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > .late:not(.repeatdot){
-  --chip-bg:color-mix(in srgb, var(--late) 22%, #0c0c0c);
-}
-:root[data-dark="amoled"][data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > .deadline{
-  --chip-bg:color-mix(in srgb, var(--deadline) 22%, #0c0c0c);
-}
-:root[data-dark="amoled"][data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > :is(.proj, .tag){
-  --chip-bg:color-mix(in srgb, var(--marker, var(--muted)) 20%, #0c0c0c);
-}
-:root:not([data-chips="classic"]) :is(.task, .tcard, .preview-task) .meta{gap:6px;margin-top:7px;line-height:18px}
-:root:not([data-chips="classic"]) :is(.task, .tcard, .preview-task) .meta > :where(.at, .late:not(.repeatdot), .deadline, .est, .proj, .tag, .sect, .task-comments),
-.chipssample .task .meta > :where(.at, .late:not(.repeatdot), .deadline, .est, .proj, .tag, .sect, .task-comments){
-  --chip-fg:var(--muted);
-  --chip-bg:var(--subtle);
-  display:inline-flex;align-items:center;gap:4px;
-  height:auto;min-width:0;max-width:100%;padding:1px 6px;
-  border:0;border-radius:var(--r-xs);
-  background:var(--chip-bg);color:var(--chip-fg);
-  font-size:var(--fs-12);line-height:18px;overflow-wrap:anywhere;
-}
-:root:not([data-chips="classic"]) :is(.task, .tcard, .preview-task) .meta > :where(.at, .late:not(.repeatdot), .deadline, .est, .proj, .tag, .sect, .task-comments) .ic{
-  color:inherit;width:12px;height:12px;flex:0 0 auto;
-}
-:root:not([data-chips="classic"]) :is(.task, .tcard, .preview-task) .meta > .est .ic,
-:root:not([data-chips="classic"]) :is(.task, .tcard, .preview-task) .meta > .sect .ic{color:var(--faint)}
-:root:not([data-chips="classic"]) :is(.task, .tcard, .preview-task) .meta > .late:not(.repeatdot){--chip-fg:var(--late-dark)}
-:root:not([data-chips="classic"]) :is(.task, .tcard, .preview-task) .meta > .deadline{--chip-fg:var(--deadline)}
-:root[data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > .at{
-  --chip-fg:var(--date-fg,var(--info));
-  --chip-bg:color-mix(in srgb, var(--date-fg,var(--info)) 8%, var(--surface));
-}
-:root[data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > .late:not(.repeatdot){
-  --chip-bg:color-mix(in srgb, var(--late) 9%, var(--surface));
-}
-:root[data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > .deadline{
-  --chip-bg:color-mix(in srgb, var(--deadline) 9%, var(--surface));
-}
-:root[data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > :is(.proj, .tag){
-  --chip-fg:color-mix(in srgb, var(--marker, var(--muted)) 72%, var(--text));
-  --chip-bg:color-mix(in srgb, var(--marker, var(--muted)) 8%, var(--surface));
-}
-:root[data-chips="inherited"] :is(.task, .tcard, .preview-task) .meta > .proj{--chip-fg:var(--ink,var(--muted))}
-:root:not([data-chips="classic"]) :is(.group.accent-late, .group.accent-quick, .group.accent-dust, .preview-callout) :is(.task, .preview-task) .meta > :is(.est, .sect){
-  --chip-bg:var(--surface);
-}
-:root[data-chips="neutral"] :is(.group.accent-late, .group.accent-quick, .group.accent-dust, .preview-callout) :is(.task, .preview-task) .meta > :is(.at, .late:not(.repeatdot), .deadline, .proj, .tag){
-  --chip-bg:var(--surface);
-}
-:root .chipssample[data-chips="neutral"] .task .meta > :is(.at, .proj, .tag){
-  --chip-fg:var(--muted);--chip-bg:var(--subtle);
-}
-:root .chipssample[data-chips="inherited"] .task .meta > .at{
-  --chip-fg:var(--info);--chip-bg:color-mix(in srgb, var(--info) 8%, var(--surface));
-}
-:root .chipssample[data-chips="inherited"] .task .meta > :is(.proj, .tag){
-  --chip-fg:color-mix(in srgb, var(--marker, var(--muted)) 72%, var(--text));
-  --chip-bg:color-mix(in srgb, var(--marker, var(--muted)) 8%, var(--surface));
-}
-.chipssample .task{display:block;padding:0;background:none;border:0;min-height:0}
 .preview-task{display:flex;align-items:flex-start;gap:8px;padding:6px 0}
 .preview-task > .check{width:13px;height:13px;min-width:13px;margin-top:2px}
 .preview-task > div{min-width:0;flex:1}
@@ -320,31 +247,20 @@ button.subprog[aria-expanded="false"]{background:var(--subtle)}
 }
 .preview-task .meta{display:flex;flex-wrap:wrap;margin-top:4px}
 .preview-task .meta > *{font-size:var(--fs-11)}
-.polish-preview[data-density="compact"] .preview-task{padding-block:3px}
 .col .taskwrap .task ~ .task{border-top:0}
 .task[data-depth]{border-bottom:0}
 .task[data-tour="subtasks"]{border-bottom:0}
-:root .chipssample[data-chips="inherited"] .task .meta > .tag{--chip-fg:#299438;--chip-bg:color-mix(in srgb,#299438 8%,var(--surface))}
-:root .chipssample[data-chips="neutral"] .task .meta > .tag{--chip-fg:var(--muted);--chip-bg:var(--subtle)}
 .task.landing-before::after{top:-1px;bottom:auto}
-:root .chipssample[data-chips="classic"] .task .meta > *{background:none;padding:0;border-radius:0;color:var(--muted)}
-:root .chipssample[data-chips="classic"] .task .meta > .at{color:var(--info)}
-:root .chipssample[data-chips="classic"] .task .meta > :is(.proj,.tag){color:var(--marker,var(--muted))}
 :root .preview-task .meta .ic{width:10px;height:10px}
-:root .chipssample .task .meta > *{font-size:12px;line-height:18px}
-:root[data-chips] .polish-preview .preview-task .meta > :is(.at,.late,.deadline,.est,.proj,.tag,.sect){font-size:11px;line-height:1.4}
-:root[data-chips] .polish-preview .preview-task .meta > :is(.at,.late,.deadline,.est,.proj,.tag,.sect) .ic{width:10px;height:10px}
-:root[data-chips="neutral"] :is(.task,.tcard,.preview-task) .meta > .repeatdot{
-  color:var(--muted);background:var(--subtle);
-}
-:root:not([data-chips="classic"]) :is(.task, .tcard, .preview-task) .meta > .tag{padding:2px 8px 2px 7px;margin-block:-1px}
+:root .polish-preview .preview-task .meta > :is(.at,.late,.deadline,.est,.proj,.tag,.sect){font-size:11px;line-height:1.4}
+:root .polish-preview .preview-task .meta > :is(.at,.late,.deadline,.est,.proj,.tag,.sect) .ic{width:10px;height:10px}
 .subtaskactions .trow-actions { visibility:visible; }
 .subtaskactions .trow-actions > button:not(.row-more), .subtaskactions .trow-actions > .row-assignee { display:none; }
-.ttitle{font-weight:450}
+.ttitle{font-weight:500}
 .task > .check{margin-top:calc((1.4 * var(--fs-14) - 16px) / 2 - .3px)}
-.col .taskwrap{padding:0 14px;border:0;border-radius:14px;box-shadow:0 0 0 1px var(--border),0 1px 2px rgba(0,0,0,.04);margin-bottom:8px}
+.col .taskwrap{padding:0 12px;border:0;border-radius:14px;box-shadow:0 0 0 1px var(--border),0 1px 2px rgba(0,0,0,.04);margin-bottom:8px}
 .col .taskwrap:hover{border:0;box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 12%,transparent),0 10px 22px -10px rgba(0,0,0,.28)}
-.col .task{padding:12px 0 11px}
+.col .task{padding:12px 0}
 html.dragging-row .task{transition:margin .16s ease}
 .task.landing{margin-bottom:var(--drag-gap,0)}
 .task.landing.landing-before{margin-bottom:0;margin-top:var(--drag-gap,0)}
@@ -371,7 +287,9 @@ html.dragging-row .col .taskwrap{transition:margin .16s ease}
 .col .taskwrap:has(.task.landing)::after{display:none}
 .task:not(:has(.tdesc, .meta > *, .subtaskrow)){padding-top:8px;padding-bottom:8px;--task-pt:8px}
 .task .meta:empty{display:none}
-.task{padding-top:13px;padding-bottom:13px;--task-pt:13px}
+.task{padding-top:11px;padding-bottom:11px;--task-pt:11px}
+/* On a phone the hover actions wait off the row, and their empty cell wraps under it: no row gap, no phantom line. */
+@media (max-width:720px){.task{padding-top:10px;padding-bottom:10px;--task-pt:10px;row-gap:0}}
 /* !important: a subtask draws no ::after in any state (focus, drop mark), however specific that state's rule. */
 .task[data-depth]::after{display:none !important}
 .task .tdesc{

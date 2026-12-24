@@ -143,9 +143,6 @@
 .reviewrail .reviewpip.current .reviewpip-dot{background:var(--accent);box-shadow:0 0 0 3px var(--subtle)}
 
 /* ---------- Colour choices (#175, #177, #178) ---------- */
-.chipschoice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3);margin-top:var(--s3)}
-.chipslabel{display:flex;align-items:center;gap:6px;font-size:var(--fs-12);font-weight:600}
-.chipslabel .ic{color:var(--accent-ink)}
 
 .accentchoice-wrap{display:grid;gap:var(--s3)}
 .custom-colour-editor{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 20px;font-size:var(--fs-12);color:var(--muted)}
@@ -224,8 +221,6 @@
 .titleline{align-items:center}
 .dashboard-bento .card > :is(.donut,.ranked){margin-top:0;margin-bottom:auto}
 .dashboard-bento .card{justify-content:flex-start}
-.chipschoice{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:720px){.chipschoice{grid-template-columns:1fr}}
 
 /* Each comparison is independent of the active page preference. */
 .md hr{border:0;border-top:1px solid var(--border);margin:14px 0}

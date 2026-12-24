@@ -66,9 +66,11 @@
   .pvscale .page{padding-inline:40px}
 
   /* ---- Page title: the title and its controls on one line (#291) ---- */
-  .ptitle,[data-density="compact"] .ptitle{font-size:28px;letter-spacing:-.02em}
-  .phead{flex-wrap:nowrap;align-items:center;gap:var(--s2)}
+  .ptitle{font-size:28px;letter-spacing:-.02em}
+  .phead{flex-wrap:wrap;align-items:center;gap:var(--s2)}
   .phead-text{flex:1 1 auto;min-width:0}
+  /* A long description is cut to the line: it does not push the buttons down. */
+  .phead .psub{contain:inline-size}
   .pactions{flex:0 0 auto;margin-left:auto;gap:8px}
   .pactions > .btn,.pactions > .displaywrap > .btn{padding:0;border-radius:var(--r-full);position:relative}
   .pactions .btn .tb-label{display:none}
@@ -78,7 +80,7 @@
   .pactions > .btn::after,.pactions > .displaywrap > .btn::after{content:"";position:absolute;inset:-4px}
   .pactions .pomo-control,.pactions .pomo-control > button{height:36px}
   .pactions .displaycount{position:absolute;top:-3px;right:-3px;margin:0}
-  .phead:has(.dash-layout-edit) .ptitle,[data-density="compact"] .phead:has(.dash-layout-edit) .ptitle{font-size:25px}
+  .phead:has(.dash-layout-edit) .ptitle{font-size:25px}
   .phead:has(.dash-layout-edit) .pactions > .btn,.phead:has(.dash-layout-edit) .pactions > .displaywrap > .btn{width:36px;height:36px;min-height:36px}
   .phead:has(.dash-layout-edit) .pactions > .dash-layout-edit{width:auto;padding-inline:8px}
 
@@ -211,7 +213,7 @@
   .install-foot .btn{flex:1;height:48px;border-radius:var(--r-full);font-size:15.5px;font-weight:700}
 
   /* The picture is a laptop window: the phone's own title and round buttons stay out of it. */
-  .pvscale .ptitle,.pvscale [data-density="compact"] .ptitle,[data-density="compact"] .pvscale .ptitle{font-size:27px}
+  .pvscale .ptitle{font-size:27px}
   .pvscale .pactions > .btn,.pvscale .pactions > .displaywrap > .btn{width:auto;height:auto;min-height:34px;padding:0 11px;border-radius:var(--r-ctl)}
   .pvscale .page{padding-bottom:30px}
 
@@ -231,8 +233,8 @@
 
 /* The smallest phones: the title and its two buttons still share a line. */
 @media (max-width:360px){
-  .ptitle,[data-density="compact"] .ptitle{font-size:24px}
-  .phead:has(.dash-layout-edit) .ptitle,[data-density="compact"] .phead:has(.dash-layout-edit) .ptitle{font-size:21px}
+  .ptitle{font-size:24px}
+  .phead:has(.dash-layout-edit) .ptitle{font-size:21px}
 }
 /* Keep the contextual Insights button aligned with the other mobile actions. */
 @media(max-width:720px){.pactions .btn.insights-control{width:36px;height:36px;min-height:36px}}

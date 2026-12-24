@@ -164,8 +164,6 @@
 @media (hover:none),(max-width:720px){
 .navmore{display:none}
 }
-[data-density="compact"] .navitem{min-height:28px}
-[data-density="compact"] .side-group{margin-top:var(--s3)}
 .navrow.sortable{touch-action:none}
 @media (hover:none),(max-width:720px){
 .navrow.sortable{touch-action:manipulation}

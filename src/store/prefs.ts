@@ -150,8 +150,14 @@ export function settingsCommentMatches(content: string, prefs: Preferences): boo
   const stored = readSettingsComment(content);
   if (!stored) return false;
   const { savedAt: _stamp, ...rest } = stored;
-  return JSON.stringify(rest) === JSON.stringify(syncedPreferences(prefs));
+  return canonical(rest) === canonical(syncedPreferences(prefs));
 }
+
+/* Key order says nothing: a version that knows a setting and one that only
+   carries it along put it in different places, and must not rewrite for that. */
+const canonical = (value: unknown) => JSON.stringify(value, (_key, part) => part && typeof part === 'object' && !Array.isArray(part)
+  ? Object.fromEntries(Object.entries(part).sort(([a], [b]) => (a < b ? -1 : 1)))
+  : part);
 
 /**
  * Settings from the account laid over the ones on this device: the device
@@ -197,20 +203,6 @@ export type HomeView = (typeof HOME_VIEWS)[number];
 
 /** Where the app opens when the chosen homepage is a view that is switched off. */
 export const FALLBACK_HOME: HomeView = 'week';
-
-/**
- * How much room a list gives each task.
- *
- * Comfortable is the layout the product was designed at. Compact tightens the
- * space around things without touching the things themselves: the same type at
- * the same size, the same information on every row, and the same targets to
- * press. It is a shorter page, not a smaller one.
- */
-export const DENSITIES = ['comfortable', 'compact'] as const;
-export type Density = (typeof DENSITIES)[number];
-
-export const isDensity = (value: unknown): value is Density =>
-  typeof value === 'string' && (DENSITIES as readonly string[]).includes(value);
 
 /**
  * Light, dark, or whatever the device is set to.
@@ -305,20 +297,6 @@ export const isHomeView = (value: unknown): value is HomeView =>
 export const WEEK_LAYOUTS = ['unified', 'split'] as const;
 export type WeekLayout = (typeof WEEK_LAYOUTS)[number];
 
-/**
- * How the chips of a task's metadata are coloured (#175).
- *
- * Classic preserves the published text layout. Inherited draws the date, project and each tag in
- * the colour they carry in Todoist, on a very light fill of it. Neutral keeps
- * every chip grey. One preference, read by Settings and by the first-run
- * setup alike, and kept with the account's other settings.
- */
-export const TASK_CHIPS = ['classic', 'neutral', 'inherited'] as const;
-export type TaskChips = (typeof TASK_CHIPS)[number];
-
-export const isTaskChips = (value: unknown): value is TaskChips =>
-  typeof value === 'string' && (TASK_CHIPS as readonly string[]).includes(value);
-
 export const MATRIX_LAYOUTS = ['list', 'matrix'] as const;
 export type MatrixLayout = (typeof MATRIX_LAYOUTS)[number];
 
@@ -383,8 +361,6 @@ export interface Preferences {
   dustAfterMonths: DustMonths;
   conflicts: ConflictSettings;
   sidebarCollapsed: boolean;
-  /** How much room a list gives each task. */
-  density: Density;
   /** The colour scheme; "system" follows the device. */
   theme: Theme;
   /** Classic dark or pure black, whenever the scheme is dark. */
@@ -413,8 +389,6 @@ export interface Preferences {
   taskFields: TaskFields;
   /** The order of the chips beneath a task's title. */
   detailOrder: DetailChip[];
-  /** Whether the chips on a task's metadata wear their own colours (#175). */
-  taskChips: TaskChips;
   /**
    * The order the dashboard's cards are drawn in (#172): names of cards, from
    * domain/dashboard. Empty is the default order, and a list that mentions
@@ -528,7 +502,6 @@ export const defaultPreferences = (locale: Locale): Preferences => ({
   dustAfterMonths: DEFAULT_DUST_MONTHS,
   conflicts: defaultConflictSettings(),
   sidebarCollapsed: false,
-  density: 'comfortable',
   theme: 'system',
   darkStyle: 'classic',
   accent: 'red',
@@ -543,7 +516,6 @@ export const defaultPreferences = (locale: Locale): Preferences => ({
   pomodoroAsked: false,
   taskFields: defaultTaskFields(),
   detailOrder: defaultDetailOrder(),
-  taskChips: 'classic',
   dashboardOrder: [],
   accentCustom: '#d1453b',
   views: {},
@@ -623,7 +595,6 @@ export function hydratePreferences(stored: unknown, locale: Locale): Preferences
     conflicts: { ...base.conflicts, ...(s.conflicts ?? {}) },
     // A homepage stored by an older build may name a view that no longer exists.
     homepage: isHomeView(s.homepage) ? s.homepage : base.homepage,
-    density: isDensity(s.density) ? s.density : base.density,
     theme: isTheme(s.theme) ? s.theme : base.theme,
     darkStyle: isDarkStyle(s.darkStyle) ? s.darkStyle : base.darkStyle,
     accent: isAccent(s.accent) ? s.accent : base.accent,
@@ -639,8 +610,6 @@ export function hydratePreferences(stored: unknown, locale: Locale): Preferences
     pomodoroAsked: s.pomodoroAsked === true,
     taskFields: readTaskFields(s.taskFields),
     detailOrder: readDetailOrder(s.detailOrder),
-    // A missing choice is the published text layout, for an old account as much as a new one.
-    taskChips: isTaskChips(s.taskChips) ? s.taskChips : base.taskChips,
     dashboardOrder: Array.isArray(s.dashboardOrder)
       ? s.dashboardOrder.filter((id): id is string => typeof id === 'string')
       : [],

@@ -12,7 +12,7 @@ import { BrandIcon, Icon, type IconName } from '@/components/Icon';
 import { Select } from '@/components/Select';
 import { COMPLETION_SOUNDS, playCompletionSound, type CompletionChoice, type CompletionSound } from '@/lib/completionSound';
 import { GroupOrderEditor, SidebarNavEditor } from '@/components/SidebarNavEditor';
-import { AccentChoice, BackgroundChoice, DarkStyleChoice, ThemeChoice, LayoutChoice, DensityChoice, EstimateStorageChoice, TaskChipsChoice, TaskOpenChoice } from '@/components/Choosers';
+import { AccentChoice, BackgroundChoice, DarkStyleChoice, ThemeChoice, LayoutChoice, EstimateStorageChoice, TaskOpenChoice } from '@/components/Choosers';
 import { WorkspacePreview } from '@/components/WorkspacePreview';
 import { GroupPreview } from '@/components/GroupPreview';
 import { useT } from '@/hooks/useT';
@@ -335,13 +335,6 @@ export function SettingsView() {
           <section className="setsection" id="lists">
             <h2>{t('settings.lists')}</h2>
             {import.meta.env.DEV && demo && new URLSearchParams(window.location.search).has('properties-prototype') && <Row title={t('details.title')} hint="Aperçu de placement dans les paramètres" wide><DetailsEditor /></Row>}
-            <Row title={t('settings.taskChips')} hint={t('settings.taskChipsHint')} wide>
-              <TaskChipsChoice value={prefs.taskChips} onChange={(value) => setPrefs({ taskChips: value })} />
-            </Row>
-            <WorkspacePreview stage="metadata" />
-            <Row title={t('settings.density')} hint={t('settings.densityHint')} wide>
-              <DensityChoice value={prefs.density} onChange={(value) => setPrefs({ density: value })} />
-            </Row>
             <Row title={t('settings.taskOpen')} hint={t('settings.taskOpenHint')} wide>
               <TaskOpenChoice value={prefs.taskOpen} onChange={(value) => setPrefs({ taskOpen: value })} />
             </Row>

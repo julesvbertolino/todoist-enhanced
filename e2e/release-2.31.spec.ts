@@ -124,7 +124,7 @@ test('#345 a chevron after the title opens a date picker that moves Today to ano
 
 test('#345 This week has the same chevron on its Today part', async ({ demo: page }) => {
   await go(page, 'week');
-  const head = page.locator('.screen.active .ghead', { hasText: 'Today' }).first();
+  const head = page.locator('.screen.active .ghead', { has: page.locator('.gname', { hasText: /^Today/ }) }).first();
   await head.getByRole('button', { name: 'Go to another day' }).click();
   await page.getByRole('dialog', { name: 'Go to another day' }).getByText('Tomorrow', { exact: true }).first().click();
   await expect(page.locator('.screen.active .ghead', { hasText: 'Tomorrow' }).first()).toBeVisible();

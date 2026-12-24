@@ -258,6 +258,7 @@ test('#343 selected tags keep their order when the server changes the labels arr
     store.setState({ snapshot: { ...state.snapshot, items: { ...state.snapshot.items, [item.id]: { ...item, labels: ['quick', 'week', 'waiting'] } } } });
   });
   const tags = page.locator('.detail-side .tagpill');
+  await expect(tags).toHaveCount(3);
   const before = await tags.allTextContents();
   await page.evaluate(() => {
     const store = (window as unknown as { __store: Store }).__store, state = store.getState();
@@ -415,14 +416,15 @@ test('#339 an opened subtask says so above its title and opens its parent', asyn
   });
   await go(page, `#/project/${sub.project}`);
   await page.locator(`.screen.active [data-task-id="${sub.parent}"] .ttitle`).first().click();
-  const shown = page.locator('.crumbself .crumbhere');
-  const parentTitle = (await shown.innerText()).trim();
+  const shown = page.locator('.detail-headline textarea');
+  await expect(shown).not.toHaveValue('');
+  const parentTitle = (await shown.inputValue()).trim();
   await expect(page.locator('.subtaskof')).toHaveCount(0);
   await page.locator('.subtasktitle').filter({ hasText: sub.title.slice(0, 10) }).first().click();
   const line = page.locator('.subtaskof');
   await expect(line).toContainText('Subtask of');
   await expect(line.getByRole('button')).toHaveText(parentTitle);
   await line.getByRole('button').click();
-  await expect(shown).toHaveText(parentTitle);
+  await expect(shown).toHaveValue(parentTitle);
   await expect(page.locator('.subtaskof')).toHaveCount(0);
 });

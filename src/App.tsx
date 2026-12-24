@@ -92,7 +92,6 @@ export function App() {
   const darkStyle = useStore((s) => s.prefs.darkStyle);
   const accent = useStore((s) => s.prefs.accent);
   const accentCustom = useStore((s) => s.prefs.accentCustom);
-  const taskChips = useStore((s) => s.prefs.taskChips);
   const layout = useStore((s) => s.prefs.layout);
   const background = useStore((s) => s.prefs.background);
   const userId = useStore((s) => s.snapshot.user?.id);
@@ -244,7 +243,6 @@ export function App() {
   /* Also on `scheme`: a custom accent is two families, and which one is
      written depends on the scheme that ended up resolved. */
   useEffect(() => applyAccent(accent, accentCustom), [accent, accentCustom, scheme]);
-  useEffect(() => { document.documentElement.dataset.chips = taskChips; }, [taskChips]);
   /* The frame, written on <html> like the theme and for the same reason: the
      stylesheet decides what each choice looks like, and theme-boot.js reads
      the copy kept in storage so the first paint is already the right one. */
@@ -781,7 +779,6 @@ function AppShell({
   const updateReady = useUpdateReady();
   const phone = usePhone();
   const sidebarCollapsed = useStore((s) => s.prefs.sidebarCollapsed);
-  const density = useStore((s) => s.prefs.density);
   const clearSelection = useStore((s) => s.clearSelection);
 
   const roots = useMemo(() => rootItems(items), [items]);
@@ -1011,7 +1008,6 @@ function AppShell({
   return (
     <div
       className={`app${demo ? ' demo' : ''}${sidebarCollapsed ? ' collapsed' : ''}`}
-      data-density={density}
     >
       <StatusDialog />
       <Sidebar

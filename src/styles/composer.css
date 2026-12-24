@@ -103,7 +103,7 @@
 .composer-sub.adding input::placeholder{color:var(--faint)}
 .composerbox .composer-actions{
   display:flex;align-items:center;justify-content:flex-end;gap:var(--s2);
-  width:100%;margin:0;padding:var(--s3) var(--s4);border-top:0;
+  width:100%;margin:0;padding:var(--s3) var(--s5);border-top:0;
 }
 .composer-hint{
   margin-right:auto;display:inline-flex;align-items:center;gap:4px;
@@ -234,7 +234,6 @@
 }
 .titlefield:hover{border-color:var(--border)}
 .titlefield:focus{outline:none;border-color:var(--accent);background:var(--surface)}
-[data-density="compact"] .subtasks{margin-top:0}
 .datefield{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-width:0}
 .prop .fselect,.prop .datefield{margin-top:4px}
 .detail-done{
@@ -428,12 +427,14 @@
 .detail-main .detail-section.comments{margin-top:22px}
 .detail-main .detail-section.boxed .subtaskrow:last-of-type{border-bottom:0}
 .titlefield{font-size:21px}
+@media (max-width:720px){
 .composer-chips .fselect-face.chipface.unset{
   position:relative;width:30px;min-width:30px;height:30px;min-height:30px;padding:0;justify-content:center;
   border-style:solid;border-color:transparent;background:var(--btn-soft);
 }
 .composer-chips .fselect-face.chipface.unset .fselect-value{
   position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;
+}
 }
 .composer-chips .fselect-face.chipface.unset:hover{background:var(--hover)}
 .detailschips .chip[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-dark);

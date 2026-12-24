@@ -27,7 +27,7 @@
 .timegroup .gcount{margin-left:auto}
 .gheadblock{padding-bottom:0;border-bottom:1px solid var(--border-strong)}
 .ghead{min-height:34px;padding:0;border-bottom:0}
-.gname{font-size:var(--fs-14);font-weight:700;color:var(--text)}
+.gname{font-size:15px;font-weight:700;color:var(--text)}
 .gcount{color:var(--faint);font-weight:400}
 .sectionlabel{
   display:flex;align-items:center;gap:8px;margin-bottom:var(--s2);
@@ -102,7 +102,6 @@
 }
 .sectiondrag:active{cursor:grabbing}
 .sectiondrag{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-[data-density="compact"] .ghead{min-height:28px}
 .section-position{position:absolute;z-index:3;left:0;right:0;height:50%;pointer-events:none}
 .section-position.before{top:0}
 .section-position.after{bottom:0}
@@ -174,7 +173,7 @@
 .ghead:has(.gnamegrow) .sectiondrag{top:calc(var(--gline) - 11px)}
 @media (max-width:720px){
 .gtoggle:has(.gnamegrow){flex-wrap:wrap;row-gap:2px}
-.gtoggle .gnamegrow + .gstats{margin-top:0}
+.gtoggle .gnamegrow + .gstats{margin-top:2px}
 .ghead{flex-wrap:wrap;padding-left:0}
 .ghead .gcaret{margin-left:-3px}
 .ghead .gname{white-space:nowrap}

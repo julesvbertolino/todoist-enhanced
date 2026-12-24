@@ -104,7 +104,7 @@ function UpcomingBody({ onOpen, onInsights, onUnestimated, onAddTaskTo }: Upcomi
     const week = weekLabel().toLowerCase();
     await updateMany(overdue.map((item) => item.id), (item) => ({ due: dueForDate(item.due, target), labels: item.labels.filter((label) => label.toLowerCase() !== week) }), t('task.rescheduledMany', { count: overdue.length }));
   }
-  const lateAction = <button className="reschedule-overdue" aria-label={t('group.rescheduleAll')} title={t('group.rescheduleAll')} onClick={() => void rescheduleOverdue()}><Icon name="calendar" size="sm" /></button>;
+  const lateAction = <button className="reschedule-overdue" aria-label={t('group.rescheduleAll')} title={t('group.rescheduleAll')} onClick={() => void rescheduleOverdue()}><Icon name="calendar" size="sm" /><span>{t('group.rescheduleAll')}</span></button>;
   const sorted = (list: typeof scoped) => sortItems(list, current.sort, childrenOf, 'day', snapshot, prefs.workspaceOrder);
   const leadingGroups = [
     ...(overdue.length ? [{ id: 'overdue', title: t('group.overdue'), items: sorted(overdue), action: lateAction, accent: 'late' as const }] : []),

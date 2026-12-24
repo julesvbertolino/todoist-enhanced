@@ -575,9 +575,6 @@
    The columns are stated rather than left to source order: the cadence takes
    the last one in both passes, so it does not slide left when the pager
    appears beside it. */
-@media (max-width:720px){
-  /* Three things do not fit across a phone; the pager takes a row of its own. */
-}
 
 /* A step that hands you something to read carries a mark, not a tally: a
    count of finished tasks and a count of things still to settle were the same
@@ -802,7 +799,6 @@
 
 /* The trail keeps the places; the name of the task is the headline below it. */
 @media (max-width:720px){
-  .crumbself{display:none}
 }
 
 /* ==========================================================================

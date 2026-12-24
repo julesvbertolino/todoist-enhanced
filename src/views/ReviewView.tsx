@@ -583,7 +583,7 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
             )}
             {project && !project.inbox_project && (
               <span className="proj" style={markerStyle(project.color, false)}>
-                #{project.name}
+                <span className="projmark">#</span>{project.name}
               </span>
             )}
           </span>
@@ -776,7 +776,7 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
           <span>{formatRelativeDay(new Date(done.completed_at), locale)}</span>
           {project && !project.inbox_project && (
             <span className="proj" style={markerStyle(project.color, false)}>
-              #{project.name}
+              <span className="projmark">#</span>{project.name}
             </span>
           )}
         </span>
@@ -1014,7 +1014,7 @@ function Estimates({
                 {project && !project.inbox_project && (
                   <span className="meta">
                     <span className="proj" style={markerStyle(project.color, false)}>
-                      #{project.name}
+                      <span className="projmark">#</span>{project.name}
                     </span>
                   </span>
                 )}

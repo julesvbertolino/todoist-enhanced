@@ -290,7 +290,7 @@ function WeekBody({
                 onClick={() => void rescheduleOverdue()}
                 title={t('group.rescheduleAll')}
               >
-                <Icon name="calendar" size="sm" />
+                <Icon name="calendar" size="sm" /><span>{t('group.rescheduleAll')}</span>
               </button>
             }
           />
@@ -389,7 +389,7 @@ function WeekBody({
                     onClick={() => void rescheduleOverdue()}
                     title={t('group.rescheduleAll')}
                   >
-                    <Icon name="calendar" size="sm" />
+                    <Icon name="calendar" size="sm" /><span>{t('group.rescheduleAll')}</span>
                   </button>
                 ),
               })

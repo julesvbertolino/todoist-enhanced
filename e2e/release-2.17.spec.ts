@@ -76,12 +76,15 @@ test('#320 adding a section focuses without moving a fully visible field', async
   await expect(board).toContainText('Release section');
 });
 
-test('#324 overdue action is an accessible red calendar button', async ({ demo: page }) => {
+test('#324 overdue action is an accessible red button, named on a wide screen (#716)', async ({ demo: page }) => {
   const button = page.locator('.screen.active .reschedule-overdue').first();
   await expect(button).toHaveAccessibleName('Move all to today');
   await expect(button).toHaveAttribute('title', 'Move all to today');
-  await expect(button).toHaveText('');
-  expect(await button.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('50%');
+  await expect(button).toHaveText('Move all to today');
+  await expect(button).toHaveCSS('background-color', 'rgb(209, 69, 59)');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(button.locator('span')).toBeHidden();
+  await page.setViewportSize({ width: 1280, height: 720 });
   await button.click();
   await expect(page.getByRole('dialog')).toContainText('Move');
 });

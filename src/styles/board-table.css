@@ -28,6 +28,8 @@
 .stackcard:first-child{box-shadow:var(--sh-md)}
 .stackcard .drag{display:none}
 .chead-row{gap:var(--s3);margin-bottom:var(--s3)}
+/* The column's "…" sits on the line of its name, not between the name and the count. */
+.col .chead > .iconbtn{margin-top:-6px}
 .dragoverlay.project,.dragoverlay.tag{
   display:inline-flex;align-items:center;gap:7px;
   font-size:var(--fs-13);font-weight:600;
@@ -55,7 +57,6 @@
 .tagcard.dragging{position:relative;z-index:2;box-shadow:var(--sh-md);border-color:var(--accent)}
 .tagcard.dragging .tagcard-grip{cursor:grabbing}
 .dragoverlay.section{font-weight:700}
-[data-density="compact"] .tcard{margin-bottom:6px;padding:9px 10px 9px 32px}
 .eisenhower-page .phead{flex-wrap:nowrap;align-items:center}
 .eisenhower-page .phead-text{flex:1 1 auto}
 .eisenhower-list,.eisenhower-grid{margin:var(--s5) auto 0}
@@ -138,10 +139,6 @@
 .col .dropbar{margin:0 0 8px}
 .col.dropping{outline:0}
 .eisenhower-grid .quadrant .group{margin:0}
-.quadrant.urgent-important .gstats{background:color-mix(in srgb,var(--late) 13%,transparent);color:var(--quad-a-ink)}
-.quadrant.not-urgent-important .gstats{background:color-mix(in srgb,#eb8909 15%,transparent);color:var(--quad-b-ink)}
-.quadrant.urgent-not-important .gstats{background:color-mix(in srgb,#3972bf 13%,transparent);color:var(--quad-c-ink)}
-.quadrant.not-urgent-not-important .gstats{background:color-mix(in srgb,#808080 14%,transparent);color:var(--muted)}
 .chead-title{min-width:0}
 .mode:has(> .boardnav){position:relative}
 .boardnav{position:absolute;top:-52px;right:0;margin:0;height:0;z-index:3;display:block}

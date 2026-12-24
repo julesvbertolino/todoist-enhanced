@@ -414,7 +414,6 @@ html.quickadd .scrim{background:transparent}
 :root .overlay .sheet.sheet:has(> .detail-top){display:flex;flex-direction:column;overflow:hidden;
     height:calc(100dvh - 44px - env(safe-area-inset-top));padding-bottom:0}
 .sheet:has(> .detail-top) .detail-top .crumb{min-width:0;flex:1;overflow:hidden;white-space:nowrap;font-size:13.5px}
-.sheet:has(> .detail-top) .detail-top .crumbself{display:none}
 .sheet:has(> .detail-top) > .detail-body{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;
     overflow-y:auto;overscroll-behavior:contain;padding:0 18px;grid-template-columns:none;grid-template-rows:none}
 .sheet:has(> .detail-top) .detail-main{display:contents}
