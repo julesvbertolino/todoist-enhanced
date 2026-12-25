@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Barre latérale interactive</title>
+<meta name="claude:search" content="Prototype interactif de la barre latérale de Todoist Enhanced, avec le menu utilisateur en bas. On choisit la recherche, l’annonce de mise à jour, le layout, le fond et le thème, puis on fait défiler et on clique dans la vraie interface de démo, sur ordinateur ou mobile.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dddde1,#000);--ink:light-dark(#1b1b1d,#ededee);--soft:light-dark(#55555c,#a3a3aa);--seg:light-dark(#cbcbd1,#242428);--on:light-dark(#fff,#4a4a51);--accent:light-dark(#b8372e,#f0776c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;padding:12px 16px;align-items:end}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0 0 4px;font-size:13px;color:var(--soft)}
+.seg{display:flex;flex-wrap:wrap;background:var(--seg);border-radius:10px;padding:3px;gap:2px}
+.seg button{all:unset;box-sizing:border-box;cursor:pointer;padding:6px 11px;border-radius:7px;white-space:nowrap;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--on);font-weight:600;box-shadow:0 1px 2px #0003}
+.seg button:focus-visible{outline:2px solid var(--accent)}
+#note{margin:0;padding:0 16px 10px;color:var(--soft);max-width:110ch}
+main{flex:1;min-height:0;position:relative;margin:0 16px 16px;display:flex;justify-content:center;overflow:hidden;border-radius:14px}
+iframe{border:0;display:block;background:light-dark(#f4f4f5,#111113);transform-origin:0 0;flex:none}
+main.phone iframe{border-radius:14px}
+#wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft)}
+@media(max-width:700px){header{flex-wrap:nowrap;overflow-x:auto;gap:12px}fieldset{flex:none}.seg{flex-wrap:nowrap}.seg button{padding:11px 12px}main{margin:0 8px 8px}}
+</style></head><body>
+<header id="controls"></header>
+<p id="note"></p>
+<main><div id="wait">Chargement de la démo…</div><iframe id="app" title="Démo de l'app"></iframe></main>
+<script>
+{
+const C=[
+ ['find','Recherche',[['bar','Activée'],['off','Désactivée']]],
+ ['update','Mise à jour',[['none','Aucune'],['card','Annonce'],['pill','Pastille']]],
+ ['layout','Layout',[['page-float','Page flottante'],['sidebar-float','Barre flottante']]],
+ ['background','Fond',[['neutral','Neutre'],['colored','Coloré']]],
+ ['theme','Thème',[['light','Clair'],['dark','Sombre']]],
+ ['device','Écran',[['desktop','Ordinateur'],['phone','Mobile']]]];
+const N={bar:'Survole la barre latérale : le bouton pour la replier apparaît sur son bord (ou ⌘/).',off:'Sans recherche, la liste commence en haut. Le bouton de repli est sur le bord, au survol.'},U={none:'',card:'Clique sur « Plus tard » : l’annonce devient la pastille.',pill:'La pastille qui reste après « Plus tard ».'};
+const s={find:'bar',layout:'page-float',background:'neutral',theme:(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')),update:'none',device:'desktop'};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.data&&hot.data.s)for(const [k,,o] of C)if(o.some(([v])=>v===hot.data.s[k]))s[k]=hot.data.s[k];
+if(hot&&hot.snapshot)hot.snapshot(()=>({s}));
+const app=document.getElementById('app'),main=document.querySelector('main'),box=document.getElementById('controls');
+box.innerHTML=C.map(([k,l,o])=>`<fieldset><legend>${l}</legend><div class="seg">${o.map(([v,t])=>`<button data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div></fieldset>`).join('');
+const fit=()=>{const w=main.clientWidth,h=main.clientHeight,ph=s.device==='phone',iw=ph?390:Math.max(w,900),k=Math.min(1,w/iw);
+ app.style.width=iw+'px';app.style.height=(ph?Math.min(h,844):h/k)+'px';app.style.transform=`scale(${k})`;main.style.justifyContent=k<1?'flex-start':'center';main.className=ph?'phone':'';};
+const send=()=>{
+ for(const b of box.querySelectorAll('button'))b.setAttribute('aria-pressed',s[b.dataset.k]===b.dataset.v);
+ let n=[N[s.find],'Clique sur la cloche : les notifications s’ouvrent au-dessus.',U[s.update]].filter(Boolean).join(' ');
+ if(s.device==='phone')n+=' Sur mobile, ouvre le menu ☰ en haut à gauche. Layout et fond ne jouent que sur ordinateur.';
+ document.getElementById('note').textContent=n;
+ fit();
+ app.contentWindow.postMessage({proto:{search:'bar',foot:'capsule',plus:'solid',karma:'bar',update:s.update},prefs:{layout:s.layout,background:s.background,theme:s.theme,sidebarSearch:s.find!=='off'}},'*');};
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s[b.dataset.k]=b.dataset.v;send();});
+addEventListener('message',e=>{if(e.source===app.contentWindow&&e.data&&e.data.set&&e.data.set.update==='pill'){s.update='pill';send();return;}if(e.source===app.contentWindow&&e.data==='proto-ready'){document.getElementById('wait').hidden=true;document.getElementById('wait').style.display='none';send();}});
+new ResizeObserver(fit).observe(main);
+send();app.src='app.html';
+}
+</script></body></html>

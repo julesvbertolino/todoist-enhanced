@@ -1,0 +1,128 @@
+
+.px-top{flex:none;display:flex;align-items:center;gap:4px;padding:14px 10px 6px}
+.sidebar :is(.px-top,.px-foot) .iconbtn{flex:none;width:30px;height:30px;border-radius:50%}
+.sidebar :is(.px-top,.px-foot) .iconbtn:hover{background:var(--side-hover)}
+.px-find{flex:1;min-width:0;display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13.5px;text-align:left;white-space:nowrap}
+.px-find .ic{flex:none}.px-find kbd{margin-left:auto;padding:0;border:0;background:none;font:inherit;font-size:11px;color:var(--faint);opacity:.75}
+.px-search-bar .px-find{height:34px;padding:0 13px;border-radius:999px;background:var(--surface)}
+.px-search-bar .px-find:hover{background:var(--field-hover)}
+/* The search as one more row of the nav: same height, same icon column, same hover. */
+.px-search-row{padding-bottom:0}
+.px-search-row .px-find{height:32px;padding:0 10px;border-radius:12px;color:var(--text)}
+.px-search-row .px-find .ic{color:inherit}
+.px-search-row .px-find:hover{background:var(--side-hover)}
+.px-search-row .px-find kbd{opacity:0}.px-search-row .px-find:is(:hover,:focus-visible) kbd{opacity:1}
+.sidebar .px-search-row + .side-scroll-track + .side-scroll,.sidebar .px-search-row + .side-scroll{padding-top:2px}
+.px-plus{flex:none;width:32px;height:32px;margin-left:2px;display:grid;place-items:center;border-radius:50%;color:var(--accent)}
+.px-plus .ic{width:17px;height:17px;color:inherit}
+.px-plus-solid{background:var(--accent);color:var(--on-accent,#fff)}.px-plus-solid:hover{background:var(--accent-dark)}
+.px-plus-tint{background:color-mix(in srgb,var(--accent) 13%,transparent)}.px-plus-tint:hover{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.px-plus-ghost:hover{background:var(--side-hover)}
+/* The list itself fades at both ends, so nothing has to match the colour behind it. */
+.sidebar .side-scroll{padding-top:6px;padding-bottom:calc(var(--side-foot-h,60px) + 10px);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 12px,#000 calc(100% - var(--side-foot-h,60px) - 22px),transparent calc(100% - var(--side-foot-h,60px) + 4px));
+  mask-image:linear-gradient(to bottom,transparent 0,#000 12px,#000 calc(100% - var(--side-foot-h,60px) - 22px),transparent calc(100% - var(--side-foot-h,60px) + 4px))}
+.sidebar .side-foot{padding:4px 10px 10px;gap:6px;z-index:6}
+.sidebar .side-foot::before{display:none}
+.px-foot{position:relative;width:100%;display:flex;align-items:center;gap:4px}
+.sidebar .px-foot .profile{flex:1;min-width:0;gap:9px;padding:4px 8px 4px 5px}
+.sidebar .px-foot .profile .avatar,.sidebar .px-foot .profile .avatar img{width:28px;height:28px}
+.sidebar .px-foot .identity strong{font-size:14px}
+.px-sync{margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar .px-capsule{padding:5px;border-radius:18px;background:var(--surface);box-shadow:0 0 0 1px var(--border),0 6px 18px -6px rgba(0,0,0,.2)}
+.sidebar .px-capsule .profile .avatar,.sidebar .px-capsule .profile .avatar img{width:34px;height:34px}
+.sidebar .px-capsule .profile{border-radius:14px}
+.sidebar .px-foot .menu{top:auto;bottom:calc(100% + 6px);left:0;width:280px;max-width:calc(100vw - 32px);transform-origin:bottom left}
+
+.sidebar .side-scroll.px-nosearch{padding-top:14px}
+/* A quiet well rather than a floating card: one step from the background, in every layout. */
+.sidebar .px-capsule{background:var(--side-hover);box-shadow:none}
+.sidebar .px-foot .profile{gap:9px}
+@media (min-width:721px){
+  :root[data-background="colored"] .sidebar .px-search-bar .px-find{background:rgba(255,255,255,.18)}
+  :root[data-background="colored"] .sidebar .px-capsule{background:rgba(255,255,255,.16)}
+  :root[data-background="colored"] .sidebar .px-plus{color:#fff}
+  :root[data-background="colored"] .sidebar .px-plus-tint{background:rgba(255,255,255,.22)}
+  :root[data-background="colored"] .sidebar .px-plus-solid{background:#fff;color:var(--accent)}
+  :root[data-layout="sidebar-float"][data-background="neutral"] .sidebar .px-search-bar .px-find{box-shadow:inset 0 0 0 1px var(--border)}
+}
+@media (max-width:720px){
+  .px-find kbd{display:none}
+  .browse .sidebar-sheet .px-find{font-size:15.5px;gap:13px}
+  .browse .sidebar-sheet .px-search-bar .px-find{height:44px;border:1px solid var(--border-strong)}
+  .browse .sidebar-sheet .px-search-row .px-find{height:40px}
+  .browse .sidebar-sheet .px-foot .iconbtn,.browse .sidebar-sheet .px-plus{width:44px;height:44px}
+  .browse .sidebar-sheet .bellbtn .belldot{top:11px;right:12px}
+  .browse .sidebar-sheet .px-foot .profile{min-height:44px}
+}
+.px-search-row .px-find{color:var(--muted)}
+.sidebar .side-foot{padding-inline:18px}
+.sidebar .side-foot:has(.px-capsule){padding-inline:12px}
+.sidebar .px-foot.px-compact .profile{margin-left:-3px}
+.sidebar .px-capsule .profile .avatar,.sidebar .px-capsule .profile .avatar img{width:30px;height:30px}
+@media (max-width:720px){.browse .sidebar-sheet .px-find .ic{width:20px;height:20px}}
+
+/* Third round: a full pill, the karma back under the name, the update as its sibling. */
+.sidebar .px-foot.px-capsule{padding:5px 6px 5px 5px;border-radius:999px;gap:2px}
+.sidebar .px-capsule .profile{gap:8px;padding:0 8px 0 0;border-radius:999px}
+.sidebar .px-capsule .profile .avatar,.sidebar .px-capsule .profile .avatar img{width:36px;height:36px}
+.sidebar .px-capsule .identity strong{line-height:1.1}
+.sidebar .px-capsule .karma{margin-top:2px;gap:4px}
+.sidebar .px-capsule .karma small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar .px-capsule .karmabar{width:100%;max-width:78px}
+.sidebar .px-foot .profile .px-ring{padding:4px;overflow:visible;background:conic-gradient(var(--accent) var(--karma),var(--side-bar) 0);
+  -webkit-mask:none;position:relative}
+.sidebar .px-foot .profile .px-ring img{width:100%;height:100%;border-radius:50%;position:relative;z-index:1}
+.sidebar .px-foot .profile .px-ring::before{content:"";position:absolute;inset:2.5px;border-radius:50%;background:var(--px-well)}
+.sidebar{--px-well:#e9e9ea}:root[data-theme="dark"] .sidebar{--px-well:#202023}
+@media (min-width:721px){:root[data-background="colored"] .sidebar{--px-well:#d4584e}:root[data-background="colored"] .sidebar .px-ring{background:conic-gradient(#fff var(--karma),rgba(255,255,255,.3) 0)!important}}
+.px-up{width:100%;height:34px;display:flex;align-items:center;gap:7px;padding:0 4px 0 13px;border-radius:999px;background:var(--side-hover);color:var(--muted);font-size:12px;white-space:nowrap}
+.px-up .ic{flex:none;color:var(--accent)}
+.px-up span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.px-up strong{flex:none;height:26px;display:flex;align-items:center;padding:0 10px;border-radius:999px;background:var(--surface);color:var(--text);font-size:12px;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.px-up:hover strong{color:var(--accent)}
+.px-up-simple{justify-content:center;padding:0 13px;background:color-mix(in srgb,var(--accent) 11%,transparent);color:var(--accent);font-weight:600;font-size:12.5px}
+.px-up-simple span{flex:none}.px-up-simple:hover{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+@media (min-width:721px){
+  :root[data-background="colored"] .sidebar .px-up{background:rgba(255,255,255,.16);color:#fff}
+  :root[data-background="colored"] .sidebar .px-up .ic{color:#fff}
+  :root[data-background="colored"] .sidebar .px-up strong{background:#fff;color:var(--accent);box-shadow:none}
+}
+@media (max-width:720px){.browse .sidebar-sheet .px-up{height:44px;font-size:14px}.browse .sidebar-sheet .px-up strong{height:36px;padding:0 14px;font-size:14px}}
+
+.px-news{display:grid;gap:3px;padding:14px 16px 13px;border-radius:22px;background:var(--surface);color:var(--text);box-shadow:0 0 0 1px rgba(0,0,0,.05),0 8px 24px -8px rgba(0,0,0,.2);animation:updateIn .25s ease-out}
+.px-news strong{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.px-news p{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted);text-wrap:pretty}
+:root[data-theme="dark"] .px-news{box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme="dark"][data-background="neutral"] .px-up strong{background:rgba(255,255,255,.11)}
+@media (min-width:721px){:root[data-background="colored"] .sidebar .px-news{--text:#1f1f1f;--muted:#666;--hover:rgba(0,0,0,.05);background:#fff}}
+@media (prefers-reduced-motion:reduce){.px-news{animation:none}}
+:root[data-theme="light"] .px-news{box-shadow:0 0 0 1px rgba(0,0,0,.05),0 2px 6px -2px rgba(0,0,0,.12)}
+@media (min-width:721px){:root[data-background="colored"] .sidebar .px-foot .karmabar i{background:#fff}}
+
+/* Fourth round. */
+.sidebar .px-capsule .karma{margin-top:5px}
+/* The control that folds the sidebar sits on its edge, over the resize handle, and shows when the sidebar is pointed at. */
+.px-edge{position:absolute;z-index:9;right:-12px;top:19px;opacity:0;transform:scale(.85);transition:opacity .15s,transform .15s;pointer-events:none}
+.sidebar:hover .px-edge,.px-edge:focus-within{opacity:1;transform:none;pointer-events:auto}
+@media (hover:none){.px-edge{opacity:1;transform:none;pointer-events:auto}}
+.sidebar .px-edge .iconbtn{width:24px;height:24px;border-radius:50%;background:var(--px-pop,#fff);color:var(--px-ink,#555);box-shadow:0 0 0 1px rgba(0,0,0,.1),0 2px 6px rgba(0,0,0,.14)}
+.sidebar .px-edge .iconbtn:hover{color:#111;background:#fff}
+.sidebar .px-edge .ic{width:14px;height:14px}
+:root[data-theme="dark"] .px-edge{--px-pop:#2c2c30;--px-ink:#cfcfd4}
+:root[data-theme="dark"] .sidebar .px-edge .iconbtn{box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+:root[data-theme="dark"] .sidebar .px-edge .iconbtn:hover{color:#fff;background:#3a3a3f}
+@media (prefers-reduced-motion:reduce){.px-edge{transition:none}}
+.sidebar .side-scroll.px-nosearch{padding-top:16px}
+/* The update speaks in the app's information blue: seen, but never a warning. */
+.px-up{height:38px;padding:0 5px 0 15px;background:color-mix(in srgb,var(--info) 13%,transparent);color:color-mix(in srgb,var(--info) 72%,var(--text));font-size:12.5px;font-weight:600}
+.px-up strong,:root[data-theme="dark"][data-background="neutral"] .px-up strong{height:28px;padding:0 12px;background:var(--px-info);color:#fff;box-shadow:none}
+.px-up:hover{background:color-mix(in srgb,var(--info) 19%,transparent)}.px-up:hover strong{color:#fff}
+.sidebar{--px-info:#246fe0}
+.px-news .updatecard-apply,.px-news .updatecard-apply:hover{background:var(--px-info);color:#fff}
+.sidebar .px-news .updatecard-apply:hover{background:color-mix(in srgb,var(--px-info) 88%,#000)}
+@media (min-width:721px){
+  :root[data-background="colored"] .sidebar .px-up{background:rgba(255,255,255,.2)}
+  :root[data-background="colored"] .sidebar .px-up strong{color:var(--accent)}
+}
+.overlay.hung .sheet:has(.notifswitch){animation-name:none}

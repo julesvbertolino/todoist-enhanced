@@ -1,0 +1,283 @@
+--- a/src/components/Sidebar.tsx
++++ b/src/components/Sidebar.tsx
+@@ -43,6 +43,7 @@
+ import { byChildOrder, byLabelOrder } from '@/domain/orderKey';
+ import { visibleSidebarNav, type SidebarItemId } from '@/domain/sidebar';
+ import { useOutsidePress } from '@/hooks/useOutsidePress';
++import { useProto } from '@/proto';
+ 
+ interface SidebarProps {
+   route: Route;
+@@ -102,7 +103,8 @@
+     return () => observer.disconnect();
+   }, []);
+   const { t, locale } = useT();
+-  const updateReady = useUpdateReady();
++  const proto = useProto();
++  const updateReady = useUpdateReady() || proto.update !== 'none';
+   const announcing = useUpdateCard();
+   const { snapshot, items } = useData();
+   const prefs = useStore((state) => state.prefs);
+@@ -516,53 +518,8 @@
+     );
+   };
+ 
+-  return (
+-    <>
+-    {/* Folded, the sidebar is still here and still drawn: it slides out
+-        (theme.css), and `inert` takes it out of the tab order and out of reach
+-        of a screen reader while it is away. */}
+-    <aside
+-      className={`sidebar${sheet ? ' sidebar-sheet' : ''}`}
+-      // React 18's types do not know `inert` yet; the browser does.
+-      {...({ inert: collapsed ? '' : undefined } as object)}
+-      aria-hidden={collapsed || undefined}
+-    >
+-      <div className="side-top" ref={menuRef}>
+-        <button
+-          ref={profileRef}
+-          className="profile"
+-          aria-expanded={menuOpen}
+-          onClick={() => setMenuOpen((v) => !v)}
+-        >
+-          <span className="avatar">
+-            {avatar
+-              ? <img src={avatar} alt="" width={30} height={30} referrerPolicy="no-referrer" />
+-              : initials}
+-          </span>
+-          <span className="identity">
+-            <span className="idname">
+-              <strong>{firstName(user?.full_name)}</strong>
+-              <Icon name="caret" size="sm" />
+-            </span>
+-            {karma ? (
+-              <span className="karma" title={t('karma.progress', {
+-                remaining: karma.remaining ?? 0,
+-                next: karma.next ? t(`karma.${karma.next.key}` as TranslationKey) : '',
+-              })}>
+-                <small>{t(`karma.${karma.rank.key}` as TranslationKey)}</small>
+-                <span className="karmabar" aria-hidden="true">
+-                  <i style={{ width: `${karma.progress}%` }} />
+-                </span>
+-              </span>
+-            ) : (
+-              <small>{user?.email ?? ''}</small>
+-            )}
+-          </span>
+-        </button>
+-
+-        {/* Notifications and conflicts, one door. The dot says there is
+-            something behind it, and says nothing about how much. */}
+-        <button
++  const bellButton = (
++<button
+           className="iconbtn bellbtn"
+           data-tour="notifications"
+           aria-label={t('issues.title')}
+@@ -572,7 +529,8 @@
+           <Icon name="bell" />
+           {issuesCount > 0 && <span className="belldot" aria-hidden="true" />}
+         </button>
+-        {!sheet && (
++  );
++  const collapseButton = !sheet && (
+           <button
+             className="iconbtn"
+             aria-label={t('nav.collapseSidebar')}
+@@ -581,56 +539,32 @@
+           >
+             <Icon name="sidebar" />
+           </button>
+-        )}
++        );
+ 
+-        {menuOpen && (
+-          <div ref={menuKeys} className="menu" style={{ display: 'block' }}>
+-            <button onClick={() => { setMenuOpen(false); navigate('settings'); }}>
+-              <Icon name="settings" />
+-              {t('nav.settings')}
+-            </button>
+-            <button onClick={() => { setMenuOpen(false); navigate('insights', 'logbook'); }}><Icon name="tasks" />{t('insights.logbook')}</button>
+-            <button onClick={() => { setMenuOpen(false); navigate('insights'); }}><Icon name="trend" />{t('nav.dashboard')}</button>
+-            <button onClick={() => { setMenuOpen(false); navigate('review'); }}><Icon name="check" />{t('nav.review')}</button>
+-            <button onClick={() => { setMenuOpen(false); navigate('activity'); }}><Icon name="clock" />{menuLabel(locale).title}</button>
+-            <hr />
+-            <button onClick={() => { setMenuOpen(false); window.dispatchEvent(new Event('enhanced:changelog')); }}>
+-              <Icon name="sparkles" />
+-              {t('nav.whatsNew')}
+-              <small>{VERSION}</small>
+-            </button>
+-            <button onClick={() => { setMenuOpen(false); window.open(FEEDBACK_URL, '_blank', 'noopener,noreferrer'); }}>
+-              <Icon name="bug" />
+-              <span className="account-feedback-copy"><span>{t('nav.feedbackQuick')}</span></span>
+-            </button>
+-            <button onClick={() => { setMenuOpen(false); window.open(coffeeUrl('account-menu'), '_blank', 'noopener,noreferrer'); }}>
+-              <Icon name="coffee" />
+-              {t('nav.coffee')}
+-            </button>
+-            <hr />
+-            <button className="danger" onClick={() => { setMenuOpen(false); void disconnect(); }}>
+-              <Icon name="logout" />
+-              {demo ? t('demo.exit') : t('nav.signOut')}
+-            </button>
+-          </div>
+-        )}
+-      </div>
++  return (
++    <>
++    {/* Folded, the sidebar is still here and still drawn: it slides out
++        (theme.css), and `inert` takes it out of the tab order and out of reach
++        of a screen reader while it is away. */}
++    <aside
++      className={`sidebar${sheet ? ' sidebar-sheet' : ''}`}
++      // React 18's types do not know `inert` yet; the browser does.
++      {...({ inert: collapsed ? '' : undefined } as object)}
++      aria-hidden={collapsed || undefined}
++    >
++      {showSearch && (
++        <div className="px-top px-search-bar">
++          <button className="px-find" onClick={onSearch}><Icon name="search" /><span>{t('nav.search')}</span><kbd>⌘K</kbd></button>
++        </div>
++      )}
+ 
+       <SidebarScrollbar scrollRef={scrollRef} />
+-      <div ref={scrollRef} className="side-scroll" onScroll={(event) => {
++      <div ref={scrollRef} className={`side-scroll${showSearch ? '' : ' px-nosearch'}`} onScroll={(event) => {
+         const element = event.currentTarget;
+         element.classList.add('is-scrolling');
+         if (scrollTimer.current) clearTimeout(scrollTimer.current);
+         scrollTimer.current = setTimeout(() => element.classList.remove('is-scrolling'), 900);
+       }}>
+-        {showSearch && (
+-          <button className="searchbtn" onClick={onSearch}>
+-            <Icon name="search" />
+-            <span>{t('nav.search')}</span>
+-            <kbd>⌘K</kbd>
+-          </button>
+-        )}
+-
+         <nav aria-label={t('nav.projects')}>
+           {navBlock(visibleNav.main)}
+           {visibleNav.main.length > 0 && visibleNav.other.length > 0 && <div className="nav-gap" />}
+@@ -694,24 +628,88 @@
+       </div>
+ 
+       <div className="side-foot" ref={footRef}>
+-        <button className="addbtn" onClick={onAddTask}>
+-          {t('nav.addTask')}
+-          <Icon name="plus" />
+-        </button>
+-        <div className="footrow">
+-          <SyncStatus />
+-        </div>
+-        {updateReady && (
++        {proto.update !== 'none' && (
+           <div className="updatewrap">
+-            {!sheet && <UpdateCard />}
+-            <button className={`updatebtn${announcing && !sheet ? ' announced' : ''}`} onClick={applyUpdate} title={t('update.hint')}>
+-              <Icon name="sparkles" size="sm" />
+-              <span>{t('update.available')}</span>
+-              <strong>{t('update.apply')}</strong>
++            {proto.update === 'card'
++              ? (
++                <div className="px-news" role="status">
++                  <strong>{t('update.cardTitle')}</strong>
++                  <p>{t('update.cardText')}</p>
++                  <div className="updatecard-actions">
++                    <button className="updatecard-apply">{t('update.apply')}</button>
++                    <button className="updatecard-later" onClick={() => window.parent.postMessage({ set: { update: 'pill' } }, '*')}>{t('update.later')}</button>
++                  </div>
++                </div>
++              )
++              : proto.update === 'simple'
++                ? <button className="px-up px-up-simple" title={t('update.hint')}><Icon name="sparkles" size="sm" /><span>{t('update.apply')}</span></button>
++                : <button className="px-up" title={t('update.hint')}><span>{t('update.available')}</span><strong>{locale === 'fr' ? 'Installer' : 'Update'}</strong></button>}
++          </div>
++        )}
++        <div className={`px-foot px-${proto.foot}`} ref={menuRef}>
++        <button
++          ref={profileRef}
++          className="profile"
++          aria-expanded={menuOpen}
++          onClick={() => setMenuOpen((v) => !v)}
++        >
++          <span className={`avatar${proto.karma === 'ring' && karma ? ' px-ring' : ''}`} style={{ '--karma': `${karma?.progress ?? 0}%` } as React.CSSProperties}>
++            {avatar
++              ? <img src={avatar} alt="" width={30} height={30} referrerPolicy="no-referrer" />
++              : initials}
++          </span>
++          <span className="identity">
++            <span className="idname">
++              <strong>{firstName(user?.full_name)}</strong>
++              <Icon name="caret" size="sm" />
++            </span>
++            {karma && (
++              <span className="karma" title={`${t(`karma.${karma.rank.key}` as TranslationKey)} · ${t('karma.progress', {
++                remaining: karma.remaining ?? 0,
++                next: karma.next ? t(`karma.${karma.next.key}` as TranslationKey) : '',
++              })}`}>
++                {proto.karma === 'bar' && <span className="karmabar" aria-hidden="true"><i style={{ width: `${karma.progress}%` }} /></span>}
++              </span>
++            )}
++          </span>
++        </button>
++
++
++        {bellButton}
++        <button className={`px-plus px-plus-${proto.plus}`} aria-label={t('nav.addTask')} title={`${t('nav.addTask')} (Q)`} onClick={onAddTask}><Icon name="plus" /></button>
++        {menuOpen && (
++          <div ref={menuKeys} className="menu" style={{ display: 'block' }}>
++            <button onClick={() => { setMenuOpen(false); navigate('settings'); }}>
++              <Icon name="settings" />
++              {t('nav.settings')}
++            </button>
++            <button onClick={() => { setMenuOpen(false); navigate('insights', 'logbook'); }}><Icon name="tasks" />{t('insights.logbook')}</button>
++            <button onClick={() => { setMenuOpen(false); navigate('insights'); }}><Icon name="trend" />{t('nav.dashboard')}</button>
++            <button onClick={() => { setMenuOpen(false); navigate('review'); }}><Icon name="check" />{t('nav.review')}</button>
++            <button onClick={() => { setMenuOpen(false); navigate('activity'); }}><Icon name="clock" />{menuLabel(locale).title}</button>
++            <hr />
++            <button onClick={() => { setMenuOpen(false); window.dispatchEvent(new Event('enhanced:changelog')); }}>
++              <Icon name="sparkles" />
++              {t('nav.whatsNew')}
++              <small>{VERSION}</small>
++            </button>
++            <button onClick={() => { setMenuOpen(false); window.open(FEEDBACK_URL, '_blank', 'noopener,noreferrer'); }}>
++              <Icon name="bug" />
++              <span className="account-feedback-copy"><span>{t('nav.feedbackQuick')}</span></span>
++            </button>
++            <button onClick={() => { setMenuOpen(false); window.open(coffeeUrl('account-menu'), '_blank', 'noopener,noreferrer'); }}>
++              <Icon name="coffee" />
++              {t('nav.coffee')}
++            </button>
++            <hr />
++            <button className="danger" onClick={() => { setMenuOpen(false); void disconnect(); }}>
++              <Icon name="logout" />
++              {demo ? t('demo.exit') : t('nav.signOut')}
+             </button>
+           </div>
+         )}
+-            </div>
++        </div>
++      </div>
+ 
+       {hint && createPortal(
+         <span className="gohint" style={{ top: hint.top, left: hint.left }} role="presentation">
+@@ -722,6 +720,7 @@
+         document.body,
+       )}
+       {!sheet && <SidebarResize hidden={collapsed} />}
++      {collapseButton && <div className="px-edge">{collapseButton}</div>}
+     </aside>
+     {collapsed && (
+       <div className="expand-wrap">
+--- a/src/components/overlays/Overlay.tsx
++++ b/src/components/overlays/Overlay.tsx
+@@ -235,6 +235,8 @@
+     if (!open || !anchor || window.matchMedia('(max-width: 720px)').matches) { setHung(null); return; }
+     const rect = document.querySelector(anchor)?.getBoundingClientRect();
+     if (!rect) { setHung(null); return; }
++    const foot = document.querySelector(anchor)?.closest('.px-foot')?.getBoundingClientRect();
++    if (foot) { setHung({ position: 'fixed', top: 'auto', bottom: window.innerHeight - foot.top + 6, left: foot.left, maxHeight: `min(640px, ${Math.round(foot.top - 16)}px)`, transformOrigin: 'bottom left' }); return; }
+     setHung({ position: 'fixed', top: rect.bottom + 10, left: Math.max(8, rect.left - 8) });
+   }, [open, anchor]);
+ 
