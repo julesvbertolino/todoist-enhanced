@@ -34,18 +34,22 @@ function planTask(
   snapshot: Snapshot,
   args: Record<string, unknown>,
   storage: 'tag' | 'duration',
+  positions = new Map<string, Position>(),
 ): { commands: Command[]; items: Record<string, Item> } {
     const { estimateMinutes, ...fields } = args;
     args = estimateMinutes === undefined ? fields : { ...fields, ...estimatePatch({ labels: (fields.labels as string[]) ?? [] }, estimateMinutes as number | null, storage) };
     const tempId = newUuid();
     // The task appears at once under a temporary id; the sync response that
     // follows carries the real one and replaces it.
+    const projectId = String(args.project_id ?? snapshot.user?.inbox_project_id ?? '');
+    const parentId = (args.parent_id as string) ?? null;
+    const sectionId = (args.section_id as string) ?? null;
     const optimisticItem: Item = {
       id: tempId,
       user_id: snapshot.user?.id ?? '',
-      project_id: String(args.project_id ?? snapshot.user?.inbox_project_id ?? ''),
-      section_id: (args.section_id as string) ?? null,
-      parent_id: (args.parent_id as string) ?? null,
+      project_id: projectId,
+      section_id: sectionId,
+      parent_id: parentId,
       content: String(args.content ?? ''),
       description: String(args.description ?? ''),
       priority: (args.priority as 1 | 2 | 3 | 4) ?? 1,
@@ -60,18 +64,7 @@ function planTask(
          where the server is about to put it. Left at 0 the row appeared at the
          top of its parent for the half second before the sync answered, and
          then jumped. */
-      child_order: nextChildOrder(
-        snapshot,
-        (args.parent_id as string) ?? null,
-        String(args.project_id ?? snapshot.user?.inbox_project_id ?? ''),
-        (args.section_id as string) ?? null,
-      ),
-      order_key: nextOrderKey(
-        snapshot,
-        (args.parent_id as string) ?? null,
-        String(args.project_id ?? snapshot.user?.inbox_project_id ?? ''),
-        (args.section_id as string) ?? null,
-      ),
+      ...appendPosition(snapshot, positions, parentId, projectId, sectionId),
       day_order: -1,
       collapsed: false,
       checked: false,
@@ -154,54 +147,37 @@ export const provisionalDue = (due: Item['due'] | undefined): Item['due'] => {
   };
 };
 
-/**
- * The position a new task takes among the ones it is joining.
- *
- * Todoist appends, so the optimistic row has to append too — a row that draws
- * itself at the top and is corrected a moment later reads as a bug even when
- * the result is right.
- */
-export function nextChildOrder(
-  snapshot: Snapshot,
-  parentId: string | null,
-  projectId: string,
-  sectionId: string | null,
-): number {
-  const siblings = Object.values(snapshot.items).filter((item) => {
-    if (item.is_deleted) return false;
-    if (parentId) return item.parent_id === parentId;
-    return !item.parent_id && item.project_id === projectId
-      && (item.section_id ?? null) === sectionId;
-  });
-  return siblings.reduce((top, item) => Math.max(top, item.child_order), 0) + 1;
-}
+type Position = { child_order: number; order_key: string | null };
 
-/**
- * The key a new task will get from Todoist, at the end of its siblings.
- *
- * Todoist appends a new task by key when its siblings have keys, and a list
- * that sorts by key would draw an optimistic row without one wherever its
- * number happened to fall. Null where the siblings are not migrated.
- */
-export function nextOrderKey(
-  snapshot: Snapshot,
-  parentId: string | null,
-  projectId: string,
-  sectionId: string | null,
-): string | null {
-  const siblings = Object.values(snapshot.items).filter((item) => {
-    if (item.is_deleted) return false;
-    if (parentId) return item.parent_id === parentId;
-    return !item.parent_id && item.project_id === projectId
-      && (item.section_id ?? null) === sectionId;
-  });
-  if (siblings.length === 0 || !siblings.every((item) => item.order_key)) return null;
-  const last = siblings.sort(byChildOrder)[siblings.length - 1].order_key ?? null;
-  try {
-    return keyBetween(last, null);
-  } catch {
-    return null;
+/** Scan each destination once per paste. Numeric order and fractional keys
+ * can disagree, so append after the maximum of each independently. */
+function appendPosition(
+  snapshot: Snapshot, positions: Map<string, Position>,
+  parentId: string | null, projectId: string, sectionId: string | null,
+): Position {
+  const key = JSON.stringify(parentId ? [parentId] : [projectId, sectionId]);
+  let last = positions.get(key);
+  if (!last) {
+    let top = 0;
+    let tail: Item | undefined;
+    let keyed = true;
+    for (const item of Object.values(snapshot.items)) {
+      if (item.is_deleted) continue;
+      if (parentId ? item.parent_id !== parentId
+        : item.parent_id || item.project_id !== projectId || (item.section_id ?? null) !== sectionId) continue;
+      top = Math.max(top, item.child_order);
+      if (!item.order_key) keyed = false;
+      if (keyed && (!tail || byChildOrder(item, tail) > 0)) tail = item;
+    }
+    last = { child_order: top, order_key: keyed ? tail?.order_key ?? null : null };
   }
+  const next: Position = { child_order: last.child_order + 1, order_key: null };
+  if (last.order_key) {
+    try { next.order_key = keyBetween(last.order_key, null); }
+    catch { /* Invalid remote keys fall back to numeric order. */ }
+  }
+  positions.set(key, next);
+  return next;
 }
 
 /** A comment on a project itself, not on one of its tasks. */
@@ -696,13 +672,15 @@ export const createTasksSlice: Slice<TasksSlice> = (set, get) => ({
     const commands: Command[] = [];
     const created: Record<string, Item> = {};
     const requested: string[] = [];
+    const { snapshot, prefs } = get();
+    const positions = new Map<string, Position>();
+    const storage = prefs.estimateStorage === 'duration' && canStoreDurations(snapshot.user) ? 'duration' : 'tag';
     for (const args of list) {
-      const { snapshot } = get();
       if (typeof args.responsible_uid === 'string' && !canAssign(snapshot, String(args.project_id ?? snapshot.user?.inbox_project_id ?? ''), args.responsible_uid)) {
         get().toast(translate(get().prefs.locale, 'assignee.invalid'));
         return false;
       }
-      const planned = planTask({ ...snapshot, items: { ...snapshot.items, ...created } }, args, get().prefs.estimateStorage === 'duration' && canStoreDurations(snapshot.user) ? 'duration' : 'tag');
+      const planned = planTask(snapshot, args, storage, positions);
       requested.push(Object.keys(planned.items)[0]);
       commands.push(...planned.commands);
       Object.assign(created, planned.items);

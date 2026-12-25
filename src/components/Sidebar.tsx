@@ -9,7 +9,7 @@ import { SidebarScrollbar } from './SidebarScrollbar';
 import { isToday } from '@/domain/dates';
 import { viewPrefs } from '@/store/prefs';
 import { assigneeItems } from '@/domain/assignees';
-import { datedRoots, labelRoots, childIndex, makeChildrenOf, openItems, applyFilters } from '@/store/selectors';
+import { datedRoots, labelCounts, childIndex, makeChildrenOf, openItems, applyFilters } from '@/store/selectors';
 import { useFilterCounts } from '@/hooks/useFilterResult';
 import { FilterMark } from './FilterMark';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -109,7 +109,7 @@ export function Sidebar({
   const filterDay = useToday();
   const updateReady = useUpdateReady();
   const announcing = useUpdateCard();
-  const { snapshot, items } = useData();
+  const { snapshot, items, childrenOf } = useData();
   const prefs = useStore((state) => state.prefs);
   const sheet = variant === 'sheet';
   const collapsed = useStore((s) => s.prefs.sidebarCollapsed) && !sheet;
@@ -186,18 +186,32 @@ export function Sidebar({
 
   const inboxId = snapshot.user?.inbox_project_id;
   const counts = useMemo(() => {
+    if (!showCounts) return null;
     const now = new Date();
+    // Several pages share the same assignees. Keep their indexes local to this calculation.
+    const scopes = new Map<string, { scoped: typeof snapshot; open: typeof items; children: typeof childrenOf }>();
+    const forAssignees = (selection?: string[] | null) => {
+      if (selection == null) return { scoped: snapshot, open: items, children: childrenOf };
+      const key = JSON.stringify(selection);
+      let result = scopes.get(key);
+      if (!result) {
+        const scoped = { ...snapshot, items: assigneeItems(snapshot, selection) };
+        result = { scoped, open: openItems(scoped), children: makeChildrenOf(childIndex(scoped)) };
+        scopes.set(key, result);
+      }
+      return result;
+    };
     const scope = (key: string) => {
       const filters = viewPrefs(prefs, key).filters;
-      const scoped = { ...snapshot, items: assigneeItems(snapshot, filters.assignees) };
+      const { scoped, open, children } = forAssignees(filters.assignees);
       /* A project's count is Todoist's: every open task, subtasks included,
          so the Inbox and the projects read the same number in both apps. */
       /* The page lists its tasks under its own grouping and "Show subtasks"
          (#409): the count reads them from the same place. Upcoming never groups. */
       const dated = (group: GroupKey, layout: boolean) =>
-        datedRoots(openItems(scoped), scoped, group, { subtasks: filters.showSubtasks, layout, quick: prefs.showQuickGroup, quickThreshold: prefs.quickThreshold });
-      const list = key === 'upcoming' ? dated('none', false) : ['today', 'week'].includes(key) ? dated(viewPrefs(prefs, key).group, viewPrefs(prefs, key).group === 'none') : key === 'inbox' ? openItems(scoped) : rootItems(openItems(scoped));
-      return applyFilters(list, ['today', 'week', 'upcoming'].includes(key) ? { ...filters, includeScheduled: true } : filters, snapshot, makeChildrenOf(childIndex(scoped)), filterDay).filter((item) => !isUncompletable(item));
+        datedRoots(open, scoped, group, { subtasks: filters.showSubtasks, layout, quick: prefs.showQuickGroup, quickThreshold: prefs.quickThreshold });
+      const list = key === 'upcoming' ? dated('none', false) : ['today', 'week'].includes(key) ? dated(viewPrefs(prefs, key).group, viewPrefs(prefs, key).group === 'none') : key === 'inbox' ? open : rootItems(open);
+      return applyFilters(list, ['today', 'week', 'upcoming'].includes(key) ? { ...filters, includeScheduled: true } : filters, snapshot, children, filterDay).filter((item) => !isUncompletable(item));
     };
     return {
       inbox: inboxId ? scope('inbox').filter((i) => i.project_id === inboxId).length : 0,
@@ -210,15 +224,15 @@ export function Sidebar({
       week: weekItems(scope('week'), now).filter((item) => viewPrefs(prefs, 'week').filters.includeScheduled || !isToday(item, now)).length,
       matrix: (() => {
         const filters = viewPrefs(prefs, 'matrix').filters;
-        const scoped = assigneeItems(snapshot, filters.assignees);
-        const workspaceItems = filters.workspaces.length ? Object.fromEntries(Object.entries(scoped).filter(([, item]) => filters.workspaces.includes(snapshot.projects[item.project_id]?.workspace_id ?? 'personal'))) : scoped;
-        return matrixRoots(openItems({ ...snapshot, items: workspaceItems }), snapshot.projects, matrixSettings(prefs, snapshot.user?.start_day)).cards.filter((item) => !isUncompletable(item)).length;
+        const { open } = forAssignees(filters.assignees);
+        const workspaceItems = filters.workspaces.length ? open.filter((item) => filters.workspaces.includes(snapshot.projects[item.project_id]?.workspace_id ?? 'personal')) : open;
+        return matrixRoots(workspaceItems, snapshot.projects, matrixSettings(prefs, snapshot.user?.start_day)).cards.filter((item) => !isUncompletable(item)).length;
       })(),
       month: monthItems(scope('month')).length,
       someday: somedayItems(scope('someday')).length,
       byProject: projectCounts(items),
     };
-  }, [items, inboxId, snapshot, prefs, filterDay]);
+  }, [items, childrenOf, showCounts, inboxId, snapshot, prefs, filterDay]);
 
   /** Favourites are Todoist's own star, not a separate list this app keeps. */
   const favourites = useMemo(() => {
@@ -233,6 +247,8 @@ export function Sidebar({
       .sort(byLabelOrder);
     return { labels, projects, filters };
   }, [snapshot.labels, snapshot.projects, snapshot.filters]);
+  const tags = useMemo(() => showCounts && favourites.labels.length ? labelCounts(items, snapshot) : null,
+    [showCounts, favourites.labels, items, snapshot]);
   const filterCounts = useFilterCounts(favourites.filters);
 
   /* A menu that only closes by pressing its own button is a menu that follows
@@ -328,13 +344,13 @@ export function Sidebar({
     switch (id) {
       case 'inbox':
         // Dropping on Inbox means filing there, which is a plain project move.
-        return navItem('inbox', 'inbox', 'nav.inbox', counts.inbox,
+        return navItem('inbox', 'inbox', 'nav.inbox', counts?.inbox ?? 0,
           inboxId ? { kind: 'project', projectId: inboxId } : undefined);
-      case 'today': return navItem('today', 'calendar', 'nav.today', counts.today, { kind: 'today' });
-      case 'week': return navItem('week', 'week', 'nav.week', counts.week, { kind: 'anytime' });
-      case 'month': return navItem('month', 'calendar', 'nav.month', counts.month, { kind: 'month' });
+      case 'today': return navItem('today', 'calendar', 'nav.today', counts?.today ?? 0, { kind: 'today' });
+      case 'week': return navItem('week', 'week', 'nav.week', counts?.week ?? 0, { kind: 'anytime' });
+      case 'month': return navItem('month', 'calendar', 'nav.month', counts?.month ?? 0, { kind: 'month' });
       case 'upcoming': return navItem('upcoming', 'upcoming', 'nav.upcoming', 0);
-      case 'someday': return navItem('someday', 'someday', 'nav.someday', counts.someday, { kind: 'someday' });
+      case 'someday': return navItem('someday', 'someday', 'nav.someday', counts?.someday ?? 0, { kind: 'someday' });
       case 'review': return navItem('review', 'check', 'nav.review', 0);
       case 'dashboard':
         return navItem('insights', 'trend', 'nav.dashboard', 0, undefined,
@@ -342,7 +358,7 @@ export function Sidebar({
       case 'logbook':
         return navItem('insights', 'tasks', 'insights.logbook', 0, undefined,
           { id: 'logbook', current: insightsOnLogbook });
-      case 'matrix': return navItem('matrix', 'dashboard', 'nav.matrix', counts.matrix);
+      case 'matrix': return navItem('matrix', 'dashboard', 'nav.matrix', counts?.matrix ?? 0);
       case 'labels': return navItem('labels', 'tag', 'nav.labels', 0);
       case 'filters':
         return navItem('filters', 'filter', 'nav.filters', 0, undefined,
@@ -403,7 +419,7 @@ export function Sidebar({
     }
 
     const rowKey = `${keyPrefix}${project.id}`;
-    const count = counts.byProject.get(project.id) ?? 0;
+    const count = counts?.byProject.get(project.id) ?? 0;
     const folderLike = children.length > 0 && count === 0;
     const menuOpen = rowMenu?.key === rowKey;
     const childrenOpen = openFolders[project.id] ?? true;
@@ -667,7 +683,7 @@ export function Sidebar({
             {favourites.projects.map((p) =>
               projectNode({ project: p, children: [] }, 'fav-'))}
             {favourites.labels.map((l) =>
-              tagItem(l.name, l.color, labelRoots(items, l.name, snapshot).filter((item) => !isUncompletable(item)).length))}
+              tagItem(l.name, l.color, tags?.get(l.name.toLowerCase()) ?? 0))}
             {/* The count is Todoist's answer to the query, asked again when
                 the tasks change; it shows once Todoist has answered. */}
             {favourites.filters.map((f) => (
