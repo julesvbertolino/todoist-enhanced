@@ -71,8 +71,10 @@ export function IconTooltips() {
       const below = anchor.bottom + 6;
       const above = anchor.top - box.height - 6;
       const top = button.dataset.tipAbove && above >= 8 ? above : below + box.height + 8 > window.innerHeight ? above : below;
-      bubble.style.left = `${Math.round(left)}px`;
-      bubble.style.top = `${Math.round(top)}px`;
+      /* A control on a vertical edge has its room to the right, not over what it is the edge of. */
+      const beside = button.dataset.tipBeside !== undefined && anchor.right + 6 + box.width + 8 <= window.innerWidth;
+      bubble.style.left = `${Math.round(beside ? anchor.right + 6 : left)}px`;
+      bubble.style.top = `${Math.round(beside ? anchor.top + (anchor.height - box.height) / 2 : top)}px`;
     };
 
     const arm = (button: HTMLElement | null) => {

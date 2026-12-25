@@ -339,7 +339,7 @@ test('#338 a typing comment frame is greyer, a long comment scrolls past the but
   await expect(page.locator('.comment-new .comment-field')).toHaveCSS('overflow-y', 'hidden');
 });
 
-test('a new version is announced once over the sidebar line, and floats where that line is hidden', async ({ demo: page }) => {
+test('a new version is announced once over the account capsule, then folds into the update line', async ({ demo: page }) => {
   test.skip(process.env.PLAYWRIGHT_DEV !== '1', 'Controlled store scenario');
   const offer = () => page.evaluate(() => (window as unknown as { __offerUpdate: () => void }).__offerUpdate());
   const applied = () => page.evaluate(() => (window as unknown as { __updateApplied?: boolean }).__updateApplied);
@@ -347,15 +347,17 @@ test('a new version is announced once over the sidebar line, and floats where th
   await offer();
   const line = page.locator('.updatebtn').first();
   const card = page.locator('.updatecard:not(.floating)');
-  await expect(line).toBeVisible();
+  // One at a time: the line takes the card's place once the card is answered.
   await expect(card).toBeVisible();
+  await expect(line).toHaveCount(0);
   await expect(card).toContainText('New version available');
   await expect(page.locator('.toast')).toHaveCount(0);
   await expect(page.locator('.updatecard.floating')).toHaveCount(0);
-  // The card points at the line: it sits right above it, as wide as it.
-  const [c, l] = [(await card.boundingBox())!, (await line.boundingBox())!];
+  // It sits right above the capsule, as wide as it.
+  const [c, l] = [(await card.boundingBox())!, (await page.locator('.sidebar .side-capsule').boundingBox())!];
   expect(c.y + c.height).toBeLessThan(l.y);
   expect(Math.abs(c.x - l.x)).toBeLessThan(2);
+  expect(Math.abs(c.width - l.width)).toBeLessThan(2);
   // Typing carries on: the card never takes the keyboard.
   await expect(card.locator(':focus')).toHaveCount(0);
   await card.getByRole('button', { name: 'Later' }).click();

@@ -30,7 +30,7 @@ import { ProjectIcon } from './ProjectIcon';
 import type { GroupKey, ViewId } from '@/domain/types';
 import type { DropTarget } from '@/domain/dnd';
 import type { TranslationKey } from '@/i18n';
-import { SyncStatus } from './SyncStatus';
+import { SyncMenuItem, SyncPanel, SyncStatus } from './SyncStatus';
 import { applyUpdate, useUpdateCard, useUpdateReady } from '@/lib/appUpdate';
 import { UpdateCard } from './UpdateCard';
 import { Droppable } from './dnd/Droppable';
@@ -123,6 +123,7 @@ export function Sidebar({
   const demo = useStore((s) => s.demo);
   const draggingProjectId = useStore((s) => s.draggingProjectId);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [syncAnchor, setSyncAnchor] = useState<HTMLElement | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLButtonElement>(null);
   const menuKeys = useMenuKeys(menuOpen, () => { setMenuOpen(false); profileRef.current?.focus(); });
@@ -532,122 +533,23 @@ export function Sidebar({
       {...({ inert: collapsed ? '' : undefined } as object)}
       aria-hidden={collapsed || undefined}
     >
-      <div className="side-top" ref={menuRef}>
-        <button
-          ref={profileRef}
-          className="profile"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((v) => !v)}
-        >
-          <span className="profile-picture">
-            <span className="avatar">
-              {avatar
-                ? <img src={avatar} alt="" width={30} height={30} referrerPolicy="no-referrer" />
-                : initials}
-            </span>
-            {status?.emoji && <span className="profile-status-emoji" aria-label={status.message ?? undefined}>{status.emoji}</span>}
-          </span>
-          <span className="identity">
-            <span className="idname">
-              <strong>{firstName(user?.full_name)}</strong>
-              <Icon name="caret" size="sm" />
-            </span>
-            {karma ? (
-              <span className="karma" title={t('karma.progress', {
-                remaining: karma.remaining ?? 0,
-                next: karma.next ? t(`karma.${karma.next.key}` as TranslationKey) : '',
-              })}>
-                <small>{t(`karma.${karma.rank.key}` as TranslationKey)}</small>
-                <span className="karmabar" aria-hidden="true">
-                  <i style={{ width: `${karma.progress}%` }} />
-                </span>
-              </span>
-            ) : (
-              <small>{user?.email ?? ''}</small>
-            )}
-          </span>
-        </button>
-
-        {/* Notifications and conflicts, one door. The dot says there is
-            something behind it, and says nothing about how much. */}
-        <button
-          className="iconbtn bellbtn"
-          data-tour="notifications"
-          aria-label={t('issues.title')}
-          title={t('issues.title')}
-          onClick={onIssues}
-        >
-          <Icon name="bell" />
-          {issuesCount > 0 && <span className="belldot" aria-hidden="true" />}
-        </button>
-        {!sheet && (
-          <button
-            className="iconbtn"
-            aria-label={t('nav.collapseSidebar')}
-            title={t('nav.collapseSidebar')}
-            onClick={() => setPrefs({ sidebarCollapsed: true })}
-          >
-            <Icon name="sidebar" />
-          </button>
-        )}
-
-        {menuOpen && (
-          <div ref={menuKeys} className="menu" style={{ display: 'block' }}>
-            {status ? <div className="account-status">
-              <span className="account-status-emoji" aria-hidden="true">{status.emoji || <Icon name="react" size="sm" />}</span>
-              <div className="account-status-copy"><span>{status.message}</span>{status.active_until && Number.isFinite(Date.parse(status.active_until)) && (() => {
-                const end = statusEndParts(new Date(status.active_until), locale, filterDay);
-                return <small>{end.day === 'date' ? t('status.ends', { date: end.value }) : t(end.day === 'today' ? 'status.endsToday' : 'status.endsTomorrow', { time: end.value })}</small>;
-              })()}</div>
-              <div className="account-status-actions"><button type="button" aria-label={t('status.edit')} title={t('status.edit')} onClick={() => { setMenuOpen(false); openStatusEditor(profileRef.current); }}><Icon name="edit" size="sm" /></button><button type="button" aria-label={t('status.clear')} title={t('status.clear')} onClick={() => { setMenuOpen(false); void writeUserStatus(null); profileRef.current?.focus(); }}><Icon name="trash" size="sm" /></button></div>
-            </div> : <button onClick={() => { setMenuOpen(false); openStatusEditor(profileRef.current); }}><Icon name="react" />{t('status.set')}</button>}
-            <hr />
-            <button onClick={() => { setMenuOpen(false); navigate('settings'); }}>
-              <Icon name="settings" />
-              {t('nav.settings')}
-            </button>
-            <button onClick={() => { setMenuOpen(false); navigate('insights', 'logbook'); }}><Icon name="tasks" />{t('insights.logbook')}</button>
-            <button onClick={() => { setMenuOpen(false); navigate('insights'); }}><Icon name="trend" />{t('nav.dashboard')}</button>
-            <button onClick={() => { setMenuOpen(false); navigate('review'); }}><Icon name="check" />{t('nav.review')}</button>
-            <button onClick={() => { setMenuOpen(false); navigate('activity'); }}><Icon name="clock" />{menuLabel(locale).title}</button>
-            <hr />
-            <button onClick={() => { setMenuOpen(false); window.dispatchEvent(new Event('enhanced:changelog')); }}>
-              <Icon name="sparkles" />
-              {t('nav.whatsNew')}
-              <small>{displayVersion(VERSION)}</small>
-            </button>
-            <button onClick={() => { setMenuOpen(false); window.open(FEEDBACK_URL, '_blank', 'noopener,noreferrer'); }}>
-              <Icon name="bug" />
-              <span className="account-feedback-copy"><span>{t('nav.feedbackQuick')}</span></span>
-            </button>
-            <button onClick={() => { setMenuOpen(false); window.open(coffeeUrl('account-menu'), '_blank', 'noopener,noreferrer'); }}>
-              <Icon name="coffee" />
-              {t('nav.coffee')}
-            </button>
-            <hr />
-            <button className="danger" onClick={() => { setMenuOpen(false); void disconnect(); }}>
-              <Icon name="logout" />
-              {demo ? t('demo.exit') : t('nav.signOut')}
-            </button>
-          </div>
-        )}
-      </div>
-
-      <SidebarScrollbar scrollRef={scrollRef} />
-      <div ref={scrollRef} className="side-scroll" onScroll={(event) => {
-        const element = event.currentTarget;
-        element.classList.add('is-scrolling');
-        if (scrollTimer.current) clearTimeout(scrollTimer.current);
-        scrollTimer.current = setTimeout(() => element.classList.remove('is-scrolling'), 900);
-      }}>
-        {showSearch && (
+      {showSearch && (
+        <div className="side-top">
           <button className="searchbtn" onClick={onSearch}>
             <Icon name="search" />
             <span>{t('nav.search')}</span>
             <kbd>⌘K</kbd>
           </button>
-        )}
+        </div>
+      )}
 
+      <SidebarScrollbar scrollRef={scrollRef} />
+      <div ref={scrollRef} className={`side-scroll${showSearch ? '' : ' no-search'}`} onScroll={(event) => {
+        const element = event.currentTarget;
+        element.classList.add('is-scrolling');
+        if (scrollTimer.current) clearTimeout(scrollTimer.current);
+        scrollTimer.current = setTimeout(() => element.classList.remove('is-scrolling'), 900);
+      }}>
         <nav aria-label={t('nav.projects')}>
           {navBlock(visibleNav.main)}
           {visibleNav.main.length > 0 && visibleNav.other.length > 0 && <div className="nav-gap" />}
@@ -711,24 +613,115 @@ export function Sidebar({
       </div>
 
       <div className="side-foot" ref={footRef}>
-        <button className="addbtn" onClick={onAddTask}>
-          {t('nav.addTask')}
-          <Icon name="plus" />
-        </button>
-        <div className="footrow">
-          <SyncStatus />
-        </div>
-        {updateReady && (
-          <div className="updatewrap">
-            {!sheet && <UpdateCard />}
-            <button className={`updatebtn${announcing && !sheet ? ' announced' : ''}`} onClick={applyUpdate} title={t('update.hint')}>
-              <Icon name="sparkles" size="sm" />
-              <span>{t('update.available')}</span>
-              <strong>{t('update.apply')}</strong>
-            </button>
-          </div>
-        )}
+        <SyncStatus />
+        {/* The announcement first; once answered, or on a phone where it floats
+            over the page, the line that keeps the update at hand. */}
+        {updateReady && (announcing && !sheet ? <UpdateCard /> : (
+          <button className="updatebtn" onClick={applyUpdate} title={t('update.hint')}>
+            <span>{t('update.available')}</span>
+            <strong>{t('update.install')}</strong>
+          </button>
+        ))}
+        <div className="side-capsule" ref={menuRef}>
+          <button
+            ref={profileRef}
+            className="profile"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            <span className="profile-picture">
+              <span className="avatar">
+                {avatar
+                  ? <img src={avatar} alt="" width={30} height={30} referrerPolicy="no-referrer" />
+                  : initials}
+              </span>
+              {status?.emoji && <span className="profile-status-emoji" aria-label={status.message ?? undefined}>{status.emoji}</span>}
+            </span>
+            <span className="identity">
+              <span className="idname">
+                <strong>{firstName(user?.full_name)}</strong>
+                <Icon name="caret" size="sm" />
+              </span>
+              {karma && (
+                <span className="karma" title={`${t(`karma.${karma.rank.key}` as TranslationKey)} · ${t('karma.progress', {
+                  remaining: karma.remaining ?? 0,
+                  next: karma.next ? t(`karma.${karma.next.key}` as TranslationKey) : '',
+                })}`}>
+                  <span className="karmabar" aria-hidden="true">
+                    <i style={{ width: `${karma.progress}%` }} />
+                  </span>
+                </span>
+              )}
+            </span>
+          </button>
+
+          {/* Notifications and conflicts, one door. The dot says there is
+              something behind it, and says nothing about how much. */}
+          <button
+            className="iconbtn bellbtn"
+            data-tour="notifications"
+            aria-label={t('issues.title')}
+            title={t('issues.title')}
+            onClick={() => { setMenuOpen(false); onIssues(); }}
+          >
+            <Icon name="bell" />
+            {issuesCount > 0 && <span className="belldot" aria-hidden="true" />}
+          </button>
+          <button
+            className="capsule-add"
+            aria-label={t('nav.addTask')}
+            title={t('nav.addTask')}
+            data-tip-shortcut="Q"
+            data-tip-label={t('nav.addTask')}
+            onClick={() => { setMenuOpen(false); onAddTask(); }}
+          >
+            <Icon name="plus" />
+          </button>
+
+          {menuOpen && (
+            <div ref={menuKeys} className="menu" style={{ display: 'block' }}>
+              {status ? <div className="account-status">
+                <span className="account-status-emoji" aria-hidden="true">{status.emoji || <Icon name="react" size="sm" />}</span>
+                <div className="account-status-copy"><span>{status.message}</span>{status.active_until && Number.isFinite(Date.parse(status.active_until)) && (() => {
+                  const end = statusEndParts(new Date(status.active_until), locale, filterDay);
+                  return <small>{end.day === 'date' ? t('status.ends', { date: end.value }) : t(end.day === 'today' ? 'status.endsToday' : 'status.endsTomorrow', { time: end.value })}</small>;
+                })()}</div>
+                <div className="account-status-actions"><button type="button" aria-label={t('status.edit')} title={t('status.edit')} onClick={() => { setMenuOpen(false); openStatusEditor(profileRef.current); }}><Icon name="edit" size="sm" /></button><button type="button" aria-label={t('status.clear')} title={t('status.clear')} onClick={() => { setMenuOpen(false); void writeUserStatus(null); profileRef.current?.focus(); }}><Icon name="trash" size="sm" /></button></div>
+              </div> : <button onClick={() => { setMenuOpen(false); openStatusEditor(profileRef.current); }}><Icon name="react" />{t('status.set')}</button>}
+              <hr />
+              <button onClick={() => { setMenuOpen(false); navigate('settings'); }}>
+                <Icon name="settings" />
+                {t('nav.settings')}
+              </button>
+              <button onClick={() => { setMenuOpen(false); navigate('insights', 'logbook'); }}><Icon name="tasks" />{t('insights.logbook')}</button>
+              <button onClick={() => { setMenuOpen(false); navigate('insights'); }}><Icon name="trend" />{t('nav.dashboard')}</button>
+              <button onClick={() => { setMenuOpen(false); navigate('review'); }}><Icon name="check" />{t('nav.review')}</button>
+              <button onClick={() => { setMenuOpen(false); navigate('activity'); }}><Icon name="clock" />{menuLabel(locale).title}</button>
+              <hr />
+              <button onClick={() => { setMenuOpen(false); window.dispatchEvent(new Event('enhanced:changelog')); }}>
+                <Icon name="sparkles" />
+                {t('nav.whatsNew')}
+                <small>{displayVersion(VERSION)}</small>
+              </button>
+              <button onClick={() => { setMenuOpen(false); window.open(FEEDBACK_URL, '_blank', 'noopener,noreferrer'); }}>
+                <Icon name="bug" />
+                <span className="account-feedback-copy"><span>{t('nav.feedbackQuick')}</span></span>
+              </button>
+              <button onClick={() => { setMenuOpen(false); window.open(coffeeUrl('account-menu'), '_blank', 'noopener,noreferrer'); }}>
+                <Icon name="coffee" />
+                {t('nav.coffee')}
+              </button>
+              <SyncMenuItem onOpen={() => { setMenuOpen(false); setSyncAnchor(profileRef.current); }} onDone={() => setMenuOpen(false)} />
+              <hr />
+              <button className="danger" onClick={() => { setMenuOpen(false); void disconnect(); }}>
+                <Icon name="logout" />
+                {demo ? t('demo.exit') : t('nav.signOut')}
+              </button>
             </div>
+          )}
+        </div>
+      </div>
+      {syncAnchor && <SyncPanel anchor={syncAnchor} onClose={() => setSyncAnchor(null)} />}
 
       {hint && createPortal(
         <span className="gohint" style={{ top: hint.top, left: hint.left }} role="presentation">
@@ -738,7 +731,7 @@ export function Sidebar({
         </span>,
         document.body,
       )}
-      {!sheet && <SidebarResize hidden={collapsed} />}
+      {!sheet && <SidebarResize hidden={collapsed} onCollapse={() => setPrefs({ sidebarCollapsed: true })} />}
     </aside>
     {collapsed && (
       <div className="expand-wrap">

@@ -86,21 +86,12 @@ export function WorkspacePreview({ stage, layout = 'inline' }: {
         >
           <div className="app">
             <aside className="sidebar">
-              <div className="side-top">
-                <span className="profile">
-                  <span className="avatar"><b>RH</b></span>
-                  <span className="identity">
-                    <strong>{t('preview.person')}</strong>
-                    <span className="karma"><small>{t('preview.rank')}</small><span className="karmabar"><i style={{ width: '42%' }} /></span></span>
-                  </span>
-                </span>
-                <span className="iconbtn"><Icon name="bell" /></span>
-                <span className="iconbtn"><Icon name="sidebar" /></span>
-              </div>
-              <div className="side-scroll">
-                {search && (
+              {search && (
+                <div className="side-top">
                   <span className="searchbtn"><Icon name="search" /><span>{t('nav.search')}</span><kbd>⌘K</kbd></span>
-                )}
+                </div>
+              )}
+              <div className={`side-scroll${search ? '' : ' no-search'}`}>
                 {visible.main.map((id) => (
                   <PreviewNav
                     key={id} icon={ENTRY[id].icon} label={t(ENTRY[id].label)}
@@ -118,7 +109,17 @@ export function WorkspacePreview({ stage, layout = 'inline' }: {
                 <PreviewProject name="Work" count={counts ? '3' : undefined} />
               </div>
               <div className="side-foot">
-                <span className="addbtn"><Icon name="plus" />{t('nav.addTask')}</span>
+                <div className="side-capsule">
+                  <span className="profile">
+                    <span className="profile-picture"><span className="avatar"><b>RH</b></span></span>
+                    <span className="identity">
+                      <strong>{t('preview.person')}</strong>
+                      <span className="karma"><span className="karmabar"><i style={{ width: '42%' }} /></span></span>
+                    </span>
+                  </span>
+                  <span className="iconbtn"><Icon name="bell" /></span>
+                  <span className="capsule-add"><Icon name="plus" /></span>
+                </div>
               </div>
             </aside>
             <div className="workspace">
