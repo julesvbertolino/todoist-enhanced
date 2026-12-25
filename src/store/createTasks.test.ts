@@ -152,3 +152,22 @@ describe('composer reminders', () => {
     expect(useStore.getState().snapshot.reminders['draft-reminder']).toMatchObject({ item_id: id, minute_offset: 30 });
   });
 });
+
+it('appends a paste independently to keyed, mixed and nested destinations', async () => {
+  const snapshot = emptySnapshot();
+  snapshot.items = {
+    a: item({ id: 'a', child_order: 9, order_key: 'a0' }),
+    b: item({ id: 'b', child_order: 1, order_key: 'a4' }),
+    c: item({ id: 'c', section_id: 's', order_key: 'a1' }),
+    d: item({ id: 'd', section_id: 's', child_order: 4, order_key: null }),
+    e: item({ id: 'e', parent_id: 'a', child_order: 6 }),
+    f: item({ id: 'f', child_order: 20, is_deleted: true }),
+  };
+  useStore.setState({ snapshot });
+  await useStore.getState().createTasks([
+    list[0], { ...list[1], section_id: 's' }, { ...list[2], parent_id: 'a' }, { ...list[0], content: 'Last' },
+  ]);
+  const added = Object.values(useStore.getState().snapshot.items).filter((task) => !snapshot.items[task.id]);
+  expect(added.map((task) => [task.child_order, task.order_key])).toEqual([[10, 'a5'], [5, null], [7, null], [11, 'a6']]);
+  expect(sent).toHaveBeenCalledTimes(1);
+});

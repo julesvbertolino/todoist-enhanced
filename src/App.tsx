@@ -4,7 +4,6 @@ import { useDataSnapshot } from '@/hooks/useDataSnapshot';
 import { openItems } from './store/selectors';
 import { useLabelRenames } from './hooks/useLabelRenames';
 import { seesHireNote } from '@/domain/hireNote';
-import { EstimateConversion } from '@/components/overlays/EstimateConversion';
 import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from './components/Icon';
 import { Sidebar } from './components/Sidebar';
@@ -40,7 +39,8 @@ const ReviewView = lazy(() => import('./views/ReviewView').then((module) => ({ d
 const SettingsView = lazy(() => import('./views/SettingsView').then((module) => ({ default: module.SettingsView })));
 const EisenhowerView = lazy(() => import('./views/EisenhowerView').then((module) => ({ default: module.EisenhowerView })));
 import { ConnectView } from './views/ConnectView';
-import { EstimateStorageDialog } from './components/overlays/EstimateStorageDialog';
+const EstimateStorageDialog = lazy(() => import('./components/overlays/EstimateStorageDialog').then((module) => ({ default: module.EstimateStorageDialog })));
+const EstimateConversion = lazy(() => import('./components/overlays/EstimateConversion').then((module) => ({ default: module.EstimateConversion })));
 const Walkthrough = lazy(() => import('./components/overlays/Walkthrough').then((module) => ({ default: module.Walkthrough })));
 import { PomodoroFocus } from './components/overlays/PomodoroFocus';
 const ShareSheet = lazy(() => import('./components/overlays/ShareSheet').then((module) => ({ default: module.ShareSheet })));
@@ -507,8 +507,15 @@ export function App() {
 
       {/* Outside the shell, and above it. The choices it offers change the
           page behind it, which is the point of showing them here. */}
-      <EstimateStorageDialog onConvert={(target) => setConversionRequest((previous) => ({ target, request: previous.request + 1 }))} open={storageOpen && !demo && !tourOpen && !walkthroughOpen && !whatsNew} onClose={() => { setStorageDismissed(userId ?? null); }} />
-      <EstimateConversion target={conversionRequest.target} openRequest={conversionRequest.request} hideTrigger />
+      {storageOpen && !demo && !tourOpen && !walkthroughOpen && !whatsNew && <Suspense fallback={null}>
+        <EstimateStorageDialog open
+          onConvert={(target) => setConversionRequest((previous) => ({ target, request: previous.request + 1 }))}
+          onClose={() => setStorageDismissed(userId ?? null)}
+        />
+      </Suspense>}
+      {conversionRequest.request > 0 && <Suspense fallback={null}>
+        <EstimateConversion target={conversionRequest.target} openRequest={conversionRequest.request} hideTrigger />
+      </Suspense>}
       {/* Fetched on first use, then kept so that it can play its way out. */}
       {shareUsed.current && <Suspense fallback={null}><ShareSheet projectId={shareProject} onClose={() => setShareProject(null)} /></Suspense>}
       <PomodoroFocus />
@@ -844,13 +851,13 @@ function AppShell({
     }
   }, [route, roots, items, snapshot, t, locale]);
 
-  const unestimatedItems = useMemo(
-    () => unestimatedWorkload(contextItems, childrenOf),
-    [contextItems, childrenOf],
-  );
   /* The estimate pass is for the page in front, unless something else names
      the tasks: the "I have time" panel hands over the ones it set aside. */
   const [unestimatedFor, setUnestimatedFor] = useState<Item[] | null>(null);
+  const unestimatedItems = useMemo(
+    () => unestimatedOpen ? unestimatedWorkload(unestimatedFor ?? contextItems, childrenOf) : [],
+    [unestimatedOpen, unestimatedFor, contextItems, childrenOf],
+  );
 
   /* Every way out of the browse page is a navigation, so one effect closes it
      rather than each of its thirty buttons remembering to. */
@@ -1159,7 +1166,7 @@ function AppShell({
       <Unestimated
         open={unestimatedOpen}
         onClose={() => { setUnestimatedOpen(false); setUnestimatedFor(null); }}
-        items={unestimatedFor ? unestimatedWorkload(unestimatedFor, childrenOf) : unestimatedItems}
+        items={unestimatedItems}
         onOpen={openTask}
       />
       <BulkBar />

@@ -1,5 +1,4 @@
 import { SurveyBanner } from '@/components/SurveyBanner';
-import { isUncompletable } from '@/domain/types';
 import { useEffect, useMemo, useState } from 'react';
 import { subDays } from 'date-fns';
 import { buildDemoCompleted } from '@/demo/demoData';
@@ -8,7 +7,7 @@ import { useT } from '@/hooks/useT';
 import { navigate } from '@/hooks/useRoute';
 import { fetchProjectCounts, fetchWorkspaceArchive, fetchWorkspaceCollection, updateWorkspaceRole, type WorkspaceMember } from '@/api/workspaces';
 import { fetchCompleted } from '@/api/completed';
-import { elapsed, weeklyCompletions, weeksStart, workspaceRefreshDelay, workspaceSignature } from '@/domain/workspaceStats';
+import { workspaceTaskCounts, elapsed, weeklyCompletions, weeksStart, workspaceRefreshDelay, workspaceSignature } from '@/domain/workspaceStats';
 import { WorkspaceAvatar } from '@/components/WorkspaceFilter';
 import { ProjectIcon } from '@/components/ProjectIcon';
 import { projectIconOf } from '@/domain/projectIcons';
@@ -26,6 +25,7 @@ export function WorkspaceView({ workspaceId }: { workspaceId: string }) {
   const { t, locale } = useT();
   const snapshot = useStore((s) => s.snapshot);
   const demo = useStore((s) => s.demo);
+  const taskCounts = useMemo(() => workspaceTaskCounts(snapshot.items), [snapshot.items]);
   const demoCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     if (demo) for (const item of buildDemoCompleted(locale)) counts[item.project_id] = (counts[item.project_id] ?? 0) + 1;
@@ -118,9 +118,9 @@ export function WorkspaceView({ workspaceId }: { workspaceId: string }) {
   const now = new Date();
   const dateFormat = intlDate(intlTag(locale), { day: 'numeric', month: 'long', year: 'numeric' });
   const rows = entries.map(({ project, depth, projectCount }) => {
-    const items = Object.values(snapshot.items).filter((item) => item.project_id === project.id && !item.is_deleted);
-    const active = snapshot.projects[project.id] ? items.filter((item) => !item.checked && !isUncompletable(item)).length : undefined;
-    const completed = demo ? (demoCounts[project.id] ?? 0) + items.filter((item) => item.checked).length : extra.counts !== undefined && snapshot.projects[project.id] ? extra.counts[project.id] ?? 0 : snapshot.completedProjectCounts?.[project.id];
+    const counts = taskCounts.get(project.id);
+    const active = snapshot.projects[project.id] ? counts?.open ?? 0 : undefined;
+    const completed = demo ? (demoCounts[project.id] ?? 0) + (counts?.done ?? 0) : extra.counts !== undefined && snapshot.projects[project.id] ? extra.counts[project.id] ?? 0 : snapshot.completedProjectCounts?.[project.id];
     const progress = active !== undefined && completed !== undefined ? (active + completed ? Math.round(100 * completed / (active + completed)) : 0) : undefined;
     return { project, depth, projectCount, active, completed, progress };
   });
@@ -171,7 +171,7 @@ export function WorkspaceView({ workspaceId }: { workspaceId: string }) {
     setRestoring((all) => ({ ...all, [project.id]: false }));
   };
   const archivedProgress = (project: Project) => {
-    const open = Object.values(snapshot.items).filter((item) => item.project_id === project.id && !item.is_deleted && !item.checked && !isUncompletable(item)).length;
+    const open = taskCounts.get(project.id)?.open ?? 0;
     const done = demo ? demoCounts[project.id] : extra.counts?.[project.id];
     return done === undefined ? undefined : { done, open, progress: done + open ? Math.round(100 * done / (done + open)) : 0 };
   };
