@@ -8,7 +8,7 @@ import { canAssign } from '@/domain/assignees';
 import { assignees } from '@/domain/sharing';
 import { DescriptionEditor } from '../Checklist';
 import { TagPicker } from '../TagPicker';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Overlay } from './Overlay';
 import { useConfirm } from './Confirm';
 import { Icon } from '../Icon';
@@ -271,6 +271,8 @@ export function Composer({
    * the second word marked. The refusal empties the field; the effect fills it
    * again from whatever is still being read, and runs after it.
    */
+  /* Layout effects, so the fields have caught up before the next key is heard: ⌘↵ straight after
+     the last letter used to create the task without the repeat its name had just been read as. */
   /* What the name said a moment ago. When a reading disappears because the
      words were deleted, the field it filled lets go of it too — unless the
      field was changed by hand since, which is then left alone. */
@@ -278,7 +280,7 @@ export function Composer({
     date: string | null; repeat: string | null; project: string | null; section: string | null;
     priority: DisplayPriority | null; minutes: number | null;
   }>({ date: null, repeat: null, project: null, section: null, priority: null, minutes: null });
-  useEffect(() => {
+  useLayoutEffect(() => {
     const was = wasRead.current;
     if (was.date && !readDate) setDate((now) => (now === was.date ? (defaultDate ?? '') : now));
     if (was.repeat && !readRepeat) setRecurrence((now) => (now?.string === was.repeat ? null : now));
@@ -294,32 +296,32 @@ export function Composer({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the readings themselves, not on the fallbacks.
   }, [readDate, readRepeat?.string, readProject, readSection, readPriority, readMinutes]);
-  useEffect(() => { if (readDate) setDate(readDate); }, [readDate, refusals]);
+  useLayoutEffect(() => { if (readDate) setDate(readDate); }, [readDate, refusals]);
   /* Depends on the rule's text, not on the object: the parser builds a new one
      on every keystroke and the effect would never stop firing. */
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (readRepeat) setRecurrence(readRepeat);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- The rule text is stable; the parser recreates the object on each keystroke.
   }, [readRepeat?.string, refusals]);
-  useEffect(() => { if (readProject) setProjectId(readProject); }, [readProject, refusals]);
+  useLayoutEffect(() => { if (readProject) setProjectId(readProject); }, [readProject, refusals]);
   /* The section follows the project it was named with. It watches both, so
      naming a project on its own clears a section belonging to the last one —
      and it does not re-run while the rest of the name is typed, which is what
      lets a section chosen by hand in the field stand. */
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (readProject) setSectionId(readSection ?? '');
   }, [readProject, readSection, refusals]);
-  useEffect(() => { if (readPriority) setPriority(readPriority); }, [readPriority, refusals]);
+  useLayoutEffect(() => { if (readPriority) setPriority(readPriority); }, [readPriority, refusals]);
   /* The person follows the name the same way, and lets go of them when the
      words are deleted — unless the chip was changed by hand since. */
   const wasAssignee = useRef<string | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (readAssignee) setResponsibleUid(readAssignee);
     else if (wasAssignee.current) setResponsibleUid((now) => (now === wasAssignee.current ? (defaultResponsibleUid ?? null) : now));
     wasAssignee.current = readAssignee ?? null;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the reading itself.
   }, [readAssignee, refusals]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (readMinutes !== null) setMinutes(readMinutes);
   }, [readMinutes, refusals]);
 

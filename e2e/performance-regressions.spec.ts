@@ -60,7 +60,7 @@ test('a link shortcut pressed while the editor loads opens with the selected tex
   await expect(link.getByRole('textbox', { name: 'Text to display' })).toHaveValue('selected words');
 });
 
-test('Escape saves a description while the editor is still loading', async ({ demo: page }) => {
+test('a description is saved or dropped while the editor is still loading', async ({ demo: page }) => {
   test.skip(process.env.PLAYWRIGHT_DEV !== '1', 'The development module is delayed explicitly');
   let release!: () => void;
   const gate = new Promise<void>((resolve) => { release = resolve; });
@@ -69,6 +69,11 @@ test('Escape saves a description while the editor is still loading', async ({ de
   await page.locator('.descview').click();
   const fallback = page.locator('.descedit.detail textarea');
   await fallback.fill('Saved before loading');
+  await fallback.press('ControlOrMeta+Enter');
+  await expect(page.locator('.descview')).toHaveText('Saved before loading');
+  // Escape is Cancel here, as it is once the editor has arrived.
+  await page.locator('.descview').click();
+  await fallback.fill('Never saved');
   await fallback.press('Escape');
   await expect(page.locator('.descview')).toHaveText('Saved before loading');
   release();
