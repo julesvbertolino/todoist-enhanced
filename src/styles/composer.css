@@ -709,3 +709,7 @@ html.dragging-row .subtaskrow{transition:margin .16s ease}
 @media(hover:hover) and (pointer:fine){
   .datefield:not(:hover,:focus-within) .property-clear{opacity:0;pointer-events:none}
 }
+/* Empty planning fields stay compact; selected values keep their chips. */
+.composer-chips .fselect-face.chipface.unset{position:relative;width:30px;min-width:30px;height:30px;min-height:30px;padding:0;justify-content:center;border-color:transparent;border-style:solid;background:transparent}
+.composer-chips .fselect-face.chipface.unset .fselect-value{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.composer-chips .fselect-face.chipface.unset:hover{background:var(--hover)}

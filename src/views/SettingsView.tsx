@@ -58,6 +58,7 @@ const SECTION_ICON: Record<Section, IconName> = {
  */
 export function SettingsView() {
   const { t, locale } = useT();
+  const positionCopy = ({ fr: ['Position du menu du compte', 'En haut', 'En bas'], en: ['Account menu position', 'Top', 'Bottom'], it: ['Posizione del menu account', 'In alto', 'In basso'], nl: ['Positie accountmenu', 'Boven', 'Onder'], 'pt-BR': ['Posição do menu da conta', 'Em cima', 'Embaixo'] } as Record<string, string[]>)[locale] ?? ['Account menu position', 'Top', 'Bottom'];
   const status = useUserStatus();
   const prefs = useStore((s) => s.prefs);
   const demo = useStore((s) => s.demo);
@@ -311,6 +312,9 @@ export function SettingsView() {
           {/* --------------------------------------------------- Sidebar */}
           <section className="setsection" id="sidebar">
             <h2>{t('settings.sidebar')}</h2>
+            <Row title={positionCopy[0]}>
+              <Select ariaLabel={positionCopy[0]} value={prefs.sidebarAccountPosition} onChange={(value) => setPrefs({ sidebarAccountPosition: value === 'top' ? 'top' : 'bottom' })} options={[{ value: 'top', label: positionCopy[1] }, { value: 'bottom', label: positionCopy[2] }]} />
+            </Row>
             <Row title={t('settings.sidebarSearch')} hint={t('settings.sidebarSearchHint')}>
               <Switch checked={prefs.sidebarSearch} onChange={() => setPrefs({ sidebarSearch: !prefs.sidebarSearch })} label={t('settings.sidebarSearch')} />
             </Row>

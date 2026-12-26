@@ -306,3 +306,26 @@ html.desktop-app .sidebar .side-scroll.no-search{padding-top:6px}
 :root[data-background="colored"] .pvscale .sidebar .searchbtn{background:rgba(255,255,255,.18)}
 :root[data-background="colored"] .pvscale .sidebar .capsule-add{background:#fff;color:var(--accent)}
 }
+
+/* Keep the account outside the scroll area when pinned above the list. */
+.sidebar .side-account-area{width:100%}
+.sidebar:not(.account-at-top) .side-foot:has(.side-account-area){padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.sidebar.account-at-top .side-foot{position:relative;order:-1;flex:none;padding:0 2px 6px}
+.sidebar.account-at-top .side-scroll{--foot:0px;padding-top:6px;scroll-padding-bottom:16px}
+.sidebar.account-at-top .side-capsule .menu{top:calc(100% + 6px);bottom:auto;transform-origin:top left}
+.sidebar .side-account-area.with-search{
+  --inset:6px;--outer-radius:21px;
+  display:flex;flex-direction:column;gap:var(--inset);padding:var(--inset);
+  border-radius:var(--outer-radius);background:var(--side-hover);
+}
+:root .sidebar .with-search .side-capsule{background:transparent;padding:0}
+:root .sidebar .with-search .account-search{
+  background:var(--side-hover);padding-inline:10px;
+  border-radius:calc(var(--outer-radius) - var(--inset));
+}
+:root .sidebar .with-search .account-search:is(:hover,:focus-visible){
+  background:var(--side-bar);color:var(--text);
+}
+@media(max-width:720px){
+  .browse .sidebar-sheet.account-at-top .side-foot{padding:2px 2px 4px}
+}

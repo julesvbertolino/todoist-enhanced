@@ -118,6 +118,15 @@ export function Sidebar({
   const eisenhowerEnabled = useStore((s) => s.prefs.eisenhowerEnabled);
   const sidebarNav = useStore((s) => s.prefs.sidebarNav);
   const showSearch = useStore((s) => s.prefs.sidebarSearch);
+  const savedPosition = useStore((s) => s.prefs.sidebarAccountPosition);
+  const atTop = savedPosition === 'top';
+  const searchButton = showSearch && (
+    <button className="searchbtn account-search" aria-label={t('nav.search')} onClick={onSearch}>
+      <Icon name="search" />
+      <span>{t('nav.search')}</span>
+      <kbd>⌘K</kbd>
+    </button>
+  );
   const showCounts = useStore((s) => s.prefs.sidebarCounts);
   const disconnect = useSafeDisconnect();
   const demo = useStore((s) => s.demo);
@@ -258,6 +267,7 @@ export function Sidebar({
   const workspaceOrder = useStore((s) => s.prefs.workspaceOrder);
   const workspaces = useMemo(() => projectTree(snapshot, workspaceOrder), [snapshot, workspaceOrder]);
   const user = snapshot.user;
+  const [failedAvatar, setFailedAvatar] = useState<string>();
   const avatar = avatarUrl(user);
   const karma = karmaStanding(user?.karma);
   const initials = (user?.full_name ?? '?')
@@ -528,20 +538,11 @@ export function Sidebar({
         (theme.css), and `inert` takes it out of the tab order and out of reach
         of a screen reader while it is away. */}
     <aside
-      className={`sidebar${sheet ? ' sidebar-sheet' : ''}`}
+      className={`sidebar${sheet ? ' sidebar-sheet' : ''}${atTop ? ' account-at-top' : ''}`}
       // React 18's types do not know `inert` yet; the browser does.
       {...({ inert: collapsed ? '' : undefined } as object)}
       aria-hidden={collapsed || undefined}
     >
-      {showSearch && (
-        <div className="side-top">
-          <button className="searchbtn" onClick={onSearch}>
-            <Icon name="search" />
-            <span>{t('nav.search')}</span>
-            <kbd>⌘K</kbd>
-          </button>
-        </div>
-      )}
 
       <SidebarScrollbar scrollRef={scrollRef} />
       <div ref={scrollRef} className={`side-scroll${showSearch ? '' : ' no-search'}`} onScroll={(event) => {
@@ -622,103 +623,107 @@ export function Sidebar({
             <strong>{t('update.install')}</strong>
           </button>
         ))}
-        <div className="side-capsule" ref={menuRef}>
-          <button
-            ref={profileRef}
-            className="profile"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((v) => !v)}
-          >
-            <span className="profile-picture">
-              <span className="avatar">
-                {avatar
-                  ? <img src={avatar} alt="" width={30} height={30} referrerPolicy="no-referrer" />
-                  : initials}
-              </span>
-              {status?.emoji && <span className="profile-status-emoji" aria-label={status.message ?? undefined}>{status.emoji}</span>}
-            </span>
-            <span className="identity">
-              <span className="idname">
-                <strong>{firstName(user?.full_name)}</strong>
-                <Icon name="caret" size="sm" />
-              </span>
-              {karma && (
-                <span className="karma" title={`${t(`karma.${karma.rank.key}` as TranslationKey)} · ${t('karma.progress', {
-                  remaining: karma.remaining ?? 0,
-                  next: karma.next ? t(`karma.${karma.next.key}` as TranslationKey) : '',
-                })}`}>
-                  <span className="karmabar" aria-hidden="true">
-                    <i style={{ width: `${karma.progress}%` }} />
-                  </span>
+        <div className={`side-account-area${showSearch ? ' with-search' : ''}`}>
+          {!atTop && searchButton}
+          <div className="side-capsule" ref={menuRef}>
+            <button
+              ref={profileRef}
+              className="profile"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((v) => !v)}
+            >
+              <span className="profile-picture">
+                <span className="avatar">
+                  {avatar && avatar !== failedAvatar
+                    ? <img src={avatar} onError={() => setFailedAvatar(avatar)} alt="" width={30} height={30} referrerPolicy="no-referrer" />
+                    : initials}
                 </span>
-              )}
-            </span>
-          </button>
+                {status?.emoji && <span className="profile-status-emoji" aria-label={status.message ?? undefined}>{status.emoji}</span>}
+              </span>
+              <span className="identity">
+                <span className="idname">
+                  <strong>{firstName(user?.full_name)}</strong>
+                  <Icon name="caret" size="sm" />
+                </span>
+                {karma && (
+                  <span className="karma" title={`${t(`karma.${karma.rank.key}` as TranslationKey)} · ${t('karma.progress', {
+                    remaining: karma.remaining ?? 0,
+                    next: karma.next ? t(`karma.${karma.next.key}` as TranslationKey) : '',
+                  })}`}>
+                    <span className="karmabar" aria-hidden="true">
+                      <i style={{ width: `${karma.progress}%` }} />
+                    </span>
+                  </span>
+                )}
+              </span>
+            </button>
 
-          {/* Notifications and conflicts, one door. The dot says there is
-              something behind it, and says nothing about how much. */}
-          <button
-            className="iconbtn bellbtn"
-            data-tour="notifications"
-            aria-label={t('issues.title')}
-            title={t('issues.title')}
-            onClick={() => { setMenuOpen(false); onIssues(); }}
-          >
-            <Icon name="bell" />
-            {issuesCount > 0 && <span className="belldot" aria-hidden="true" />}
-          </button>
-          <button
-            className="capsule-add"
-            aria-label={t('nav.addTask')}
-            title={t('nav.addTask')}
-            data-tip-shortcut="Q"
-            data-tip-label={t('nav.addTask')}
-            onClick={() => { setMenuOpen(false); onAddTask(); }}
-          >
-            <Icon name="plus" />
-          </button>
+            {/* Notifications and conflicts, one door. The dot says there is
+                something behind it, and says nothing about how much. */}
+            <button
+              className="iconbtn bellbtn"
+              data-tour="notifications"
+              aria-label={t('issues.title')}
+              title={t('issues.title')}
+              onClick={() => { setMenuOpen(false); onIssues(); }}
+            >
+              <Icon name="bell" />
+              {issuesCount > 0 && <span className="belldot" aria-hidden="true" />}
+            </button>
+            <button
+              className="capsule-add"
+              aria-label={t('nav.addTask')}
+              title={t('nav.addTask')}
+              data-tip-shortcut="Q"
+              data-tip-label={t('nav.addTask')}
+              onClick={() => { setMenuOpen(false); onAddTask(); }}
+            >
+              <Icon name="plus" />
+            </button>
 
-          {menuOpen && (
-            <div ref={menuKeys} className="menu" style={{ display: 'block' }}>
-              {status ? <div className="account-status">
-                <span className="account-status-emoji" aria-hidden="true">{status.emoji || <Icon name="react" size="sm" />}</span>
-                <div className="account-status-copy"><span>{status.message}</span>{status.active_until && Number.isFinite(Date.parse(status.active_until)) && (() => {
-                  const end = statusEndParts(new Date(status.active_until), locale, filterDay);
-                  return <small>{end.day === 'date' ? t('status.ends', { date: end.value }) : t(end.day === 'today' ? 'status.endsToday' : 'status.endsTomorrow', { time: end.value })}</small>;
-                })()}</div>
-                <div className="account-status-actions"><button type="button" aria-label={t('status.edit')} title={t('status.edit')} onClick={() => { setMenuOpen(false); openStatusEditor(profileRef.current); }}><Icon name="edit" size="sm" /></button><button type="button" aria-label={t('status.clear')} title={t('status.clear')} onClick={() => { setMenuOpen(false); void writeUserStatus(null); profileRef.current?.focus(); }}><Icon name="trash" size="sm" /></button></div>
-              </div> : <button onClick={() => { setMenuOpen(false); openStatusEditor(profileRef.current); }}><Icon name="react" />{t('status.set')}</button>}
-              <hr />
-              <button onClick={() => { setMenuOpen(false); navigate('settings'); }}>
-                <Icon name="settings" />
-                {t('nav.settings')}
-              </button>
-              <button onClick={() => { setMenuOpen(false); navigate('insights', 'logbook'); }}><Icon name="tasks" />{t('insights.logbook')}</button>
-              <button onClick={() => { setMenuOpen(false); navigate('insights'); }}><Icon name="trend" />{t('nav.dashboard')}</button>
-              <button onClick={() => { setMenuOpen(false); navigate('review'); }}><Icon name="check" />{t('nav.review')}</button>
-              <button onClick={() => { setMenuOpen(false); navigate('activity'); }}><Icon name="clock" />{menuLabel(locale).title}</button>
-              <hr />
-              <button onClick={() => { setMenuOpen(false); window.dispatchEvent(new Event('enhanced:changelog')); }}>
-                <Icon name="sparkles" />
-                {t('nav.whatsNew')}
-                <small>{displayVersion(VERSION)}</small>
-              </button>
-              <button onClick={() => { setMenuOpen(false); window.open(FEEDBACK_URL, '_blank', 'noopener,noreferrer'); }}>
-                <Icon name="bug" />
-                <span className="account-feedback-copy"><span>{t('nav.feedbackQuick')}</span></span>
-              </button>
-              <button onClick={() => { setMenuOpen(false); window.open(coffeeUrl('account-menu'), '_blank', 'noopener,noreferrer'); }}>
-                <Icon name="coffee" />
-                {t('nav.coffee')}
-              </button>
-              <SyncMenuItem onOpen={() => { setMenuOpen(false); setSyncAnchor(profileRef.current); }} onDone={() => setMenuOpen(false)} />
-              <hr />
-              <button className="danger" onClick={() => { setMenuOpen(false); void disconnect(); }}>
-                <Icon name="logout" />
-                {demo ? t('demo.exit') : t('nav.signOut')}
-              </button>
-            </div>
-          )}
+            {menuOpen && (
+              <div ref={menuKeys} className="menu" style={{ display: 'block' }}>
+                {status ? <div className="account-status">
+                  <span className="account-status-emoji" aria-hidden="true">{status.emoji || <Icon name="react" size="sm" />}</span>
+                  <div className="account-status-copy"><span>{status.message}</span>{status.active_until && Number.isFinite(Date.parse(status.active_until)) && (() => {
+                    const end = statusEndParts(new Date(status.active_until), locale, filterDay);
+                    return <small>{end.day === 'date' ? t('status.ends', { date: end.value }) : t(end.day === 'today' ? 'status.endsToday' : 'status.endsTomorrow', { time: end.value })}</small>;
+                  })()}</div>
+                  <div className="account-status-actions"><button type="button" aria-label={t('status.edit')} title={t('status.edit')} onClick={() => { setMenuOpen(false); openStatusEditor(profileRef.current); }}><Icon name="edit" size="sm" /></button><button type="button" aria-label={t('status.clear')} title={t('status.clear')} onClick={() => { setMenuOpen(false); void writeUserStatus(null); profileRef.current?.focus(); }}><Icon name="trash" size="sm" /></button></div>
+                </div> : <button onClick={() => { setMenuOpen(false); openStatusEditor(profileRef.current); }}><Icon name="react" />{t('status.set')}</button>}
+                <hr />
+                <button onClick={() => { setMenuOpen(false); navigate('settings'); }}>
+                  <Icon name="settings" />
+                  {t('nav.settings')}
+                </button>
+                <button onClick={() => { setMenuOpen(false); navigate('insights', 'logbook'); }}><Icon name="tasks" />{t('insights.logbook')}</button>
+                <button onClick={() => { setMenuOpen(false); navigate('insights'); }}><Icon name="trend" />{t('nav.dashboard')}</button>
+                <button onClick={() => { setMenuOpen(false); navigate('review'); }}><Icon name="check" />{t('nav.review')}</button>
+                <button onClick={() => { setMenuOpen(false); navigate('activity'); }}><Icon name="clock" />{menuLabel(locale).title}</button>
+                <hr />
+                <button onClick={() => { setMenuOpen(false); window.dispatchEvent(new Event('enhanced:changelog')); }}>
+                  <Icon name="sparkles" />
+                  {t('nav.whatsNew')}
+                  <small>{displayVersion(VERSION)}</small>
+                </button>
+                <button onClick={() => { setMenuOpen(false); window.open(FEEDBACK_URL, '_blank', 'noopener,noreferrer'); }}>
+                  <Icon name="bug" />
+                  <span className="account-feedback-copy"><span>{t('nav.feedbackQuick')}</span></span>
+                </button>
+                <button onClick={() => { setMenuOpen(false); window.open(coffeeUrl('account-menu'), '_blank', 'noopener,noreferrer'); }}>
+                  <Icon name="coffee" />
+                  {t('nav.coffee')}
+                </button>
+                <SyncMenuItem onOpen={() => { setMenuOpen(false); setSyncAnchor(profileRef.current); }} onDone={() => setMenuOpen(false)} />
+                <hr />
+                <button className="danger" onClick={() => { setMenuOpen(false); void disconnect(); }}>
+                  <Icon name="logout" />
+                  {demo ? t('demo.exit') : t('nav.signOut')}
+                </button>
+              </div>
+            )}
+          </div>
+          {atTop && searchButton}
         </div>
       </div>
       {syncAnchor && <SyncPanel anchor={syncAnchor} onClose={() => setSyncAnchor(null)} />}
