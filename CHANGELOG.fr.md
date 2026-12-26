@@ -38,6 +38,8 @@ Chaque ligne est marquée :
 
 🎨 **Vos projets dans votre ordre.** Un projet et la Boîte de réception affichent les tâches comme vous les avez rangées, comme dans Todoist. Choisissez Priorité ou un autre tri dans Affichage quand vous voulez.
 
+🎨 **Amélioration des performances.**
+
 🐛 **Vos listes suivent l’ordre de la barre latérale.** À date et priorité égales, Ma semaine, les tags et les filtres classent les tâches par projet, comme dans la barre latérale. Une tâche avec une heure passe devant.
 
 🐛 **Plus de section Aujourd’hui vide.** Dans Ma semaine, masquez les tâches du jour depuis Affichage : la section Aujourd’hui disparaît avec elles.

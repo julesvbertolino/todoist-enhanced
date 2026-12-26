@@ -110,6 +110,27 @@ function roundHugeiconsPaths(): Plugin {
   };
 }
 
+/** EmojiPalette takes ordering, groups and Unicode from English only.
+ * Keep translated search terms and skin labels, without precaching the rest four times. */
+function compactEmojiTranslations(): Plugin {
+  return {
+    name: 'compact-emoji-translations',
+    enforce: 'pre',
+    apply: 'build',
+    transform(source, id) {
+      if (!/\/emojibase-data\/(fr|it|nl|pt)\/compact\.json$/.test(id)) return;
+      type Translation = { hexcode: string; label: string; tags?: string[]; skins?: Translation[] };
+      const entries: Translation[] = JSON.parse(source);
+      return {
+        code: JSON.stringify(entries.map(({ hexcode, label, tags, skins }) => ({
+          hexcode, label, tags, skins: skins?.map(({ hexcode, label }) => ({ hexcode, label })),
+        }))),
+        map: null,
+      };
+    },
+  };
+}
+
 export default defineConfig({
   // Relative base so the build can be dropped into any subfolder on Infomaniak.
   base: './',
@@ -123,6 +144,7 @@ export default defineConfig({
   plugins: [
     react(),
     roundHugeiconsPaths(),
+    compactEmojiTranslations(),
     oauthClientDocument(PUBLIC_URL),
     VitePWA({
       /* The app decides when a new build takes over (src/lib/appUpdate.ts):

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { datedRoots, groupItems, groupRoots, labelRoots, projectRanks, projectTree, pullQuick, sortItems } from './selectors';
+import { datedRoots, groupItems, groupRoots, labelCounts, labelRoots, projectRanks, projectTree, pullQuick, sortItems } from './selectors';
 import { emptySnapshot, type Project, type Section, type Snapshot } from '@/domain/types';
 import { due, item } from '@/test/items';
 
@@ -396,4 +396,15 @@ describe('alphabetical sort', () => {
     const list = [item({ id: 'u', content: '* U header' }), item({ id: 't2', content: 'T two' }), item({ id: 't1', content: 'T one' })];
     expect(sortItems(list, 'alphabetical', () => []).map((i) => i.id)).toEqual(['t1', 't2', 'u']);
   });
+});
+
+it('counts tag roots once across casing, hidden ancestors and non-completable headings', () => {
+  const parent = item({ id: 'p', labels: ['Work', 'WORK'] });
+  const hidden = item({ id: 'h', parent_id: 'p', checked: true });
+  const child = item({ id: 'c', parent_id: 'h', labels: ['work', 'Home'] });
+  const heading = item({ id: 'title', content: '* Info', labels: ['home'] });
+  const items = [parent, child, heading];
+  const data = { ...snapshot, items: { p: parent, h: hidden, c: child, title: heading } };
+  expect(labelCounts(items, data)).toEqual(new Map([['work', 1], ['home', 1]]));
+  expect(labelCounts([child], data).get('work')).toBe(1);
 });

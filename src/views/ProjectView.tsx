@@ -232,20 +232,24 @@ function ProjectBody({
    * invents a container you never made and buries the loose work at the
    * bottom. The board has always read them this way; the list now agrees.
    */
-  const looseItems = useMemo(
-    () => sorted(pool.filter((i) => !i.section_id)),
-    [pool, sorted],
-  );
-
-  const sectionGroups = useMemo(
-    () =>
-      sections.map((section) => ({
+  const { looseItems, sectionGroups } = useMemo(() => {
+    const loose: typeof pool = [];
+    const bySection = new Map<string, typeof pool>();
+    for (const item of pool) {
+      if (!item.section_id) { loose.push(item); continue; }
+      const group = bySection.get(item.section_id);
+      if (group) group.push(item);
+      else bySection.set(item.section_id, [item]);
+    }
+    return {
+      looseItems: sorted(loose),
+      sectionGroups: sections.map((section) => ({
         id: section.id,
         title: section.name,
-        items: sorted(pool.filter((i) => i.section_id === section.id)),
+        items: sorted(bySection.get(section.id) ?? []),
       })),
-    [sections, pool, sorted],
-  );
+    };
+  }, [sections, pool, sorted]);
 
   useEffect(() => {
     if (!revealSectionId || !sections.some((section) => section.id === revealSectionId)) return;

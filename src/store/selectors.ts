@@ -144,6 +144,29 @@ function sharesGroup(item: Item, parent: Item, group: GroupKey): boolean {
   }
 }
 
+function visibleParent(item: Item, snapshot: Snapshot, visible: Set<string>): Item | undefined {
+  for (let id: string | null | undefined = item.parent_id, hops = 0; id && hops < 50; hops++) {
+    const parent: Item | undefined = snapshot.items[id];
+    if (parent && isOpen(parent) && visible.has(parent.id)) return parent;
+    id = parent?.parent_id;
+  }
+}
+
+/** Ungrouped tag badges. Count each task once per case-insensitive label. */
+export function labelCounts(items: Item[], snapshot: Snapshot): Map<string, number> {
+  const counts = new Map<string, number>();
+  const visible = new Set(items.map((item) => item.id));
+  for (const item of items) {
+    if (!item.labels.length || isUncompletable(item)) continue;
+    const parent = visibleParent(item, snapshot, visible);
+    for (const label of new Set(item.labels.map((name) => name.toLowerCase()))) {
+      if (parent && hasLabel(parent, label)) continue;
+      counts.set(label, (counts.get(label) ?? 0) + 1);
+    }
+  }
+  return counts;
+}
+
 /**
  * The tasks of a tag page. Todoist lists every open task carrying the tag, a
  * subtask included, so one whose parent does not carry it is a root here
@@ -153,12 +176,8 @@ export function labelRoots(items: Item[], label: string, snapshot: Snapshot, gro
   const visible = new Set(items.map((item) => item.id));
   return items.filter((item) => {
     if (!hasLabel(item, label)) return false;
-    for (let id: string | null | undefined = item.parent_id, hops = 0; id && hops < 50; hops++) {
-      const parent: Item | undefined = snapshot.items[id];
-      if (!parent || !isOpen(parent) || !visible.has(parent.id)) { id = parent?.parent_id; continue; }
-      return subtasks && (!hasLabel(parent, label) || !sharesGroup(item, parent, group));
-    }
-    return true;
+    const parent = visibleParent(item, snapshot, visible);
+    return !parent || (subtasks && (!hasLabel(parent, label) || !sharesGroup(item, parent, group)));
   });
 }
 

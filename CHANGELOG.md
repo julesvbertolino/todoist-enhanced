@@ -111,6 +111,8 @@ the control and understand the result without reading a second explanation.
 
 🎨 **Projects open in your order.** A project and the Inbox now show tasks as you arranged them, like in Todoist. Choose Priority or another sort in Display whenever you prefer.
 
+🎨 **Performance improvements.**
+
 🐛 **Your lists follow your sidebar’s order.** When tasks share a date and a priority, My week, tags and filters now list them project by project, as in your sidebar. A task with a time comes first.
 
 🐛 **No more empty Today in My week.** Switch off today’s tasks in Display and the Today section now goes with them.
