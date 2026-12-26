@@ -99,21 +99,21 @@
    ========================================================================== */
 :root[data-layout="page-float"]{--sidebar-w:248px}
 :root[data-layout="sidebar-float"]{--sidebar-w:268px}
-/* A new version waiting: one quiet row under the sync line, never a message over the page. */
-.updatebtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:30px;margin-top:4px;padding:0 10px;
-  border-radius:var(--r-ctl);font-size:11.5px;color:var(--muted);background:color-mix(in srgb,var(--accent) 8%,transparent)}
-.updatebtn .ic{color:var(--accent-ink)}
-.updatebtn strong{font-weight:600;color:var(--accent-dark)}
-.updatebtn:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+/* A new version waiting: a line over the capsule, its sibling in shape. The app's information
+   blue rather than the accent: worth a look, never a warning, whatever the accent is. */
+:root{--update:#246fe0}
+.updatebtn{display:flex;align-items:center;gap:8px;width:100%;height:38px;padding:0 5px 0 15px;border-radius:999px;
+  font-size:12.5px;font-weight:600;white-space:nowrap;background:color-mix(in srgb,var(--info) 13%,transparent);color:color-mix(in srgb,var(--info) 72%,var(--text))}
+.updatebtn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.updatebtn strong{flex:none;height:28px;display:flex;align-items:center;padding:0 12px;border-radius:999px;font-weight:600;background:var(--update);color:#fff}
+.updatebtn:hover{background:color-mix(in srgb,var(--info) 19%,transparent)}
 .hasdot{position:relative}
-/* The same new version announced once, over the line it leaves behind and pointing at it. */
-.updatewrap{position:relative;width:100%}
+/* The same new version announced once, where the line will be. */
 .updatecard-actions{display:flex;align-items:center;gap:6px;margin-top:9px}
-.updatecard-apply{height:30px;padding:0 14px;border-radius:var(--r-full);background:var(--accent);color:var(--on-accent,#fff);font-size:12.5px;font-weight:600;white-space:nowrap}
-.updatecard-apply:hover{background:var(--accent);box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--on-accent,#fff) 12%,transparent)}
+.updatecard-apply{height:30px;padding:0 14px;border-radius:var(--r-full);background:var(--update);color:#fff;font-size:12.5px;font-weight:600;white-space:nowrap}
+.updatecard-apply:hover{background:color-mix(in srgb,var(--update) 86%,#000)}
 .updatecard-later{height:30px;padding:0 10px;border-radius:var(--r-full);color:var(--muted);font-size:12.5px;white-space:nowrap}
 .updatecard-later:hover{background:var(--hover);color:var(--text)}
-.updatebtn.announced{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
 /* Phone, or a collapsed sidebar: no line to point at, so the card stands on its own. */
 /* The Mac app's own update card sits at the other corner, so it never lands on the web update card. */
 .updatecard-apply{display:inline-flex;align-items:center;text-decoration:none}
@@ -244,7 +244,7 @@ input:focus,input:focus-visible,textarea:focus,textarea:focus-visible,select:foc
 
 /* Sunflower is a real yellow, so what sits on it is dark ink, not white. */
 [data-accent="amber"] .reviewactions .btn.on,[data-accent="amber"] .reviewrail .reviewpip.current .reviewpip-dot{color:#2a2000}
-[data-accent="amber"] .addbtn,[data-accent="amber"] .btn.primary,[data-accent="amber"] .btn.danger,[data-accent="amber"] .tb .num,[data-accent="amber"] .dateday.chosen,[data-accent="amber"] .wt-mark,[data-accent="amber"] :is(.checkitem,.checkboxwrap) input:checked + .checkbox{color:#2a2000}
+[data-accent="amber"] .capsule-add,[data-accent="amber"] .btn.primary,[data-accent="amber"] .btn.danger,[data-accent="amber"] .tb .num,[data-accent="amber"] .dateday.chosen,[data-accent="amber"] .wt-mark,[data-accent="amber"] :is(.checkitem,.checkboxwrap) input:checked + .checkbox{color:#2a2000}
 
 /* The custom colour: a square, a hue bar, a hex field (as the reference). */
 .cpanel{display:grid;grid-template-columns:minmax(110px,150px) minmax(0,1fr);gap:16px;align-items:stretch;

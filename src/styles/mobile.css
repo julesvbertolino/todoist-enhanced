@@ -103,8 +103,10 @@
   .browse .sidebar-sheet .side-head .side-add{min-width:40px;min-height:40px;margin-block:-6px}
   .browse .sidebar-sheet :is(.profile-picture,.profile .avatar){width:40px;height:40px}
   .browse .sidebar-sheet .identity strong{font-size:17px}
-  .browse .sidebar-sheet .karma small{font-size:12.5px}
-  .browse .sidebar-sheet .bellbtn{width:var(--ctl-h-touch);height:var(--ctl-h-touch)}
+  .browse .sidebar-sheet .capsule-add{width:var(--ctl-h-touch);height:var(--ctl-h-touch)}
+  .browse .sidebar-sheet .updatebtn{height:var(--ctl-h-touch);font-size:14px}
+  .browse .sidebar-sheet .updatebtn strong{height:36px;padding:0 14px}
+  .browse .sidebar-sheet .side-capsule .bellbtn{width:var(--ctl-h-touch);height:var(--ctl-h-touch)}
   .browse .sidebar-sheet .bellbtn .ic{width:22px;height:22px}
   .browse .sidebar-sheet .belldot{top:10px;right:11px}
   .browse .sidebar-sheet .nav-gap{display:none}

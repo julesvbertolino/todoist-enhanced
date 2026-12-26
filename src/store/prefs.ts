@@ -377,6 +377,7 @@ export interface Preferences {
   sidebarNav: SidebarNav;
   /** The search field at the top of the sidebar. ⌘K opens search either way. */
   sidebarSearch: boolean;
+  sidebarAccountPosition: 'top' | 'bottom';
   /** The numbers beside each list. */
   sidebarCounts: boolean;
   /** The Pomodoro timer is on: its buttons, its full screen and its question. Off hides all of it, for someone who times their work elsewhere. */
@@ -510,6 +511,7 @@ export const defaultPreferences = (locale: Locale): Preferences => ({
   taskOpen: 'window',
   sidebarNav: defaultSidebarNav(),
   sidebarSearch: true,
+  sidebarAccountPosition: 'bottom',
   sidebarCounts: true,
   pomodoroEnabled: true,
   pomodoroDisplay: 'discreet',
@@ -604,6 +606,7 @@ export function hydratePreferences(stored: unknown, locale: Locale): Preferences
     taskOpen: isTaskOpen(s.taskOpen) ? s.taskOpen : base.taskOpen,
     sidebarNav: readSidebarNav(s.sidebarNav),
     sidebarSearch: s.sidebarSearch !== false,
+    sidebarAccountPosition: s.sidebarAccountPosition === 'top' ? 'top' : 'bottom',
     sidebarCounts: s.sidebarCounts !== false,
     pomodoroEnabled: s.pomodoroEnabled !== false,
     pomodoroDisplay: s.pomodoroDisplay === 'fullscreen' ? 'fullscreen' : 'discreet',

@@ -3,6 +3,24 @@
 .sidebar-resize{position:absolute;right:-4px;top:0;bottom:0;width:8px;z-index:8;cursor:col-resize;touch-action:none;user-select:none}
 .sidebar-resize:hover{background:transparent}
 .sidebar-resize:focus-visible{background:transparent;outline:2px solid var(--border-strong);outline-offset:-2px;border-radius:var(--r-xs)}
+/* The grip in the middle of that edge. It stands in the page's margin, clear of the list's scrollbar,
+   and takes its colours from the page: a coloured sidebar turns its own text white. A bar at rest,
+   it bends into an arrow under the pointer to say what a press does. */
+.sidebar-grip{--grip:#c4c4ca;--grip-on:#2b2b2e;position:absolute;z-index:9;right:-18px;top:50%;width:14px;height:64px;margin-top:-32px;padding-right:5px;
+  display:grid;place-items:center;border-radius:var(--r-xs);cursor:pointer;touch-action:none;opacity:0;transition:opacity .2s ease}
+:root[data-theme="dark"] .sidebar-grip{--grip:#5c5c63;--grip-on:#f2f2f3}
+.sidebar-grip span{position:relative;width:4px;height:30px;transition:transform .2s cubic-bezier(.32,.72,0,1)}
+.sidebar-grip span::before,.sidebar-grip span::after{content:"";position:absolute;left:0;width:4px;height:17px;border-radius:4px;background:var(--grip);
+  transition:transform .2s cubic-bezier(.32,.72,0,1),background .15s ease}
+.sidebar-grip span::before{top:0;transform-origin:50% calc(100% - 2px)}
+.sidebar-grip span::after{bottom:0;transform-origin:50% 2px}
+.sidebar:hover .sidebar-grip,.sidebar-grip:focus-visible,.app:has(.sidebar-grip:active) .sidebar-grip{opacity:1}
+.sidebar-grip:is(:hover,:focus-visible) span::before{transform:rotate(24deg);background:var(--grip-on)}
+.sidebar-grip:is(:hover,:focus-visible) span::after{transform:rotate(-24deg);background:var(--grip-on)}
+.sidebar-grip:hover:active span{transform:translateX(-2px)}
+@media (hover:none){.sidebar-grip{opacity:1}}
+.sidebar:has(.side-capsule .menu) .sidebar-grip{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.sidebar-grip,.sidebar-grip span,.sidebar-grip span::before,.sidebar-grip span::after{transition:none}}
 /* With more columns than fit, everything up to the title stays on the left while the
    rest slides under it (#298). The frozen pieces stand where they already do (the offsets
    come from TableSurface), and the title carries an opaque band that reaches back to the
@@ -12,7 +30,7 @@
 /* A subtask's checkbox moves in with its title; it stays above the title's band. */
 /* Once something has slid under the frozen edge, a thin grey line marks it. */
 /* Section titles, "Add task" and the total stay in sight instead of sliding away with the columns. */
-.app:has(.sidebar-resize:active),.app:has(.sidebar-resize:active) .workspace{transition:none}
+.app:has(:is(.sidebar-resize,.sidebar-grip):active),.app:has(:is(.sidebar-resize,.sidebar-grip):active) .workspace{transition:none}
 :is(.displaypanel,.dfields) .display-modes button{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;min-height:64px;padding:8px 3px}
 
 /* The table scrolls inside itself and its header row stays in view. */

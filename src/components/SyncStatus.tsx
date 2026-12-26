@@ -20,40 +20,29 @@ const REASON: Record<SyncFailure['kind'], TranslationKey> = {
   unknown: 'sync.reason.unknown',
 };
 
-/** A quiet line telling the user whether what they see matches Todoist, and why not when it does not. */
-export function SyncStatus() {
+/** What the sync has to say right now, and whether it is something to act on. */
+function useSyncMessage() {
   const { t, locale } = useT();
   const syncState = useStore((s) => s.syncState);
   const syncedAt = useStore((s) => s.snapshot.syncedAt);
   const pending = useStore((s) => s.pendingCount);
   const hour12 = useStore((s) => s.prefs.hour12);
-  const demo = useStore((s) => s.demo);
-  const refresh = useStore((s) => s.refresh);
-  const log = useSyncExternalStore(onSyncLog, syncLog);
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 2000);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
-
-  let className = 'syncstatus';
+  let tone = '';
   let message: string;
   const troubled = syncState === 'error' || syncState === 'offline' || pending > 0;
 
   if (syncState === 'syncing' || syncState === 'loading') {
-    className += ' busy';
+    tone = 'busy';
     message = t('sync.syncing');
   } else if (syncState === 'offline') {
-    className += ' warn';
+    tone = 'warn';
     message = t('sync.offline');
   } else if (syncState === 'error') {
-    className += ' err';
+    tone = 'err';
     message = t('sync.error');
   } else if (pending > 0) {
-    className += ' warn';
+    tone = 'warn';
     message = t('sync.pending', { count: pending });
   } else if (syncedAt && Date.now() - syncedAt < 60_000) {
     message = t('sync.syncedJustNow');
@@ -63,18 +52,85 @@ export function SyncStatus() {
     message = t('common.loading');
   }
 
-  /* The line opens its details on a click, in good health too: a refusal can
-     come after a sync that looked fine, and the report must stay reachable
-     then. The panel stays open, whatever the sync does, until a press
-     elsewhere closes it. The demo has nothing to report and just syncs. */
-  if (demo) {
-    return (
-      <button className={className} onClick={() => void refresh()} title={t('sync.now')}>
+  return { message, tone, troubled };
+}
+
+/** An edit waits a moment for its sync; only one that keeps waiting is worth a line. */
+const TROUBLE_AFTER_MS = 3000;
+
+/**
+ * The line over the capsule at the foot of the sidebar, when what is on screen
+ * may not match Todoist. In good health it is not there: the account menu says
+ * when the last sync was (`SyncMenuItem`), so the report stays within reach.
+ */
+export function SyncStatus() {
+  const { t } = useT();
+  const { message, tone, troubled } = useSyncMessage();
+  const demo = useStore((s) => s.demo);
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [lasting, setLasting] = useState(false);
+
+  /* A retry passes through "syncing" and back: leaving waits too, or the line would blink. */
+  useEffect(() => {
+    if (troubled === lasting) return;
+    const timer = window.setTimeout(() => setLasting(troubled), troubled ? TROUBLE_AFTER_MS : 600);
+    return () => window.clearTimeout(timer);
+  }, [troubled, lasting]);
+
+  /* The panel stays open, whatever the sync does, until a press elsewhere closes it. */
+  if (demo || (!lasting && !anchor)) return null;
+  return (
+    <>
+      <button
+        className={`syncstatus ${tone}${anchor ? ' on' : ''}`}
+        onClick={(event) => setAnchor(anchor ? null : event.currentTarget)}
+        aria-haspopup="dialog"
+        aria-expanded={anchor !== null}
+        title={t('sync.details')}
+      >
         <span className="syncdot" />
-        {message}
+        <span>{message}</span>
       </button>
-    );
-  }
+      {anchor && <SyncPanel anchor={anchor} onClose={() => setAnchor(null)} />}
+    </>
+  );
+}
+
+/** The same news in the account menu, always. The demo has nothing to report and just syncs. */
+export function SyncMenuItem({ onOpen, onDone }: { onOpen: () => void; onDone: () => void }) {
+  const { t } = useT();
+  const { message, tone } = useSyncMessage();
+  const demo = useStore((s) => s.demo);
+  const refresh = useStore((s) => s.refresh);
+  return (
+    <button
+      className={`menu-sync ${tone}`}
+      title={demo ? t('sync.now') : t('sync.details')}
+      onClick={() => { if (demo) { onDone(); void refresh(); } else onOpen(); }}
+    >
+      <span className="syncdot" />
+      {message}
+    </button>
+  );
+}
+
+/** Why the last sync did not go through, and what to do about it (#469). */
+export function SyncPanel({ anchor, onClose }: { anchor: HTMLElement; onClose: () => void }) {
+  const { t, locale } = useT();
+  const { message, troubled } = useSyncMessage();
+  const syncState = useStore((s) => s.syncState);
+  const syncedAt = useStore((s) => s.snapshot.syncedAt);
+  const pending = useStore((s) => s.pendingCount);
+  const hour12 = useStore((s) => s.prefs.hour12);
+  const refresh = useStore((s) => s.refresh);
+  const log = useSyncExternalStore(onSyncLog, syncLog);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
 
   const latest = log[log.length - 1];
   const when = (ms: number) => {
@@ -102,57 +158,43 @@ export function SyncStatus() {
   };
 
   return (
-    <>
-      <button
-        className={`${className}${anchor ? ' on' : ''}`}
-        onClick={(event) => setAnchor(anchor ? null : event.currentTarget)}
-        aria-haspopup="dialog"
-        aria-expanded={anchor !== null}
-        title={t('sync.details')}
-      >
-        <span className="syncdot" />
-        {message}
-      </button>
-      {anchor && (
-        <AnchoredPanel anchor={anchor} onClose={() => setAnchor(null)} label={t('sync.details')} className="syncpanel">
-          <div className="syncpanel-body">
-            <p className="syncpanel-title">{message}</p>
-            {latest && (troubled || latest.kind === 'refused') && (
-              <p className="syncpanel-reason">
-                {t(REASON[latest.kind])}
-                {latest.status ? <span className="syncpanel-code"> · {latest.status}{latest.tag ? ` ${latest.tag}` : ''}</span> : null}
-                {latest.commands?.length ? <span className="syncpanel-code"> · {latest.commands.join(', ')}</span> : null}
-              </p>
-            )}
-            <dl className="syncpanel-facts">
-              <dt>{t('sync.lastSuccess')}</dt>
-              <dd>{syncedAt ? when(syncedAt) : t('sync.never')}</dd>
-              <dt>{t('sync.waitingLabel')}</dt>
-              <dd>{pending}</dd>
-              {latest && (
-                <>
-                  <dt>{t('sync.lastFailure')}</dt>
-                  <dd>{when(latest.at)}</dd>
-                </>
-              )}
-            </dl>
-            <div className="syncpanel-actions">
-              <button type="button" className="btn sm" onClick={() => void copy()}>
-                {copied ? t('sync.copied') : t('sync.copy')}
-              </button>
-              <button
-                type="button"
-                className="btn sm primary"
-                disabled={syncState === 'syncing'}
-                onClick={() => { void refresh(syncState === 'error'); }}
-              >
-                {troubled ? t('sync.retry') : t('sync.now')}
-              </button>
-            </div>
-            <p className="syncpanel-note">{t('sync.copyNote')}</p>
-          </div>
-        </AnchoredPanel>
-      )}
-    </>
+    <AnchoredPanel anchor={anchor} onClose={onClose} label={t('sync.details')} className="syncpanel">
+      <div className="syncpanel-body">
+        <p className="syncpanel-title">{message}</p>
+        {latest && (troubled || latest.kind === 'refused') && (
+          <p className="syncpanel-reason">
+            {t(REASON[latest.kind])}
+            {latest.status ? <span className="syncpanel-code"> · {latest.status}{latest.tag ? ` ${latest.tag}` : ''}</span> : null}
+            {latest.commands?.length ? <span className="syncpanel-code"> · {latest.commands.join(', ')}</span> : null}
+          </p>
+        )}
+        <dl className="syncpanel-facts">
+          <dt>{t('sync.lastSuccess')}</dt>
+          <dd>{syncedAt ? when(syncedAt) : t('sync.never')}</dd>
+          <dt>{t('sync.waitingLabel')}</dt>
+          <dd>{pending}</dd>
+          {latest && (
+            <>
+              <dt>{t('sync.lastFailure')}</dt>
+              <dd>{when(latest.at)}</dd>
+            </>
+          )}
+        </dl>
+        <div className="syncpanel-actions">
+          <button type="button" className="btn sm" onClick={() => void copy()}>
+            {copied ? t('sync.copied') : t('sync.copy')}
+          </button>
+          <button
+            type="button"
+            className="btn sm primary"
+            disabled={syncState === 'syncing'}
+            onClick={() => { void refresh(syncState === 'error'); }}
+          >
+            {troubled ? t('sync.retry') : t('sync.now')}
+          </button>
+        </div>
+        <p className="syncpanel-note">{t('sync.copyNote')}</p>
+      </div>
+    </AnchoredPanel>
   );
 }

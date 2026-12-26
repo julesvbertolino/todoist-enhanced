@@ -87,12 +87,15 @@
     --kbd:rgba(255,255,255,.18);--accent-soft:rgba(255,255,255,.26);--accent-dark:#fff;
     color:#fff;
   }
-  /* The sidebar re-points --accent-dark to white, which would turn the card's
-     "Update" button white under white ink on hover: darken the accent itself. */
-  :root[data-background="colored"] .sidebar .updatecard-apply:hover{background:color-mix(in srgb,var(--accent) 80%,#000)}
   :root[data-background="colored"] .sidebar .searchbtn{background:rgba(255,255,255,.18)}
-  :root[data-background="colored"] .sidebar .side-foot .addbtn{background:#fff;color:var(--accent)}
-  :root[data-background="colored"] .sidebar .side-foot .addbtn .ic{color:var(--accent)}
+  :root[data-background="colored"] .sidebar .side-capsule{background:rgba(255,255,255,.16)}
+  :root[data-background="colored"] .sidebar .capsule-add{background:#fff;color:var(--accent)}
+  :root[data-background="colored"] .sidebar .capsule-add:hover{box-shadow:0 0 0 3px rgba(255,255,255,.22)}
+  :root[data-background="colored"] .sidebar .karmabar i{background:#fff}
+  :root[data-background="colored"] .sidebar .syncstatus .syncdot{background:#fff}
+  :root[data-background="colored"] .sidebar .updatebtn{background:rgba(255,255,255,.2);color:#fff}
+  :root[data-background="colored"] .sidebar .updatebtn:hover{background:rgba(255,255,255,.27)}
+  :root[data-background="colored"] .sidebar .updatebtn strong{background:#fff;color:var(--accent)}
 }
 
 /* Folding the sidebar slides it out and the page across, like a right panel
@@ -398,7 +401,6 @@
    Sidebar refinements
    ========================================================================== */
 .karma{display:grid;gap:3px;min-width:0}
-.karma small{color:var(--muted);font-size:var(--fs-11)}
 /* A thin gauge showing how far the current karma rank has been travelled. */
 .karmabar{display:block;height:3px;border-radius:var(--r-full);background:var(--border);overflow:hidden}
 .karmabar i{display:block;height:100%;border-radius:inherit;background:var(--accent)}
@@ -418,14 +420,6 @@
 @media(max-width:650px){.coffee-callout{grid-template-columns:auto 1fr}.coffee-callout .btn{grid-column:1/-1}}
 .folderitem .label{font-weight:600}
 
-/* The sidebar footer: the add button, then status and icons on one baseline. */
-.side-foot .addbtn:hover{background:var(--accent);box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--on-accent,#fff) 12%,transparent)}
-.side-foot .addbtn .ic{color:var(--on-accent,#fff)}
-.footrow{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:var(--s2);min-height:28px;
-}
-.footrow .syncstatus{padding:0 6px;min-width:0;flex:1 1 auto;text-align:left}
 /* Notifications and conflicts: the dot says there is something behind the
    bell, not how much. */
 .bellbtn{position:relative}
@@ -1096,12 +1090,6 @@
    fit on a row. Forcing four across squeezed every column to 157px and left
    the task titles unreadable. */
 
-/* The add button states its shortcut, the way the search field does. */
-.addbtn kbd{
-  padding:2px 7px;border-radius:var(--r-xs);
-  background:rgba(255,255,255,.22);color:#fff;
-  font:inherit;font-size:var(--fs-11);font-weight:600;
-}
 
 /* ---------- Search: a palette you drive from the keyboard ---------- */
 .sresults [role="option"][aria-selected="true"]{background:var(--accent-soft)}
@@ -1452,7 +1440,7 @@
 }
 .browse .sidebar-sheet .side-scroll{flex:1;min-height:0;overflow-y:auto}
 /* Clear of the home indicator: this is the bottom of a full-height sheet. */
-.browse .sidebar-sheet .side-foot{padding-bottom:calc(var(--s3) + env(safe-area-inset-bottom))}
+.browse .sidebar-sheet .side-foot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 
 /* A sheet that stands in for a page: a column on a wide screen, the whole
    window on a phone, where it is the only thing that makes sense. */

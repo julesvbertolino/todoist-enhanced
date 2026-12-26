@@ -256,6 +256,14 @@ export function Overlay({
     if (!open || !anchor || window.matchMedia('(max-width: 720px)').matches) { setHung(null); return; }
     const rect = document.querySelector(anchor)?.getBoundingClientRect();
     if (!rect) { setHung(null); return; }
+    /* Under its anchor, or over it when the anchor sits low in the window. */
+    if (rect.top > window.innerHeight / 2) {
+      setHung({
+        position: 'fixed', top: 'auto', bottom: window.innerHeight - rect.top + 8, left: Math.max(8, rect.left),
+        maxHeight: `min(640px, ${Math.round(rect.top - 20)}px)`, transformOrigin: 'bottom left',
+      });
+      return;
+    }
     setHung({ position: 'fixed', top: rect.bottom + 10, left: Math.max(8, rect.left - 8) });
   }, [open, anchor]);
 

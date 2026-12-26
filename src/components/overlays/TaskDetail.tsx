@@ -299,8 +299,10 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
   const item = taskId ? snapshot.items[taskId] : null;
   const skipDate = item ? nextOccurrence(item) : null;
   useEffect(() => {
-    if (!item || !takeCommentsRequest(item.id)) return;
+    if (!item) return;
     const frame = requestAnimationFrame(() => {
+      /* Taken here, not before: an effect cleaned up before its frame would lose the request. */
+      if (!takeCommentsRequest(item.id)) return;
       const section = document.querySelector<HTMLElement>('.detail-body .comments');
       section?.scrollIntoView({ block: 'nearest' });
       section?.querySelector<HTMLTextAreaElement>('textarea')?.focus({ preventScroll: true });

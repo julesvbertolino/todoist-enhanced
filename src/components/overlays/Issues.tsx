@@ -164,7 +164,7 @@ export function Issues({ open, onClose, onOpen }: IssuesProps) {
   }
 
   return (
-    <Overlay open={open} onClose={onClose} label={t('issues.title')} size="sm" anchor='[data-tour="notifications"]'>
+    <Overlay open={open} onClose={onClose} label={t('issues.title')} size="sm" anchor=".sidebar .side-capsule">
       <div className="sheet-head">
         <div>
           <h2>{t('issues.title')}</h2>

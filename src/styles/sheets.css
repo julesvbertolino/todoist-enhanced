@@ -191,14 +191,13 @@ html.quickadd .scrim{background:transparent}
 .sheet:has(> .detail-top){width:min(980px,calc(100vw - 56px))}
 .sheet.sheet-sm:has(> .composerbox){width:min(600px,calc(100vw - 56px))}
 .sheet.sheet-sm:has(.projectform){width:min(520px,calc(100vw - 32px))}
-.updatecard{position:absolute;z-index:5;left:0;right:0;bottom:calc(100% + 12px);display:grid;gap:3px;padding:14px 16px 12px;
-  background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-lg);
-  text-align:left;animation:updateIn .22s ease-out both}
+.updatecard{position:relative;width:100%;display:grid;gap:3px;padding:14px 16px 13px;
+  background:var(--surface);color:var(--text);border-radius:22px;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 2px 6px -2px rgba(0,0,0,.12);
+  text-align:left;animation:updateIn .25s ease-out both}
+:root[data-theme="dark"] .updatecard{box-shadow:0 0 0 1px rgba(255,255,255,.08)}
 .updatecard strong{font-size:14px;font-weight:600;letter-spacing:-.01em}
 .updatecard p{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted);text-wrap:pretty}
-.updatecard:not(.floating)::after{content:"";position:absolute;left:calc(50% - 6px);bottom:-7px;width:12px;height:12px;background:var(--surface);
-  border-right:1px solid var(--border);border-bottom:1px solid var(--border);transform:rotate(45deg)}
-.updatecard.floating{position:fixed;z-index:var(--z-update-card);left:16px;right:auto;bottom:16px;width:300px}
+.updatecard.floating{position:fixed;z-index:var(--z-update-card);left:16px;right:auto;bottom:16px;width:300px;border:1px solid var(--border);box-shadow:var(--sh-lg)}
 .updatecard.macupdate{left:auto;right:16px}
 @media (max-width:720px){
 .updatecard.floating{left:12px;right:12px;width:auto;bottom:calc(64px + 12px + env(safe-area-inset-bottom))}

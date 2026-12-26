@@ -1346,7 +1346,7 @@ html.desktop-app .macapp,html.desktop-app .macapp-line{display:none}
 .reminder-heading{width:100%;justify-content:space-between;min-height:26px;border-radius:var(--r-sm);font-size:11.5px;font-weight:600;color:var(--faint)}
 .reminder-heading .ic{width:20px;color:var(--muted)}
 .sheet:has(> .detail-top) .detail-side>.task-reminders{order:3}
-.icontip kbd{display:inline-block;margin-left:8px;font:inherit;padding:0 4px;border-radius:4px;background:color-mix(in srgb,currentColor 18%,transparent)}
+.icontip kbd{display:inline-block;margin-left:8px;font:inherit;padding:0 4px;border:0;color:inherit;border-radius:4px;background:color-mix(in srgb,currentColor 18%,transparent)}
 .sheet .detail-side [data-prop="project"] .fselect-face{border:none;background:none;box-shadow:none;padding:0 4px;gap:8px;border-radius:var(--r-sm)}
 .sheet .detail-side [data-prop="project"] .fselect-face:is(:hover,.open){background:var(--hover)}
 .sheet .detail-side [data-prop="project"] .hash{display:inline-flex;align-items:center}

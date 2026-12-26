@@ -2,7 +2,6 @@
 .navitem:active{transform:scale(.97)}
 .navitem .ic{stroke-width:1.75}
 .app.collapsed .sidebar{opacity:0;transform:translateX(-100%);pointer-events:none}
-.side-top{display:flex;align-items:center;gap:var(--s2);position:relative;padding-bottom:var(--s2)}
 .profile{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s2);padding:var(--s1) 6px;border-radius:var(--r-sm);text-align:left}
 .profile:hover,.profile[aria-expanded="true"]{background:var(--hover)}
 .side-scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:none}
@@ -41,8 +40,6 @@
 .side-add:hover{background:var(--hover);color:var(--text)}
 .navitem .disclose{flex:0 0 22px;width:22px;height:22px;padding:4px;box-sizing:border-box}
 .side-head{min-height:28px}
-.side-foot{padding-top:var(--s3);border-top:1px solid var(--border)}
-.side-foot .row{margin-top:var(--s2);display:flex;justify-content:flex-end}
 @media (max-width:720px){
 .sidebar{display:none}
 }
@@ -103,11 +100,6 @@
 .side-head > span{
   font-size:var(--fs-12);font-weight:600;color:var(--muted);
   padding-left:8px;
-}
-.side-foot{display:grid;gap:var(--s2);padding:var(--s3) var(--s2) var(--s3)}
-.side-foot .addbtn{
-  width:100%;min-height:36px;justify-content:center;
-  background:var(--accent);color:var(--on-accent,#fff);font-weight:600;border-radius:var(--r-sm);
 }
 .navedit{display:grid;gap:var(--s2);margin-top:var(--s2)}
 .navedit-title{margin:var(--s2) 0 0;color:var(--muted);font-size:var(--fs-12);font-weight:600}
@@ -196,27 +188,27 @@ html.desktop-app .sidebar{padding-top:44px}
   .navrow.folderrow:focus-within .folderitem .disclose,
   .navrow.folderrow.menuopen .folderitem .disclose{opacity:1}
 }
-.sidebar .side-top .menu:has(.account-feedback-copy){width:310px;max-width:calc(100vw - 24px)}
-.sidebar .side-top .menu button:has(.account-feedback-copy){white-space:normal;align-items:center}
+.sidebar .side-capsule .menu button:has(.account-feedback-copy){white-space:normal;align-items:center}
 .sidebar .menu .account-feedback-copy small{margin-left:0;align-self:flex-start;white-space:normal}
-.sidebar .side-top .menu:has(.account-feedback-copy){width:280px}
 :root:not([data-layout="sidebar-float"]) .sidebar{position:relative}
 .sidebar{--side-sel:var(--surface);--side-sel-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.04);--side-icon-sel:var(--accent);--side-hover:rgba(0,0,0,.045);--side-bar:rgba(0,0,0,.1);--side-blur:rgba(241,241,242,.55)}
 :root[data-theme="dark"] .sidebar{--side-sel:#2c2c30;--side-sel-shadow:0 0 0 1px rgba(255,255,255,.06);--side-hover:rgba(255,255,255,.06);--side-bar:rgba(255,255,255,.14);--side-blur:rgba(23,23,26,.55)}
 :root[data-background="colored"] .sidebar{--side-sel:rgba(255,255,255,.26);--side-sel-shadow:none;--side-icon-sel:#fff;--side-hover:rgba(255,255,255,.13);--side-bar:rgba(255,255,255,.3);--side-blur:rgba(255,255,255,.04)}
-.sidebar .side-top{gap:2px;padding:16px 12px 10px 14px}
-.sidebar .profile{gap:10px;padding:4px 6px 4px 4px;border-radius:10px}
+.sidebar .side-top{flex:none;padding:14px 10px 6px}
+.sidebar .profile{gap:9px;padding:0 10px 0 0;border-radius:999px}
 .sidebar .profile:hover,.sidebar .profile[aria-expanded="true"]{background:var(--side-hover)}
 .sidebar .profile .avatar{width:36px;height:36px}
 .sidebar .identity{line-height:1.15}
 .sidebar .identity strong{font-size:15px;letter-spacing:-.01em}
-.sidebar .karma{gap:4px;margin-top:3px}
-.sidebar .karma small{font-size:11px;line-height:1;color:var(--muted)}
-.sidebar .karmabar{height:3px;width:78px;background:var(--side-bar)}
-.sidebar .side-top .iconbtn{width:30px;height:30px;border-radius:50%}
-.sidebar .side-top .iconbtn:hover{background:var(--side-hover)}
-.sidebar .side-scroll{padding:0 10px calc(var(--side-foot-h,96px) + 8px);scroll-padding-bottom:calc(var(--side-foot-h,96px) + 8px)}
-.sidebar .searchbtn{height:34px;min-height:34px;border-radius:999px;margin:2px 0 14px;padding:0 13px}
+.sidebar .karma{margin-top:5px}
+.sidebar .karmabar{height:3px;width:100%;max-width:78px;background:var(--side-bar)}
+/* The list fades out at both ends by its own mask, so nothing has to match the colour behind it. */
+.sidebar .side-scroll{--foot:var(--side-foot-h,62px);padding:6px 10px calc(var(--foot) + 10px);scroll-padding:12px 0 calc(var(--foot) + 22px);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 12px,#000 calc(100% - var(--foot) - 22px),transparent calc(100% - var(--foot) + 4px));
+  mask-image:linear-gradient(to bottom,transparent 0,#000 12px,#000 calc(100% - var(--foot) - 22px),transparent calc(100% - var(--foot) + 4px))}
+.sidebar .side-scroll.no-search{padding-top:16px}
+html.desktop-app .sidebar .side-scroll.no-search{padding-top:6px}
+.sidebar .searchbtn{height:34px;min-height:34px;border-radius:999px;margin:0;padding:0 13px}
 .sidebar .navitem{height:32px;min-height:32px;gap:10px;padding-block:0;padding-left:10px;border-radius:12px;font-size:13.5px;font-weight:400}
 .sidebar .navitem:hover{background:var(--side-hover)}
 .sidebar .navitem[aria-current="page"]{background:var(--side-sel);box-shadow:var(--side-sel-shadow);color:var(--text);font-weight:600}
@@ -227,26 +219,38 @@ html.desktop-app .sidebar{padding-top:44px}
 .sidebar .nav-gap{height:14px}
 .sidebar .side-head{display:flex;padding:20px 6px 4px 10px;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.01em}
 .sidebar .side-head > span{padding-left:0;font-size:inherit}
-.sidebar .side-foot{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 14px 12px;pointer-events:none}
-.sidebar .side-foot::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--side-blur);backdrop-filter:blur(10px) saturate(1.1);-webkit-backdrop-filter:blur(10px) saturate(1.1);-webkit-mask-image:linear-gradient(to top,#000 55%,transparent);mask-image:linear-gradient(to top,#000 55%,transparent);border-radius:0 0 var(--frame-r) var(--frame-r)}
+.sidebar .side-foot{position:absolute;left:0;right:0;bottom:0;z-index:10;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 12px 10px;pointer-events:none}
 .sidebar .side-foot > *{pointer-events:auto}
-.sidebar .side-foot .addbtn{width:100%;height:40px;min-height:40px;border-radius:999px;font-size:13.5px;box-shadow:0 6px 18px -4px rgba(0,0,0,.28),0 1px 2px rgba(0,0,0,.12)}
-.sidebar .side-foot .addbtn:hover{background:var(--accent);box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--on-accent,#fff) 12%,transparent)}
-.sidebar .footrow{width:100%;justify-content:center}
-.sidebar .footrow .syncstatus{flex:0 1 auto;font-size:11.5px;color:var(--muted)}
-:root[data-background="colored"] .sidebar .updatebtn{color:rgba(255,255,255,.82);background:rgba(255,255,255,.14)}
-:root[data-background="colored"] .sidebar .updatebtn .ic,:root[data-background="colored"] .sidebar .updatebtn strong{color:#fff}
+/* The capsule: the account and its karma, the bell, the way in for a new task. A quiet well,
+   one step from the background, so the only thing that calls out is the plus. */
+.side-capsule{position:relative;width:100%;display:flex;align-items:center;gap:2px;padding:5px 6px 5px 5px;border-radius:999px;background:var(--side-hover)}
+.sidebar .side-capsule .profile-status-emoji{right:-3px;bottom:-1px;width:18px;height:18px;font-size:11px;box-shadow:none}
+.sidebar .side-capsule .iconbtn{flex:none;width:32px;height:32px;border-radius:50%}
+.sidebar .side-capsule .iconbtn:hover{background:var(--side-hover)}
+.capsule-add{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--on-accent,#fff);transition:transform .15s ease}
+.capsule-add .ic{width:18px;height:18px;color:inherit;stroke-width:2}
+.capsule-add:hover{box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--on-accent,#fff) 14%,transparent)}
+.capsule-add:active{transform:scale(.94)}
+.sidebar .side-capsule .menu{top:auto;bottom:calc(100% + 6px);left:0;width:280px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 96px);overflow-y:auto;transform-origin:bottom left}
+.sidebar .side-capsule .menu button{white-space:nowrap}
+.menu .menu-sync{color:var(--muted)}
+.menu .menu-sync .syncdot{width:8px;height:8px;margin:0 4px;background:var(--ok,#3fa65a)}
+.menu .menu-sync.busy .syncdot{background:var(--faint);animation:pulse 1.1s ease-in-out infinite}
+.menu .menu-sync.warn .syncdot{background:var(--warn)}
+.menu .menu-sync.err .syncdot{background:var(--late)}
+/* Something to act on: one line over the capsule, gone when the sync is well again. */
+.sidebar .syncstatus{max-width:100%;padding:4px 12px;border-radius:999px;font-size:12px;color:var(--text)}
+.sidebar .syncstatus > span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar .syncstatus .syncdot{background:var(--warn)}
+.sidebar .syncstatus.err .syncdot{background:var(--late)}
+.sidebar .syncstatus:is(:hover,.on){background:var(--side-hover)}
 .pvscale .side-foot{position:absolute}
 .pvscale .navitem{pointer-events:none}
 :root[data-background="colored"][data-accent="amber"] .sidebar{--side-text:#2a2000}
-.sidebar .syncdot{display:none}
 .sidebar .searchbtn{background:var(--surface);color:var(--muted)}
 .sidebar .searchbtn kbd{border:0;background:transparent;padding:0;font:inherit;font-size:11px;color:var(--faint);opacity:.65;transition:opacity .15s}
 .sidebar .searchbtn:is(:hover,:focus-visible) kbd{opacity:1}
-.sidebar .side-top .menu{top:calc(100% - 2px);left:4px;width:max-content;min-width:198px;max-width:240px}
-.sidebar .side-top .menu button{white-space:nowrap}
 .pvframe[data-stage="metadata"] .pvscale .sidebar{display:none}
-.sidebar .side-foot{border-top:0}
 .side-group{padding-left:0}
 .side-group .side-head{margin-left:0}
 .navitem .hash{width:16px;height:16px;font-size:16px;line-height:1;border-radius:0}
@@ -300,6 +304,28 @@ html.desktop-app .sidebar{padding-top:44px}
     --field-muted:rgba(255,255,255,.82);--field-hover:rgba(255,255,255,.24);--kbd:rgba(255,255,255,.18);
     --accent-soft:rgba(255,255,255,.26);--accent-dark:#fff;color:#fff}
 :root[data-background="colored"] .pvscale .sidebar .searchbtn{background:rgba(255,255,255,.18)}
-:root[data-background="colored"] .pvscale .sidebar .side-foot .addbtn{background:#fff;color:var(--accent)}
-:root[data-background="colored"] .pvscale .sidebar .side-foot .addbtn .ic{color:var(--accent)}
+:root[data-background="colored"] .pvscale .sidebar .capsule-add{background:#fff;color:var(--accent)}
+}
+
+/* Keep the account outside the scroll area when pinned above the list. */
+.sidebar .side-account-area{width:100%}
+.sidebar:not(.account-at-top) .side-foot:has(.side-account-area){padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.sidebar.account-at-top .side-foot{position:relative;order:-1;flex:none;padding:0 2px 6px}
+.sidebar.account-at-top .side-scroll{--foot:0px;padding-top:6px;scroll-padding-bottom:16px}
+.sidebar.account-at-top .side-capsule .menu{top:calc(100% + 6px);bottom:auto;transform-origin:top left}
+.sidebar .side-account-area.with-search{
+  --inset:6px;--outer-radius:21px;
+  display:flex;flex-direction:column;gap:var(--inset);padding:var(--inset);
+  border-radius:var(--outer-radius);background:var(--side-hover);
+}
+:root .sidebar .with-search .side-capsule{background:transparent;padding:0}
+:root .sidebar .with-search .account-search{
+  background:var(--side-hover);padding-inline:10px;
+  border-radius:calc(var(--outer-radius) - var(--inset));
+}
+:root .sidebar .with-search .account-search:is(:hover,:focus-visible){
+  background:var(--side-bar);color:var(--text);
+}
+@media(max-width:720px){
+  .browse .sidebar-sheet.account-at-top .side-foot{padding:2px 2px 4px}
 }

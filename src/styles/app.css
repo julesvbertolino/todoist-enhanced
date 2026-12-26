@@ -522,7 +522,7 @@ ul{margin:0;padding:0;list-style:none}
 /* one focus ring for the entire product (v1 had none) */
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* every control confirms the press — never a glow, just a small scale */
-.btn:active,.tb:active,.iconbtn:active,.addrow:active,.attn:active,.searchbtn:active,.addbtn:active{transform:scale(.97)}
+.btn:active,.tb:active,.iconbtn:active,.addrow:active,.attn:active,.searchbtn:active{transform:scale(.97)}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 @media (prefers-reduced-motion:no-preference){
@@ -547,7 +547,7 @@ ul{margin:0;padding:0;list-style:none}
 /* Hugeicons draws its stroke on every path; this lets the per-place weights below reach them. */
 .ic *{stroke-width:inherit}
 /* 2px beside semibold labels, 1.5px beside regular body text */
-.btn .ic,.tb .ic,.addbtn .ic,.ptitle .ic{stroke-width:1.75}
+.btn .ic,.tb .ic,.ptitle .ic{stroke-width:1.75}
 .meta .ic,.est .ic,.metrics .ic,.upnext .ic{stroke-width:1.5}
 .ic-sm{width:14px;height:14px}
 .ic-lg{width:20px;height:20px}
@@ -619,9 +619,6 @@ ul{margin:0;padding:0;list-style:none}
 .wsavatar{width:19px;height:19px;flex:0 0 auto;display:grid;place-items:center;border-radius:var(--r-sm);
   color:#fff;font-size:9px;font-weight:700}
 .ws{display:flex;align-items:center;gap:7px;min-width:0;color:var(--text);font-weight:600}
-.addbtn{width:100%;min-height:40px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);
-  border-radius:var(--r-ctl);color:var(--on-accent,#fff);background:var(--accent);font-size:var(--fs-14);font-weight:600;letter-spacing:-.02em}
-.addbtn:hover{background:var(--accent);box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--on-accent,#fff) 12%,transparent)}
 
 /* ==========================================================================
    4. WORKSPACE + PAGE HEADER — identical structure on every list view
