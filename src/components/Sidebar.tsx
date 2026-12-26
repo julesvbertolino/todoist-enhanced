@@ -121,7 +121,7 @@ export function Sidebar({
   const savedPosition = useStore((s) => s.prefs.sidebarAccountPosition);
   const atTop = savedPosition === 'top';
   const searchButton = showSearch && (
-    <button className="searchbtn account-search" aria-label={t('nav.search')} onClick={onSearch}>
+    <button className="searchbtn account-search" onClick={onSearch}>
       <Icon name="search" />
       <span>{t('nav.search')}</span>
       <kbd>⌘K</kbd>
