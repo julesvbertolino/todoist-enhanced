@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DARK_SURFACE, LIGHT_SURFACE, MIN_CONTRAST, colorInk, colorValue, contrast } from './colors';
+import { DARK_SURFACE, LIGHT_SURFACE, MIN_CONTRAST, colorInk, colorValue, contrast, projectColor } from './colors';
 
 const TODOIST_COLOURS = [
   'berry_red', 'red', 'orange', 'yellow', 'olive_green', 'lime_green', 'green', 'mint_green', 'teal', 'sky_blue',
@@ -21,5 +21,15 @@ describe('a project name in its own colour (#384)', () => {
   it('stays the same hue: orange keeps more red than blue', () => {
     const [r, , b] = [1, 3, 5].map((at) => Number.parseInt(colorInk('orange', 'light').slice(at, at + 2), 16));
     expect(r).toBeGreaterThan(b * 2);
+  });
+});
+
+describe('a project in a chart (#496)', () => {
+  it('keeps its own colour, whatever its rank', () => {
+    expect(projectColor({ color: 'berry_red' })).toBe(colorValue('berry_red'));
+  });
+
+  it('is faint once the project is no longer in the snapshot', () => {
+    expect(projectColor(undefined)).toBe('var(--faint)');
   });
 });

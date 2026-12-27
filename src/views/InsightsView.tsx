@@ -1,4 +1,5 @@
 import { SurveyBanner } from '@/components/SurveyBanner';
+import { projectColor } from '@/domain/colors';
 import { matchesDashboardOpen } from '@/domain/dashboardFilters';
 import { viewPrefs } from '@/store/prefs';
 import { Select } from '@/components/Select';
@@ -174,13 +175,13 @@ export function InsightsView({ onOpen }: { onOpen?: (id: string) => void }) {
 
   const byProject: SliceDatum[] = useMemo(
     () =>
-      summary.byProject.map((entry, index) => ({
+      summary.byProject.map((entry) => ({
         key: entry.projectId,
         label: entry.name,
         value: entry.count,
-        color: seriesColor(index),
+        color: projectColor(snapshot.projects[entry.projectId]),
       })),
-    [summary.byProject],
+    [summary.byProject, snapshot.projects],
   );
 
   /* Priority is a fixed set of states, not an open list of series, so it keeps

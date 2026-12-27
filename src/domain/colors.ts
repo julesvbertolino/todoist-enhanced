@@ -33,6 +33,10 @@ export const DEFAULT_COLOR = '#808080';
 export const colorValue = (name: string | undefined | null): string =>
   (name && PALETTE[name]) || DEFAULT_COLOR;
 
+/** A project's own colour, or the faint grey of "Other" for one that is no longer in the snapshot. */
+export const projectColor = (project: { color?: string | null } | undefined): string =>
+  project ? colorValue(project.color) : 'var(--faint)';
+
 /** The same colour at low opacity, for a marker's background chip. */
 export function colorSoft(name: string | undefined | null): string {
   const hex = colorValue(name);
