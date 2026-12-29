@@ -133,12 +133,12 @@ export function SheetGrip({ onClose, close = true }: { onClose: () => void; clos
 }
 
 /** Behind a sheet that is not a dialog: touching it puts the sheet away. */
-export function SheetScrim({ onClick }: { onClick: () => void }) {
+function SheetScrim({ onClick }: { onClick: () => void }) {
   return <div className="sheet-scrim" aria-hidden="true" onClick={onClick} />;
 }
 
 /** The one button at the foot of a menu that is not a dialog. */
-export function SheetDone({ onClose }: { onClose: () => void }) {
+function SheetDone({ onClose }: { onClose: () => void }) {
   const { t } = useT();
   return (
     <div className="sheet-done">
