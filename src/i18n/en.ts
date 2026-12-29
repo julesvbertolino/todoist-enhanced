@@ -1487,6 +1487,7 @@ export const en = {
   'upcoming.earlier': 'Earlier days',
   'upcoming.later': 'Later days',
   'board.previous': 'Previous columns',
+  'board.expandAll': 'Expand all',
   'board.next': 'Next columns',
   'insights.previous': 'Previous period',
   'insights.next': 'Next period',

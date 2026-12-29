@@ -1440,6 +1440,7 @@ export const ptBR: Record<TranslationKey, string> = {
   'upcoming.earlier': 'Dias anteriores',
   'upcoming.later': 'Dias seguintes',
   'board.previous': 'Colunas anteriores',
+  'board.expandAll': 'Expandir tudo',
   'board.next': 'Próximas colunas',
   'insights.previous': 'Período anterior',
   'insights.next': 'Próximo período',
