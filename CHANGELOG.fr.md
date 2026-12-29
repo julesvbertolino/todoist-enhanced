@@ -22,6 +22,10 @@ Chaque ligne est marquée :
 
 🆕 **Restaurez un projet archivé.** Sur la page Mes projets ou d’un espace, affichez les archives et choisissez Restaurer. Il revient au premier niveau avec ses tâches. Archivé par erreur ? Annulez.
 
+🆕 **Repliez les colonnes d’un tableau.** Repliez des colonnes pour faire de la place à celles dont vous avez besoin. Dépliez-les une par une ou toutes à la fois.
+
+🎨 **Un nouveau look pour votre barre latérale.** Votre compte, les notifications et l’ajout de tâche sont maintenant réunis en bas de la barre latérale. Vous les préférez en haut ? Choisissez leur position dans Paramètres → Barre latérale.
+
 🎨 **Repérez les icônes synchronisées avec Todoist.** Le sélecteur d’icônes de vos projets indique celles qui apparaissent aussi dans l’application Todoist, et celles qui restent dans Enhanced.
 
 🎨 **Une interface plus claire et plus calme.** Les titres ressortent, projets et tags sont plus discrets, tableaux et paramètres plus resserrés. La création nomme chaque option. Les réglages de densité et de style des tâches disparaissent au profit d’un seul affichage.
@@ -39,6 +43,8 @@ Chaque ligne est marquée :
 🎨 **Vos projets dans votre ordre.** Un projet et la Boîte de réception affichent les tâches comme vous les avez rangées, comme dans Todoist. Choisissez Priorité ou un autre tri dans Affichage quand vous voulez.
 
 🎨 **L’app est plus rapide.**
+
+🐛 **Les projets ont maintenant la bonne couleur dans la revue hebdomadaire.** Les graphiques de la revue hebdomadaire et du tableau de bord affichent désormais la couleur de chaque projet.
 
 🐛 **Vos listes suivent l’ordre de la barre latérale.** À date et priorité égales, Ma semaine, les tags et les filtres classent les tâches par projet, comme dans la barre latérale. Une tâche avec une heure passe devant.
 

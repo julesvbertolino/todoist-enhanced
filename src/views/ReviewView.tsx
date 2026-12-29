@@ -16,14 +16,14 @@ import { useStore } from '@/store/store';
 import { completionTick } from '@/store/tick';
 import { navigate } from '@/hooks/useRoute';
 import { rootItems } from '@/store/selectors';
-import { markerStyle } from '@/domain/colors';
+import { markerStyle, projectColor } from '@/domain/colors';
 import { nextOccurrence, nextOccurrenceLabel } from '@/domain/nextOccurrence';
 import { formatDuration, effectiveEstimate } from '@/domain/estimates';
 import { dueDate, formatRelativeDay } from '@/domain/dates';
 import { isCountableCompletion, summariseInsights } from '@/domain/insights';
 import { summariseLoad, weeklyCapacity } from '@/domain/load';
 import {
-  Bars, ChartCard, Donut, SplitBar, seriesColor,
+  Bars, ChartCard, Donut, SplitBar,
   type BarDatum, type SliceDatum,
 } from '@/components/charts';
 import { intlDate } from '@/lib/intl';
@@ -211,11 +211,11 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
       value: summary.priorities[`p${p}` as 'p1'],
       color: `var(--p${p})`,
     }));
-    const byProject: SliceDatum[] = summary.byProject.map((entry, at) => ({
+    const byProject: SliceDatum[] = summary.byProject.map((entry) => ({
       key: entry.projectId,
       label: entry.name,
       value: entry.count,
-      color: seriesColor(at),
+      color: projectColor(snapshot.projects[entry.projectId]),
     }));
     /* The seven days of the week under review, in order, including the ones
        nothing was finished on — a gap is part of the shape — each carrying the

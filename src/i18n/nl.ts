@@ -1440,6 +1440,7 @@ export const nl: Record<TranslationKey, string> = {
   'upcoming.earlier': 'Eerdere dagen',
   'upcoming.later': 'Latere dagen',
   'board.previous': 'Vorige kolommen',
+  'board.expandAll': 'Alles uitklappen',
   'board.next': 'Volgende kolommen',
   'insights.previous': 'Vorige periode',
   'insights.next': 'Volgende periode',

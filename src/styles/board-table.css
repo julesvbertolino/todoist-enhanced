@@ -293,3 +293,23 @@
 .boarddots i{width:8px;height:8px;border-radius:var(--r-full);background:var(--border-strong);transition:width .2s ease,background-color .2s ease}
 .boarddots i.on{width:22px;background:var(--accent)}
 }
+
+.boardnav{gap:8px;align-items:center}
+.boardnav .btn.quiet{color:var(--text)}
+.board > *:has(> .col.collapsed){flex-basis:46px}
+.board .col.collapsed{padding:0;min-height:180px}
+.board .col.collapsed.dropping{background:var(--accent-soft);outline:2px solid var(--accent);outline-offset:-2px}
+.board-rail{width:100%;min-height:180px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 6px;border:0;border-radius:20px;background:transparent;color:var(--text);cursor:pointer}
+.board-rail:hover{background:var(--hover)}
+.board-rail:focus-visible,.board-collapse:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.board-rail strong{writing-mode:vertical-rl;overflow:hidden;text-overflow:ellipsis;max-height:var(--board-h,400px)}
+.board-rail small{color:var(--muted)}
+.board-collapse{flex:none}
+@media (max-width:720px){
+  .board > *:has(> .col.collapsed){flex-basis:var(--colw,272px)}
+  .board .col.collapsed,.board-rail{min-height:0}
+  .board-rail{flex-direction:row;padding:14px;min-height:52px}
+  .board-rail strong{writing-mode:horizontal-tb;flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
+@media (min-width:721px){.boardnav{display:flex;position:static;height:auto;margin:0 0 10px;justify-content:flex-end}.boardnav .pager{position:static}}

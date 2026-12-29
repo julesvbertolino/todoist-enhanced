@@ -95,6 +95,10 @@ the control and understand the result without reading a second explanation.
 
 🆕 **Restore an archived project.** On My projects or a workspace page, show archived projects and press Restore. It comes back at the top level with its tasks. Archived by mistake? Press Undo.
 
+🆕 **Fold the columns of a board.** Collapse columns to make room for the ones you need. Expand them individually or all at once.
+
+🎨 **A new look for your sidebar.** Your account, notifications and Add task are now together at the bottom of the sidebar. Prefer them at the top? Choose their position in Settings → Sidebar.
+
 🎨 **See which icons sync with Todoist.** The icon selector for your projects shows which icons also appear in the official Todoist app, and which ones only stay in Enhanced.
 
 🎨 **A clearer, calmer look.** Task titles stand out, projects and tags are quieter, and boards and settings are tighter. New tasks name each option. Density and task style settings are gone: one well-spaced look.
@@ -112,6 +116,8 @@ the control and understand the result without reading a second explanation.
 🎨 **Projects open in your order.** A project and the Inbox now show tasks as you arranged them, like in Todoist. Choose Priority or another sort in Display whenever you prefer.
 
 🎨 **The app is faster.**
+
+🐛 **Projects in weekly review have the right colour now.** Project charts in Weekly Review and the dashboard now show each project's own colour.
 
 🐛 **Your lists follow your sidebar’s order.** When tasks share a date and a priority, My week, tags and filters now list them project by project, as in your sidebar. A task with a time comes first.
 

@@ -92,7 +92,7 @@ interface ModeSurfaceProps {
 export function ModeSurface(props: ModeSurfaceProps) {
   const { mode } = props;
   if (mode === 'table') return <GroupedTable {...props} />;
-  if (mode === 'board') return <BoardSurface {...props} />;
+  if (mode === 'board') return <BoardSurface key={`${props.viewKey ?? 'board'}:${props.group}`} {...props} />;
   return <ListSurface {...props} />;
 }
 
@@ -215,6 +215,19 @@ const EDGE_REPEAT_MS = 900;
 const columnGap = (board: HTMLElement): number =>
   parseFloat(getComputedStyle(board).columnGap || '16') || 16;
 
+const childPosition = (child: HTMLElement, board: HTMLElement) => child.offsetLeft - board.offsetLeft;
+const columnIndex = (board: HTMLElement) => {
+  const children = Array.from(board.children) as HTMLElement[];
+  // The final page may be clamped before its left edge reaches the viewport.
+  const maxScroll = board.scrollWidth - board.clientWidth;
+  if (window.matchMedia('(max-width:720px)').matches && maxScroll > 1 && board.scrollLeft >= maxScroll - 1) {
+    return Math.max(0, children.length - 1);
+  }
+  let result = 0;
+  children.forEach((child, index) => { if (childPosition(child, board) <= board.scrollLeft + 2) result = index; });
+  return result;
+};
+
 function BoardSurface(props: ModeSurfaceProps) {
   const { t, locale } = useT();
   const groups = useGrouped(props);
@@ -231,6 +244,22 @@ function BoardSurface(props: ModeSurfaceProps) {
       dropTarget: groupDropTarget(props.group, g.key) }));
 
   const boardRef = useRef<HTMLDivElement>(null);
+  const storageKey = `enhanced:board-collapse:${JSON.stringify([props.viewKey ?? 'board', props.group])}`;
+  const [collapsed, setCollapsed] = useState<string[]>(() => {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+      return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === 'string') : [];
+    } catch { return []; }
+  });
+  const setColumnCollapsed = (id: string, value: boolean) => {
+    setCollapsed((previous) => {
+      const next = value ? [...new Set([...previous, id])] : previous.filter((entry) => entry !== id);
+      try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* Storage can be disabled. */ }
+      return next;
+    });
+    requestAnimationFrame(() => boardRef.current?.querySelector<HTMLButtonElement>(`[data-collapse-id="${CSS.escape(id)}"]`)?.focus());
+  };
+  const hasCollapsed = columns.some((column) => collapsed.includes(column.id));
   const [sectionDragPreview, setSectionDragPreview] = useState<{ id: string; x: number; y: number; over: string | null } | null>(null);
   const sectionIds = columns.filter((column) => column.onRename).map((column) => column.id);
   const position = sectionDragPreview?.over?.match(/^section-slot:(.+):(before|after)$/);
@@ -238,12 +267,26 @@ function BoardSurface(props: ModeSurfaceProps) {
   const next = sectionDragPreview && position
     ? reorderRelative(sectionIds, sectionDragPreview.id, position[1], position[2] as 'before' | 'after') : sectionIds;
   const to = sectionDragPreview ? next.indexOf(sectionDragPreview.id) : -1;
-  const columnStride = () => (boardRef.current?.querySelector<HTMLElement>('.col')?.offsetWidth ?? page?.width ?? 0)
-    + (boardRef.current ? columnGap(boardRef.current) : 0);
+  const draggedWidth = () => {
+    const board = boardRef.current;
+    const index = columns.findIndex((column) => column.id === sectionDragPreview?.id);
+    const child = board?.children.item(index) as HTMLElement | null;
+    return (child?.offsetWidth ?? 0) + (board ? columnGap(board) : 0);
+  };
+  const placeholderShift = () => {
+    const board = boardRef.current;
+    if (!board || from < 0 || to < 0 || from === to) return 0;
+    const start = columns.findIndex((column) => column.id === sectionIds[from]);
+    const end = columns.findIndex((column) => column.id === sectionIds[to]);
+    const a = board.children.item(start) as HTMLElement | null;
+    const b = board.children.item(end) as HTMLElement | null;
+    if (!a || !b) return 0;
+    return b.offsetLeft - a.offsetLeft + (to > from ? b.offsetWidth - a.offsetWidth : 0);
+  };
   const columnShift = (id: string) => {
     if (!sectionDragPreview || from < 0 || to < 0 || id === sectionDragPreview.id) return 0;
     const index = sectionIds.indexOf(id);
-    const stride = columnStride();
+    const stride = draggedWidth();
     if (from < to && index > from && index <= to) return -stride;
     if (from > to && index >= to && index < from) return stride;
     return 0;
@@ -276,7 +319,7 @@ function BoardSurface(props: ModeSurfaceProps) {
       const peek = count === 1 && slots > 1 && available <= 720 ? PHONE_PEEK : 0;
       const width = Math.min(COLUMN_MAX, (available - (count - 1) * gap - peek) / count);
       setPage((was) => (was?.count === count && Math.abs(was.width - width) < 0.5 ? was : { count, width }));
-      setAt(Math.round(board.scrollLeft / Math.max(1, width + gap)));
+      setAt(columnIndex(board));
       const max = board.scrollWidth - board.clientWidth;
       setReach({ left: board.scrollLeft > 1, right: board.scrollLeft < max - 1 });
       /* A column is as tall as the room left under the page header, and scrolls
@@ -299,15 +342,16 @@ function BoardSurface(props: ModeSurfaceProps) {
       board.removeEventListener('scroll', measure);
       observer.disconnect();
     };
-  }, [slots]);
+  }, [slots, collapsed]);
 
   /** Turns a whole page: the next columns take exactly the place of these. */
   const step = (direction: -1 | 1) => {
     const board = boardRef.current;
     if (!board || !page) return;
-    const stride = page.width + columnGap(board);
-    const at = Math.round(board.scrollLeft / stride);
-    board.scrollTo({ left: (at + direction * page.count) * stride, behavior: 'smooth' });
+    const at = columnIndex(board);
+    const index = Math.max(0, Math.min(board.children.length - 1, at + direction * page.count));
+    const target = board.children.item(index) as HTMLElement | null;
+    if (target) board.scrollTo({ left: childPosition(target, board), behavior: 'smooth' });
   };
 
   /* A card held at the board's edge turns the page, once, then again every
@@ -363,8 +407,14 @@ function BoardSurface(props: ModeSurfaceProps) {
     /* A board runs past the reading measure, to the right; what is read
        above it does not. */
     <div className="mode">
-      {(reach.left || reach.right) && (
+      {(reach.left || reach.right || hasCollapsed) && (
         <div className="boardnav">
+          {hasCollapsed && <button className="btn quiet sm" onClick={() => {
+            const first = columns.find((column) => collapsed.includes(column.id));
+            setCollapsed([]);
+            try { localStorage.removeItem(storageKey); } catch { /* Storage can be disabled. */ }
+            if (first) requestAnimationFrame(() => boardRef.current?.querySelector<HTMLButtonElement>(`[data-collapse-id="${CSS.escape(first.id)}"]`)?.focus());
+          }}>{t('board.expandAll')}</button>}
           <span className="pager">
             <button
               className="iconbtn"
@@ -415,11 +465,15 @@ function BoardSurface(props: ModeSurfaceProps) {
           if (column.items.length === 0) parts.length = 0;
           const body = (isOver: boolean) => (
             <>
-            {sectionDragPreview?.id === column.id && from >= 0 && to >= 0 && <div className="board-section-placeholder" aria-hidden="true" style={{ transform: `translateX(${(to - from) * columnStride()}px)` }} />}
-            <section className={`col${draggingId && !column.dropTarget && !props.boardColumns && props.group !== 'none' ? ' not-target' : ''}${column.accent ? ` accent-${column.accent}` : ''}${isOver ? ` dropping${props.sort !== 'manual' ? ' sorted-drop' : ''}` : ''}${sectionDragPreview?.id === column.id ? ' section-carrying' : sectionDragPreview && column.onRename ? ' section-shifting' : ''}`}
+            {sectionDragPreview?.id === column.id && from >= 0 && to >= 0 && <div className="board-section-placeholder" aria-hidden="true" style={{ transform: `translateX(${placeholderShift()}px)` }} />}
+            <section className={`col${collapsed.includes(column.id) ? ' collapsed' : ''}${draggingId && !column.dropTarget && !props.boardColumns && props.group !== 'none' ? ' not-target' : ''}${column.accent ? ` accent-${column.accent}` : ''}${isOver ? ` dropping${props.sort !== 'manual' ? ' sorted-drop' : ''}` : ''}${sectionDragPreview?.id === column.id ? ' section-carrying' : sectionDragPreview && column.onRename ? ' section-shifting' : ''}`}
               style={sectionDragPreview?.id === column.id ? { transform: `translate(${sectionDragPreview.x}px, ${sectionDragPreview.y}px)` } : column.onRename && sectionDragPreview ? { transform: `translateX(${columnShift(column.id)}px)` } : undefined}>
             {column.onRename && <BoardSectionSlots id={column.id} />}
+            {collapsed.includes(column.id) ? <button className="board-rail" data-collapse-id={column.id} aria-expanded="false" aria-label={t('nav.expandGroup', { name: column.title })} onClick={() => setColumnCollapsed(column.id, false)}>
+              <Icon name="arrow-right" size="sm" /><strong>{column.title}</strong><small>{load.taskCount}</small>
+            </button> : <>
             <BoardSectionHeader id={column.onRename ? column.id : undefined}>
+              <button className="iconbtn sm board-collapse" data-collapse-id={column.id} aria-expanded="true" aria-label={t('nav.collapseGroup', { name: column.title })} onClick={() => setColumnCollapsed(column.id, true)}><Icon name="caret" size="sm" /></button>
               <div className="chead-title">
                 {column.onRename ? (
                   <SectionName
@@ -479,6 +533,7 @@ function BoardSurface(props: ModeSurfaceProps) {
                 {t('nav.addTaskHere')}
               </button>
             )}
+            </>}
             </section>
             </>
           );

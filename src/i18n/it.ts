@@ -1440,6 +1440,7 @@ export const it: Record<TranslationKey, string> = {
   'upcoming.earlier': 'Giorni precedenti',
   'upcoming.later': 'Giorni successivi',
   'board.previous': 'Colonne precedenti',
+  'board.expandAll': 'Espandi tutto',
   'board.next': 'Colonne successive',
   'insights.previous': 'Periodo precedente',
   'insights.next': 'Periodo successivo',

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 500 281.25">
+  <defs>
+    <linearGradient id="background" x2="1" y2="1"><stop stop-color="#FAFAFC"/><stop offset="1" stop-color="#E9EAF0"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-30%" width="140%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#252532" flood-opacity=".12"/></filter>
+    <filter id="cursor-shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-opacity=".22"/></filter>
+  </defs>
+  <rect width="500" height="281.25" rx="18" fill="url(#background)"/>
+  <g transform="translate(4 -18) scale(1.14)">
+  <!-- Board columns, drawn at the scale at which the action can be read. -->
+  <rect x="39" y="39" width="282" height="203" rx="17" fill="#F2F1F3"/>
+  <path d="m61 66 5 5 5-5" fill="none" stroke="#706D70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="83" y="73" fill="#252532" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="700">To do</text>
+  <text x="83" y="94" fill="#706D70" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15">2 tasks</text>
+  <g filter="url(#shadow)">
+    <rect x="52" y="108" width="256" height="48" rx="10" fill="#fff"/>
+    <rect x="52" y="167" width="256" height="48" rx="10" fill="#fff"/>
+  </g>
+  <rect x="67" y="123" width="17" height="17" rx="5" fill="none" stroke="#BC3830" stroke-width="2"/>
+  <text x="95" y="140" fill="#252532" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="500">Prepare the launch</text>
+  <rect x="67" y="182" width="17" height="17" rx="5" fill="none" stroke="#706D70" stroke-width="2"/>
+  <text x="95" y="199" fill="#252532" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="500">Review the design</text>
+  <!-- A collapsed column with the same caret, name and count as the real board. -->
+  <rect x="336" y="39" width="59" height="203" rx="17" fill="#E7E6E9"/>
+  <circle cx="365.5" cy="69" r="16" fill="#FFF0ED"/>
+  <path d="M360 69h11m-4-4 4 4-4 4" fill="none" stroke="#BC3830" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text transform="translate(359 99) rotate(90)" fill="#252532" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="700">In progress</text>
+  <text x="365.5" y="225" text-anchor="middle" fill="#706D70" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15">2</text>
+  <!-- A single pointer marks the expand control. -->
+  <path d="M377 75v23l6.5-5 4 9 5-2-4-9 8-1z" fill="#252532" stroke="#fff" stroke-width="2" stroke-linejoin="round" filter="url(#cursor-shadow)"/>
+  </g>
+</svg>

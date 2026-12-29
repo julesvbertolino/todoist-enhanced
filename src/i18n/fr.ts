@@ -1489,6 +1489,7 @@ export const fr: Record<TranslationKey, string> = {
   'upcoming.earlier': 'Jours précédents',
   'upcoming.later': 'Jours suivants',
   'board.previous': 'Colonnes précédentes',
+  'board.expandAll': 'Tout déplier',
   'board.next': 'Colonnes suivantes',
   'insights.previous': 'Période précédente',
   'insights.next': 'Période suivante',
