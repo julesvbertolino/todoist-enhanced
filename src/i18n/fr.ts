@@ -1,3 +1,4 @@
+import { defaultViewNames } from './viewNames';
 import type { TranslationKey } from './en';
 
 export const fr: Record<TranslationKey, string> = {
@@ -1937,7 +1938,9 @@ export const fr: Record<TranslationKey, string> = {
   'checklist.remove': 'Retirer cet élément',
   'checklist.full': 'La description a atteint la limite de Todoist, 16 383 caractères : cet élément n’a pas été ajouté. Rien n’a été coupé.',
   'views.label': 'Vues de ce projet',
-  'views.default': 'Vue principale',
+  'settings.syncWarning': 'Vos réglages approchent de la limite de synchronisation. Supprimez les vues enregistrées inutilisées.',
+  'settings.syncPaused': 'Synchronisation des réglages en pause. Supprimez des vues enregistrées inutilisées pour la reprendre.',
+  'views.default': defaultViewNames['fr'],
   'views.add': 'Ajouter une vue',
   'views.panel': 'Vue',
   'views.panelNew': 'Ajouter une vue',

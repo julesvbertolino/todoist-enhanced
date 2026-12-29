@@ -1,3 +1,4 @@
+import { defaultViewNames } from './viewNames';
 import type { TranslationKey } from './en';
 
 /** Italian interface texts. Keys follow en.ts; a missing one fails the typecheck. */
@@ -1869,7 +1870,9 @@ export const it: Record<TranslationKey, string> = {
   'checklist.remove': 'Rimuovi questa voce',
   'checklist.full': 'La descrizione è al limite di Todoist di 16.383 caratteri, quindi la voce non è stata aggiunta. Nulla è stato tagliato.',
   'views.label': 'Viste di questo progetto',
-  'views.default': 'Vista principale',
+  'settings.syncWarning': 'Le impostazioni sono vicine al limite di sincronizzazione. Elimina le viste salvate inutilizzate.',
+  'settings.syncPaused': 'Sincronizzazione delle impostazioni in pausa. Elimina le viste salvate inutilizzate per riprenderla.',
+  'views.default': defaultViewNames['it'],
   'views.add': 'Aggiungi una vista',
   'views.panel': 'Vista',
   'views.panelNew': 'Aggiungi una vista',

@@ -189,3 +189,20 @@ it('keeps a task added while the preference read is in flight', async () => {
   expect(Object.values(useStore.getState().snapshot.items).map(item => item.content)).toEqual(['New task']);
   expect(writtenHour12()).toBe(true);
 });
+
+it('leaves legacy comments alone until a real change and never sends an oversized snapshot', async () => {
+  const comment = accountSays(false, 1);
+  comment.content = comment.content.split('\n')[0] + '\n\n{"onboarded":true}';
+  start(false, comment);
+  const state = useStore.getState();
+  await state.ensurePreferencesTask();
+  expect(sent).not.toHaveBeenCalled();
+  useStore.setState({ prefs: { ...state.prefs, workspaceOrder: ['x'.repeat(15000)] } });
+  await state.ensurePreferencesTask(true);
+  expect(sent).not.toHaveBeenCalled();
+  useStore.setState({ prefs: { ...state.prefs, hour12: true } });
+  await state.ensurePreferencesTask(true);
+  expect(writtenHour12()).toBe(true);
+  await state.ensurePreferencesTask();
+  expect(sent).toHaveBeenCalledTimes(1);
+});

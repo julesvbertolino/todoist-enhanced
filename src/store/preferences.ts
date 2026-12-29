@@ -11,7 +11,7 @@ import { setMonthLabel, setWeekLabel, type Note, type Snapshot } from '@/domain/
 import { defaultSidebarNav } from '@/domain/sidebar';
 import { detectLocale, loadLocale, translate } from '@/i18n';
 import { buildDemoSnapshot } from '@/demo/demoData';
-import { defaultPreferences, settingsKey, hydratePreferences, viewPrefs as readViewPrefs, PREFERENCES_TASK_CONTENT, SETTINGS_COMMENT_MARKER, mergeSynced, readSettingsComment, settingsCommentContent, settingsCommentMatches, syncedPreferences, type Preferences } from './prefs';
+import { defaultPreferences, settingsKey, hydratePreferences, viewPrefs as readViewPrefs, PREFERENCES_TASK_CONTENT, SETTINGS_BUDGET, SETTINGS_COMMENT_MARKER, mergeSynced, readSettingsComment, settingsCommentContent, settingsCommentMatches, syncedPreferences, type Preferences } from './prefs';
 import { schedulePersist } from './helpers';
 import type { AppState } from './types';
 import { hasOnboarded, markOnboarded } from '@/domain/onboarding';
@@ -221,7 +221,9 @@ export function withOnboarding(snapshot: Snapshot, prefs: Preferences): Preferen
   if (!userId) return prefs;
   const comment = settingsComments(snapshot)[0];
   const stored = comment ? readSettingsComment(comment.content) : null;
-  const setUpElsewhere = stored ? stored.onboarded !== false : Boolean(legacySettingsTask(snapshot));
+  const setUpElsewhere = stored
+    ? stored.onboarded ?? ((stored.v ?? 1) < 2)
+    : Boolean(legacySettingsTask(snapshot));
   if (setUpElsewhere || prefs.onboarded) markOnboarded(userId);
   return hasOnboarded(userId) && !prefs.onboarded ? { ...prefs, onboarded: true } : prefs;
 }
@@ -360,6 +362,8 @@ export const createPreferencesSlice: Slice<PreferencesSlice> = (set, get) => ({
       const inbox = snapshot.user?.inbox_project_id;
       if (!inbox) return;
 
+      // Keep local edits journaled without fetching all comments on each poll.
+      if (localChange && settingsCommentContent(get().prefs).length > SETTINGS_BUDGET) return;
       let comments = settingsComments(snapshot);
       // Offline edits may update a known, readable comment; never create or
       // overwrite one while its account state is unknown or unreadable.
@@ -420,6 +424,7 @@ export const createPreferencesSlice: Slice<PreferencesSlice> = (set, get) => ({
       const [current, ...duplicates] = comments;
       const prefs = get().prefs;
       const content = settingsCommentContent(prefs);
+      if (content.length > SETTINGS_BUDGET) return;
       const commands: Command[] = [];
       let tempId: string | null = null;
 
@@ -429,7 +434,8 @@ export const createPreferencesSlice: Slice<PreferencesSlice> = (set, get) => ({
           type: 'note_add', uuid: newUuid(), temp_id: tempId,
           args: { project_id: inbox, content },
         });
-      } else if (!settingsCommentMatches(current.content, prefs)) {
+      } else if ((localChange || (readSettingsComment(current.content)?.v ?? 1) >= 2)
+        && !settingsCommentMatches(current.content, prefs)) {
         /* Todoist refused exactly this text: sending it again on every sync
            only repeats the refusal. It waits for a setting to change. */
         if (refusedSettings === settingsKey(prefs)) return;

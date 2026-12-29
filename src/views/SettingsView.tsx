@@ -7,7 +7,7 @@ import { HireNote } from '@/components/HireNote';
 import { MacAppCard } from '@/components/MacApp';
 import { EstimateConversion } from '@/components/overlays/EstimateConversion';
 import { canStoreDurations } from '@/domain/estimates';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BrandIcon, Icon, type IconName } from '@/components/Icon';
 import { Select } from '@/components/Select';
 import { COMPLETION_SOUNDS, playCompletionSound, type CompletionChoice, type CompletionSound } from '@/lib/completionSound';
@@ -21,7 +21,7 @@ import { avatarUrl } from '@/domain/colors';
 import { formatDuration, parseDurationInput } from '@/domain/estimates';
 import { defaultCapacity, weeklyCapacity, type DailyCapacity } from '@/domain/load';
 import { DATE_FORMATS, formatDay, type DateFormat } from '@/domain/dates';
-import { FALLBACK_HOME, HOME_VIEWS, type HomeView } from '@/store/prefs';
+import { FALLBACK_HOME, HOME_VIEWS, settingsCommentContent, SETTINGS_WARNING, SETTINGS_BUDGET, type HomeView } from '@/store/prefs';
 import { DEFAULT_MONTH_LABEL, DEFAULT_WEEK_LABEL } from '@/domain/types';
 import { DUST_MONTHS, isDustMonths } from '@/domain/views';
 import type { Locale, TranslationKey } from '@/i18n';
@@ -98,6 +98,7 @@ export function SettingsView() {
 
   const groupsInSidebar = projectTree(useDataSnapshot(), prefs.workspaceOrder);
 
+  const size = useMemo(() => settingsCommentContent(prefs).length, [prefs]);
   const weekly = weeklyCapacity(prefs.dailyCapacity, prefs.weeklyCapacityOverride);
 
   return (
@@ -108,6 +109,9 @@ export function SettingsView() {
         </div>
 
       </div>
+      {size >= SETTINGS_WARNING && <p className="capalert" role="status">
+        {t(size > SETTINGS_BUDGET ? 'settings.syncPaused' : 'settings.syncWarning')}
+      </p>}
       <HireNote />
       <SurveyBanner />
 

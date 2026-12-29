@@ -1,3 +1,4 @@
+import { defaultViewNames } from './viewNames';
 import type { TranslationKey } from './en';
 
 /** Brazilian Portuguese interface texts. Keys follow en.ts; a missing one fails the typecheck. */
@@ -1869,7 +1870,9 @@ export const ptBR: Record<TranslationKey, string> = {
   'checklist.remove': 'Remover este item',
   'checklist.full': 'A descrição está no limite do Todoist de 16.383 caracteres, então o item não foi adicionado. Nada foi cortado.',
   'views.label': 'Visualizações deste projeto',
-  'views.default': 'Visualização principal',
+  'settings.syncWarning': 'Suas configurações estão perto do limite de sincronização. Exclua visualizações salvas sem uso.',
+  'settings.syncPaused': 'Sincronização de configurações pausada. Exclua visualizações salvas sem uso para retomar.',
+  'views.default': defaultViewNames['pt-BR'],
   'views.add': 'Adicionar visualização',
   'views.panel': 'Visualização',
   'views.panelNew': 'Adicionar visualização',

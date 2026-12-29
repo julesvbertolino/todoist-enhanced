@@ -1,3 +1,4 @@
+import { defaultViewNames } from './viewNames';
 import type { TranslationKey } from './en';
 
 /** Dutch interface texts. Keys follow en.ts; a missing one fails the typecheck. */
@@ -1869,7 +1870,9 @@ export const nl: Record<TranslationKey, string> = {
   'checklist.remove': 'Dit item verwijderen',
   'checklist.full': 'De beschrijving zit op de Todoist-limiet van 16.383 tekens, dus dit item is niet toegevoegd. Er is niets afgekapt.',
   'views.label': 'Weergaven van dit project',
-  'views.default': 'Hoofdweergave',
+  'settings.syncWarning': 'Je instellingen naderen de synchronisatielimiet. Verwijder ongebruikte opgeslagen weergaven.',
+  'settings.syncPaused': 'Synchronisatie van instellingen gepauzeerd. Verwijder ongebruikte opgeslagen weergaven om door te gaan.',
+  'views.default': defaultViewNames['nl'],
   'views.add': 'Weergave toevoegen',
   'views.panel': 'Weergave',
   'views.panelNew': 'Weergave toevoegen',

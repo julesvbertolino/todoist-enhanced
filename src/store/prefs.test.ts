@@ -372,19 +372,65 @@ describe('survey invitation preferences', () => {
   });
 });
 
-describe('the settings comment stays under Todoist\'s limit', () => {
-  it('cuts the views, not the settings, when the text would be refused, and matches its own cut', async () => {
-    const { defaultPreferences, settingsCommentContent, settingsCommentMatches, SETTINGS_BUDGET } = await import('./prefs');
-    const base = defaultPreferences('en');
-    const views = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`project:p${String(i).padStart(3, '0')}~tab`, {
-      ...base.views['week'] ?? { mode: 'board', group: 'none', sort: 'priority', calendar: undefined, matrix: undefined },
-      mode: 'board' as const, group: 'none' as const, sort: 'priority' as const,
-      filters: { assignees: null, workspaces: [], projects: [], labels: ['waiting'], priorities: [], estimated: null, includeScheduled: true, showSubtasks: true, showCompleted: false },
-    }]));
-    const prefs = { ...base, views } as typeof base;
-    const content = settingsCommentContent(prefs);
-    expect(content.length).toBeLessThanOrEqual(SETTINGS_BUDGET + 200);
-    expect(content.length).toBeLessThan(15_000);
-    expect(settingsCommentMatches(content, prefs)).toBe(true);
+describe('compact account settings (#695)', () => {
+  it('resets shared choices, retaining device filters, widths and the selected tab', () => {
+    const local = prefs({
+      locale: 'fr', theme: 'dark', sidebarCollapsed: true, activeViews: { site: 'x' },
+      projectViews: { site: { tabs: [{ id: 'main', name: 'Travail' }] } },
+      views: {
+        'project:site': { ...boardProject, filters: { ...boardProject.filters, labels: ['mine'] }, tableWidths: { title: 140 } },
+        'project:site~x': { ...boardProject, filters: { ...boardProject.filters, labels: ['old'] } },
+      },
+    });
+    const text = settingsCommentContent(prefs(), 1);
+    expect(readSettingsComment(text)).toEqual({ savedAt: 1, v: 2 });
+    const next = mergeSynced(local, readSettingsComment(text)!, 'fr');
+    expect(next).toMatchObject({ locale: 'en', theme: 'system', sidebarCollapsed: true, activeViews: { site: 'x' } });
+    expect(next.projectViews).toEqual({});
+    expect(next.views['project:site']).toMatchObject({ mode: 'list', filters: { labels: ['mine'] }, tableWidths: { title: 140 } });
+    expect(next.views['project:site~x']).toEqual(defaultViewPrefs('project:site~x'));
+    expect(settingsCommentMatches(text, next)).toBe(true);
+    expect(mergeSynced(local, { savedAt: 1 }, 'fr').theme).toBe('dark');
+  });
+
+  it('preserves renamed single tabs and writes the same text irrespective of insertion order', () => {
+    const main = { tabs: [{ id: 'main', name: 'Vue principale' }] };
+    const custom = { tabs: [{ id: 'main', name: 'Lancement' }] };
+    const other = { tabs: [{ id: 'x', name: 'Vue principale' }] };
+    const first = settingsCommentContent(prefs({ locale: 'fr', projectViews: { main, custom, other } }), 1);
+    expect(readSettingsComment(first)?.projectViews).toEqual({ custom, other });
+    expect(first).toBe(settingsCommentContent(prefs({ locale: 'fr', projectViews: { other, custom, main } }), 1));
+  });
+
+  it('round-trips both formats at under 40% of the full size', () => {
+    const heavy = prefs({ theme: 'dark', quickThreshold: 10 });
+    for (let i = 0; i < 60; i++) {
+      const id = 'p' + i;
+      const key = 'project:' + id;
+      heavy.views[key] = defaultViewPrefs(key);
+      const tabs = [{ id: 'main', name: 'Main view' }];
+      if (i < 10) for (const name of ['Focus', 'Waiting']) {
+        tabs.push({ id: name.toLowerCase(), name });
+        const saved = defaultViewPrefs(key + '~' + name.toLowerCase());
+        saved.filters.labels = [name];
+        heavy.views[key + '~' + name.toLowerCase()] = saved;
+      }
+      heavy.projectViews[id] = { tabs };
+    }
+    for (let i = 0; i < 18; i++) {
+      const key = (i % 2 ? 'label:' : 'filter:') + i;
+      heavy.views[key] = defaultViewPrefs(key);
+    }
+    const legacy = SETTINGS_COMMENT_MARKER + '\n\n' + JSON.stringify({ ...syncedPreferences(heavy), savedAt: 1 });
+    const compact = settingsCommentContent(heavy, 1);
+    expect(compact.length).toBeLessThanOrEqual(legacy.length * 0.4);
+    expect(readSettingsComment(compact)?.views?.['project:p0~focus']).toEqual({ filters: { labels: ['Focus'] } });
+    const mixed = legacy.replace('{', '{"v":2,');
+    for (const text of [legacy, compact, mixed]) {
+      const merged = mergeSynced(prefs(), readSettingsComment(text)!, 'en');
+      expect(merged.views['project:p0~focus']).toEqual(heavy.views['project:p0~focus']);
+      expect(settingsCommentMatches(text, merged)).toBe(true);
+      expect(settingsCommentContent(merged, 1)).toBe(compact);
+    }
   });
 });

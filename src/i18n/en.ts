@@ -1,3 +1,4 @@
+import { defaultViewNames } from './viewNames';
 export const en = {
   'status.title': 'Status',
   'status.set': 'Set a status',
@@ -1937,7 +1938,9 @@ export const en = {
   'checklist.remove': 'Remove this item',
   'checklist.full': 'The description is at Todoist’s limit of 16,383 characters, so this item was not added. Nothing was cut.',
   'views.label': 'Views of this project',
-  'views.default': 'Main view',
+  'settings.syncWarning': 'Settings are close to the sync limit. Remove unused saved views to keep syncing.',
+  'settings.syncPaused': 'Settings sync is paused. Remove unused saved views to resume syncing.',
+  'views.default': defaultViewNames['en'],
   'views.add': 'Add a view',
   'views.panel': 'View',
   'views.panelNew': 'Add a view',
