@@ -370,6 +370,8 @@ export const createPreferencesSlice: Slice<PreferencesSlice> = (set, get) => ({
         const fetched = await fetchSettingsComments(inbox);
         if (!stillOwner() || fetched === null) return;
         if (fetched.length) {
+          // Local edits can land while the comments request holds the network turn.
+          snapshot = get().snapshot;
           const notes = { ...snapshot.notes };
           for (const note of fetched) notes[note.id] = note;
           snapshot = { ...snapshot, notes };

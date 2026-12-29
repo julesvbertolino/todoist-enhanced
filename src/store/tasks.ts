@@ -643,7 +643,7 @@ export const createTasksSlice: Slice<TasksSlice> = (set, get) => ({
     return Boolean(await get().createTaskId(args));
   },
   /** The composer keeps this identity if attaching a comment needs a retry. */
-  async createTaskId(args) {
+  async createTaskId(args, events) {
     const { snapshot, prefs } = get();
     if (typeof args.responsible_uid === 'string' && !canAssign(snapshot, String(args.project_id ?? snapshot.user?.inbox_project_id ?? ''), args.responsible_uid)) {
       get().toast(translate(prefs.locale, 'assignee.invalid'));
@@ -655,7 +655,11 @@ export const createTasksSlice: Slice<TasksSlice> = (set, get) => ({
     const tempId = Object.keys(planned.items)[0];
     const reminders = Object.fromEntries(drafts.map(r => [r.id, { ...r, item_id: tempId }]));
     const reminderCommands = drafts.map(r => command('reminder_add', { item_id: tempId, type: r.type, ...(r.type === 'relative' ? { minute_offset: r.minute_offset } : { due: r.due }), is_urgent: !!r.is_urgent }, r.id));
-    const mapping = await get().apply([...planned.commands, ...reminderCommands], (current) => ({ ...current, items: { ...current.items, ...planned.items }, reminders: { ...current.reminders, ...reminders } }));
+    const mapping = await get().apply([...planned.commands, ...reminderCommands], (current) => ({
+      ...current,
+      items: { ...current.items, ...planned.items },
+      reminders: drafts.length ? { ...current.reminders, ...reminders } : current.reminders,
+    }), { creation: events });
     const id = mapping[tempId] ?? tempId;
     return get().snapshot.items[id] ? id : null;
   },

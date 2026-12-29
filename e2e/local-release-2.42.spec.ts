@@ -174,6 +174,13 @@ test('pasting twenty tasks closes before a delayed sync completes', async ({ dem
   await page.getByRole('button', {name:'Create 20 tasks'}).click();
   await expect(page.locator('.composerbox')).toHaveCount(0, {timeout: 1000});
   await expect(page.locator('.screen.active .ttitle', {hasText: 'Paste task'})).toHaveCount(20);
+  await page.keyboard.press('q');
+  const next = page.locator('.composer-name');
+  await expect(next).toBeEditable({timeout: 1000});
+  await next.fill('After the batch');
+  await next.press('Enter');
+  await expect(page.locator('.screen.active .ttitle', {hasText: 'After the batch'})).toHaveCount(1, {timeout: 1000});
+  await expect(page.locator('.screen.active .ttitle', {hasText: 'Paste task'})).toHaveCount(20);
 });
 
 test('table section headings align with the checkbox column', async ({ demo: page }) => {
