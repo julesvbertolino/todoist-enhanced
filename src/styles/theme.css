@@ -520,10 +520,6 @@
 }
 .seemore:hover{color:var(--muted);text-decoration:underline}
 
-/* A section's own description sits under its heading. */
-
-/* ---------- Demo mode ---------- */
-
 /* The subtask and comment blocks are separated from the title and description. */
 .prophead{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
 .propadd{
@@ -578,19 +574,6 @@
 .chart-empty{padding:var(--s5) 0;text-align:center;color:var(--faint);font-size:var(--fs-12)}
 
 
-/* Ranked bars always print their value, which is the relief the lighter
-   palette slots require. */
-.ranked{display:grid;gap:7px}
-.rankedrow{
-  display:grid;grid-template-columns:minmax(70px,120px) minmax(40px,1fr) auto;
-  align-items:center;gap:10px;font-size:var(--fs-12);
-}
-.rankedlabel{
-  color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.rankedtrack{display:block;height:8px;border-radius:var(--r-full);background:var(--c-track)}
-.rankedtrack i{display:block;height:100%;border-radius:var(--r-full)}
-.rankedvalue{font-variant-numeric:tabular-nums;color:var(--text)}
 .stat-label{font-size:var(--fs-11);color:var(--faint)}
 .stat-value{
   font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:6px;
@@ -599,9 +582,7 @@
 .stat-trailing{font-size:var(--fs-12);color:var(--muted)}
 .stat-hint{font-size:var(--fs-12);color:var(--muted)}
 
-.ringstat{display:flex;align-items:center;gap:var(--s4)}
 .ring{background:conic-gradient(var(--ringcolor,var(--series-1)) var(--ring,0%),var(--c-track) 0)}
-.ringtext{display:grid;gap:2px}
 
 /* The period picker above the boards. */
 .periodbar .btn[aria-pressed="true"]{
@@ -858,22 +839,6 @@
 .splitbar i{border-radius:3px;min-width:3px}
 
 /* ---------- This period against the one before ---------- */
-.chart-plot.compare{align-items:stretch}
-.chart-plot.compare .slot{
-  flex:1 1 0;min-width:6px;position:relative;display:flex;align-items:flex-end;
-  gap:2px;background:transparent;padding:0;
-}
-.chart-plot.compare .slot .bar{
-  display:block;flex:1 1 0;min-width:2px;border-radius:5px 5px 1px 1px;
-  transition:opacity .12s ease-out;
-}
-.chart-plot.compare .slot .bar.previous{background:var(--check-quiet);opacity:.68}
-.chart-plot.compare .slot .bar.current{background:var(--accent);opacity:.95}
-.chart-plot.compare .slot:hover .bar,
-.chart-plot.compare .slot:focus-visible .bar{opacity:1}
-.compare-summary{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:12px}
-.compare-summary > strong{font-size:var(--fs-26);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
-.compare-summary > small{color:var(--muted);font-size:var(--fs-12)}
 .compare-delta{
   display:inline-flex;align-items:center;padding:3px 7px;border-radius:var(--r-full);
   font-size:var(--fs-12);font-weight:700;font-variant-numeric:tabular-nums;
@@ -931,9 +896,7 @@
   font-variant-numeric:tabular-nums;
 }
 .focuscardv .psub{margin-top:0}
-.focuscardv .ringstat{align-items:flex-start}
 .focuscardv .ring{width:88px;height:88px}
-.focuscardv .ringtext{display:grid;gap:4px;padding-top:8px}
 
 .contribution{display:grid;gap:var(--s3)}
 .contribution-grid{
@@ -1018,7 +981,6 @@
 /* Marks stay thin. Without a cap a seven-day chart draws seven blocks the
    width of a card, which reads as a table of colour rather than as data. */
 .chart-plot > .bar,
-.chart-plot.compare .slot > .bar{max-width:40px;margin-inline:auto}
 
 /* ==========================================================================
    Data cards — the surface the dashboard and Insights are built from
@@ -1038,7 +1000,6 @@
 .bento{align-items:stretch}
 .card > .chart,
 .card > .donut,
-.card > .ranked{margin-top:auto}
 .card h3{font-size:var(--fs-13);font-weight:600;letter-spacing:-.01em;color:var(--text)}
 
 .stat{display:grid;gap:5px}
@@ -1332,8 +1293,6 @@
    has the keyboard, except the caret of a folded section, which is what says
    there is something folded. */
 /* The caret is always there (v2): it is the one thing that says a group folds. */
-
-/* The preview of a section in flight. */
 
 /* ---------- Drop destinations ---------- */
 /* The destination under the pointer says so before the drop: a ring in the
@@ -1874,9 +1833,6 @@
 @media (max-width:720px){
   .dashboard-bento .dashboard-group-label{margin-top:15px}
   .dashboard-bento .metric-card{min-height:0}
-}
-@media (min-width:721px) and (max-width:1080px){
-  .dashboard-bento > .card.w6:has(.chart-plot.compare){grid-column:1 / -1}
 }
 
 /* A task opened from the Logbook (#103): when it was completed, above its

@@ -65,7 +65,6 @@
 .reviewmail .reviewclear-mark{background:var(--accent)}
 .reviewmail.cleared .reviewclear-mark{background:var(--ok)}
 .reviewmail{padding-bottom:var(--s5)}
-.reviewdone .coffeeline{max-width:none;width:100%;font-size:var(--fs-12);color:var(--faint)}
 @media (max-width:720px){
 .reviewlist{overflow-x:clip}
 }

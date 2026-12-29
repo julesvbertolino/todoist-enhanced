@@ -69,7 +69,7 @@
 }
 
 /* The fields shared by Display and the view panels */
-.dfields h5{margin:var(--s4) 0 6px;font-size:var(--fs-11);font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.04em}
+.dfields h5{margin:var(--s4) 0 6px;font-size:var(--fs-11);font-weight:600;color:var(--faint)}
 .dfields>h5:first-child{margin-top:0}
 .dfields hr{border:0;border-top:1px solid var(--border);margin:var(--s4) 0 0}
 .dfield-stack{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s2)}
