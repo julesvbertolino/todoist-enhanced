@@ -67,6 +67,11 @@ export interface FilterFields {
   description?: string;
 }
 
+export interface CreationEvents {
+  onQueued: () => void;
+  onRefused: () => void;
+}
+
 export interface AppState {
   ready: boolean;
   connected: boolean;
@@ -143,7 +148,7 @@ export interface AppState {
   apply: (
     commands: Command[], optimistic: (snapshot: Snapshot) => Snapshot,
     /** `inTurn`: called from inside another write's answer, which already holds the turn (#468). */
-    options?: { inTurn?: boolean },
+    options?: { inTurn?: boolean; creation?: CreationEvents },
   ) => Promise<Record<string, string>>;
   /**
    * Whether the first-run dialog is up.
@@ -245,7 +250,7 @@ export interface AppState {
    * All of it or none of it: true when every task is now under the target.
    */
   nestMany: (ids: string[], parentId: string) => Promise<boolean>;
-  createTaskId: (args: Record<string, unknown>) => Promise<string | null>;
+  createTaskId: (args: Record<string, unknown>, events?: CreationEvents) => Promise<string | null>;
   createTask: (args: Record<string, unknown>) => Promise<boolean>;
   /** Independent tasks, all in one request: the screen shows them at once. */
   createTasks: (list: Array<Record<string, unknown>>) => Promise<boolean>;

@@ -19,6 +19,7 @@ import { ProjectSheet, type ProjectSheetTarget } from './ProjectSheet';
 import { DateField } from '../DateField';
 import { TaskNameField } from '../TaskNameField';
 import { useT } from '@/hooks/useT';
+import type { CreationEvents } from '@/store/types';
 import { useStore } from '@/store/store';
 import { formatDuration } from '@/domain/estimates';
 import { markerStyle } from '@/domain/colors';
@@ -142,28 +143,38 @@ export function Composer({
   /** The readings of the name that have been turned down, by position in it. */
   const [refusals, setRefusals] = useState<TextRange[]>([]);
 
+  // A late refusal must never overwrite a newer draft. Restore it on the
+  // next opening of this window, only for the account that submitted it.
+  const captureDraft = () => ({
+    owner: snapshot.user?.id, name, description, projectId, sectionId, responsibleUid,
+    priority, labels, minutes, date, recurrence, deadline, reminderDrafts,
+    subtasks, subtaskDraft, subtaskRefusals, draftRefusals, refusals,
+  });
+  const refused = useRef<ReturnType<typeof captureDraft>[]>([]);
   useEffect(() => {
     if (!open) return;
     resetFiles();
-    setResponsibleUid(defaultResponsibleUid ?? null);
-    setName('');
-    setDescription('');
-    setPriority(4);
-    setLabels(defaultLabels ?? []);
-    setPriority(defaultPriority ?? 4);
-    setMinutes(defaultMinutes ?? null);
     setTagsOpen(false);
-    setSubtasks([]);
-    setSubtaskDraft('');
-    setSubtaskRefusals({});
-    setDraftRefusals([]);
-    setRefusals([]);
-    setProjectId(defaultProjectId && snapshot.projects[defaultProjectId] && !snapshot.projects[defaultProjectId].is_deleted ? defaultProjectId : inboxId);
-    setSectionId(defaultSectionId ?? '');
-    setDate(defaultDate ?? '');
-    setRecurrence(null);
-    setDeadline('');
-    setReminderDrafts([]);
+    refused.current = refused.current.filter(draft => draft.owner === snapshot.user?.id);
+    const draft = refused.current.shift();
+    const initialProject = defaultProjectId && snapshot.projects[defaultProjectId] && !snapshot.projects[defaultProjectId].is_deleted ? defaultProjectId : inboxId;
+    setResponsibleUid(draft ? draft.responsibleUid : defaultResponsibleUid ?? null);
+    setName(draft?.name ?? '');
+    setDescription(draft?.description ?? '');
+    setLabels(draft?.labels ?? defaultLabels ?? []);
+    setPriority(draft?.priority ?? defaultPriority ?? 4);
+    setMinutes(draft ? draft.minutes : defaultMinutes ?? null);
+    setSubtasks(draft?.subtasks ?? []);
+    setSubtaskDraft(draft?.subtaskDraft ?? '');
+    setSubtaskRefusals(draft?.subtaskRefusals ?? {});
+    setDraftRefusals(draft?.draftRefusals ?? []);
+    setRefusals(draft?.refusals ?? []);
+    setProjectId(draft?.projectId ?? initialProject);
+    setSectionId(draft?.sectionId ?? defaultSectionId ?? '');
+    setDate(draft?.date ?? defaultDate ?? '');
+    setRecurrence(draft?.recurrence ?? null);
+    setDeadline(draft?.deadline ?? '');
+    setReminderDrafts(draft?.reminderDrafts ?? []);
     /* eslint-disable-next-line react-hooks/exhaustive-deps -- the array is
        built fresh by the caller on every render; its contents are the dep. */
   }, [open, defaultProjectId, defaultSectionId, defaultDate, defaultMinutes, defaultPriority, defaultLabels?.join('\u0000'),
@@ -328,7 +339,7 @@ export function Composer({
   /**
    * One creation at a time (#142).
    *
-   * The sheet stays open while the task is sent, so a second click, or Enter
+   * The sheet stays open until the task is stored, so a second click, or Enter
    * pressed twice, used to start a second creation before the first was done:
    * two tasks with two ids, not one task drawn twice. The ref is what shuts the
    * door, because two calls in the same moment both read the same render's
@@ -345,6 +356,7 @@ export function Composer({
     if (!content) return;
     submitting.current = true;
     setSaving(true);
+    let queued = false;
     try {
       const attachments: Array<{ id: string; attachment: NoteAttachment }> = [];
       for (const entry of filesRef.current) {
@@ -355,8 +367,20 @@ export function Composer({
         }
         attachments.push({ id: entry.id, attachment });
       }
-      const id = createdId.current ?? await create(content);
-      if (!id) return;
+      // Attachments need the resolved id. Otherwise the atomic outbox
+      // commit is enough to start typing the next task, even on slow Wi-Fi.
+      const id = createdId.current ?? await create(content, attachments.length ? undefined : {
+        onQueued() {
+          queued = true;
+          submitting.current = false;
+          setSaving(false);
+          onClose();
+        },
+        onRefused() {
+          refused.current.push(captureDraft());
+        },
+      });
+      if (queued || !id) return;
       createdId.current = id;
       setCreatedTaskId(id);
       for (const entry of attachments) {
@@ -370,10 +394,12 @@ export function Composer({
       resetFiles();
       onClose();
     } catch {
-      useStore.getState().toast(t(createdId.current ? 'composer.attachmentRetry' : 'comment.uploadFailed'));
+      if (!queued) useStore.getState().toast(t(createdId.current ? 'composer.attachmentRetry' : 'comment.uploadFailed'));
     } finally {
-      submitting.current = false;
-      setSaving(false);
+      if (!queued) {
+        submitting.current = false;
+        setSaving(false);
+      }
     }
   }
 
@@ -400,10 +426,10 @@ export function Composer({
     }
     if (submitting.current) return;
     submitting.current = true;
-    setSaving(true);
+    let pending: Promise<boolean>;
     try {
       const inbox = snapshot.user?.inbox_project_id;
-      const pending = createTasks(lines.map((line) => {
+      pending = createTasks(lines.map((line) => {
         const read = parseShorthand(line, snapshot, naturalDates, [], dateFormat, undefined, undefined, locale);
         return {
           content: read.content || line,
@@ -420,14 +446,15 @@ export function Composer({
         };
       }));
       onClose();
-      await pending;
     } finally {
+      // The next composer can open while the batch is still syncing.
+      // Its submission lock must never be touched by this batch's response.
       submitting.current = false;
-      setSaving(false);
     }
+    await pending;
   }
 
-  async function create(content: string) {
+  async function create(content: string, events?: CreationEvents) {
     const allLabels = [...allTags];
 
 
@@ -482,7 +509,7 @@ export function Composer({
       deadline: deadline ? { date: deadline, lang: 'en' } : undefined,
       subtasks: lines,
       reminderDrafts,
-    });
+    }, events);
 
     return id;
   }
@@ -792,8 +819,6 @@ export function Composer({
             aria-label={saving ? t('composer.adding') : createdTaskId ? t('composer.retryAttachments') : t('composer.add')}
             onClick={() => void submit()}
           >
-            {/* The window stays open while Todoist answers (#142): the button says
-                it is sending, rather than looking switched off. */}
             <span className="sendlabel">{saving ? t('composer.adding') : createdTaskId ? t('composer.retryAttachments') : t('composer.add')}</span>
             <Icon name="arrow-up" className="sendicon" />
           </button>

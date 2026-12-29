@@ -171,3 +171,40 @@ it('appends a paste independently to keyed, mixed and nested destinations', asyn
   expect(added.map((task) => [task.child_order, task.order_key])).toEqual([[10, 'a5'], [5, null], [7, null], [11, 'a6']]);
   expect(sent).toHaveBeenCalledTimes(1);
 });
+
+describe('composer outbox acknowledgement', () => {
+  it('unlocks only after commit, even if the request has not started yet', async () => {
+    const db = await import('@/db/idb');
+    let commit!: () => void;
+    vi.mocked(db.enqueue).mockImplementationOnce(() => new Promise(resolve => { commit = resolve; }));
+    const events = { onQueued: vi.fn(), onRefused: vi.fn() };
+    const pending = useStore.getState().createTaskId(list[0], events);
+    expect(events.onQueued).not.toHaveBeenCalled();
+    commit();
+    await pending;
+    expect(events.onQueued).toHaveBeenCalledTimes(1);
+    expect(events.onQueued.mock.invocationCallOrder[0]).toBeLessThan(sent.mock.invocationCallOrder[0]);
+    expect(sent).toHaveBeenCalledTimes(1);
+    expect(events.onRefused).not.toHaveBeenCalled();
+  });
+
+  it('keeps the form open on a storage failure', async () => {
+    const db = await import('@/db/idb');
+    vi.mocked(db.enqueue).mockRejectedValueOnce(new Error('quota'));
+    const events = { onQueued: vi.fn(), onRefused: vi.fn() };
+    expect(await useStore.getState().createTaskId(list[0], events)).toBeNull();
+    expect(events.onQueued).not.toHaveBeenCalled();
+    expect(events.onRefused).not.toHaveBeenCalled();
+    expect(sent).not.toHaveBeenCalled();
+  });
+
+  it.each([0, 1])('restores a draft only for a refused parent (refusal at %i)', async index => {
+    sent.mockImplementationOnce(async (_, commands) => ({
+      ...ok(commands), failures: [{ uuid: commands[index].uuid, error: 'Forbidden' }],
+    }));
+    const events = { onQueued: vi.fn(), onRefused: vi.fn() };
+    await useStore.getState().createTaskId({ ...list[0], subtasks: ['Child'] }, events);
+    expect(events.onQueued).toHaveBeenCalledTimes(1);
+    expect(events.onRefused).toHaveBeenCalledTimes(index === 0 ? 1 : 0);
+  });
+});

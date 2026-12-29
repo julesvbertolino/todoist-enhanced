@@ -310,6 +310,7 @@ async function sendNow(
   after: ReturnType<typeof emptySnapshot>,
   release: () => void,
   generation: number,
+  onRefused?: () => void,
 ): Promise<Record<string, string>> {
   /* Claimed before they were queued, so no flush can have sent them: they are
      this write's to send, even on a device whose outbox cannot be written. */
@@ -329,6 +330,9 @@ async function sendNow(
        a word is indistinguishable from a click that never registered. */
     if (result.failures.length > 0) {
       merged = revertRefused(merged, before, toSend, result.failures);
+      // Only the root creation warrants restoring a draft. An accessory
+      // failure must never invite a second creation of the accepted parent.
+      if (result.failures.some(f => f.uuid === commands[0].uuid)) onRefused?.();
       /* In development, the refused commands and Todoist's full answer, to
          diagnose a refusal on a real account (#28). */
       if (import.meta.env.DEV) {
@@ -652,6 +656,7 @@ export const createSyncSlice: Slice<SyncSlice> = (set, get) => ({
         return {};
       }
       checkSession(generation);
+      options?.creation?.onQueued();
       schedulePersist(get().snapshot);
       set({ pendingCount: (await idb.readQueue()).length });
 
@@ -662,7 +667,7 @@ export const createSyncSlice: Slice<SyncSlice> = (set, get) => ({
 
       /* A write made while another one is answered (the estimate fallback)
          is already inside the turn: waiting for it would wait for itself. */
-      const send = () => sendNow(get, set, commands, before, after, release, generation);
+      const send = () => sendNow(get, set, commands, before, after, release, generation, options?.creation?.onRefused);
       return await (options?.inTurn ? send() : exclusive(send));
     } finally {
       release();

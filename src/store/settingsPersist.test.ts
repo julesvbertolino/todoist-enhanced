@@ -173,3 +173,19 @@ describe('a settings write Todoist refuses', () => {
     expect(sent).toHaveBeenCalledTimes(2);
   });
 });
+
+it('keeps a task added while the preference read is in flight', async () => {
+  start(false, accountSays(false, 1_000));
+  let release!: () => void;
+  vi.mocked(request).mockImplementationOnce(() => new Promise(resolve => {
+    release = () => resolve({ results: [accountSays(false, 2_000)], next_cursor: null });
+  }));
+  useStore.getState().setPrefs({ hour12: true });
+  const writing = useStore.getState().ensurePreferencesTask(true);
+  await vi.waitFor(() => expect(release).toBeDefined());
+  const creating = useStore.getState().createTask({ content: 'New task', project_id: 'inbox' });
+  release();
+  await Promise.all([writing, creating]);
+  expect(Object.values(useStore.getState().snapshot.items).map(item => item.content)).toEqual(['New task']);
+  expect(writtenHour12()).toBe(true);
+});
