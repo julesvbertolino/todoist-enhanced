@@ -52,6 +52,12 @@ test('a collapsed column keeps its page width on a phone', async ({ demo: page }
   const rail = page.locator('.screen.active .board-rail').first();
   const after = await rail.locator('..').boundingBox();
   expect(Math.abs(before!.width - after!.width)).toBeLessThan(2);
+  const board = page.locator('.screen.active .board');
+  const dots = page.locator('.screen.active .boarddots i');
+  await board.evaluate((element) => { element.scrollLeft = element.scrollWidth; });
+  await expect(dots.last()).toHaveClass(/on/);
+  await board.evaluate((element) => { element.scrollLeft = 0; });
+  await expect(dots.first()).toHaveClass(/on/);
   await rail.click();
   await expect(page.locator('.screen.active .board-rail')).toHaveCount(0);
 });

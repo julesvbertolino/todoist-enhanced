@@ -218,6 +218,11 @@ const columnGap = (board: HTMLElement): number =>
 const childPosition = (child: HTMLElement, board: HTMLElement) => child.offsetLeft - board.offsetLeft;
 const columnIndex = (board: HTMLElement) => {
   const children = Array.from(board.children) as HTMLElement[];
+  // The final page may be clamped before its left edge reaches the viewport.
+  const maxScroll = board.scrollWidth - board.clientWidth;
+  if (window.matchMedia('(max-width:720px)').matches && maxScroll > 1 && board.scrollLeft >= maxScroll - 1) {
+    return Math.max(0, children.length - 1);
+  }
   let result = 0;
   children.forEach((child, index) => { if (childPosition(child, board) <= board.scrollLeft + 2) result = index; });
   return result;
