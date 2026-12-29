@@ -58,3 +58,23 @@ describe('a custom accent', () => {
   });
 });
 
+
+describe('accent used as text (#485)', () => {
+  /* A fixed spread of colours, pale ones included, rather than random ones. */
+  const colours = ['#fcdaf7', '#f2b705', '#ffffff', '#000000', '#90ee90', '#2b2f3a'];
+  for (let i = 0; i < 200; i += 1) colours.push(`#${((i * 83_887) % 0xffffff).toString(16).padStart(6, '0')}`);
+
+  it.each([['light', '#ffffff'], ['dark', '#282828']] as const)('reads on %s surfaces whatever was picked', (scheme, surface) => {
+    for (const colour of colours) {
+      const family = accentFamily(colour, scheme);
+      for (const ink of [family['accent-ink'], family['accent-dark']]) {
+        expect(contrast(ink, surface), `${colour} ${ink}`).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(contrast(family['accent-dark'], family['accent-soft']), colour).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('keeps the picked colour as the ink when it already reads', () => {
+    expect(accentFamily('#246fe0', 'light')['accent-ink']).toBe('#246fe0');
+  });
+});

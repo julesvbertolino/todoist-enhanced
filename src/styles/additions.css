@@ -44,6 +44,10 @@
   background:var(--privacy-bg);color:var(--privacy-text);font-size:var(--fs-12);line-height:18px;
 }
 .connect-privacy strong{font-weight:700}
+.connect-privacy-disclosure summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+.connect-privacy-disclosure summary::-webkit-details-marker{display:none}
+.connect-privacy-disclosure summary strong{flex:1}
+.connect-privacy-disclosure > span{display:block;margin:8px 0 0 24px}
 .connect-privacy a{
   display:inline-flex;align-items:center;gap:4px;
   color:inherit;font-weight:700;text-decoration:underline;
@@ -61,7 +65,7 @@
 .connect-demo{width:100%;margin-top:var(--s2);justify-content:center}
 .connect-apikey{
   display:block;margin-top:var(--s4);text-align:center;
-  color:var(--accent);font-size:var(--fs-13);font-weight:600;text-decoration:none;
+  color:var(--accent-ink);font-size:var(--fs-13);font-weight:600;text-decoration:none;
 }
 .connect-apikey:hover{text-decoration:underline}
 
@@ -168,7 +172,7 @@
 }
 .panelhead h5{padding:0}
 /* The reset sits at the top of the panel, where it is found before scrolling. */
-.resetbtn{color:var(--accent);font-size:var(--fs-12);font-weight:600}
+.resetbtn{color:var(--accent-ink);font-size:var(--fs-12);font-weight:600}
 .resetbtn:hover{text-decoration:underline}
 
 .segmented{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--subtle)}
@@ -571,9 +575,6 @@
    The columns are stated rather than left to source order: the cadence takes
    the last one in both passes, so it does not slide left when the pager
    appears beside it. */
-@media (max-width:720px){
-  /* Three things do not fit across a phone; the pager takes a row of its own. */
-}
 
 /* A step that hands you something to read carries a mark, not a tally: a
    count of finished tasks and a count of things still to settle were the same
@@ -798,7 +799,6 @@
 
 /* The trail keeps the places; the name of the task is the headline below it. */
 @media (max-width:720px){
-  .crumbself{display:none}
 }
 
 /* ==========================================================================
@@ -850,27 +850,8 @@
   border-style:dashed;color:var(--muted);font-weight:500;
 }
 
-/* ---------- The key that opens a property ---------- */
-/* Beside the name, not in place of anything, and quiet enough to be ignored by
-   anyone reaching for the mouse. It is how these get learnt: by being noticed
-   while the slow way is being used. */
-/* The name at the left, the key at the right, lined up with the end of the
-   field below it — a column of keys down the edge of the panel that the eye
-   can ignore in one pass and find in one look. */
 .proplabel{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .prophead .proplabel{flex:1;min-width:0}
-.propkey{
-  flex:0 0 auto;min-width:17px;padding:0 4px;border-radius:var(--r-xs);
-  font:inherit;font-size:var(--fs-11);font-weight:700;line-height:1.5;
-  color:var(--muted);text-align:center;
-  opacity:.6;
-}
-/* Worth reading properly once somebody is looking for it. */
-/* No keyboard to tell anyone about. */
-@media (hover:none),(max-width:720px){
-  .propkey{display:none}
-}
-
 /* ---------- A section that takes a drop ---------- */
 /* Favourites is the one section you can drop into, and the whole box says so:
    "put this in there" is aimed at the box, and a one-line target at the top
@@ -978,7 +959,7 @@
 /* The composer's repeat chip keeps its cross (#202). */
 .datefield.inchips:has(.chipclear) .fselect-face{border-top-right-radius:0;border-bottom-right-radius:0;border-right:0}
 .chipclear{display:inline-flex;align-items:center;justify-content:center;align-self:stretch;padding:0 6px;border:1px solid var(--accent-line);border-left:0;border-radius:0 var(--r-full) var(--r-full) 0;background:var(--accent-tint);color:var(--accent-dark)}
-.chipclear:hover{background:var(--accent-tint);color:var(--accent)}
+.chipclear:hover{background:var(--accent-tint);color:var(--accent-ink)}
 
 /* Row menus are drawn into the document and placed against the row's
    buttons with fixed coordinates (#111), so no box the row sits in — a
@@ -1096,7 +1077,7 @@
 /* Discreet on purpose: a way out of choosing, not the point of the panel. */
 .timesurprise{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:0 var(--s2);
   border-radius:var(--r-full);color:var(--muted);font-size:var(--fs-12);font-weight:600;cursor:pointer}
-.timesurprise:hover{background:var(--hover);color:var(--accent)}
+.timesurprise:hover{background:var(--hover);color:var(--accent-ink)}
 .timesurprise:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .timerow.drawn{background:color-mix(in srgb,var(--accent) 12%,var(--surface));box-shadow:inset 0 0 0 1.5px var(--accent)}
 .timescope{max-width:100%;min-width:0;
@@ -1152,7 +1133,7 @@
 .estimate-toggle button > span:nth-child(2){display:grid;gap:3px;flex:1}
 .estimate-toggle strong{font-size:var(--fs-13);font-weight:600;line-height:1.4}
 .estimate-toggle small{font-size:var(--fs-11);color:var(--muted)}
-.estimate-toggle-check{display:grid;place-items:center;opacity:0;color:var(--accent)}
+.estimate-toggle-check{display:grid;place-items:center;opacity:0;color:var(--accent-ink)}
 .estimate-toggle .selected .estimate-toggle-check{opacity:1}
 .estimate-choice-hint,.estimate-dialog-intro{margin:12px 0;color:var(--muted);font-size:var(--fs-13);line-height:1.55;max-width:none;text-wrap:initial}
 .estimate-choice-details{font-size:var(--fs-12);color:var(--muted);line-height:1.5}
@@ -1163,7 +1144,7 @@
 .bulk-estimate{display:grid;gap:12px;padding:12px}
 @keyframes conversion-spin{to{transform:rotate(360deg)}}
 @media(max-width:480px){.estimate-toggle{flex-direction:column}.estimate-toggle button{min-height:56px}}
-.estimate-recommended{display:inline-block;margin-left:6px;padding:2px 5px;border-radius:var(--r-sm);background:var(--accent-soft);color:var(--accent);font-size:var(--fs-11);font-weight:600}
+.estimate-recommended{display:inline-block;margin-left:6px;padding:2px 5px;border-radius:var(--r-sm);background:var(--accent-soft);color:var(--accent-ink);font-size:var(--fs-11);font-weight:600}
 .create-tag-input{margin-top:8px}
 
 /* ---------- A note for Todoist's own people (HireNote) ---------- */
@@ -1173,7 +1154,7 @@
 .hiretag{
   display:inline-flex;align-items:center;
   padding:1px 7px;border-radius:var(--r-sm);
-  background:var(--surface);color:var(--accent);
+  background:var(--surface);color:var(--accent-ink);
   font-size:var(--fs-11);white-space:nowrap;
 }
 .hirecard{position:relative;border-radius:inherit;overflow:hidden;text-align:center}
@@ -1203,7 +1184,7 @@
 .macapp-text span{display:block;margin-top:2px;max-width:60ch;color:var(--muted);font-size:var(--fs-12);line-height:1.5}
 .macapp-actions{display:flex;flex-wrap:wrap;gap:var(--s2)}
 .macapp-help{margin:0;max-width:60ch;color:var(--muted);font-size:var(--fs-12);line-height:1.5}
-.macapp-help a,.macapp-line a{color:var(--accent);font-weight:600}
+.macapp-help a,.macapp-line a{color:var(--accent-ink);font-weight:600}
 .macapp-help a:hover,.macapp-line a:hover{text-decoration:underline}
 .macapp-line{margin:2px 0 0;text-align:center;color:var(--muted);font-size:var(--fs-12);line-height:1.5}
 html.desktop-app .macapp,html.desktop-app .macapp-line{display:none}
@@ -1223,7 +1204,7 @@ html.desktop-app .macapp,html.desktop-app .macapp-line{display:none}
 .accesstile > span:last-child{color:var(--muted);font-size:var(--fs-12);line-height:1.4;text-wrap:pretty}
 .accesstile[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--accent-soft)}
 .accessmark{align-items:center;justify-content:center;margin-bottom:2px;color:var(--muted)}
-.accesstile[aria-checked="true"] .accessmark{color:var(--accent)}
+.accesstile[aria-checked="true"] .accessmark{color:var(--accent-ink)}
 .accessmark img{width:24px;height:24px;border-radius:7px;object-fit:cover}
 
 /* The call-out under the Mac app button: it grows open like the icon picker does. */
@@ -1241,7 +1222,7 @@ html.desktop-app .macapp,html.desktop-app .macapp-line{display:none}
 .board .col.sorted-drop { background: color-mix(in srgb, var(--text) 9%, var(--frame-card)); }
 .board-selection-box { position: fixed; pointer-events: none; z-index: var(--z-selection-box); background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid var(--accent); }
 .task-comments { display: inline-flex; align-items: center; gap: 4px; color: inherit; font: inherit; background: none; border: 0; padding: 0; }
-.task-comments:hover { color: var(--accent); }
+.task-comments:hover { color:var(--accent-ink); }
 
 .task-quick-label{padding:8px 10px 4px;color:var(--muted);font-size:12px}
 .task-date-shortcuts,.task-priority-shortcuts{display:flex;gap:4px;padding:4px 8px 8px;border-bottom:1px solid var(--border)}
@@ -1269,7 +1250,7 @@ html.desktop-app .macapp,html.desktop-app .macapp-line{display:none}
   border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--surface);color:var(--text);
   font:inherit;font-size:var(--fs-13);font-weight:600;letter-spacing:.06em;cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease}
 .quickshortcut-field:hover{border-color:var(--muted)}
-.quickshortcut-field.recording{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);color:var(--accent)}
+.quickshortcut-field.recording{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);color:var(--accent-ink)}
 .quickshortcut-hint{color:var(--muted);font-weight:400;letter-spacing:0}
 .quickshortcut-reset{padding:0;white-space:nowrap;color:var(--muted);font-size:var(--fs-12);background:none}
 .quickshortcut-reset:hover{color:var(--text);text-decoration:underline}
@@ -1334,3 +1315,59 @@ html.desktop-app .macapp,html.desktop-app .macapp-line{display:none}
 
 /* A column that takes no drop while a card is carried (a tag, a week, Overdue): said by dimming it, not by refusing silently. */
 .board .col.not-target { opacity: .55; }
+
+/* Reminder editor and task properties */
+.schedulemenu:has(.datepicker-back) > .task-menu-back{display:none}
+.popover.datepanel.reminder-popup{width:min(268px,calc(100vw - 16px));overflow:auto;max-height:calc(100dvh - 16px)}
+.reminder-popup>strong{display:block;padding:8px 8px 0;font-size:var(--fs-13)}
+.reminder-editor{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:8px;font-size:var(--fs-13)}
+.reminder-types{display:flex;padding:3px;border-radius:12px;background:var(--subtle)}
+.reminder-types button{flex:1;padding:7px 2px;color:var(--muted);font-size:var(--fs-12);font-weight:600;border-radius:9px}
+.reminder-types button[aria-pressed=true]{color:var(--text);background:var(--surface);box-shadow:0 1px 4px #0002}
+.reminder-types button:disabled{opacity:.55}
+.reminder-editor .pickersearch{position:static;margin:0}
+.reminder-editor .pickersearch span{white-space:nowrap;color:var(--muted)}
+.reminder-editor p,.reminder-list [role=status]{font-size:var(--fs-12);line-height:1.5;color:var(--muted);margin:0}
+.reminder-editor .pickersearch+p{margin:6px 3px 0}
+.reminder-editor .proplink{display:block;margin-top:6px;padding:0}
+.reminder-editor [role=alert]{color:var(--accent-dark)}
+.reminder-editor .repeat-actions{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.reminder-editor .repeat-actions .btn{padding-inline:10px}
+.reminder-editor .btn:disabled{opacity:.5}
+.reminder-list [role=status]{display:flex;align-items:center;justify-content:space-between;padding:6px;gap:6px}
+.reminder-list [role=status] button{font-weight:600;color:var(--accent-dark)}
+.reminder-line,.task-reminder,.reminder-heading{display:flex;align-items:center}
+.reminder-line{min-height:32px;border-radius:var(--r-sm)}
+.reminder-line:hover,.reminder-heading:hover{background:var(--hover)}
+.task-reminder{flex:1;min-width:0;gap:7px;padding:6px;text-align:left;font-size:var(--fs-13);color:var(--text)}
+.task-reminder .ic{color:var(--muted);flex:none}
+.task-reminder small{font-size:var(--fs-11);font-weight:600;color:var(--accent-dark);background:var(--accent-soft);border-radius:var(--r-full);padding:2px 6px}
+.reminder-line .iconbtn{flex:none;width:28px;height:28px;color:var(--muted)}
+.reminder-heading{width:100%;justify-content:space-between;min-height:26px;border-radius:var(--r-sm);font-size:11.5px;font-weight:600;color:var(--faint)}
+.reminder-heading .ic{width:20px;color:var(--muted)}
+.sheet:has(> .detail-top) .detail-side>.task-reminders{order:3}
+.icontip kbd{display:inline-block;margin-left:8px;font:inherit;padding:0 4px;border:0;color:inherit;border-radius:4px;background:color-mix(in srgb,currentColor 18%,transparent)}
+.sheet .detail-side [data-prop="project"] .fselect-face{border:none;background:none;box-shadow:none;padding:0 4px;gap:8px;border-radius:var(--r-sm)}
+.sheet .detail-side [data-prop="project"] .fselect-face:is(:hover,.open){background:var(--hover)}
+.sheet .detail-side [data-prop="project"] .hash{display:inline-flex;align-items:center}
+.sheet .detail-side .empty-date .est-feedback{right:25px}
+.detail-side .empty-date{position:relative}
+.detail-side .prop.empty-date>.proplabel{pointer-events:none;position:absolute;inset:0 26px 0 0;margin:0;z-index:1}
+.detail-side .empty-date .datefield{display:block;width:100%}
+.detail-side .empty-date .datefield .fselect-face{width:100%;justify-content:flex-end;height:26px;min-height:26px;padding:0;border-radius:var(--r-sm)}
+.sheet .detail-side .empty-date .datefield .fselect-face.empty{border:0;box-shadow:none;background:transparent}
+.sheet .detail-side .empty-date .datefield .fselect-face.empty:hover{background:var(--hover)}
+.sheet .detail-side .empty-date .datefield .fselect-face.empty>.ic{width:20px;color:var(--muted)}
+.sheet:has(> .detail-top) .detail-side .prop.empty-date>.proplabel{display:flex}
+@media(max-width:720px){
+  .sheet:has(> .detail-top) .detail-side .propchips .empty-date .datefield{width:128px}
+  .sheet:has(> .detail-top) .detail-side .empty-date>.proplabel,.reminder-heading{font-size:14px}
+}
+@media(max-width:720px){
+  .sheet:has(> .detail-top) .detail-side [data-prop="tags"]:has(.pills:empty) .prophead .proplabel{display:flex;font-size:14px;margin:0}
+  .sheet:has(> .detail-top) .detail-side .reminder-heading{min-height:36px}
+}
+/* A picker above its trigger grows upward. Reserve the height of the date
+   input when the second tab shows only the missing-time hint. */
+.datepicker .reminder-editor{min-height:210px;grid-template-rows:auto 1fr}
+.datepicker .reminder-editor .repeat-actions{align-self:end}

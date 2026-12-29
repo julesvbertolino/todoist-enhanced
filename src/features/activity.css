@@ -21,6 +21,7 @@
 .actf-x:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
 .actf-x:focus-visible{outline:2px solid var(--focus-ring,var(--accent));outline-offset:1px}
 /* The list under a chip: as wide as its longest line, never as narrow as the chip. */
+/* !important: the list takes its width from an inline style. */
 .popover.listbox.act-pop{min-width:260px!important;max-height:min(380px,60vh);overflow-y:auto}
 .popover.listbox.act-pop .opt{min-height:36px;font-size:14px}
 .popover.listbox.act-pop .workspace-avatar,.popover.listbox.act-pop .person-avatar{width:22px;height:22px}

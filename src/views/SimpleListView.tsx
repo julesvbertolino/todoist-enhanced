@@ -1,3 +1,6 @@
+import { FilterMark } from '@/components/FilterMark';
+import { markerStyle } from '@/domain/colors';
+import { useToday } from '@/hooks/useToday';
 import { FavouriteStar } from '@/components/FavouriteStar';
 import { PageMenu } from '@/components/PageMenu';
 import { TagSheet, type TagSheetTarget } from '@/components/overlays/TagSheet';
@@ -15,7 +18,7 @@ import { HireNote } from '@/components/HireNote';
 import { useMemo, useState } from 'react';
 import { ProjectMenu } from '@/components/ProjectMenu';
 import { PageHeader } from '@/components/PageHeader';
-import { SubtasksProvider } from '@/components/TaskRow';
+import { SubtaskSortProvider, SubtasksProvider } from '@/components/TaskRow';
 import { DisplayMenu } from '@/components/DisplayMenu';
 import { PomodoroButton } from '@/components/PomodoroButton';
 import { MatrixSurface } from '@/components/MatrixBoard';
@@ -87,6 +90,7 @@ function SimpleListBody({
     : undefined;
   const timePill = useTimePill();
   const { snapshot, items, childrenOf: allChildrenOf } = useData(viewKeyOf({ kind, labelName, filterId }));
+  const filterDay = useToday();
   const label = kind === 'label' ? Object.values(snapshot.labels).find((l) => l.name === labelName && !l.is_deleted) : undefined;
   const prefs = useStore((s) => s.prefs);
   const [filterSheet, setFilterSheet] = useState<FilterSheetTarget>(null);
@@ -136,8 +140,8 @@ function SimpleListBody({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, kind, labelName, snapshot, filterResult.parts, matched, current.group, current.filters.showSubtasks]);
   const scoped = useMemo(
-    () => applyFilters(pool0, current.filters, snapshot, childrenOf),
-    [pool0, current.filters, snapshot, childrenOf],
+    () => applyFilters(pool0, current.filters, snapshot, childrenOf, filterDay),
+    [pool0, current.filters, snapshot, childrenOf, filterDay],
   );
 
   /* The one flat list is drawn straight rather than through `ModeSurface`, and
@@ -156,8 +160,8 @@ function SimpleListBody({
        tasks stay in the lists the query draws rather than leaving for Quick. */
     () => current.mode === 'table' || kind === 'filter' || (current.mode === 'board' && current.group !== 'none')
       ? { quick: [], rest: scoped }
-      : pullQuick(scoped, prefs.showQuickGroup, current.sort, childrenOf, order, snapshot, new Date(), prefs.quickThreshold),
-    [kind, scoped, current.mode, current.group, current.sort, prefs.showQuickGroup, prefs.quickThreshold, childrenOf, order, snapshot],
+      : pullQuick(scoped, prefs.showQuickGroup, current.sort, childrenOf, order, snapshot, new Date(), prefs.quickThreshold, prefs.workspaceOrder),
+    [kind, scoped, current.mode, current.group, current.sort, prefs.showQuickGroup, prefs.quickThreshold, childrenOf, order, snapshot, prefs.workspaceOrder],
   );
   /* Under Quick, on Someday only: what has sat there for months (#161). Quick
      has taken its own already, so nothing is listed twice. The group is oldest
@@ -171,7 +175,7 @@ function SimpleListBody({
       months: prefs.dustAfterMonths, kept: dustKept,
     });
     return {
-      dust: current.sort === 'manual' ? dust : sortItems(dust, current.sort, childrenOf, order, snapshot),
+      dust: current.sort === 'manual' ? dust : sortItems(dust, current.sort, childrenOf, order, snapshot, null),
       rest,
     };
   }, [kind, split.rest, prefs.showDustGroup, prefs.dustAfterMonths, dustKept,
@@ -179,8 +183,8 @@ function SimpleListBody({
   const pool = dustSplit.rest;
 
   const ordered = useMemo(
-    () => sortItems(pool, current.sort, childrenOf, order, snapshot),
-    [pool, current.sort, childrenOf, order, snapshot],
+    () => sortItems(pool, current.sort, childrenOf, order, snapshot, prefs.workspaceOrder),
+    [pool, current.sort, childrenOf, order, snapshot, prefs.workspaceOrder],
   );
 
   const load = useMemo(
@@ -277,6 +281,10 @@ function SimpleListBody({
   return (
     <div className={pageClass(current)}>
       <PageHeader
+        name={filter?.name ?? title}
+        icon={filter ? <span className="hash" style={markerStyle(filter.color)}><FilterMark filter={filter} style={{ color: 'inherit' }} /></span>
+          : kind === 'label' ? <Icon name="tag" className="taglabel" style={markerStyle(label?.color, false)} />
+            : <Icon name={kind === 'month' ? 'calendar' : kind === 'someday' ? 'someday' : 'inbox'} />}
         recap={kind === 'month' || kind === 'someday' || kind === 'inbox'}
         hireNote={!hireInList}
         title={filter ? <FilterTitle filter={filter} /> : kind === 'label' ? <><LabelTitle name={title} /> {label && <FavouriteStar on={label.is_favorite} onToggle={() => void useStore.getState().setLabelFavourite(label.id, !label.is_favorite)} />}</> : title}
@@ -424,7 +432,7 @@ function SimpleListBody({
             const ownMatches = new Set(part.ids);
             const partChildrenOf = (id: string) => allChildrenOf(id).filter((child) => ownMatches.has(child.id));
             return { id: `query-${index}`, title: part.query,
-              items: sortItems(applyFilters(filterPool(part.ids), current.filters, snapshot, partChildrenOf), current.sort, partChildrenOf, order, snapshot),
+              items: sortItems(applyFilters(filterPool(part.ids), current.filters, snapshot, partChildrenOf), current.sort, partChildrenOf, order, snapshot, prefs.workspaceOrder),
               childrenOf: partChildrenOf };
           }) : current.mode === 'board' && current.group === 'none'
             ? [
@@ -453,8 +461,8 @@ export function SimpleListView(props: SimpleListViewProps) {
   const prefs = useStore((s) => s.prefs);
   const viewKey = viewKeyOf(props);
   return (
-    <SubtasksProvider value={viewPrefs(prefs, viewKey).filters.showSubtasks}>
+    <SubtasksProvider value={viewPrefs(prefs, viewKey).filters.showSubtasks}><SubtaskSortProvider value={viewPrefs(prefs, viewKey).sort}>
       <SimpleListBody {...props} />
-    </SubtasksProvider>
+    </SubtaskSortProvider></SubtasksProvider>
   );
 }

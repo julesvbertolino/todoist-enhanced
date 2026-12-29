@@ -1,3 +1,5 @@
+import { ListSectionPreview } from '@/components/dnd/ListSectionPreview';
+import { useToday } from '@/hooks/useToday';
 import { pollFor } from '@/lib/pollFor';
 import { EmptyState } from '@/components/EmptyState';
 import { stepLabel, type Step } from '@/domain/steps';
@@ -10,7 +12,7 @@ import { InsightsButton } from '@/components/InsightsButton';
 import { HireNote } from '@/components/HireNote';
 import { useCallback, useEffect, useMemo, useRef, useState, Fragment } from 'react';
 import { PageHeader } from '@/components/PageHeader';
-import { SubtasksProvider } from '@/components/TaskRow';
+import { SubtaskSortProvider, SubtasksProvider } from '@/components/TaskRow';
 import { DisplayMenu } from '@/components/DisplayMenu';
 import { PomodoroButton } from '@/components/PomodoroButton';
 import { TaskGroup } from '@/components/TaskGroup';
@@ -92,6 +94,7 @@ function ProjectBody({
   useProjectPeople(projectId);
   const timePill = useTimePill();
   const { snapshot, items, childrenOf } = useData(`project:${projectId}`);
+  const filterDay = useToday();
   const prefs = useStore((s) => s.prefs);
   const updateProjectFields = useStore((s) => s.updateProjectFields);
   const updateSectionFields = useStore((s) => s.updateSectionFields);
@@ -191,8 +194,8 @@ function ProjectBody({
     return [...openRoots, ...ticked, ...history.filter((i) => !known.has(i.id) && !snapshot.items[i.id])];
   }, [items, projectId, current.filters.showCompleted, current.filters.showSubtasks, current.group, snapshot, history]);
   const scoped = useMemo(
-    () => applyFilters(pool0, current.filters, snapshot, childrenOf),
-    [pool0, current.filters, snapshot, childrenOf],
+    () => applyFilters(pool0, current.filters, snapshot, childrenOf, filterDay),
+    [pool0, current.filters, snapshot, childrenOf, filterDay],
   );
 
   const load = useMemo(() => summariseLoad(scoped, childrenOf, null), [scoped, childrenOf]);
@@ -229,20 +232,24 @@ function ProjectBody({
    * invents a container you never made and buries the loose work at the
    * bottom. The board has always read them this way; the list now agrees.
    */
-  const looseItems = useMemo(
-    () => sorted(pool.filter((i) => !i.section_id)),
-    [pool, sorted],
-  );
-
-  const sectionGroups = useMemo(
-    () =>
-      sections.map((section) => ({
+  const { looseItems, sectionGroups } = useMemo(() => {
+    const loose: typeof pool = [];
+    const bySection = new Map<string, typeof pool>();
+    for (const item of pool) {
+      if (!item.section_id) { loose.push(item); continue; }
+      const group = bySection.get(item.section_id);
+      if (group) group.push(item);
+      else bySection.set(item.section_id, [item]);
+    }
+    return {
+      looseItems: sorted(loose),
+      sectionGroups: sections.map((section) => ({
         id: section.id,
         title: section.name,
-        items: sorted(pool.filter((i) => i.section_id === section.id)),
+        items: sorted(bySection.get(section.id) ?? []),
       })),
-    [sections, pool, sorted],
-  );
+    };
+  }, [sections, pool, sorted]);
 
   useEffect(() => {
     if (!revealSectionId || !sections.some((section) => section.id === revealSectionId)) return;
@@ -317,6 +324,11 @@ function ProjectBody({
   return (
     <div className={pageClass(current)}>
       <PageHeader
+        name={project.name}
+        icon={<span className="hash" style={markerStyle(project.color)}>
+          {project.inbox_project ? <Icon name="inbox" />
+            : projectIconOf(project) ? <ProjectIcon iconId={projectIconOf(project)!} style={{ color: 'inherit' }} /> : '#'}
+        </span>}
         recap={Boolean(project.inbox_project)}
         hireNote={!hireInList}
         title={
@@ -349,6 +361,7 @@ function ProjectBody({
               {iconOpen && (
                 <div className="popover ptitle-icons" role="dialog" aria-label={t('project.icon')}>
                   <ProjectIconGrid
+                    showTodoistIcons
                     focusSearch
                     value={projectIconOf(project)}
                     onPick={(iconId) => {
@@ -503,6 +516,7 @@ function ProjectBody({
         />
       ) : current.mode === 'list' && current.group === 'none' ? (
         <div className="mode">
+          <ListSectionPreview />
           {quickGroup}
           {/* The project's own tasks, first and unlabelled: they are in the
               project, not in a section that happens to be called nothing. */}
@@ -629,8 +643,8 @@ export function ProjectView(props: ProjectViewProps) {
   const prefs = useStore((s) => s.prefs);
   const viewKey = useActiveViewKey(props.projectId);
   return (
-    <SubtasksProvider value={viewPrefs(prefs, viewKey).filters.showSubtasks}>
+    <SubtasksProvider value={viewPrefs(prefs, viewKey).filters.showSubtasks}><SubtaskSortProvider value={viewPrefs(prefs, viewKey).sort}>
       <ProjectBody {...props} />
-    </SubtasksProvider>
+    </SubtaskSortProvider></SubtasksProvider>
   );
 }

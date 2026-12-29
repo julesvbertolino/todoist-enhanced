@@ -139,3 +139,72 @@ describe('assignment creation and refusal (#203)', () => {
     expect(useStore.getState().toasts.length).toBeGreaterThan(0);
   });
 });
+
+describe('composer reminders', () => {
+  it('queues a reminder with its new task while offline, using the temporary task id', async () => {
+    vi.stubGlobal('navigator', { onLine: false });
+    const id = await useStore.getState().createTaskId({ content: 'Timed', project_id: 'inbox', due: due('2030-01-20T15:00:00'), reminderDrafts: [{ id: 'draft-reminder', item_id: '', type: 'relative', minute_offset: 30, due: null, is_deleted: false, is_urgent: true }] });
+    const idb = await import('@/db/idb');
+    const commands = await idb.readQueue();
+    expect(commands.map(c => c.type)).toEqual(['item_add', 'reminder_add']);
+    expect(commands[0].args).not.toHaveProperty('reminderDrafts');
+    expect(commands[1]).toMatchObject({ temp_id: 'draft-reminder', args: { item_id: id, type: 'relative', minute_offset: 30, is_urgent: true } });
+    expect(useStore.getState().snapshot.reminders['draft-reminder']).toMatchObject({ item_id: id, minute_offset: 30 });
+  });
+});
+
+it('appends a paste independently to keyed, mixed and nested destinations', async () => {
+  const snapshot = emptySnapshot();
+  snapshot.items = {
+    a: item({ id: 'a', child_order: 9, order_key: 'a0' }),
+    b: item({ id: 'b', child_order: 1, order_key: 'a4' }),
+    c: item({ id: 'c', section_id: 's', order_key: 'a1' }),
+    d: item({ id: 'd', section_id: 's', child_order: 4, order_key: null }),
+    e: item({ id: 'e', parent_id: 'a', child_order: 6 }),
+    f: item({ id: 'f', child_order: 20, is_deleted: true }),
+  };
+  useStore.setState({ snapshot });
+  await useStore.getState().createTasks([
+    list[0], { ...list[1], section_id: 's' }, { ...list[2], parent_id: 'a' }, { ...list[0], content: 'Last' },
+  ]);
+  const added = Object.values(useStore.getState().snapshot.items).filter((task) => !snapshot.items[task.id]);
+  expect(added.map((task) => [task.child_order, task.order_key])).toEqual([[10, 'a5'], [5, null], [7, null], [11, 'a6']]);
+  expect(sent).toHaveBeenCalledTimes(1);
+});
+
+describe('composer outbox acknowledgement', () => {
+  it('unlocks only after commit, even if the request has not started yet', async () => {
+    const db = await import('@/db/idb');
+    let commit!: () => void;
+    vi.mocked(db.enqueue).mockImplementationOnce(() => new Promise(resolve => { commit = resolve; }));
+    const events = { onQueued: vi.fn(), onRefused: vi.fn() };
+    const pending = useStore.getState().createTaskId(list[0], events);
+    expect(events.onQueued).not.toHaveBeenCalled();
+    commit();
+    await pending;
+    expect(events.onQueued).toHaveBeenCalledTimes(1);
+    expect(events.onQueued.mock.invocationCallOrder[0]).toBeLessThan(sent.mock.invocationCallOrder[0]);
+    expect(sent).toHaveBeenCalledTimes(1);
+    expect(events.onRefused).not.toHaveBeenCalled();
+  });
+
+  it('keeps the form open on a storage failure', async () => {
+    const db = await import('@/db/idb');
+    vi.mocked(db.enqueue).mockRejectedValueOnce(new Error('quota'));
+    const events = { onQueued: vi.fn(), onRefused: vi.fn() };
+    expect(await useStore.getState().createTaskId(list[0], events)).toBeNull();
+    expect(events.onQueued).not.toHaveBeenCalled();
+    expect(events.onRefused).not.toHaveBeenCalled();
+    expect(sent).not.toHaveBeenCalled();
+  });
+
+  it.each([0, 1])('restores a draft only for a refused parent (refusal at %i)', async index => {
+    sent.mockImplementationOnce(async (_, commands) => ({
+      ...ok(commands), failures: [{ uuid: commands[index].uuid, error: 'Forbidden' }],
+    }));
+    const events = { onQueued: vi.fn(), onRefused: vi.fn() };
+    await useStore.getState().createTaskId({ ...list[0], subtasks: ['Child'] }, events);
+    expect(events.onQueued).toHaveBeenCalledTimes(1);
+    expect(events.onRefused).toHaveBeenCalledTimes(index === 0 ? 1 : 0);
+  });
+});

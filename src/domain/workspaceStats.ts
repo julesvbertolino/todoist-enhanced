@@ -1,3 +1,4 @@
+import { isUncompletable, type Snapshot } from './types';
 import { differenceInCalendarDays, differenceInDays, differenceInMonths, addMonths, startOfDay, subDays } from 'date-fns';
 import { intlNumber } from '@/lib/intl';
 
@@ -78,4 +79,20 @@ export function workspaceRefreshDelay(fetchedAt: number | undefined, now: number
   const age = fetchedAt === undefined ? Infinity : now - fetchedAt;
   if (age < 0 || age >= WORKSPACE_FRESH_MS) return 0;
   return changed ? Math.max(0, WORKSPACE_GAP_MS - age) : null;
+}
+
+/** Include archived projects too. Their progress uses the same local tasks. */
+export function workspaceTaskCounts(items: Snapshot['items']) {
+  const counts = new Map<string, { open: number; done: number }>();
+  for (const item of Object.values(items)) {
+    if (item.is_deleted) continue;
+    let count = counts.get(item.project_id);
+    if (!count) {
+      count = { open: 0, done: 0 };
+      counts.set(item.project_id, count);
+    }
+    if (item.checked) count.done++;
+    else if (!isUncompletable(item)) count.open++;
+  }
+  return counts;
 }

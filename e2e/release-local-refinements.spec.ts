@@ -106,7 +106,7 @@ test('a context menu uses available viewport height', async ({ demo: page }) => 
 test('the local 2.39 changelog is available from What’s new', async ({ demo: page }) => {
   await page.evaluate(() => window.dispatchEvent(new Event('enhanced:changelog')));
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toContainText('2.39.0');
+  await expect(dialog).toContainText('2.39');
   await expect(dialog).toContainText('Task composer refinements');
 });
 

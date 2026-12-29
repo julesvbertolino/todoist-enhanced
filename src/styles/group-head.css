@@ -27,7 +27,7 @@
 .timegroup .gcount{margin-left:auto}
 .gheadblock{padding-bottom:0;border-bottom:1px solid var(--border-strong)}
 .ghead{min-height:34px;padding:0;border-bottom:0}
-.gname{font-size:var(--fs-14);font-weight:700;color:var(--text)}
+.gname{font-size:15px;font-weight:700;color:var(--text)}
 .gcount{color:var(--faint);font-weight:400}
 .sectionlabel{
   display:flex;align-items:center;gap:8px;margin-bottom:var(--s2);
@@ -56,7 +56,7 @@
 .addsection-slot.over .addsection-label{visibility:hidden}
 .addsection-rule{flex:1;height:2px;border-radius:1px;background:var(--accent)}
 .addsection-label{
-  flex:0 0 auto;color:var(--accent);
+  flex:0 0 auto;color:var(--accent-ink);
   font-size:var(--fs-12);font-weight:600;white-space:nowrap;
 }
 .gnamefield{
@@ -102,7 +102,6 @@
 }
 .sectiondrag:active{cursor:grabbing}
 .sectiondrag{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-[data-density="compact"] .ghead{min-height:28px}
 .section-position{position:absolute;z-index:3;left:0;right:0;height:50%;pointer-events:none}
 .section-position.before{top:0}
 .section-position.after{bottom:0}
@@ -174,7 +173,7 @@
 .ghead:has(.gnamegrow) .sectiondrag{top:calc(var(--gline) - 11px)}
 @media (max-width:720px){
 .gtoggle:has(.gnamegrow){flex-wrap:wrap;row-gap:2px}
-.gtoggle .gnamegrow + .gstats{margin-top:0}
+.gtoggle .gnamegrow + .gstats{margin-top:2px}
 .ghead{flex-wrap:wrap;padding-left:0}
 .ghead .gcaret{margin-left:-3px}
 .ghead .gname{white-space:nowrap}
@@ -220,3 +219,17 @@
 @media (max-width:720px){
 .sheet:has(> .detail-top) .detail-section.comments > .sectionlabel{order:4;margin:16px 0 6px}
 }
+/* The gap itself shows where the section will land; static drop lines would
+   compete with it. Only this project list gets the live arrangement. */
+.mode.section-list-reordering .group[data-section-id],
+.mode.section-list-reordering > .addsection-slot {transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+.mode.section-list-reordering .group.section-list-source {opacity:0;pointer-events:none}
+.mode.section-list-reordering > .addsection-slot.armed .addsection {opacity:0}
+.mode.section-list-reordering > .addsection-slot.armed.over::before,
+.mode.section-list-reordering .group .section-position.over::after {display:none}
+@media (prefers-reduced-motion:reduce) {
+  .mode.section-list-reordering .group[data-section-id],
+  .mode.section-list-reordering > .addsection-slot {transition:none}
+}
+.mode.section-list-reordering > .addsection-slot.armed,
+.mode.section-list-reordering > .addsection-slot.armed.over {height:20px}

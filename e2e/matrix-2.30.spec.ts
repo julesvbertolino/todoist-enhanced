@@ -78,7 +78,7 @@ test('the matrix is a homepage choice, and reads as the week once it is switched
   await expect(page.getByRole('button', { name: 'Homepage' })).toContainText('Eisenhower Matrix');
 
   await prefs({ eisenhowerEnabled: false });
-  await expect(page.getByRole('button', { name: 'Homepage' })).toContainText('This week');
+  await expect(page.getByRole('button', { name: 'Homepage' })).toContainText('My week');
   await page.getByRole('button', { name: 'Homepage' }).click();
   await expect(page.getByRole('option', { name: 'Eisenhower Matrix' })).toHaveCount(0);
 });

@@ -26,6 +26,7 @@ import { intlDate } from '@/lib/intl';
 import { dueDate } from './dates';
 import { WEEKDAY_WORDS } from './dateVocabulary';
 import type { Item } from './types';
+import { intlTag, type Locale } from '@/i18n';
 
 const fold = (text: string): string =>
   text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
@@ -75,12 +76,12 @@ function nextOf(from: Date, days: number[]): Date {
  * How the menus name that date: the weekday while it is less than a week away,
  * the short date after that (#352).
  */
-export function nextOccurrenceLabel(day: Date, locale: 'en' | 'fr', now = new Date()): string {
+export function nextOccurrenceLabel(day: Date, locale: Locale, now = new Date()): string {
   const ahead = differenceInCalendarDays(day, now);
   const style: Intl.DateTimeFormatOptions = ahead >= 0 && ahead < 7
     ? { weekday: 'short' }
     : { day: 'numeric', month: 'short' };
-  return intlDate(locale === 'fr' ? 'fr-FR' : 'en-GB', style).format(day);
+  return intlDate(intlTag(locale), style).format(day);
 }
 
 export function nextOccurrence(item: Pick<Item, 'due'>, now = new Date()): Date | null {

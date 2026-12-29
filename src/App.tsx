@@ -1,22 +1,21 @@
+import { PropertiesPrototype } from './components/PropertiesPrototype';
+import { screenTop } from '@/hooks/usePageActions';
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
 import { openItems } from './store/selectors';
 import { useLabelRenames } from './hooks/useLabelRenames';
 import { seesHireNote } from '@/domain/hireNote';
-import { EstimateConversion } from '@/components/overlays/EstimateConversion';
 import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from './components/Icon';
 import { Sidebar } from './components/Sidebar';
 import { BulkBar } from './components/BulkBar';
 import { DragProvider } from './components/dnd/DragProvider';
 import { Composer } from './components/overlays/Composer';
-import { TaskDetail } from './components/overlays/TaskDetail';
 import { useTodoistLinks } from './hooks/useTodoistLinks';
 const Issues = lazy(() => import('./components/overlays/Issues').then((module) => ({ default: module.Issues })));
 const Search = lazy(() => import('./components/overlays/Search').then((module) => ({ default: module.Search })));
 const Shortcuts = lazy(() => import('./components/overlays/Shortcuts').then((module) => ({ default: module.Shortcuts })));
 import { InsightsPanel } from './components/overlays/InsightsPanel';
 import { unreadCount } from './domain/notifications';
-import { ShareSheet } from './components/overlays/ShareSheet';
 import { ProjectSheet, type ProjectSheetTarget } from './components/overlays/ProjectSheet';
 import { Unestimated } from './components/overlays/Unestimated';
 import { ConfirmProvider } from './components/overlays/Confirm';
@@ -24,6 +23,7 @@ import { Overlay } from './components/overlays/Overlay';
 import { IconTooltips } from './components/IconTooltips';
 import { QUICK_ADD, QuickAdd } from './QuickAdd';
 import { WeekView } from './views/WeekView';
+const TaskDetail = lazy(() => import('./components/overlays/TaskDetail').then((module) => ({ default: module.TaskDetail })));
 const SearchView = lazy(() => import('./views/SearchView').then((module) => ({ default: module.SearchView })));
 const UpcomingView = lazy(() => import('./views/UpcomingView').then((module) => ({ default: module.UpcomingView })));
 const SimpleListView = lazy(() => import('./views/SimpleListView').then((module) => ({ default: module.SimpleListView })));
@@ -39,12 +39,15 @@ const ReviewView = lazy(() => import('./views/ReviewView').then((module) => ({ d
 const SettingsView = lazy(() => import('./views/SettingsView').then((module) => ({ default: module.SettingsView })));
 const EisenhowerView = lazy(() => import('./views/EisenhowerView').then((module) => ({ default: module.EisenhowerView })));
 import { ConnectView } from './views/ConnectView';
-import { EstimateStorageDialog } from './components/overlays/EstimateStorageDialog';
+const EstimateStorageDialog = lazy(() => import('./components/overlays/EstimateStorageDialog').then((module) => ({ default: module.EstimateStorageDialog })));
+const EstimateConversion = lazy(() => import('./components/overlays/EstimateConversion').then((module) => ({ default: module.EstimateConversion })));
 const Walkthrough = lazy(() => import('./components/overlays/Walkthrough').then((module) => ({ default: module.Walkthrough })));
 import { PomodoroFocus } from './components/overlays/PomodoroFocus';
-import { PomodoroAsk } from './components/overlays/PomodoroAsk';
+const ShareSheet = lazy(() => import('./components/overlays/ShareSheet').then((module) => ({ default: module.ShareSheet })));
+const RecapChoice = lazy(() => import('./components/overlays/RecapChoice').then((module) => ({ default: module.RecapChoice })));
+const PomodoroAsk = lazy(() => import('./components/overlays/PomodoroAsk').then((module) => ({ default: module.PomodoroAsk })));
 import { usePomodoro } from './store/pomodoro';
-import { Tour } from './components/overlays/Tour';
+const Tour = lazy(() => import('./components/overlays/Tour').then((module) => ({ default: module.Tour })));
 import { InstallPrompt } from './components/overlays/InstallPrompt';
 import type { WhatsNewScope } from './components/overlays/WhatsNew';
 const WhatsNew = lazy(() => import('./components/overlays/WhatsNew').then((module) => ({ default: module.WhatsNew })));
@@ -73,6 +76,7 @@ import { UpdateCard } from './components/UpdateCard';
 import { MacUpdateCard } from './components/MacUpdateCard';
 import { YearlyRecapEntry } from './components/YearlyRecapEntry';
 import { setRecapAnnounce } from './components/yearlyRecapState';
+import { StatusDialog } from './components/overlays/StatusDialog';
 
 export function App() {
   useLabelRenames();
@@ -88,7 +92,6 @@ export function App() {
   const darkStyle = useStore((s) => s.prefs.darkStyle);
   const accent = useStore((s) => s.prefs.accent);
   const accentCustom = useStore((s) => s.prefs.accentCustom);
-  const taskChips = useStore((s) => s.prefs.taskChips);
   const layout = useStore((s) => s.prefs.layout);
   const background = useStore((s) => s.prefs.background);
   const userId = useStore((s) => s.snapshot.user?.id);
@@ -151,6 +154,8 @@ export function App() {
   const [projectSheet, setProjectSheet] = useState<ProjectSheetTarget>(null);
   const [unestimatedOpen, setUnestimatedOpen] = useState(false);
   const [shareProject, setShareProject] = useState<string | null>(null);
+  const shareUsed = useRef(false);
+  if (shareProject) shareUsed.current = true;
   useEffect(() => {
     const open = (event: Event) =>
       setShareProject((event as CustomEvent<{ projectId: string }>).detail.projectId);
@@ -170,6 +175,15 @@ export function App() {
     document.documentElement.classList.toggle('panel-open', on);
     return () => document.documentElement.classList.remove('panel-open');
   }, [taskAsPanel, openTaskId]);
+
+  /* Beside the page, the task panel and Insights cannot both be up: the newer one replaces the other (#490). */
+  const phone = usePhone();
+  useEffect(() => {
+    if (taskAsPanel && !phone && openTaskId !== null) closeSidePanel('insights');
+  }, [taskAsPanel, phone, openTaskId, closeSidePanel]);
+  useEffect(() => {
+    if (taskAsPanel && !phone && insightsOpen) setOpenTaskId(null);
+  }, [taskAsPanel, phone, insightsOpen]);
 
   useEffect(() => { void init(); }, [init]);
   useParentEstimates();
@@ -229,7 +243,6 @@ export function App() {
   /* Also on `scheme`: a custom accent is two families, and which one is
      written depends on the scheme that ended up resolved. */
   useEffect(() => applyAccent(accent, accentCustom), [accent, accentCustom, scheme]);
-  useEffect(() => { document.documentElement.dataset.chips = taskChips; }, [taskChips]);
   /* The frame, written on <html> like the theme and for the same reason: the
      stylesheet decides what each choice looks like, and theme-boot.js reads
      the copy kept in storage so the first paint is already the right one. */
@@ -362,6 +375,8 @@ export function App() {
      asked how it should open, once, after What's new. */
   const pomodoroAsked = useStore((s) => s.prefs.pomodoroAsked || !s.prefs.pomodoroEnabled);
   const [askPomodoro, setAskPomodoro] = useState(false);
+  const recapChoiceSeen = useStore((s) => s.prefs.recapChoiceSeen);
+  const [recapPreviewClosed, setRecapPreviewClosed] = useState(false);
   useEffect(() => {
     if (QUICK_ADD || demo || !ready || !connected || !settled || !hasOnboarded(userId)) return;
     if (tourOpen || walkthroughOpen || whatsNew || !setupDone || seenVersion !== VERSION) return;
@@ -447,12 +462,20 @@ export function App() {
     );
   }
 
-  const recapAnnounce = ready && connected && !demo && settled && setupDone && Boolean(seenVersion && compareVersions(seenVersion, VERSION) >= 0) && !announcedWhatsNew.current && !tourOpen && !walkthroughOpen && !whatsNew && !storageOpen && pomodoroAsked && !askPomodoro;
+  /* Nothing else is asking for the page: the recap question waits its turn, and the announcements wait for its answer.
+     The question also waits for the account's settings: another device may already have answered it. */
+  const pageFree = ready && connected && !demo && settled && setupDone && Boolean(seenVersion && compareVersions(seenVersion, VERSION) >= 0) && !tourOpen && !walkthroughOpen && !whatsNew && !storageOpen && pomodoroAsked && !askPomodoro;
+  /* `?recaps` puts the question up on the demo, for a look at it in development. */
+  const recapPreview = import.meta.env.DEV && demo && !recapPreviewClosed && new URLSearchParams(window.location.search).has('recaps');
+  const askRecaps = !QUICK_ADD && (recapPreview || (pageFree && settingsChecked && !recapChoiceSeen && hasOnboarded(userId)));
+  const recapAnnounce = pageFree && recapChoiceSeen && !announcedWhatsNew.current;
   return (
     <>
       <IconTooltips />
+      {import.meta.env.DEV && demo && new URLSearchParams(window.location.search).has('properties-prototype') && <PropertiesPrototype />}
       <ConfirmProvider>
         <DragProvider>
+
           <AppShell
             route={route}
             recapAnnounce={recapAnnounce}
@@ -484,14 +507,23 @@ export function App() {
 
       {/* Outside the shell, and above it. The choices it offers change the
           page behind it, which is the point of showing them here. */}
-      <EstimateStorageDialog onConvert={(target) => setConversionRequest((previous) => ({ target, request: previous.request + 1 }))} open={storageOpen && !demo && !tourOpen && !walkthroughOpen && !whatsNew} onClose={() => { setStorageDismissed(userId ?? null); }} />
-      <EstimateConversion target={conversionRequest.target} openRequest={conversionRequest.request} hideTrigger />
-      <ShareSheet projectId={shareProject} onClose={() => setShareProject(null)} />
+      {storageOpen && !demo && !tourOpen && !walkthroughOpen && !whatsNew && <Suspense fallback={null}>
+        <EstimateStorageDialog open
+          onConvert={(target) => setConversionRequest((previous) => ({ target, request: previous.request + 1 }))}
+          onClose={() => setStorageDismissed(userId ?? null)}
+        />
+      </Suspense>}
+      {conversionRequest.request > 0 && <Suspense fallback={null}>
+        <EstimateConversion target={conversionRequest.target} openRequest={conversionRequest.request} hideTrigger />
+      </Suspense>}
+      {/* Fetched on first use, then kept so that it can play its way out. */}
+      {shareUsed.current && <Suspense fallback={null}><ShareSheet projectId={shareProject} onClose={() => setShareProject(null)} /></Suspense>}
       <PomodoroFocus />
       <MacUpdateCard enabled={!QUICK_ADD && ready && (connected || demo) && !tourOpen && !walkthroughOpen && !whatsNew} />
       {!QUICK_ADD && ready && (connected || demo) && <YearlyRecapEntry />}
       {(connected || demo) && <ProjectLogHost onOpen={setOpenTaskId} />}
-      <PomodoroAsk open={askPomodoro && !pomodoroAsked} onClose={() => setAskPomodoro(false)} />
+      {askRecaps && <Suspense fallback={null}><RecapChoice onClose={() => setRecapPreviewClosed(true)} /></Suspense>}
+      {askPomodoro && !pomodoroAsked && <Suspense fallback={null}><PomodoroAsk open onClose={() => setAskPomodoro(false)} /></Suspense>}
       {walkthroughOpen && <Suspense fallback={null}>
         <Walkthrough
         open={walkthroughOpen}
@@ -505,14 +537,14 @@ export function App() {
         }}
       />
       </Suspense>}
-      <Tour
+      {tourOpen && <Suspense fallback={null}><Tour
         open={tourOpen}
         versions={tourVersions}
         onDone={() => {
           setTourOpen(false);
           setTourVersions(null);
         }}
-      />
+      /></Suspense>}
       {whatsNew !== null && <Suspense fallback={null}>
         <WhatsNew
         scope={whatsNew}
@@ -754,7 +786,6 @@ function AppShell({
   const updateReady = useUpdateReady();
   const phone = usePhone();
   const sidebarCollapsed = useStore((s) => s.prefs.sidebarCollapsed);
-  const density = useStore((s) => s.prefs.density);
   const clearSelection = useStore((s) => s.clearSelection);
 
   const roots = useMemo(() => rootItems(items), [items]);
@@ -820,13 +851,13 @@ function AppShell({
     }
   }, [route, roots, items, snapshot, t, locale]);
 
-  const unestimatedItems = useMemo(
-    () => unestimatedWorkload(contextItems, childrenOf),
-    [contextItems, childrenOf],
-  );
   /* The estimate pass is for the page in front, unless something else names
      the tasks: the "I have time" panel hands over the ones it set aside. */
   const [unestimatedFor, setUnestimatedFor] = useState<Item[] | null>(null);
+  const unestimatedItems = useMemo(
+    () => unestimatedOpen ? unestimatedWorkload(unestimatedFor ?? contextItems, childrenOf) : [],
+    [unestimatedOpen, unestimatedFor, contextItems, childrenOf],
+  );
 
   /* Every way out of the browse page is a navigation, so one effect closes it
      rather than each of its thirty buttons remembering to. */
@@ -876,7 +907,8 @@ function AppShell({
     if (!screen) return;
     const watch = new IntersectionObserver(
       ([entry]) => mobileTitleRef.current?.classList.toggle('shown', !entry.isIntersecting),
-      { root: screen, threshold: 0 },
+      // Out of sight is under the bar, not past the top of the screen behind it.
+      { root: screen, threshold: 0, rootMargin: `-${screenTop(screen)}px 0px 0px` },
     );
     const attach = () => {
       const heading = screen.querySelector('.ptitle');
@@ -983,8 +1015,8 @@ function AppShell({
   return (
     <div
       className={`app${demo ? ' demo' : ''}${sidebarCollapsed ? ' collapsed' : ''}`}
-      data-density={density}
     >
+      <StatusDialog />
       <Sidebar
         route={liveRoute}
         onAddTask={addTask}
@@ -1013,6 +1045,8 @@ function AppShell({
               needed rather than a second one standing beside it. */}
           <strong ref={mobileTitleRef}>{contextLabel}</strong>
           <span className="mobile-top-end">
+            {/* The page's Display button comes here once its header has scrolled away (#703). */}
+            <span className="mobile-top-actions" />
             {/* The demo said so in a banner that cost a row of a short screen;
                 it is a chip now, and the way out is where it always was, in
                 the navigation (#291). */}
@@ -1082,11 +1116,13 @@ function AppShell({
         defaultPriority={placement.priority}
         defaultResponsibleUid={placement.responsibleUid}
       />
-      <TaskDetail
-        taskId={openTaskId}
-        onClose={() => setOpenTaskId(null)}
-        onOpen={openTask}
-      />
+      {openTaskId !== null && <Suspense fallback={null}>
+        <TaskDetail
+          taskId={openTaskId}
+          onClose={() => setOpenTaskId(null)}
+          onOpen={openTask}
+        />
+      </Suspense>}
       {issuesOpen && <Suspense fallback={null}><Issues open onClose={() => setIssuesOpen(false)} onOpen={openTask} /></Suspense>}
       {searchOpen && <Suspense fallback={null}><Search
         open
@@ -1130,7 +1166,7 @@ function AppShell({
       <Unestimated
         open={unestimatedOpen}
         onClose={() => { setUnestimatedOpen(false); setUnestimatedFor(null); }}
-        items={unestimatedFor ? unestimatedWorkload(unestimatedFor, childrenOf) : unestimatedItems}
+        items={unestimatedItems}
         onOpen={openTask}
       />
       <BulkBar />

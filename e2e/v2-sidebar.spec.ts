@@ -15,12 +15,67 @@ test.describe('the sidebar (v2)', () => {
     await expect(sidebar(page).getByRole('button', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
   });
 
-  test('has the bell and the fold button beside the profile', async ({ demo: page }) => {
-    const top = sidebar(page).locator('.side-top');
-    await expect(top.getByRole('button', { name: 'Notifications' })).toBeVisible();
-    await expect(top.getByRole('button', { name: 'Collapse sidebar' })).toBeVisible();
-    await top.getByRole('button', { name: 'Notifications' }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
+  test('keeps the account, the bell and Add task in one capsule at the foot', async ({ demo: page }) => {
+    const capsule = sidebar(page).locator('.side-capsule');
+    await expect(capsule.locator('.profile')).toBeVisible();
+    await expect(capsule.locator('.profile .karma')).toHaveAttribute('title', / · /);
+    const top = async () => (await capsule.boundingBox())!.y;
+    // Notifications open over the capsule, inside the window, even a short one.
+    for (const height of [720, 480]) {
+      await page.setViewportSize({ width: 1200, height });
+      await capsule.getByRole('button', { name: 'Notifications' }).click();
+      const box = (await page.getByRole('dialog', { name: 'Notifications' }).locator('.sheet').boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height).toBeLessThanOrEqual(await top());
+      await page.keyboard.press('Escape');
+      await expect(capsule.getByRole('button', { name: 'Notifications' })).toBeFocused();
+      await capsule.locator('.profile').click();
+      const menu = (await capsule.locator('.menu').boundingBox())!;
+      expect(menu.y).toBeGreaterThanOrEqual(0);
+      expect(menu.y + menu.height).toBeLessThanOrEqual(await top());
+      await page.keyboard.press('Escape');
+    }
+    await capsule.getByRole('button', { name: 'Add task' }).click();
+    await expect(page.getByRole('dialog', { name: 'Add task' })).toBeVisible();
+  });
+
+  test('a long name never pushes the bell or Add task out of the capsule', async ({ demo: page }) => {
+    const capsule = sidebar(page).locator('.side-capsule');
+    await page.getByRole('separator', { name: 'Resize sidebar' }).focus();
+    await page.keyboard.press('Home');
+    await capsule.locator('.idname strong').evaluate((name) => { name.textContent = 'Alexandrine-Christine-Éléonore'; });
+    const edge = (await capsule.boundingBox())!;
+    const add = (await capsule.getByRole('button', { name: 'Add task' }).boundingBox())!;
+    expect(add.x + add.width).toBeLessThanOrEqual(edge.x + edge.width);
+    expect(await capsule.locator('.idname strong').evaluate((n) => n.scrollWidth > n.clientWidth)).toBe(true);
+  });
+
+  test('the grip on the edge folds on a press and resizes on a drag, never both', async ({ demo: page }) => {
+    const grip = sidebar(page).getByRole('button', { name: 'Collapse sidebar' });
+    const edge = page.getByRole('separator', { name: 'Resize sidebar' });
+    await expect(grip).toHaveCSS('opacity', '0');
+    await page.mouse.move(120, 300);
+    await expect(grip).toHaveCSS('opacity', '1');
+    const box = (await grip.boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 60, y, { steps: 6 });
+    await page.mouse.up();
+    await expect(edge).toHaveAttribute('aria-valuenow', '308');
+    await expect(sidebar(page)).toBeVisible();
+    // The keyboard reaches it, and the press after a drag is a press again.
+    await grip.focus();
+    await page.keyboard.press('Enter');
+    await expect(sidebar(page)).toBeHidden();
+  });
+
+  test('without the search field nothing is left above the list', async ({ demo: page }) => {
+    await go(page, '#/settings');
+    await page.getByRole('switch', { name: 'Search bar' }).click();
+    await expect(sidebar(page).locator('.side-top')).toHaveCount(0);
+    const [box, first] = [(await sidebar(page).boundingBox())!, (await sidebar(page).locator('.navitem').first().boundingBox())!];
+    expect(first.y - box.y).toBeLessThanOrEqual(28);
   });
 
   test('an entry unticked in Settings leaves the sidebar, and its page stays in search', async ({ demo: page }) => {

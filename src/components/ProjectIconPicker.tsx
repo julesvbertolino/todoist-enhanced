@@ -4,12 +4,16 @@ import { ProjectIcon } from './ProjectIcon';
 import { useT } from '@/hooks/useT';
 import { matchesSearch } from '@/domain/search';
 import { PROJECT_ICON_IDS, PROJECT_ICON_SYNONYMS } from '@/domain/projectIconCatalog';
+import { TODOIST_ICON_TO_ID } from '@/domain/projectIcons';
+
+const todoistIcons = new Set(Object.values(TODOIST_ICON_TO_ID));
 
 interface ProjectIconGridProps {
   value: string | null;
   onPick: (iconId: string | null) => void;
   /** Puts the cursor in the search field on mount: for a picker opened by a click, which would otherwise leave typing to the page's shortcuts (#211). */
   focusSearch?: boolean;
+  showTodoistIcons?: boolean;
 }
 
 /**
@@ -24,7 +28,7 @@ interface ProjectIconGridProps {
  * forward one — which is what typing a search down to a handful of results
  * and then arrowing through them actually needs.
  */
-export function ProjectIconGrid({ value, onPick, focusSearch }: ProjectIconGridProps) {
+export function ProjectIconGrid({ value, onPick, focusSearch, showTodoistIcons = false }: ProjectIconGridProps) {
   const { t } = useT();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(-1);
@@ -36,10 +40,11 @@ export function ProjectIconGrid({ value, onPick, focusSearch }: ProjectIconGridP
     return () => window.clearTimeout(id);
   }, [focusSearch]);
 
-  const matches = PROJECT_ICON_IDS.filter((id) => {
+  const filtered = PROJECT_ICON_IDS.filter((id) => {
     const words = [id.replace(/-/g, ' '), ...(PROJECT_ICON_SYNONYMS[id] ?? [])];
     return words.some((word) => matchesSearch(word, query));
   });
+  const matches = filtered;
 
   return (
     <div className="projecticongrid-field">
@@ -83,15 +88,18 @@ export function ProjectIconGrid({ value, onPick, focusSearch }: ProjectIconGridP
             ref={(node) => { if (index === active) node?.scrollIntoView({ block: 'nearest' }); }}
             className={`iconpickeroption${value === id ? ' selected' : ''}${index === active ? ' active' : ''}`}
             aria-pressed={value === id}
-            title={id.replace(/-/g, ' ')}
+            title={`${id.replace(/-/g, ' ')}${showTodoistIcons && todoistIcons.has(id) ? ` · ${t('project.iconInTodoist')}` : ''}`}
+            aria-label={`${id.replace(/-/g, ' ')}${showTodoistIcons && todoistIcons.has(id) ? ` · ${t('project.iconInTodoist')}` : ''}`}
             onMouseEnter={() => setActive(index)}
             onClick={() => onPick(id)}
           >
             <ProjectIcon iconId={id} />
+            {showTodoistIcons && todoistIcons.has(id) && <span className="todoist-icon-dot" aria-hidden="true" />}
           </button>
         ))}
         {matches.length === 0 && <p className="menuhint">{t('search.noResults')}</p>}
       </div>
+      {showTodoistIcons && <p className="todoist-icon-legend"><span className="todoist-icon-dot" aria-hidden="true" />{t('project.iconInTodoist')}</p>}
     </div>
   );
 }

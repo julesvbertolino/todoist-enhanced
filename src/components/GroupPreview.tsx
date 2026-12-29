@@ -6,7 +6,7 @@ import { markerStyle } from '@/domain/colors';
  * A picture of the Quick or Gathering dust group, under its toggle in Settings.
  *
  * The same markup as the real list (group head, count and time pill, rows), so
- * it follows the theme, the accent, the chips and the density; the tasks are
+ * it follows the theme and the accent; the tasks are
  * illustrative. It is shown whatever the toggle says: it explains the setting,
  * and nothing in it can be clicked or focused.
  */

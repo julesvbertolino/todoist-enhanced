@@ -609,21 +609,14 @@ test.describe('#175 task metadata chips', () => {
     await expect(meta.locator('.proj')).toHaveCSS('border-top-width', '0px');
   });
 
-  test('Todoist inspired is the default; Neutral greys the project and tags, and Settings and Setup agree', async ({ demo: page }) => {
+  test('there is one look: a muted project name, a coloured icon and nothing to choose (#716)', async ({ demo: page }) => {
     await go(page, '#/week');
-    const project = () => page.locator('.screen.active .task .meta .proj').filter({ hasText: 'Vermilion' }).first();
-    expect(await page.evaluate(() => document.documentElement.dataset.chips)).toBe('classic');
-    const coloured = await project().evaluate((n) => getComputedStyle(n).color);
-
+    const project = page.locator('.screen.active .task .meta .proj').filter({ hasText: 'Vermilion' }).first();
+    const colours = await project.evaluate((n) => [getComputedStyle(n).color, getComputedStyle(n.querySelector('.ic, .projmark')!).color]);
+    expect(colours[0]).not.toBe(colours[1]);
     await go(page, '#/settings');
-    await page.getByRole('radiogroup', { name: 'Task metadata' }).getByRole('radio', { name: 'Neutral' }).click();
-    await expect(page.getByRole('radiogroup', { name: 'Task metadata' }).getByRole('radio', { name: 'Neutral' })).toHaveAttribute('aria-checked', 'true');
-    await go(page, '#/week');
-    const grey = await project().evaluate((n) => getComputedStyle(n).color);
-    expect(grey).not.toBe(coloured);
-    // An overdue date stays red either way.
-    await expect(page.locator('.screen.active .task .meta .late').first()).toHaveCSS('color', /rgb\((1[7-9]\d|2\d\d), \d+, \d+\)|rgb\(2\d\d/);
-
+    await expect(page.getByRole('radiogroup', { name: 'Task metadata' })).toHaveCount(0);
+    await expect(page.getByRole('radio', { name: 'Compact', exact: true })).toHaveCount(0);
   });
 });
 

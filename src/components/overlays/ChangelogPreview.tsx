@@ -1,18 +1,25 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Icon, type IconName } from '../Icon';
-import { ProjectProgress } from '../ProjectProgress';
 import { ProjectIconGrid } from '../ProjectIconPicker';
 import { COLOUR_CHOICES } from './ProjectSheet';
 import { colorValue } from '@/domain/colors';
 import type { ChangelogVisual } from '@/domain/changelogVisuals';
 import './changelog-preview.css';
-import slashFormatting from '@/assets/changelog-slash.png';
+import subtaskActions from '@/assets/changelog-subtask-actions.svg';
+import slashFormatting from '@/assets/changelog-slash.webp';
 import uncompletableMenu from '@/assets/changelog-uncompletable.png';
-import yearInReview from '@/assets/changelog-year-in-review.png';
+import yearInReview from '@/assets/changelog-year-in-review.webp';
 import excludeTags from '@/assets/changelog-exclude-tags.png';
-import activityHistory from '@/assets/changelog-activity-history.png';
-import iHaveTimeSurprise from '@/assets/changelog-i-have-time-surprise.png';
+import activityHistory from '@/assets/changelog-activity-history.webp';
+import iHaveTimeSurprise from '@/assets/changelog-i-have-time-surprise.webp';
 import projectIconSync from '@/assets/changelog-project-icons-sync.png';
+import dateFilters248 from '@/assets/changelog-date-filters.png';
+import todoistIcons248 from '@/assets/changelog-icon-todoist.png';
+import status248 from '@/assets/changelog-status.svg';
+
+const illustrations = import.meta.glob<string>('../../assets/changelog-illustrations/*.svg', { eager: true, query: '?url', import: 'default' });
+
+const illustrationNames: Record<string, string> = {"2.48.0-7": "sidebarAccount248", "2.48.0-6": "boardCollapse248", "2.48.0-4": "yearInReview", "2.48.0-5": "workspacePage", "2.48.0-0": "dateFilters248", "2.48.0-1": "dateFilters248", "2.48.0-2": "todoistIcons248", "2.48.0-3": "languagePicker", "2.47.0-0": "excludeTags", "2.47.0-1": "activityHistory", "2.47.0-2": "iHaveTimeSurprise", "2.47.0-3": "projectIconSync", "2.47.0-8": "taskQuickActions", "2.46.0-0": "yearInReview", "2.46.0-1": "textFormatting", "2.46.0-2": "dateCalendar", "2.44.0-0": "completionUndo", "2.41.0-0": "slashFormatting", "2.37.0-0": "tableSection", "2.36.0-0": "uncompletableMenu", "2.34.0-0": "iconSet", "2.33.0-0": "projectColours", "2.31.0-0": "dayNav", "2.30.0-0": "projectMatrix", "2.28.0-1": "subtaskDetails", "2.27.0-0": "pomodoro", "2.25.0-0": "tableLayout", "2.21.0-0": "darkAmoled", "2.21.0-2": "threadOrder", "2.21.0-4": "nlpShorthands", "2.20.0-0": "taskComments", "2.20.0-2": "boardDestination", "2.20.0-1": "taskQuickActions", "2.19.0-0": "views", "2.18.0-0": "mentions", "2.16.0-0": "board", "2.16.0-1": "workspacePage", "2.11.0-0": "table", "2.11.0-1": "sidebarResize", "2.11.0-2": "composerImage", "2.11.0-3": "viewChoices", "2.10.0-0": "calendar", "2.9.0-0": "assign", "2.9.0-1": "subtasks", "2.9.0-2": "sharing", "2.8.0-0": "forecast", "2.8.0-1": "search", "2.8.0-2": "tags", "2.8.0-3": "parser", "2.8.0-4": "duration", "2.7.0-0": "assigneeFilter", "2.7.0-1": "sharing", "2.5.0-0": "access", "2.5.0-1": "mac", "2.4.0-0": "favourites", "2.3.0-0": "datePicker", "2.2.0-0": "sidebarFilters", "2.2.0-1": "filterEditor", "2.2.0-2": "tagColours", "2.0.0-0": "appearance", "2.0.0-1": "sidebar", "2.0.0-2": "metadata", "2.0.0-3": "setup", "2.0.0-4": "notifications", "2.0.0-5": "sharing", "2.0.0-6": "projectView", "2.0.0-7": "projectPicker"};
 
 const PAD = 15;
 
@@ -55,7 +62,16 @@ function Fit({ kind, children }: { kind: string; children: ReactNode }) {
  * Illustrative, offline UI examples. No live task data or interactive controls.
  * The pictures are always in English, whatever language the text around them is in.
  */
-export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
+export function ChangelogPreview({ kind, priority }: {
+  kind: ChangelogVisual | null;
+  /** In the release shown first: loaded at once. The others wait to be scrolled to. */
+  priority: boolean;
+}) {
+  const load = { decoding: 'async', loading: priority ? 'eager' : 'lazy' } as const;
+  if (kind?.startsWith('illustration:')) {
+    const src = illustrations[`../../assets/changelog-illustrations/${kind.slice('illustration:'.length)}.svg`];
+    return src ? <div className="changelog-preview changelog-illustration" data-changelog-preview={illustrationNames[kind.slice('illustration:'.length)]}><img {...load} src={src} alt="" width="100%" height="100%" /></div> : null;
+  }
   const say = (en: string, _french?: string) => en;
   const chip = (text: string, tone = '') => <span className={`cv-chip ${tone}`}>{text}</span>;
   const row = (text: string, icon: IconName = 'checkbox', end?: ReactNode, selected = false) => <div className={`cv-row${selected ? ' selected' : ''}`}><Icon name={icon} size="sm" /><span>{text}</span>{end && <small>{end}</small>}</div>;
@@ -70,10 +86,11 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
   let content: ReactNode;
   switch (kind) {
     case null: return null;
-    case 'excludeTags': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={excludeTags} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
-    case 'activityHistory': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={activityHistory} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
-    case 'iHaveTimeSurprise': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={iHaveTimeSurprise} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
-    case 'projectIconSync': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={projectIconSync} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
+    case 'status248': return <img {...load} className="changelog-preview changelog-illustration" data-changelog-preview={kind} src={status248} alt="" />;
+    case 'excludeTags': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img {...load} src={excludeTags} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
+    case 'activityHistory': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img {...load} src={activityHistory} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
+    case 'iHaveTimeSurprise': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img {...load} src={iHaveTimeSurprise} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
+    case 'projectIconSync': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img {...load} src={projectIconSync} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
     case 'textFormatting':
       content = <div className="cv-format-example">
         <div className="cv-format-toolbar">{(['bold', 'italic', 'strike', 'code', 'link'] as const).map((icon) => <span key={icon}><Icon name={icon} /></span>)}</div>
@@ -101,35 +118,13 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
         <div className="cv-undo-toast"><Icon name="check" size="sm" />{say('Task completed')}<b>{say('Undo')}</b></div>
       </div>; break;
     }
-    case 'yearInReview': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={yearInReview} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
-    case 'slashFormatting': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img src={slashFormatting} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
+    case 'dateFilters248': case 'todoistIcons248': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img {...load} src={kind === 'dateFilters248' ? dateFilters248 : todoistIcons248} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
+    case 'yearInReview': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img {...load} src={yearInReview} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
+    case 'slashFormatting': return <div className="changelog-preview" data-changelog-preview={kind} aria-hidden="true"><img {...load} src={slashFormatting} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>;
     case 'subtaskActions':
-      content = <div className="cv-subtask-actions">
-        <div className="cv-subtask-actions-task">
-          <div className="cv-subtask-actions-title"><span className="cv-subtask-actions-check parent" /><strong>Rebuild the home page</strong></div>
-          <div className="cv-subtask-actions-box">
-            <div className="cv-subtask-actions-label">Subtasks <span>◌ 0/3</span></div>
-            <div className="cv-subtask-actions-row selected"><span className="cv-subtask-actions-check" /><span>Write the copy</span><Icon name="more" size="sm" /></div>
-            <div className="cv-subtask-actions-row"><span className="cv-subtask-actions-check" /><span>Choose the images</span></div>
-            <div className="cv-subtask-actions-row"><span className="cv-subtask-actions-check" /><span>Build the layout</span></div>
-          </div>
-        </div>
-        <div className="cv-subtask-actions-menu">
-          <div className="cv-subtask-actions-item"><Icon name="edit" size="sm" />Edit task</div>
-          <div className="cv-subtask-actions-separator" />
-          <div className="cv-subtask-actions-label">Start date</div>
-          <div className="cv-subtask-actions-dates">{(['sun', 'sofa', 'calendar-arrow-right', 'reset', 'calendar-x', 'calendar'] as IconName[]).map((icon) => <Icon key={icon} name={icon} size="sm" />)}</div>
-          <div className="cv-subtask-actions-separator" />
-          <div className="cv-subtask-actions-item"><Icon name="deadline" size="sm" />Deadline</div>
-          <div className="cv-subtask-actions-separator" />
-          <div className="cv-subtask-actions-label">Priority</div>
-          <div className="cv-subtask-actions-priorities">{[1, 2, 3, 4].map((p) => <span key={p} style={{ color: `var(--p${p})` }}><Icon name="flag" size="sm" />P{p}</span>)}</div>
-          <div className="cv-subtask-actions-separator" />
-          <div className="cv-subtask-actions-item"><Icon name="project" size="sm" />Move to project</div>
-        </div>
-      </div>; break;
+      return <img {...load} className="changelog-preview changelog-illustration" data-changelog-preview={kind} src={subtaskActions} alt="" />;
     case 'uncompletableMenu':
-      content = <img className="cv-uncompletable-menu" src={uncompletableMenu} alt="" />; break;
+      content = <img {...load} className="cv-uncompletable-menu" src={uncompletableMenu} alt="" />; break;
     case 'tableSection':
       content = <div className="cv-seam">
         {row(say('Pick the typefaces', 'Choisir les polices'), 'checkbox', 'Fri')}
@@ -163,11 +158,6 @@ export function ChangelogPreview({ kind }: { kind: ChangelogVisual | null }) {
         </svg>
         <strong>No tasks in this project</strong><span>Add a task to get started.</span>
         <b>+ Add task</b>
-      </div>; break;
-    case 'projectProgress':
-      content = <div className="cv-progress-example">
-        <div className="cv-progress-sidebar">{([['Website', 1, 3, 'purple'], ['Travel', 2, 2, 'blue'], ['Reading', 4, 0, 'green']] as const).map(([name, open, completed, color], i) => <div className={`cv-progress-project${i === 0 ? ' selected' : ''}`} key={name}><span className={`cv-progress-${color}`}><ProjectProgress open={open} completed={completed} label={name} /></span><span>{name}</span></div>)}</div>
-        <div className="cv-progress-page"><div className="cv-progress-page-title"><span className="cv-progress-purple"><ProjectProgress open={1} completed={3} label="Website" /></span><b>Website</b></div><div className="cv-progress-task done"><i />Plan the pages</div><div className="cv-progress-task done"><i />Write the copy</div><div className="cv-progress-task done"><i />Choose the images</div><div className="cv-progress-task"><i />Publish the site</div></div>
       </div>; break;
     case 'darkAmoled':
       content = <div className="cv-amoled">{[['Classic', ''], ['AMOLED', ' black']].map(([label, tone]) => <div key={label} className={`cv-amoled-screen${tone}`}>

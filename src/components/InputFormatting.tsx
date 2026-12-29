@@ -10,7 +10,7 @@ type Action = 'bold' | 'italic' | 'strike' | 'code' | 'quote' | 'link';
 type Selection = { from: number; to: number; left: number; top: number };
 
 /** The editor's toolbar and link dialog for native inputs and comment textareas. */
-export function useInputFormatting(field: RefObject<Field | null>, value: string, onChange: (value: string) => void, block = false) {
+export function useInputFormatting(field: RefObject<Field | null>, value: string, onChange: (value: string, selection?: { from: number; to: number }) => void, block = false) {
   const { t } = useT();
   const [selection, setSelection] = useState<Selection | null>(null);
   const [linkOpen, setLinkOpen] = useState(false);
@@ -19,6 +19,8 @@ export function useInputFormatting(field: RefObject<Field | null>, value: string
   const linking = useRef(false);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const saved = useRef<{ from: number; to: number } | null>(null);
+  const formattingUndo = useRef<Array<{ before: string; after: string; from: number; to: number }>>([]);
+  const formattingRedo = useRef<Array<{ before: string; after: string; from: number; to: number }>>([]);
   const state = useRef({ value, onChange });
   state.current = { value, onChange };
 
@@ -45,7 +47,9 @@ export function useInputFormatting(field: RefObject<Field | null>, value: string
   }, [field]);
 
   const replace = (next: string, from: number, to: number) => {
-    state.current.onChange(next);
+    formattingUndo.current.push({ before: state.current.value, after: next, from, to });
+    formattingRedo.current = [];
+    state.current.onChange(next, { from, to });
     requestAnimationFrame(() => { const el = field.current; if (!el) return; el.focus(); el.setSelectionRange(from, to); });
   };
   const apply = (action: Action) => {
@@ -64,6 +68,8 @@ export function useInputFormatting(field: RefObject<Field | null>, value: string
       const remove = lines.every((line) => /^> ?/.test(line));
       const text = lines.map((line) => remove ? line.replace(/^> ?/, '') : `> ${line}`).join('\n');
       replace(raw.slice(0, lineStart) + text + raw.slice(end), lineStart, lineStart + text.length);
+    } else if (raw.slice(from, from + marker.length) === marker && raw.slice(to - marker.length, to) === marker && to - from > marker.length * 2) {
+      replace(raw.slice(0, from) + raw.slice(from + marker.length, to - marker.length) + raw.slice(to), from, to - marker.length * 2);
     } else if (raw.slice(from - marker.length, from) === marker && raw.slice(to, to + marker.length) === marker) {
       replace(raw.slice(0, from - marker.length) + raw.slice(from, to) + raw.slice(to + marker.length), from - marker.length, to - marker.length);
     } else {
@@ -84,6 +90,20 @@ export function useInputFormatting(field: RefObject<Field | null>, value: string
   const keydown = (event: KeyboardEvent<Field>): boolean => {
     if (!(event.metaKey || event.ctrlKey) || event.altKey || event.nativeEvent.isComposing) return false;
     const key = event.key.toLowerCase();
+    if (key === 'z' || key === 'y') {
+      const redo = key === 'y' || event.shiftKey;
+      const source = redo ? formattingRedo.current : formattingUndo.current;
+      const target = redo ? formattingUndo.current : formattingRedo.current;
+      const entry = source.at(-1);
+      if (entry && state.current.value === (redo ? entry.before : entry.after)) {
+        event.preventDefault(); event.stopPropagation();
+        source.pop(); target.push(entry);
+        const next = redo ? entry.after : entry.before;
+        state.current.onChange(next);
+        requestAnimationFrame(() => { const el = field.current; if (!el) return; el.focus(); const at = Math.min(entry.from, next.length); el.setSelectionRange(at, at); });
+        return true;
+      }
+    }
     const action = key === 'b' ? 'bold' : key === 'i' ? 'italic' : key === 'k' ? 'link' : null;
     if (!action || event.currentTarget.selectionStart === event.currentTarget.selectionEnd) return false;
     event.preventDefault(); event.stopPropagation(); apply(action); return true;

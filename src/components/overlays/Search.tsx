@@ -8,7 +8,7 @@ import { navigate } from '@/hooks/useRoute';
 import { menuLabel } from '@/features/projectLogEvent';
 import { markerStyle } from '@/domain/colors';
 import { toDisplayPriority } from '@/domain/types';
-import { foldSearch as fold, searchRank } from '@/domain/search';
+import { foldSearch as fold, rankFolded } from '@/domain/search';
 import { useStore } from '@/store/store';
 import { projectIconOf } from '@/domain/projectIcons';
 import { ProjectIcon } from '../ProjectIcon';
@@ -118,7 +118,7 @@ export function Search({ open, onClose, onOpen, seed = '' }: SearchProps) {
        the beginning of one of its words, anywhere in it. Everything found is
        ranked on this one scale, whatever kind of thing it is, so the best
        answer is first rather than the first kind of answer. */
-    const rank = (name: string, ...others: string[]) => searchRank(query, name, ...others);
+    const rank = (name: string, ...others: string[]) => rankFolded(q, name, ...others);
 
     interface Ranked { hit: Hit; score: number }
     const found: Ranked[] = [];
@@ -159,9 +159,13 @@ export function Search({ open, onClose, onOpen, seed = '' }: SearchProps) {
       }
     }
 
+    // Only the first 30 tasks at each rank can survive the final stable sort.
+    const limit = 30;
+    const perRank = [0, 0, 0, 0, 0];
     for (const item of items) {
       const score = rank(item.content, item.description);
-      if (score < 0) continue;
+      if (score < 0 || perRank[score] >= limit) continue;
+      perRank[score]++;
       found.push({
         score,
         hit: {
@@ -226,9 +230,8 @@ export function Search({ open, onClose, onOpen, seed = '' }: SearchProps) {
 
     /* Stable: equally good answers stay in the order they were found. */
     return found
-      .map((entry, order) => ({ ...entry, order }))
-      .sort((a, b) => a.score - b.score || a.order - b.order)
-      .slice(0, 30)
+      .sort((a, b) => a.score - b.score)
+      .slice(0, limit)
       .map((entry) => entry.hit);
   }, [query, items, snapshot, includeSections, onOpen, onClose, destinations]);
 

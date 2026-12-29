@@ -87,12 +87,15 @@
     --kbd:rgba(255,255,255,.18);--accent-soft:rgba(255,255,255,.26);--accent-dark:#fff;
     color:#fff;
   }
-  /* The sidebar re-points --accent-dark to white, which would turn the card's
-     "Update" button white under white ink on hover: darken the accent itself. */
-  :root[data-background="colored"] .sidebar .updatecard-apply:hover{background:color-mix(in srgb,var(--accent) 80%,#000)}
   :root[data-background="colored"] .sidebar .searchbtn{background:rgba(255,255,255,.18)}
-  :root[data-background="colored"] .sidebar .side-foot .addbtn{background:#fff;color:var(--accent)}
-  :root[data-background="colored"] .sidebar .side-foot .addbtn .ic{color:var(--accent)}
+  :root[data-background="colored"] .sidebar .side-capsule{background:rgba(255,255,255,.16)}
+  :root[data-background="colored"] .sidebar .capsule-add{background:#fff;color:var(--accent)}
+  :root[data-background="colored"] .sidebar .capsule-add:hover{box-shadow:0 0 0 3px rgba(255,255,255,.22)}
+  :root[data-background="colored"] .sidebar .karmabar i{background:#fff}
+  :root[data-background="colored"] .sidebar .syncstatus .syncdot{background:#fff}
+  :root[data-background="colored"] .sidebar .updatebtn{background:rgba(255,255,255,.2);color:#fff}
+  :root[data-background="colored"] .sidebar .updatebtn:hover{background:rgba(255,255,255,.27)}
+  :root[data-background="colored"] .sidebar .updatebtn strong{background:#fff;color:var(--accent)}
 }
 
 /* Folding the sidebar slides it out and the page across, like a right panel
@@ -135,7 +138,6 @@
 }
 /* The headline below says the task's name; in a column this narrow the trail
    spends a second line repeating it. */
-.side-sheet:has(> .detail-top) .crumbself{display:none}
 .side-sheet:has(> .detail-top) .detail-top{border-radius:var(--frame-r) var(--frame-r) 0 0}
 
 /* A grid item's minimum height is its content's unless it is told otherwise. */
@@ -363,8 +365,8 @@
   display:flex;align-items:center;gap:8px;margin-top:var(--s2);
   padding:6px 0;color:var(--muted);font-size:var(--fs-13);
 }
-.addline:hover{color:var(--accent)}
-.addline .ic{color:var(--accent)}
+.addline:hover{color:var(--accent-ink)}
+.addline .ic{color:var(--accent-ink)}
 
 /* Right-hand property column */
 .propinput,.propselect{
@@ -392,14 +394,13 @@
 
 /* Board columns hold the same rows the list does. */
 
-.btn.linklike{border:0;color:var(--accent);background:transparent;padding:0 4px}
+.btn.linklike{border:0;color:var(--accent-ink);background:transparent;padding:0 4px}
 .btn.linklike:hover{text-decoration:underline;background:transparent}
 
 /* ==========================================================================
    Sidebar refinements
    ========================================================================== */
 .karma{display:grid;gap:3px;min-width:0}
-.karma small{color:var(--muted);font-size:var(--fs-11)}
 /* A thin gauge showing how far the current karma rank has been travelled. */
 .karmabar{display:block;height:3px;border-radius:var(--r-full);background:var(--border);overflow:hidden}
 .karmabar i{display:block;height:100%;border-radius:inherit;background:var(--accent)}
@@ -419,14 +420,6 @@
 @media(max-width:650px){.coffee-callout{grid-template-columns:auto 1fr}.coffee-callout .btn{grid-column:1/-1}}
 .folderitem .label{font-weight:600}
 
-/* The sidebar footer: the add button, then status and icons on one baseline. */
-.side-foot .addbtn:hover{background:var(--accent-dark)}
-.side-foot .addbtn .ic{color:var(--on-accent,#fff)}
-.footrow{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:var(--s2);min-height:28px;
-}
-.footrow .syncstatus{padding:0 6px;min-width:0;flex:1 1 auto;text-align:left}
 /* Notifications and conflicts: the dot says there is something behind the
    bell, not how much. */
 .bellbtn{position:relative}
@@ -501,7 +494,7 @@
 /* Insights is a destination, not a state. A filled red button reads as
    "you are here", so it stays white and lets its glyph carry the accent. */
 .btn.accent{color:var(--text);border-color:var(--border-strong);background:var(--surface)}
-.btn.accent .ic{color:var(--accent)}
+.btn.accent .ic{color:var(--accent-ink)}
 .btn.accent:hover{background:var(--subtle);border-color:var(--accent)}
 
 /* ==========================================================================
@@ -537,7 +530,7 @@
   width:20px;height:20px;display:grid;place-items:center;border-radius:var(--r-xs);
   color:var(--muted);
 }
-.propadd:hover{color:var(--accent);background:var(--accent-soft)}
+.propadd:hover{color:var(--accent-ink);background:var(--accent-soft)}
 
 /* ==========================================================================
    Charts — thin marks, recessive axes, a read-out under every plot
@@ -688,13 +681,16 @@
   position:absolute;grid-row:-2 / -1;grid-column:1 / -1;
   top:calc(var(--frame-gap) + 10px);left:calc(var(--frame-gap) + 10px);z-index:var(--z-pop);display:block;
 }
+@media (max-width:720px){.app.collapsed .expand-wrap{display:none}}
 .app.collapsed .workspace .page,
 .app.collapsed .workspace .page.wide{padding-left:64px}
 
 /* A project reference takes the colour the project carries, like the sidebar. */
 .meta .proj,.logmeta,.search-place{--ink:var(--marker-ink-l,var(--marker,var(--muted)))}
 /* The colour as text (#384): the project's own, darkened only as far as AA needs. */
-.meta .proj{color:var(--ink)}
+/* The title leads the row: the project keeps its colour on its icon alone. */
+.meta :is(.proj,.sect){color:var(--muted);font-weight:400}
+.meta .proj :is(.ic,.projmark){color:var(--ink)}
 .logmeta{color:var(--ink,var(--faint))}
 
 /* ==========================================================================
@@ -804,7 +800,7 @@
 .confirmbody{color:var(--muted);font-size:var(--fs-13);line-height:1.55}
 .confirmactions{display:flex;justify-content:flex-end;gap:var(--s2);margin-top:var(--s2)}
 .btn.danger{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff);font-weight:600}
-.btn.danger:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+.btn.danger:hover{background:var(--accent);box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--on-accent,#fff) 12%,transparent);border-color:var(--accent)}
 
 /* ==========================================================================
    Charts — part-to-whole, splits, and period comparison
@@ -927,7 +923,7 @@
 .sstat .ic{align-self:center}
 .sstat.completed .ic{color:var(--ok)}
 .sstat.active .ic{color:var(--info)}
-.sstat.streak .ic{color:var(--accent)}
+.sstat.streak .ic{color:var(--accent-ink)}
 
 /* ---------- Focus score ---------- */
 .focuscardv{display:grid;gap:var(--s3);align-content:start}
@@ -1094,12 +1090,6 @@
    fit on a row. Forcing four across squeezed every column to 157px and left
    the task titles unreadable. */
 
-/* The add button states its shortcut, the way the search field does. */
-.addbtn kbd{
-  padding:2px 7px;border-radius:var(--r-xs);
-  background:rgba(255,255,255,.22);color:#fff;
-  font:inherit;font-size:var(--fs-11);font-weight:600;
-}
 
 /* ---------- Search: a palette you drive from the keyboard ---------- */
 .sresults [role="option"][aria-selected="true"]{background:var(--accent-soft)}
@@ -1342,10 +1332,6 @@
    has the keyboard, except the caret of a folded section, which is what says
    there is something folded. */
 /* The caret is always there (v2): it is the one thing that says a group folds. */
-@media (hover:none),(max-width:720px){
-  /* No grip here: the whole heading is held and dragged (#360). */
-  /* Without this the browser takes a held finger for a scroll and the drag never starts. */
-}
 
 /* The preview of a section in flight. */
 
@@ -1433,48 +1419,6 @@
 }
 
 /* ==========================================================================
-   Compact density
-   ==========================================================================
-   One setting, one rule: take away space, never information. Nothing here
-   changes a type size, hides a field, or drops a row's contents. It closes the
-   gaps — around the page, between the groups, above and below each row — so a
-   screen holds more of the list without holding less of any part of it.
-
-   A list of tasks at comfortable density shows about nine rows on a laptop.
-   The same list here shows fourteen, and every one of them still carries its
-   description, its estimate, its date and its tags.
-   ========================================================================== */
-
-/* ---------- The page frame ---------- */
-[data-density="compact"] .page,
-[data-density="compact"] .page.wide{padding:22px 40px 72px}
-[data-density="compact"] .ptitle{font-size:var(--fs-22,var(--fs-26))}
-[data-density="compact"] .phead{margin-bottom:2px}
-[data-density="compact"] .metrics{margin-bottom:var(--s3);gap:6px}
-
-/* ---------- Groups ---------- */
-[data-density="compact"] .group{margin-top:18px}
-[data-density="compact"] .group:first-of-type{margin-top:var(--s3)}
-
-/* ---------- List rows ----------
-   The row keeps its full 18px control and its whole meta line; what goes is
-   the air above and below them. */
-[data-density="compact"] .meta{margin-top:3px;gap:3px 8px}
-
-/* ---------- Board cards ----------
-   A board row is drawn flush inside its card and has no padding to give up.
-   The card around it does, and so does the space between the cards. */
-[data-density="compact"] .col{padding:var(--s3)}
-
-/* ---------- The sidebar ---------- */
-
-/* A finger needs the same target whatever the setting says, so the row keeps
-   its height on a touch screen and only the page around it tightens. */
-@media (max-width:720px){
-  [data-density="compact"] .page{padding:var(--s3) var(--s4) 72px}
-}
-
-/* ==========================================================================
    Browse — the sidebar as a page
    ========================================================================== */
 /* A phone has no room for a column beside the app, so the column becomes a
@@ -1496,26 +1440,17 @@
 }
 .browse .sidebar-sheet .side-scroll{flex:1;min-height:0;overflow-y:auto}
 /* Clear of the home indicator: this is the bottom of a full-height sheet. */
-.browse .sidebar-sheet .side-foot{padding-bottom:calc(var(--s3) + env(safe-area-inset-bottom))}
+.browse .sidebar-sheet .side-foot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 
 /* A sheet that stands in for a page: a column on a wide screen, the whole
    window on a phone, where it is the only thing that makes sense. */
 
-/* ---------- Choosing a density by looking at it ---------- */
+/* ---------- Choosing by looking: a card holding a small picture ---------- */
 /* Two boxes of the same height: one holds three rows, one holds five. That is
    the whole setting, and it needs no adjective to explain it. */
 /* A row that opens into a panel of cards needs a floor under it. Without one
    the cards sit directly against the next setting's label and the two read as
    one control with a heading in the middle of it. */
-.denschoice{display:flex;gap:var(--s3);margin-top:var(--s3);flex-wrap:wrap}
-
-.denspreview{
-  display:flex;flex-direction:column;justify-content:center;
-  height:86px;padding:8px 10px;overflow:hidden;
-  border-radius:var(--r-sm);background:var(--subtle);
-}
-.denspreview.comfortable{gap:12px}
-.denspreview.compact{gap:5px}
 .densrow{display:flex;align-items:center;gap:7px}
 .densdot{
   width:9px;height:9px;flex:0 0 auto;border-radius:var(--r-full);
@@ -1530,11 +1465,11 @@
   color:var(--text);font-size:var(--fs-13);font-weight:600;
 }
 .denscard.selected .denslabel{color:var(--accent-dark)}
-.denscard.selected .denslabel .ic{color:var(--accent)}
+.denscard.selected .denslabel .ic{color:var(--accent-ink)}
 .denscard:not(.selected) .denslabel .ic{display:none}
 
 /* ---------- Accent ----------
-   The same shape as the density cards, because it answers the same kind of
+   The same shape as the other choice cards, because it answers the same kind of
    question: which of these, shown rather than described. Each card carries
    its own data-accent, so every var() inside it resolves to that accent's
    family in whichever scheme the page is wearing — the card is a window, not
@@ -1556,7 +1491,7 @@
   color:var(--text);font-size:var(--fs-13);font-weight:600;
 }
 .themecard.selected .themelabel{color:var(--accent-dark)}
-.themecard.selected .themelabel .ic{color:var(--accent)}
+.themecard.selected .themelabel .ic{color:var(--accent-ink)}
 .themecard:not(.selected) .themelabel .ic{display:none}
 
 /* The frame, in miniature: a sidebar and a page, arranged as the layout
@@ -1606,7 +1541,7 @@
   height:16px;margin-top:auto;border-radius:var(--r-sm);background:var(--accent);
 }
 .accentcard.selected .accentlabel{color:var(--accent-dark)}
-.accentcard.selected .accentlabel .ic{color:var(--accent)}
+.accentcard.selected .accentlabel .ic{color:var(--accent-ink)}
 .accentcard:not(.selected) .accentlabel .ic{display:none}
 
 /* The custom card carries its own controls, so it is a little taller than the
@@ -1692,10 +1627,6 @@
 
 /* ---------- The end ---------- */
 
-@media (max-width:720px){
-  /* One under the next, where three across would be three narrow slivers. */
-}
-
 /* ==========================================================================
    The app's own pickers
    ==========================================================================
@@ -1732,7 +1663,7 @@
 /* Today is named by a ring; the chosen day is filled. The two can coincide. */
 .dateday.today{box-shadow:inset 0 0 0 1px var(--border-strong);font-weight:700}
 .dateday.chosen{background:var(--accent);color:var(--on-accent,#fff);font-weight:700;box-shadow:none}
-.dateday.chosen:hover{background:var(--accent-dark)}
+.dateday.chosen:hover{background:var(--accent);box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--on-accent,#fff) 12%,transparent)}
 /* The day the keyboard is on. Outside the cell, so it still reads on the
    filled chosen day and beside today's ring. */
 .dateday:focus-visible{outline:2px solid var(--accent);outline-offset:1px;position:relative;z-index:1}
@@ -1830,21 +1761,20 @@
 }
 /* The choosers carry a top margin meant for a settings row; the heading above
    them already provides it. */
-.wt-body .themechoice,
-.wt-body .denschoice{margin-top:10px}
+.wt-body .themechoice{margin-top:10px}
 
 .wt-foot{display:flex;align-items:center;justify-content:flex-end;gap:var(--s2)}
 .wt-foot > span{margin-right:auto;color:var(--muted);font-size:var(--fs-12)}
 .wt-features{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
 .wt-features > h3{grid-column:1/-1}
 .wt-feature{display:flex;gap:var(--s3);padding:var(--s3);border:1px solid var(--border);border-radius:var(--r-md)}
-.wt-feature > .ic{flex:0 0 auto;color:var(--accent)}
+.wt-feature > .ic{flex:0 0 auto;color:var(--accent-ink)}
 .wt-feature div{display:grid;gap:2px}.wt-feature strong{font-size:var(--fs-13)}.wt-feature span{color:var(--muted);font-size:var(--fs-12);line-height:1.45}
 .wt-setup{display:grid;gap:var(--s2)}.wt-setup > label{display:flex;align-items:flex-start;gap:var(--s3);padding:var(--s3);border:1px solid var(--border);border-radius:var(--r-md)}
 .wt-setup input{margin-top:3px;accent-color:var(--accent)}.wt-setup label span{display:grid;gap:2px}.wt-setup small{color:var(--muted);line-height:1.45}
 .wt-complete{text-align:center;display:grid;justify-items:center;gap:var(--s3);padding:var(--s5)}.wt-complete p{color:var(--muted);max-width:48ch}
 .wt-appearance-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);align-items:start}
-.wt-appearance-row > div{min-width:0}.wt-appearance-row .denschoice,.wt-appearance-row .themechoice{margin-top:10px}
+.wt-appearance-row > div{min-width:0}.wt-appearance-row .themechoice{margin-top:10px}
 .wt-week-layouts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
 .wt-week-layouts button{display:grid;gap:8px;padding:var(--s3);text-align:left;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface)}
 .wt-week-layouts button:hover,.wt-week-layouts button.selected{border-color:var(--accent);background:var(--accent-soft)}
@@ -1864,7 +1794,7 @@
 .wt-week-visual i{border-radius:4px;background:var(--surface);border:1px solid var(--border)}
 .wt-week-visual.unified{grid-template-columns:1fr}.wt-week-visual.split i:first-child{opacity:.45}
 .wt-option{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--s3);padding:var(--s3);text-align:left;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface)}
-.wt-option:hover,.wt-option.selected{border-color:var(--accent-line);background:var(--accent-soft)}.wt-option > .ic{color:var(--accent)}
+.wt-option:hover,.wt-option.selected{border-color:var(--accent-line);background:var(--accent-soft)}.wt-option > .ic{color:var(--accent-ink)}
 .wt-option > span:nth-child(2){display:grid;gap:2px}.wt-option small{color:var(--muted);font-size:var(--fs-11);line-height:1.4}
 .wt-coffee{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:var(--s2);color:var(--muted);font-size:var(--fs-11)}.wt-coffee a{color:var(--text);font-weight:600}
 
@@ -1885,11 +1815,6 @@
 .tour{position:fixed;inset:0;z-index:var(--z-sheet-menu);pointer-events:none}
 @keyframes tourIn{from{opacity:0;transform:translateY(6px)}}
 .tour-card .btn .ic{margin-left:2px}
-
-@media (max-width:520px){
-  /* No room to sit beside anything: the card takes the foot of the screen and
-     the highlight keeps doing its job above it. */
-}
 
 /* The two things a row can mean while a task is over it, said the way the
    sidebar says them about a project: one line, and where it starts is the
@@ -2034,7 +1959,7 @@ html.desktop-app.quickadd body::before{display:none}
   .connect-pitch h2{font-size:clamp(28px,3vw,38px);line-height:1.1;font-weight:700;letter-spacing:-.035em;color:var(--accent-dark,var(--accent))}
   .connect-pitch ul{display:grid;gap:var(--s3);list-style:none;margin:0;padding:0}
   .connect-pitch li{display:flex;align-items:flex-start;gap:10px;font-size:var(--fs-14);line-height:1.45}
-  .connect-pitch li .ic{flex:0 0 auto;margin-top:2px;color:var(--accent)}
+  .connect-pitch li .ic{flex:0 0 auto;margin-top:2px;color:var(--accent-ink)}
 }
 
 /* Changelog, 2.0: a wide window, a version picker drawn by the app, badges that say
@@ -2083,6 +2008,7 @@ html.desktop-app.quickadd body::before{display:none}
 /* The multi-select's own 8px margin and hover border are for a form row. */
 .comment-notify .multiselect>.fselect-face:hover{box-shadow:none;background:var(--hover)}
 /* The same size as the @ list beside it. */
+/* !important: MultiSelect sizes its list with an inline style. */
 .notify-options{font-size:13px;padding:4px;width:max-content!important;min-width:200px;max-width:min(320px,calc(100vw - 16px))!important}
 .notify-options label .multiselect-label{flex:1;margin-right:12px}
 .notify-options label,.notify-options .multiselect-all{padding:5px 8px;gap:8px;min-height:32px}

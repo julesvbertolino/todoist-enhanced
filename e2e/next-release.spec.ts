@@ -85,7 +85,8 @@ test('duration Enter normalizes input and confirms acceptance without closing th
   await expect(field).toHaveAttribute('aria-invalid','true');
   await expect(page.locator('[data-prop="estimate"] [role="status"]')).toBeEmpty();
   await field.fill(''); await field.press('Enter');
-  await expect(face).toContainText('Choose a duration');
+  await expect(face).toHaveAccessibleName('Duration');
+  await expect(face).toHaveText('');
 });
 test('recurring forecasts show load and open their source, without mutation controls', async ({ demo: page }) => {
   await seed(page); await go(page, 'upcoming');
@@ -147,7 +148,8 @@ test('queued duration stays pending and a refused write restores the previous va
     useStore.setState({ pendingCount: 0, snapshot: { ...state.snapshot, items: { ...state.snapshot.items, [task?.id ?? id]: { ...task, labels: ['release-test'], duration: null } } } });
   });
   await expect(page.locator('[data-prop="estimate"] [role="status"]')).toHaveText('Could not save');
-  await expect(page.locator('[data-prop="estimate"] .fselect-face')).toContainText('Choose a duration');
+  await expect(page.locator('[data-prop="estimate"] .fselect-face')).toHaveAccessibleName('Duration');
+  await expect(page.locator('[data-prop="estimate"] .fselect-face')).toHaveText('');
 });
 
 test('Insights exposes the contextual panel and its active state', async ({ demo: page }) => {

@@ -6,13 +6,14 @@ import { toApiDate } from '@/domain/dates';
 import { useDismissiblePopover } from '@/hooks/useDismissiblePopover';
 import { useT } from '@/hooks/useT';
 import { intlDate } from '@/lib/intl';
+import { intlTag, type Locale } from '@/i18n';
 
 /** "Today", "Tomorrow", then the date: what the Today page calls the day it shows (#345). */
-export function dayTitle(offset: number, locale: 'en' | 'fr', t: (key: 'nav.today' | 'date.tomorrow' | 'date.yesterday') => string): string {
+export function dayTitle(offset: number, locale: Locale, t: (key: 'nav.today' | 'date.tomorrow' | 'date.yesterday') => string): string {
   if (offset === 0) return t('nav.today');
   if (offset === 1) return t('date.tomorrow');
   if (offset === -1) return t('date.yesterday');
-  return intlDate(locale === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(addDays(startOfDay(new Date()), offset));
+  return intlDate(intlTag(locale), { weekday: 'long', day: 'numeric', month: 'long' }).format(addDays(startOfDay(new Date()), offset));
 }
 
 /**

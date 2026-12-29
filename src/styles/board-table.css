@@ -8,7 +8,7 @@
 .chead small{display:block;margin-top:1px;color:var(--muted);font-size:var(--fs-12)}
 .chead-title{align-items:baseline;gap:7px}
 .chead-title small{white-space:nowrap}
-.col.today .chead small{color:var(--accent)}
+.col.today .chead small{color:var(--accent-ink)}
 .col.accent-quick{background:var(--wash-quick-deep);border-color:transparent}
 .col.accent-quick .chead strong{color:var(--p3)}
 .capacity{margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border);
@@ -28,6 +28,8 @@
 .stackcard:first-child{box-shadow:var(--sh-md)}
 .stackcard .drag{display:none}
 .chead-row{gap:var(--s3);margin-bottom:var(--s3)}
+/* The column's "…" sits on the line of its name, not between the name and the count. */
+.col .chead > .iconbtn{margin-top:-6px}
 .dragoverlay.project,.dragoverlay.tag{
   display:inline-flex;align-items:center;gap:7px;
   font-size:var(--fs-13);font-weight:600;
@@ -55,7 +57,6 @@
 .tagcard.dragging{position:relative;z-index:2;box-shadow:var(--sh-md);border-color:var(--accent)}
 .tagcard.dragging .tagcard-grip{cursor:grabbing}
 .dragoverlay.section{font-weight:700}
-[data-density="compact"] .tcard{margin-bottom:6px;padding:9px 10px 9px 32px}
 .eisenhower-page .phead{flex-wrap:nowrap;align-items:center}
 .eisenhower-page .phead-text{flex:1 1 auto}
 .eisenhower-list,.eisenhower-grid{margin:var(--s5) auto 0}
@@ -114,11 +115,11 @@
 .chead strong{font-size:14px}
 .chead-title small{display:block;margin-top:1px;color:var(--faint);font-size:12px}
 .chead{display:flex;align-items:flex-start;justify-content:space-between}
-.chead .linklike{color:var(--accent);font-size:12.5px;font-weight:600;padding:0}
+.chead .linklike{color:var(--accent-ink);font-size:12.5px;font-weight:600;padding:0}
 .chead .linklike:hover{text-decoration:underline}
 .eisenhower-grid .quadrant{border:0;box-shadow:none}
 :root[data-theme="dark"] .quadrant.not-urgent-not-important{background:var(--subtle)}
-.chead-title small.over{color:var(--accent);font-weight:600}
+.chead-title small.over{color:var(--accent-ink);font-weight:600}
 .pvframe:not([data-stage="organisation"]) .pvscale .board > *{flex:1 1 0;min-width:0}
 .eisenhower-grid{gap:14px}
 .eisenhower-grid .quadrant{padding:16px 18px 10px;border-radius:18px;min-height:170px}
@@ -138,10 +139,6 @@
 .col .dropbar{margin:0 0 8px}
 .col.dropping{outline:0}
 .eisenhower-grid .quadrant .group{margin:0}
-.quadrant.urgent-important .gstats{background:color-mix(in srgb,var(--late) 13%,transparent);color:var(--quad-a-ink)}
-.quadrant.not-urgent-important .gstats{background:color-mix(in srgb,#eb8909 15%,transparent);color:var(--quad-b-ink)}
-.quadrant.urgent-not-important .gstats{background:color-mix(in srgb,#3972bf 13%,transparent);color:var(--quad-c-ink)}
-.quadrant.not-urgent-not-important .gstats{background:color-mix(in srgb,#808080 14%,transparent);color:var(--muted)}
 .chead-title{min-width:0}
 .mode:has(> .boardnav){position:relative}
 .boardnav{position:absolute;top:-52px;right:0;margin:0;height:0;z-index:3;display:block}
@@ -192,13 +189,13 @@
 .table-head button{text-align:left;min-height:34px;width:100%}
 .task-table .task .tmain{min-width:0}
 .table-cell{min-width:0;max-height:90px;overflow:hidden;color:var(--muted)}
-.table-cell .fselect,.table-cell .estimatefield,.table-cell .multiselect{width:100%;min-width:0}
+.table-cell .fselect,.table-cell .estimatefield,.table-cell .tagcell{width:100%;min-width:0}
 .table-cell .datefield-face,.table-cell .fselect-face{border-color:transparent;background:transparent}
 .table-cell.tone-late .fselect-face{color:var(--late)}
-.table-cell.tone-today .fselect-face{color:var(--accent)}
+.table-cell.tone-today .fselect-face{color:var(--accent-ink)}
 .table-column-options{margin:var(--s3) 0}
 .table-column-options .chipgroup{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s2) 0}
-.table-column-options button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
+.table-column-options button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-ink)}
 .table-footer{padding:var(--s4) 12px;color:var(--muted);border-top:1px solid var(--border)}
 .task-table .taskacts{right:0}
 .task-table .task>:is(.check,.tmain,.cell-frozen){position:sticky}
@@ -239,7 +236,6 @@
 .task-table .estfield input{width:100%;min-width:0}
 .task-table{border:1px solid var(--border);border-radius:var(--r-md)}
 .task-table .table-cell.tone-late .fselect-face{color:var(--late)}
-.task-table .table-labels .multiselect{margin:0}
 .table-priority-mark{display:inline-flex;color:var(--priority-color)}
 .table-priority-mark.p1{--priority-color:var(--p1)}
 .table-priority-mark.p2{--priority-color:var(--p2)}
@@ -283,6 +279,7 @@
 .table-head > div:has(.head-sort[title][aria-label]) .head-sort{justify-content:center;margin-inline:auto}
 .boarddots{display:none}
 @media (max-width:720px){
+/* !important: the table takes its minimum width from an inline style. */
 .task-table{--table-title-min:150px;--table-title-max:150px;min-width:0!important;width:max-content}
 .task-table .task{min-height:58px}
 .task-table .task .ttitle{-webkit-line-clamp:2;line-height:1.25}
@@ -296,3 +293,23 @@
 .boarddots i{width:8px;height:8px;border-radius:var(--r-full);background:var(--border-strong);transition:width .2s ease,background-color .2s ease}
 .boarddots i.on{width:22px;background:var(--accent)}
 }
+
+.boardnav{gap:8px;align-items:center}
+.boardnav .btn.quiet{color:var(--text)}
+.board > *:has(> .col.collapsed){flex-basis:46px}
+.board .col.collapsed{padding:0;min-height:180px}
+.board .col.collapsed.dropping{background:var(--accent-soft);outline:2px solid var(--accent);outline-offset:-2px}
+.board-rail{width:100%;min-height:180px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 6px;border:0;border-radius:20px;background:transparent;color:var(--text);cursor:pointer}
+.board-rail:hover{background:var(--hover)}
+.board-rail:focus-visible,.board-collapse:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.board-rail strong{writing-mode:vertical-rl;overflow:hidden;text-overflow:ellipsis;max-height:var(--board-h,400px)}
+.board-rail small{color:var(--muted)}
+.board-collapse{flex:none}
+@media (max-width:720px){
+  .board > *:has(> .col.collapsed){flex-basis:var(--colw,272px)}
+  .board .col.collapsed,.board-rail{min-height:0}
+  .board-rail{flex-direction:row;padding:14px;min-height:52px}
+  .board-rail strong{writing-mode:horizontal-tb;flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
+@media (min-width:721px){.boardnav{display:flex;position:static;height:auto;margin:0 0 10px;justify-content:flex-end}.boardnav .pager{position:static}}

@@ -74,7 +74,7 @@ test('the 2.44.0 changelog shows the entry with its picture', async ({ demo: pag
   await expect(dialog).toContainText('Undo a completed task');
   const picture = dialog.locator('[data-changelog-preview="completionUndo"]');
   await expect(picture).toBeVisible();
-  await expect(picture.locator('.cv-check.on')).toHaveCount(1);
-  await expect(picture).toContainText('Task completed');
+  await expect(picture.locator('img')).toBeVisible();
+  await expect(picture.locator('img')).toHaveJSProperty('complete', true);
   await picture.screenshot({ path: testInfo.outputPath('changelog-picture.png') });
 });

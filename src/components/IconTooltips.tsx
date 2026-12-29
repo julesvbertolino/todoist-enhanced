@@ -12,6 +12,8 @@ const labelOf = (button: HTMLElement): string | null => button.dataset.tipLabel 
 /** The icon-only button under a node, when it has a name for a tooltip to say. */
 function iconButtonAt(node: EventTarget | null): HTMLElement | null {
   if (!(node instanceof Element)) return null;
+  const property = node.closest<HTMLElement>('[data-tip-shortcut]');
+  if (property && !node.closest('.popover, .property-clear, .tagremove, .tagpill')) return property;
   const button = node.closest<HTMLElement>('button[aria-label], button[title], [role="button"][aria-label]');
   if (!button || button.hasAttribute('data-tooltip')) return null;
   if (LABELLED_BY_NEIGHBOUR.has(button.getAttribute('role') ?? '')) return null;
@@ -57,6 +59,11 @@ export function IconTooltips() {
       bubble.className = 'icontip';
       bubble.setAttribute('role', 'tooltip');
       bubble.textContent = label;
+      if (button.dataset.tipShortcut) {
+        const key = document.createElement('kbd');
+        key.textContent = button.dataset.tipShortcut;
+        bubble.append(key);
+      }
       document.body.appendChild(bubble);
       const anchor = button.getBoundingClientRect();
       const box = bubble.getBoundingClientRect();
@@ -64,8 +71,10 @@ export function IconTooltips() {
       const below = anchor.bottom + 6;
       const above = anchor.top - box.height - 6;
       const top = button.dataset.tipAbove && above >= 8 ? above : below + box.height + 8 > window.innerHeight ? above : below;
-      bubble.style.left = `${Math.round(left)}px`;
-      bubble.style.top = `${Math.round(top)}px`;
+      /* A control on a vertical edge has its room to the right, not over what it is the edge of. */
+      const beside = button.dataset.tipBeside !== undefined && anchor.right + 6 + box.width + 8 <= window.innerWidth;
+      bubble.style.left = `${Math.round(beside ? anchor.right + 6 : left)}px`;
+      bubble.style.top = `${Math.round(beside ? anchor.top + (anchor.height - box.height) / 2 : top)}px`;
     };
 
     const arm = (button: HTMLElement | null) => {

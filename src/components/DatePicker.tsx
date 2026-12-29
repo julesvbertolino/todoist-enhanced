@@ -1,3 +1,7 @@
+import { packOf } from '@/domain/languagePacks';
+import type { RecurrenceLang } from '@/domain/recurrence';
+import { ReminderPanel } from './ReminderPanel';
+import type { Reminder } from '@/domain/types';
 import { repeatDescription } from '@/domain/repeatDescription';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
@@ -21,6 +25,7 @@ import {
 import {
   ClockPanel, DurationPanel, RepeatDialog, RepeatPresets, type DurationControl,
 } from './DatePickerPanels';
+import { intlTag, type Locale } from '@/i18n';
 
 /** A quick choice under the typed field: a day, or one of the app's own places. */
 export interface DateShortcut {
@@ -50,6 +55,10 @@ export type RecurrenceReading = NonNullable<ReturnType<typeof readRecurrence>> &
 };
 
 interface DatePickerProps {
+  reminderTaskId?: string;
+  reminderDrafts?: Reminder[];
+  onReminderDraftsChange?: (reminders: Reminder[]) => void;
+  initialReminder?: boolean;
   /** An API date string, or empty for no date. */
   value: string;
   /**
@@ -127,7 +136,7 @@ interface DatePickerProps {
  * next one leaves the picker.
  */
 export function DatePicker({
-  value, onPick, label, shortcuts, onRecurrence, min, max, footer, onEscape,
+  value, onPick, label, shortcuts, onRecurrence, min, max, footer, onEscape, reminderTaskId, initialReminder = false, reminderDrafts, onReminderDraftsChange,
   autoFocus = true, withTime = false, recurrence = null, onClearRecurrence, timeButton = withTime,
   duration: durationProp,
 }: DatePickerProps) {
@@ -141,12 +150,15 @@ export function DatePicker({
   const [query, setQuery] = useState(() => recurrence?.string ?? '');
   const [active, setActive] = useState(-1);
   /* The date choices and month, or a footer panel in their place. */
-  const [view, setView] = useState<'choices' | 'time' | 'duration' | 'repeat'>('choices');
+  const [view, setView] = useState<'choices' | 'time' | 'duration' | 'repeat' | 'reminder'>(initialReminder ? 'reminder' : 'choices');
   const timeRef = useRef<HTMLButtonElement>(null);
   const repeatRef = useRef<HTMLButtonElement>(null);
   const durationRef = useRef<HTMLButtonElement>(null);
+  const reminderRef = useRef<HTMLButtonElement>(null);
+  const storedReminderCount = useStore(s => reminderTaskId ? Object.values(s.snapshot.reminders).filter(r => r.item_id === reminderTaskId && !r.is_deleted && r.type !== 'location').length : 0);
+  const reminderCount = reminderDrafts?.length ?? storedReminderCount;
   /* Which foot button takes the focus back once its panel closes. */
-  const returnTo = useRef<'time' | 'duration' | 'repeat'>('time');
+  const returnTo = useRef<'time' | 'duration' | 'repeat' | 'reminder'>('time');
   const fieldRef = useRef<HTMLInputElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -167,7 +179,7 @@ export function DatePicker({
   useLayoutEffect(() => {
     if (focusPick.current && view === 'choices') {
       focusPick.current = false;
-      ({ time: timeRef, duration: durationRef, repeat: repeatRef })[returnTo.current].current?.focus();
+      ({ time: timeRef, duration: durationRef, repeat: repeatRef, reminder: reminderRef })[returnTo.current].current?.focus();
     }
     if (!focusCursor.current) return;
     const day = gridRef.current?.querySelector<HTMLElement>('[tabindex="0"]');
@@ -193,12 +205,12 @@ export function DatePicker({
   const typed = query.trim();
   const suggestions = useMemo(() => dateSuggestions(query, locale), [query, locale]);
   const reading = useMemo(
-    () => (typed ? readNaturalDate(query, new Date(), { dateFormat }) : null),
-    [query, typed, dateFormat],
+    () => (typed ? readNaturalDate(query, new Date(), { dateFormat, locale: packOf(locale) ? locale : undefined }) : null),
+    [query, typed, dateFormat, locale],
   );
   const repeat = useMemo(
-    () => (typed && onRecurrence ? readRecurrence(query) : null),
-    [query, typed, onRecurrence],
+    () => (typed && onRecurrence ? readRecurrence(query, packOf(locale) ? locale : undefined) : null),
+    [query, typed, onRecurrence, locale],
   );
 
   /**
@@ -248,7 +260,7 @@ export function DatePicker({
   const enterGrid = () => { focusCursor.current = true; setCursor((at) => new Date(at)); };
   const focusPick = useRef(false);
   const closeSub = () => {
-    if (view === 'time' || view === 'duration' || view === 'repeat') returnTo.current = view;
+    if (view === 'time' || view === 'duration' || view === 'repeat' || view === 'reminder') returnTo.current = view;
     focusPick.current = true;
     setView('choices');
   };
@@ -261,7 +273,7 @@ export function DatePicker({
      the picker is on, or today. */
   const readRuleTime = recurrence ? ruleFromString(recurrence.string) : null;
   const time = readRuleTime ? readRuleTime.time : timeOf(value);
-  const ruleLang = (recurrence?.lang === 'fr' ? 'fr' : recurrence ? 'en' : locale) as 'en' | 'fr';
+  const ruleLang: RecurrenceLang = (recurrence?.lang ?? locale) === 'fr' ? 'fr' : 'en';
   const start = startOf(value);
   const setTime = (next: string | null) => {
     if (recurrence && onRecurrence) {
@@ -293,7 +305,7 @@ export function DatePicker({
       ? null
       : firstOccurrence(rule, late ? today : start);
     const first = day ? `${toApiDate(day)}${rule.time ? `T${rule.time}:00` : ''}` : undefined;
-    onRecurrence?.({ ...buildRule(rule, locale, start), first, date: first });
+    onRecurrence?.({ ...buildRule(rule, locale === 'fr' ? 'fr' : 'en', start), first, date: first });
   };
   const showTime = timeButton && withTime;
   const showRepeat = onRecurrence !== undefined;
@@ -363,7 +375,7 @@ export function DatePicker({
           event.preventDefault();
           event.stopPropagation();
           setCustom(false);
-        } else if (view !== 'choices') {
+        } else if (view !== 'choices' && !(initialReminder && view === 'reminder')) {
           /* Escape closes the panel it is pressed in, never the picker. */
           event.preventDefault();
           event.stopPropagation();
@@ -518,11 +530,12 @@ export function DatePicker({
         </div>
       )}
 
-      {(view === 'time' || view === 'duration' || view === 'repeat') && (
+      {(view === 'time' || view === 'duration' || view === 'repeat' || (view === 'reminder' && !initialReminder)) && (
         <button type="button" className="opt datepicker-back" onClick={closeSub}>
           <span><Icon name="arrow-left" size="sm" /> {t('date.backToDate')}</span>
         </button>
       )}
+      {view === 'reminder' && (reminderTaskId || reminderDrafts) && <ReminderPanel taskId={reminderTaskId} drafts={reminderDrafts} onDraftsChange={onReminderDraftsChange} value={value} onSetDate={closeSub} />}
       {view === 'time' && (
         <ClockPanel current={time} onApply={setTime} onClear={() => setTime(null)} />
       )}
@@ -555,7 +568,7 @@ export function DatePicker({
       {/* Time, Duration and Repeat, one full-width line each (#202): what
           each adds while it is empty, then its value on the right with a
           cross to take it off. */}
-      {view === 'choices' && (showTime || durationShown || showRepeat) && (
+      {view === 'choices' && (showTime || durationShown || showRepeat || reminderTaskId || reminderDrafts) && (
         <div className="datepicker-foot">
           {showTime && (
             <FootRow
@@ -591,6 +604,7 @@ export function DatePicker({
               onClear={onClearRecurrence}
             />
           )}
+          {(reminderTaskId || reminderDrafts) && <button ref={reminderRef} type="button" className="opt" onClick={() => setView('reminder')}><span><Icon name="bell" size="sm" /> {t('detail.reminders')}</span>{reminderCount > 0 && <small>{reminderCount}</small>}</button>}
         </div>
       )}
     </div>
@@ -655,8 +669,8 @@ function FootRow({ buttonRef, icon, label, value, clearLabel, onOpen, onClear }:
 }
 
 /** "Tue 29 Sep": the day a quick choice lands on, short enough for the end of its line. */
-export const shortDay = (day: Date, locale: 'en' | 'fr'): string =>
-  intlDate(locale === 'fr' ? 'fr-FR' : 'en-GB', {
+export const shortDay = (day: Date, locale: Locale): string =>
+  intlDate(intlTag(locale), {
     weekday: 'short', day: 'numeric', month: 'short',
   }).format(day).replace(/,/g, '');
 
@@ -682,7 +696,7 @@ export function parseTime(value: string): Date | null {
  * field says what it holds, so the time a task will get is never hidden.
  */
 export function dayAndTime(
-  value: string, locale: 'en' | 'fr', format: DateFormat, hour12: boolean,
+  value: string, locale: Locale, format: DateFormat, hour12: boolean,
 ): string {
   const day = parse(value);
   if (!day) return '';
@@ -695,7 +709,7 @@ export function dayAndTime(
 function readingText(
   reading: NonNullable<ReturnType<typeof readNaturalDate>>,
   withTime: boolean,
-  locale: 'en' | 'fr',
+  locale: Locale,
   format: DateFormat,
   hour12: boolean,
   dayOnly: string,
@@ -712,7 +726,7 @@ function readingText(
  */
 export function taskShortcuts(
   t: (key: 'date.today' | 'date.tomorrow' | 'date.nextWeek' | 'nav.sideWeek' | 'nav.month' | 'review.to.someday') => string,
-  locale: 'en' | 'fr',
+  locale: Locale,
   go: {
     day: (date: Date, label: string) => void;
     today: () => void;

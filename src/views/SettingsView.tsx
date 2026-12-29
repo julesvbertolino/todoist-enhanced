@@ -1,3 +1,4 @@
+import { DetailsEditor } from '@/components/DetailsEditor';
 import { SurveyBanner } from '@/components/SurveyBanner';
 import { useSafeDisconnect } from '@/hooks/useSafeDisconnect';
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
@@ -11,7 +12,7 @@ import { BrandIcon, Icon, type IconName } from '@/components/Icon';
 import { Select } from '@/components/Select';
 import { COMPLETION_SOUNDS, playCompletionSound, type CompletionChoice, type CompletionSound } from '@/lib/completionSound';
 import { GroupOrderEditor, SidebarNavEditor } from '@/components/SidebarNavEditor';
-import { AccentChoice, BackgroundChoice, DarkStyleChoice, ThemeChoice, LayoutChoice, DensityChoice, EstimateStorageChoice, TaskChipsChoice, TaskOpenChoice } from '@/components/Choosers';
+import { AccentChoice, BackgroundChoice, DarkStyleChoice, ThemeChoice, LayoutChoice, EstimateStorageChoice, TaskOpenChoice } from '@/components/Choosers';
 import { WorkspacePreview } from '@/components/WorkspacePreview';
 import { GroupPreview } from '@/components/GroupPreview';
 import { useT } from '@/hooks/useT';
@@ -24,11 +25,13 @@ import { FALLBACK_HOME, HOME_VIEWS, type HomeView } from '@/store/prefs';
 import { DEFAULT_MONTH_LABEL, DEFAULT_WEEK_LABEL } from '@/domain/types';
 import { DUST_MONTHS, isDustMonths } from '@/domain/views';
 import type { Locale, TranslationKey } from '@/i18n';
-import { APP_NAME, AUTHOR, AUTHOR_AVATAR_URL, AUTHOR_GITHUB_URL, coffeeUrl, GITHUB_URL, LINKEDIN_URL, VERSION, X_URL } from '@/app-info';
+import { APP_NAME, AUTHOR, AUTHOR_AVATAR_URL, AUTHOR_GITHUB_URL, coffeeUrl, GITHUB_URL, LINKEDIN_URL, VERSION, X_URL, displayVersion } from '@/app-info';
 import { karmaStanding } from '@/domain/karma';
 import { PomodoroDisplayChoice } from '@/components/PomodoroDisplayChoice';
 import { projectTree } from '@/store/selectors';
 import { intlDate } from '@/lib/intl';
+import { openStatusEditor, useUserStatus } from '@/hooks/useUserStatus';
+import { intlTag, LANGUAGE_OPTIONS } from '@/i18n';
 
 /** Where the things this app only reads are changed. */
 const TODOIST_ACCOUNT_URL = 'https://app.todoist.com/app/settings/account?utm_source=todoist_enhanced&utm_medium=referral&utm_campaign=product&utm_content=settings-account';
@@ -55,7 +58,10 @@ const SECTION_ICON: Record<Section, IconName> = {
  */
 export function SettingsView() {
   const { t, locale } = useT();
+  const positionCopy = ({ fr: ['Position du menu du compte', 'En haut', 'En bas'], en: ['Account menu position', 'Top', 'Bottom'], it: ['Posizione del menu account', 'In alto', 'In basso'], nl: ['Positie accountmenu', 'Boven', 'Onder'], 'pt-BR': ['Posição do menu da conta', 'Em cima', 'Embaixo'] } as Record<string, string[]>)[locale] ?? ['Account menu position', 'Top', 'Bottom'];
+  const status = useUserStatus();
   const prefs = useStore((s) => s.prefs);
+  const demo = useStore((s) => s.demo);
   const setPrefs = useStore((s) => s.setPrefs);
   const setLocale = useStore((s) => s.setLocale);
   const disconnect = useSafeDisconnect();
@@ -65,7 +71,7 @@ export function SettingsView() {
 
   const current = useCurrentSection();
   const avatar = avatarUrl(user);
-  const intl = locale === 'fr' ? 'fr-FR' : 'en-GB';
+  const intl = intlTag(locale);
 
   /* Monday-first labels. 8 January 2024 was a Monday; the capacity array is
      indexed Sunday-first, so the two are mapped rather than assumed equal. */
@@ -151,6 +157,7 @@ export function SettingsView() {
                   </button>
                 </span>
               </div>
+              <button type="button" className="settings-status-row" onClick={(event) => openStatusEditor(event.currentTarget)}><span><strong>{t('status.title')}</strong><small>{status ? `${status.emoji ?? ''} ${status.message ?? ''}` : t('status.set')}</small></span><Icon name="edit" size="sm" /></button>
               {karma && (
                 <div className="karma-in">
                   <div className="karma-top">
@@ -201,14 +208,11 @@ export function SettingsView() {
             <h2>{t('settings.general')}</h2>
 
             <Row title={t('settings.language')} hint={t('settings.languageHint')}>
-              <Choice
-                label={t('settings.language')}
+              <Select
+                ariaLabel={t('settings.language')}
                 value={prefs.locale}
+                options={LANGUAGE_OPTIONS}
                 onChange={(value) => setLocale(value as Locale)}
-                options={[
-                  { value: 'en', label: 'English' },
-                  { value: 'fr', label: 'Français' },
-                ]}
               />
             </Row>
 
@@ -308,6 +312,9 @@ export function SettingsView() {
           {/* --------------------------------------------------- Sidebar */}
           <section className="setsection" id="sidebar">
             <h2>{t('settings.sidebar')}</h2>
+            <Row title={positionCopy[0]}>
+              <Select ariaLabel={positionCopy[0]} value={prefs.sidebarAccountPosition} onChange={(value) => setPrefs({ sidebarAccountPosition: value === 'top' ? 'top' : 'bottom' })} options={[{ value: 'top', label: positionCopy[1] }, { value: 'bottom', label: positionCopy[2] }]} />
+            </Row>
             <Row title={t('settings.sidebarSearch')} hint={t('settings.sidebarSearchHint')}>
               <Switch checked={prefs.sidebarSearch} onChange={() => setPrefs({ sidebarSearch: !prefs.sidebarSearch })} label={t('settings.sidebarSearch')} />
             </Row>
@@ -331,13 +338,7 @@ export function SettingsView() {
           {/* ----------------------------------------------------- Lists */}
           <section className="setsection" id="lists">
             <h2>{t('settings.lists')}</h2>
-            <Row title={t('settings.taskChips')} hint={t('settings.taskChipsHint')} wide>
-              <TaskChipsChoice value={prefs.taskChips} onChange={(value) => setPrefs({ taskChips: value })} />
-            </Row>
-            <WorkspacePreview stage="metadata" />
-            <Row title={t('settings.density')} hint={t('settings.densityHint')} wide>
-              <DensityChoice value={prefs.density} onChange={(value) => setPrefs({ density: value })} />
-            </Row>
+            {import.meta.env.DEV && demo && new URLSearchParams(window.location.search).has('properties-prototype') && <Row title={t('details.title')} hint="Aperçu de placement dans les paramètres" wide><DetailsEditor /></Row>}
             <Row title={t('settings.taskOpen')} hint={t('settings.taskOpenHint')} wide>
               <TaskOpenChoice value={prefs.taskOpen} onChange={(value) => setPrefs({ taskOpen: value })} />
             </Row>
@@ -355,8 +356,6 @@ export function SettingsView() {
               </Row>
             )}
             {/* How the pages are laid out, in one place, with a picture of it. */}
-            <h3 className="setsubhead">{t('settings.groupOrganisation')}</h3>
-            <p className="setgroup-hint">{t('settings.groupOrganisationHint')}</p>
             {/* The matrix is turned on and off from its entry in Sidebar → Entries (#16). */}
             <Row title={t('settings.showQuick')} hint={t('settings.showQuickHint')}>
               <Switch
@@ -569,8 +568,11 @@ export function SettingsView() {
               everyone who has. */}
           <section className="setsection" id="recaps">
             <h2>{t('settings.recaps')}</h2>
-            <Row title={locale === 'fr' ? 'Récap annuel' : 'Yearly recap'} hint={locale === 'fr' ? 'Recevoir une annonce en décembre pour découvrir votre année.' : 'Receive an announcement in December to revisit your year.'}>
-              <Switch checked={prefs.yearlyRecap} onChange={() => setPrefs({ yearlyRecap: !prefs.yearlyRecap })} label={locale === 'fr' ? 'Récap annuel' : 'Yearly recap'} />
+            <Row title={t('recap.banner')} hint={t('recap.hint')}>
+              <Switch checked={prefs.yearlyRecap} onChange={() => setPrefs({ yearlyRecap: !prefs.yearlyRecap })} label={t('recap.banner')} />
+            </Row>
+            <Row title={t('recap.quarterBanner')} hint={t('recap.quarterHint')}>
+              <Switch checked={prefs.quarterlyRecap} onChange={() => setPrefs({ quarterlyRecap: !prefs.quarterlyRecap })} label={t('recap.quarterBanner')} />
             </Row>
           </section>
           <section className="setsection" id="about">
@@ -578,7 +580,7 @@ export function SettingsView() {
             <div className="setrow">
               <div>
                 <strong>{APP_NAME}</strong>
-                <span>{t('connect.version', { version: VERSION })}</span>
+                <span>{t('connect.version', { version: displayVersion(VERSION) })}</span>
               </div>
             </div>
 
@@ -632,10 +634,7 @@ export function SettingsView() {
           </section>
           <section className="setsection last" id="privacy">
             <h2>{t('settings.privacy')}</h2>
-            <details className="privacy-disclosure">
-              <summary><span>{t('privacy.summary')}</span><Icon name="caret" size="sm" /></summary>
-              <PrivacyInformation />
-            </details>
+            <PrivacyInformation />
           </section>
         </div>
       </div>

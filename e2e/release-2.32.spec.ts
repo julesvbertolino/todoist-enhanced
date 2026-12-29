@@ -107,7 +107,8 @@ test('in a narrow window a section is pulled by its heading, with no grip', asyn
   const x = first.x + 120;
   await page.mouse.move(x, first.y + first.height / 2);
   await page.mouse.down();
-  for (let step = 1; step <= 15; step++) await page.mouse.move(x, first.y + first.height / 2 + (last.y - 40 - first.y - first.height / 2) * step / 15);
+  for (let step = 1; step <= 15; step++) await page.mouse.move(x, first.y + first.height / 2 + (last.y + 5 - first.y - first.height / 2) * step / 15);
+  await expect(page.locator('.screen.active .group').filter({ hasText: 'To review' }).locator('.section-position.before.over')).toBeAttached();
   await page.mouse.up();
   await expect.poll(names).toEqual(['In progress', 'To do', 'To review']);
 });

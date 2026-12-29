@@ -62,6 +62,17 @@ describe('the settings comment', () => {
   });
 });
 
+describe('settings removed in 2.48: density and task metadata (#716)', () => {
+  /* An older version on another device still writes them. Dropping them here
+     would make the two versions rewrite the comment in turn, for ever. */
+  it('reads an account that saved them, and finds nothing to rewrite', () => {
+    const stored = { ...syncedPreferences(prefs()), density: 'compact', taskChips: 'inherited' };
+    const comment = `${SETTINGS_COMMENT_MARKER}\n\n${JSON.stringify({ ...stored, savedAt: 1 })}`;
+    const merged = mergeSynced(prefs(), readSettingsComment(comment)!, 'en');
+    expect(settingsCommentMatches(comment, merged)).toBe(true);
+  });
+});
+
 describe('mergeSynced', () => {
   it('takes the account settings and keeps what belongs to this device', () => {
     const local = prefs({ sidebarCollapsed: true, theme: 'light' });

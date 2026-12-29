@@ -99,21 +99,21 @@
    ========================================================================== */
 :root[data-layout="page-float"]{--sidebar-w:248px}
 :root[data-layout="sidebar-float"]{--sidebar-w:268px}
-/* A new version waiting: one quiet row under the sync line, never a message over the page. */
-.updatebtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:30px;margin-top:4px;padding:0 10px;
-  border-radius:var(--r-ctl);font-size:11.5px;color:var(--muted);background:color-mix(in srgb,var(--accent) 8%,transparent)}
-.updatebtn .ic{color:var(--accent)}
-.updatebtn strong{font-weight:600;color:var(--accent-dark)}
-.updatebtn:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+/* A new version waiting: a line over the capsule, its sibling in shape. The app's information
+   blue rather than the accent: worth a look, never a warning, whatever the accent is. */
+:root{--update:#246fe0}
+.updatebtn{display:flex;align-items:center;gap:8px;width:100%;height:38px;padding:0 5px 0 15px;border-radius:999px;
+  font-size:12.5px;font-weight:600;white-space:nowrap;background:color-mix(in srgb,var(--info) 13%,transparent);color:color-mix(in srgb,var(--info) 72%,var(--text))}
+.updatebtn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.updatebtn strong{flex:none;height:28px;display:flex;align-items:center;padding:0 12px;border-radius:999px;font-weight:600;background:var(--update);color:#fff}
+.updatebtn:hover{background:color-mix(in srgb,var(--info) 19%,transparent)}
 .hasdot{position:relative}
-/* The same new version announced once, over the line it leaves behind and pointing at it. */
-.updatewrap{position:relative;width:100%}
+/* The same new version announced once, where the line will be. */
 .updatecard-actions{display:flex;align-items:center;gap:6px;margin-top:9px}
-.updatecard-apply{height:30px;padding:0 14px;border-radius:var(--r-full);background:var(--accent);color:var(--on-accent,#fff);font-size:12.5px;font-weight:600;white-space:nowrap}
-.updatecard-apply:hover{background:var(--accent-dark)}
+.updatecard-apply{height:30px;padding:0 14px;border-radius:var(--r-full);background:var(--update);color:#fff;font-size:12.5px;font-weight:600;white-space:nowrap}
+.updatecard-apply:hover{background:color-mix(in srgb,var(--update) 86%,#000)}
 .updatecard-later{height:30px;padding:0 10px;border-radius:var(--r-full);color:var(--muted);font-size:12.5px;white-space:nowrap}
 .updatecard-later:hover{background:var(--hover);color:var(--text)}
-.updatebtn.announced{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent)}
 /* Phone, or a collapsed sidebar: no line to point at, so the card stands on its own. */
 /* The Mac app's own update card sits at the other corner, so it never lands on the web update card. */
 .updatecard-apply{display:inline-flex;align-items:center;text-decoration:none}
@@ -153,7 +153,7 @@
 .page > .phead,.page > .metrics,.page > .viewbar,.page > .tabs,.page > .mode,.page > .bento,.page > .logday,.page > .logbook,.page > .empty{max-width:1092px}
 .page.wide > .reviewhead,.page.wide > .reviewrail,.page.wide > .reviewstep,.page.wide > .reviewfoot,.page.wide > .reviewdone{max-width:1092px}
 .page.wide > .phead,.page.wide > .metrics,.page.wide > .viewbar,.page.wide > .tabs,.page.wide > .mode,.page.wide > .bento,.page.wide > .logday,.page.wide > .logbook,.page.wide > .empty{max-width:1092px}
-@media (min-width:721px){.ptitle,[data-density="compact"] .ptitle{font-size:27px;letter-spacing:-.02em}}
+@media (min-width:721px){.ptitle{font-size:27px;letter-spacing:-.02em}}
 .group{margin-top:26px}
 .check{border-radius:5px}
 /* The box sits on the title's first line, whatever the size: half of what is left of the line's height once
@@ -173,7 +173,7 @@
 .colcards{padding:3px 0 4px}
 /* The board fills what is left of the window, so nothing is left to scroll under it. */
 .cload{margin:0 6px 6px;color:var(--muted)}
-.cload.over{color:var(--accent);font-weight:600}
+.cload.over{color:var(--accent-ink);font-weight:600}
 /* On a board the title, the figures and the controls start where the first column starts. */
 .page:has(.board.fullwidth) > :is(.phead,.metrics,.viewbar){max-width:none}
 
@@ -244,7 +244,7 @@ input:focus,input:focus-visible,textarea:focus,textarea:focus-visible,select:foc
 
 /* Sunflower is a real yellow, so what sits on it is dark ink, not white. */
 [data-accent="amber"] .reviewactions .btn.on,[data-accent="amber"] .reviewrail .reviewpip.current .reviewpip-dot{color:#2a2000}
-[data-accent="amber"] .addbtn,[data-accent="amber"] .btn.primary,[data-accent="amber"] .btn.danger,[data-accent="amber"] .tb .num,[data-accent="amber"] .dateday.chosen,[data-accent="amber"] .wt-mark,[data-accent="amber"] :is(.checkitem,.checkboxwrap) input:checked + .checkbox{color:#2a2000}
+[data-accent="amber"] .capsule-add,[data-accent="amber"] .btn.primary,[data-accent="amber"] .btn.danger,[data-accent="amber"] .tb .num,[data-accent="amber"] .dateday.chosen,[data-accent="amber"] .wt-mark,[data-accent="amber"] :is(.checkitem,.checkboxwrap) input:checked + .checkbox{color:#2a2000}
 
 /* The custom colour: a square, a hue bar, a hex field (as the reference). */
 .cpanel{display:grid;grid-template-columns:minmax(110px,150px) minmax(0,1fr);gap:16px;align-items:stretch;
@@ -282,6 +282,7 @@ input:focus,input:focus-visible,textarea:focus,textarea:focus-visible,select:foc
 .gtime::before{content:"·";margin-right:6px}
 
 /* Priorities in Display start grey and take their colour once chosen. */
+/* !important: the dot takes its colour from an inline style. */
 .chip:not([aria-pressed="true"]) .flagdot{background:var(--faint)!important;opacity:.7}
 
 /* A little less between the checkbox and the title. */
@@ -390,6 +391,7 @@ input:focus,input:focus-visible,textarea:focus,textarea:focus-visible,select:foc
   border-radius:999px;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.12);pointer-events:none;
 }
 .seg-slide.seg-ready::before{transition:left .26s cubic-bezier(.3,.7,.2,1),width .26s cubic-bezier(.3,.7,.2,1),top .26s,height .26s}
+/* !important: under a sliding thumb no control keeps its own button background, whatever styles it. */
 .seg-slide > button{position:relative;z-index:1;background:transparent !important;box-shadow:none !important}
 .seg-slide > button[aria-pressed="true"],.seg-slide > button[aria-checked="true"]{color:var(--text);font-weight:600}
 @media (prefers-reduced-motion:reduce){.seg-slide.seg-ready::before{transition:none}}
@@ -518,7 +520,7 @@ input:focus,input:focus-visible,textarea:focus,textarea:focus-visible,select:foc
    rows of the estimate list stop short of the blurred foot. */
 .notifav-wrap{position:relative;display:block;width:34px;height:34px;flex:none}
 img.notifav{display:block;width:34px;height:34px;object-fit:cover}
-.notifav.todoist{background:var(--surface);color:var(--accent);box-shadow:inset 0 0 0 1px var(--border)}
+.notifav.todoist{background:var(--surface);color:var(--accent-ink);box-shadow:inset 0 0 0 1px var(--border)}
 .notifmark{width:18px;height:18px}
 .notifbadge{
   position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;
@@ -557,7 +559,7 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 .roundbtn:active{transform:scale(.94)}
 .roundbtn:disabled{opacity:.5;cursor:default}
 .roundbtn.send{background:var(--accent);color:var(--on-accent,#fff)}
-.roundbtn.send:hover:not(:disabled){background:var(--accent-dark,var(--accent))}
+.roundbtn.send:hover:not(:disabled){background:var(--accent);box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--on-accent,#fff) 12%,transparent)}
 .roundbtn.cancel{background:var(--btn-soft);color:var(--muted)}
 .roundbtn.cancel:hover{background:var(--btn-soft-hover);color:var(--text)}
 
@@ -602,10 +604,10 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 /* Lists: the coloured callouts reach out by their own padding, so the checks and titles inside them
    line up with the ones in every other group; and no rule closes a task with subtasks. */
 
-/* "6 tasks · 9 h 25" is one grey pill, wherever a section shows it. */
+/* "6 tasks · 9 h 25" is quiet text, wherever a section shows it. */
 .gstats{
-  display:inline-flex;align-items:center;margin-left:10px;padding:2px 10px;border-radius:99px;
-  background:var(--btn-soft);color:var(--muted);font-size:12px;font-weight:500;white-space:nowrap;
+  display:inline-flex;align-items:center;margin-left:10px;
+  color:var(--muted);font-size:12px;font-weight:400;white-space:nowrap;
 }
 .gstats .gtime{margin:0;padding:0;background:transparent;color:inherit;font-size:inherit;font-weight:inherit}
 .gstats .gtime::before{content:"·";margin:0 6px;color:inherit;opacity:.7}
@@ -649,6 +651,8 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 /* A 28px target to fold a section (#385), in the 22px the heading row already takes: the extra height is given back in negative margin, so nothing in the sidebar moves. */
 /* The workspace's picture, or its initial, sits in the same 20px marker slot as a project's hash, and the title starts where the project names do, so the icons share one vertical line (#262). */
 .workspace-avatar.small{width:18px;height:18px;font-size:10px;margin:0 2px 0 -7px}
+/* In a select the avatar is a leading mark like any other: no pull to the left. */
+.fselect-face .workspace-avatar.small,.listbox .workspace-avatar.small{margin:0}
 
 /* Over a column or a group rather than over one of its rows, the place the task would take is drawn at the end of it. */
 .dropbar{
@@ -663,10 +667,13 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 
 /* Lists: the fold chevron sits inside the group's head, over the checkbox column, so it never
    hangs out of a tinted callout; the title then lines up with the task titles. One gap between
-   groups and sections in every list view, about twice the old one, smaller in compact density. */
-:root{--group-gap:40px}
-[data-density="compact"]{--group-gap:28px}
+   groups and sections in every list view, about twice the old one. */
+:root{--group-gap:32px}
 .group,.group:first-of-type,.group.collapsed{margin-top:var(--group-gap)}
+/* Two tinted groups in a row read as a pair. */
+.group.accent-late + .group.accent-quick{margin-top:16px}
+/* A project's sections already have their "Add task" line and the seam for a new section between them. */
+.group.has-section-slots{margin-top:16px}
 .group.collapsed{margin-bottom:0}
 .mode > .group:first-child,.mode > :first-child > .group:first-child{margin-top:var(--s4)}
 
@@ -786,7 +793,7 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
   :root[data-layout="sidebar-float"].panel-open .app{padding-right:444px}
 }
 @media (max-width:1100px){
-  :root.insights-open .app,:root[data-sidepanel="time"] .app{padding-right:0!important}
+  :root.insights-open .app,:root[data-sidepanel="time"] .app{padding-right:0}
 }
 @media (prefers-reduced-motion:reduce){:root .app{transition:none!important}}
 @media (min-width:721px){.timepanel.leaving{animation:panelOut .32s cubic-bezier(.8,0,.8,.2) forwards;pointer-events:none}}
@@ -891,10 +898,10 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
    The generic select face's ring and white fill belong to the forms, not to these pills. */
 
 /* Contextual Insights keeps a soft accent surface, including hover and open states. */
-.pactions .btn.insights-control{border:1px solid transparent;background:color-mix(in srgb,var(--accent) 14%,var(--surface));border-radius:999px;color:var(--text);box-shadow:none}
+.pactions .btn.insights-control{border:1px solid transparent;background:var(--btn-soft);border-radius:999px;color:var(--text);box-shadow:none}
 .pactions .btn.insights-control .ic{color:inherit}
-.pactions .btn.insights-control:is(:hover,[aria-expanded="true"]){background:color-mix(in srgb,var(--accent) 22%,var(--surface));border-color:transparent;box-shadow:none}
-.pactions .btn.insights-control:active{background:color-mix(in srgb,var(--accent) 22%,var(--surface));transform:none;box-shadow:none}
+.pactions .btn.insights-control:is(:hover,[aria-expanded="true"]){background:var(--btn-soft-hover);border-color:transparent;box-shadow:none}
+.pactions .btn.insights-control:active{background:var(--btn-soft-hover);transform:none;box-shadow:none}
 .pactions .btn.insights-control:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .search-destinations{display:flex;flex-wrap:wrap;gap:8px;margin:var(--s4) 0}
 .search-place{display:inline-flex;align-items:center;gap:6px;max-width:100%;border:1px solid transparent;border-radius:999px;padding:6px 11px;background:color-mix(in srgb,var(--marker,var(--muted)) 10%,var(--surface));color:var(--ink,var(--marker,var(--text)));font:inherit;font-size:var(--fs-13);cursor:pointer;text-align:left}
@@ -906,12 +913,12 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 .estfield{position:relative}
 .est-feedback{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:14px;height:14px;pointer-events:none;color:var(--faint)}
 .est-feedback.accepted{color:var(--muted);animation:estimate-ack 1.4s both}
-.est-feedback.failed{color:var(--accent)}
+.est-feedback.failed{color:var(--accent-ink)}
 .est-pulse{width:5px;height:5px;border-radius:50%;background:currentColor;animation:estimate-pulse 1s ease-in-out infinite}
 @keyframes estimate-ack{0%{opacity:0;scale:.8}12%,70%{opacity:1;scale:1}100%{opacity:0;scale:1}}
 @keyframes estimate-pulse{0%,100%{opacity:.35}50%{opacity:.8}}
 @media(prefers-reduced-motion:reduce){.est-feedback.accepted,.est-pulse{animation:none}}
-.label-rename-error{display:block;font-size:var(--fs-12);color:var(--accent);font-weight:400;margin-top:8px}
+.label-rename-error{display:block;font-size:var(--fs-12);color:var(--accent-ink);font-weight:400;margin-top:8px}
 /* A future occurrence: a tight dashed outline in the priority colour. A CSS dashed border cannot be shortened, so the outline is a mask. */
 
 /* Equal page width for task lists, boards and their headers. */
@@ -921,8 +928,6 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 .page.wide.dashboard-page > .periodbar{max-width:1092px}
 /* Equal space around the toggle group between separators. */
 .display-toggles{padding-top:var(--s4)}
-:root[data-theme="dark"] .pactions .btn.insights-control{background:color-mix(in srgb,var(--accent) 24%,var(--surface));color:var(--text)}
-:root[data-theme="dark"] .pactions .btn.insights-control:is(:hover,:active,[aria-expanded="true"]){background:color-mix(in srgb,var(--accent) 32%,var(--surface))}
 
 /* Composer pickers reserve the same scrollbar space on both edges. */
 .popover.composer-place-menu{width:280px}
@@ -947,7 +952,8 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
 .fselect .fselect-face.rowface:hover,.fselect .fselect-face.rowface.open{background:var(--hover);border-color:transparent}
 .fselect .fselect-face.rowface:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .accessmark{display:grid;place-items:center;width:32px;height:32px;margin:0;border-radius:50%;background:var(--subtle);color:var(--muted);overflow:hidden}
-.accessmark .workspace-avatar{width:32px;height:32px;border-radius:0}
+.accessmark .workspace-avatar{width:32px;height:32px;border-radius:inherit}
+.accessmark .workspace-avatar img{width:100%;height:100%;border-radius:inherit}
 .rowtext{min-width:0;line-height:1.35}
 .rowtext strong{display:block;font-size:13.5px}
 .rowtext small{display:block;margin-top:1px;color:var(--muted);font-size:12.5px}
@@ -998,6 +1004,7 @@ img.notifav{display:block;width:34px;height:34px;object-fit:cover}
    only: the sizes on a desktop stay as drawn. The name fields (18 px or more)
    are left alone, and a subtask field is set together with its mirror. */
 @media (hover:none) and (pointer:coarse){
+  /* Same iOS zoom guard as in composer.css. */
   .namefield .subtaskfield,.namefield:has(.subtaskfield) .namemirror{font-size:16px!important}
 }
 
@@ -1033,10 +1040,10 @@ html{-webkit-tap-highlight-color:transparent}
 
 /* The navigation page on a phone (#289): white on white made the search field
    and the selected row vanish. The page takes a wash of the accent, so it
-   follows the theme (red, blue, graphite...), and the field gets an edge. */
+   follows the theme (red, blue, graphite...), which the field stands out on
+   without an edge, as on a wide screen (#482). */
 @media (max-width:720px){
   .browse,.browse .sidebar-sheet{background:color-mix(in srgb,var(--accent) 7%,var(--subtle))}
-  .browse .sidebar-sheet .searchbtn{border:1px solid var(--border-strong);background:var(--surface)}
   .browse .sidebar-sheet{--side-sel:var(--surface)}
 }
 @media (hover:none){.searchbtn kbd{display:none}}
@@ -1118,6 +1125,7 @@ html{-webkit-tap-highlight-color:transparent}
 .project-section-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 /* Selection fills the card shell as well as its inner task row, on boards and on the Matrix (#453). */
 /* Keep text-field focus styling; suppress only navigation outlines after pointer/dismissal. */
+/* !important: a guard over every focus outline, which the pointer should not draw. */
 html[data-navigation="pointer"] :focus-visible{outline:none !important}
 
 .workspace-page{max-width:1100px;margin:0 auto;padding:24px}
@@ -1127,7 +1135,7 @@ html[data-navigation="pointer"] :focus-visible{outline:none !important}
 .workspace-columns span:last-child{text-align:right}
 .workspace-when{text-align:right;color:var(--muted);font-size:var(--fs-12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .workspace-project-name{padding:0;display:flex;align-items:center;gap:10px;min-width:0;text-align:left}
-.workspace-icon{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex:none;font-weight:700;font-size:14px;line-height:1;color:var(--marker);background:color-mix(in srgb,var(--marker) 14%,var(--surface))}
+.workspace-icon{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex:none;font-weight:700;font-size:14px;line-height:1;color:var(--marker)}
 .workspace-icon .ic{width:15px;height:15px}
 .workspace-name{display:flex;flex-direction:row;align-items:baseline;gap:8px;min-width:0;flex:1}
 .workspace-meta{display:inline-flex;align-items:baseline;gap:8px;flex:none;font-weight:400;font-size:var(--fs-13);color:var(--text);white-space:nowrap}
@@ -1144,7 +1152,7 @@ html[data-navigation="pointer"] :focus-visible{outline:none !important}
 .workspace-switch i{width:30px;height:18px;border-radius:99px;background:var(--border);position:relative;transition:background .15s}
 .workspace-switch i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:left .15s}
 .workspace-switch.on i{background:var(--accent)}.workspace-switch.on i::after{left:14px}
-.workspace-archive{opacity:.85}.workspace-archive .ic:last-child{justify-self:end;color:var(--faint)}
+.workspace-archive{grid-template-columns:minmax(180px,1fr) 100px 180px 84px}
 .workspace-spark{display:flex;align-items:flex-end;gap:3px;height:22px;color:var(--faint)}
 .workspace-spark i{width:8px;border-radius:2px;background:color-mix(in srgb,var(--marker,var(--accent)) 72%,var(--surface))}
 .workspace-progress{display:flex;flex-direction:column;align-items:stretch;gap:5px;font-size:var(--fs-12);color:var(--muted);font-variant-numeric:tabular-nums}
@@ -1164,7 +1172,7 @@ html[data-navigation="pointer"] :focus-visible{outline:none !important}
 .workspace-who{display:flex;flex-direction:column;min-width:0}.workspace-who small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .workspace-role{margin-left:auto;border:1px solid var(--border);border-radius:8px;padding:5px 10px;background:var(--surface);color:var(--text);font:inherit;font-size:var(--fs-13)}
 .workspace-role.static{border-color:transparent;color:var(--muted)}
-.workspace-archive{color:var(--text);text-decoration:none}.workspace-archive:hover{color:var(--accent)}
+.workspace-archive{color:var(--text)}.workspace-archive>a{color:inherit;text-decoration:none}.workspace-archive>a:hover{color:var(--accent-ink)}.workspace-restore{justify-self:end}
 @media(max-width:600px){
   .workspace-page{padding:16px 16px 28px}
   .workspace-toolbar{gap:12px;justify-content:space-between}
@@ -1178,12 +1186,16 @@ html[data-navigation="pointer"] :focus-visible{outline:none !important}
   .workspace-project>.workspace-progress{grid-area:progress;align-self:center;gap:5px;font-size:11px}
   .workspace-project>.workspace-spark{grid-area:spark;height:22px;margin-left:36px}
   .workspace-project>.workspace-when{grid-area:when;text-align:left;margin-left:36px;font-size:11px;color:var(--faint);white-space:normal}
-  .workspace-archive{grid-template-areas:"name name" "when progress"}.workspace-archive>span:empty{display:none}.workspace-archive>.workspace-when{text-align:left;margin-left:36px}
+  .workspace-archive{grid-template-areas:"name name" "when progress" "restore restore"}.workspace-archive>.workspace-restore{grid-area:restore;margin-left:36px}.workspace-archive>.workspace-when{text-align:left;margin-left:36px}
   .workspace-person{padding:14px 0}.workspace-role{max-width:46%}
 }
 
-.reschedule-overdue{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none;border:0;border-radius:50%;background:#d1453b;color:#fff;cursor:pointer}
-.reschedule-overdue:hover{filter:brightness(.9)}
+.reschedule-overdue{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 12px;flex:none;border:0;border-radius:var(--r-full);background:#d1453b;color:#fff;font-family:inherit;font-size:var(--fs-12);font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}
+/* A phone and a board column have no room for the words: the round icon says it. */
+.chead .reschedule-overdue{width:30px;padding:0}
+.chead .reschedule-overdue span{display:none}
+@media (max-width:720px){.reschedule-overdue{width:30px;padding:0}.reschedule-overdue span{display:none}}
+.reschedule-overdue:hover{box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--on-accent,#fff) 12%,transparent)}
 
 
 
@@ -1296,8 +1308,7 @@ html[data-navigation="pointer"] :focus-visible{outline:none !important}
 .filtercard-query { white-space:normal; overflow-wrap:anywhere; overflow:visible; }
 .metrics .sep { display:inline; color:var(--muted); }
 .metrics { gap:6px; }
-.pactions .btn.insights-control { width:36px; height:36px; padding:0; display:inline-grid; place-items:center; }
-.propkey { border:0; background:transparent; box-shadow:none; }
+.pactions .btn.insights-control { width:34px; height:34px; padding:0; display:inline-grid; place-items:center; }
 .dfields .panelrow > span { display:inline-flex; align-items:center; }
 .dfields .columnsrow + .fselect { margin-top:calc(-1 * var(--s2)); }
 
@@ -1305,9 +1316,7 @@ html[data-navigation="pointer"] :focus-visible{outline:none !important}
 
 .summary-time:not(:disabled):hover { text-decoration-thickness:1px; text-decoration-color:color-mix(in srgb,currentColor 45%,transparent); text-underline-offset:4px; }
 .summary-time:not(:disabled) { transition:text-decoration-color .18s ease,color .18s ease; }
-.pactions .btn.insights-control { color:var(--accent-dark); }
-:root[data-theme="dark"] .pactions .btn.insights-control { color:var(--accent-dark); }
-/* The chosen priority uses the same surface as the neighbouring fields. */
+:root[data-theme="dark"] /* The chosen priority uses the same surface as the neighbouring fields. */
 .notiflist li:not(.unread) .notifline{color:var(--muted)}
 .notiflist li:not(.unread) .notifav-wrap{filter:grayscale(.8);opacity:.7}
 .propadd { padding:0; line-height:1; }
@@ -1334,7 +1343,7 @@ html[data-navigation="pointer"] :focus-visible{outline:none !important}
 .ptitle-icons .swatch .ic { width:11px; height:11px; }
 .deadline-pro-notice { padding:14px; max-width:260px; font-size:var(--fs-13); }
 .deadline-pro-notice p { margin:0; }
-.deadline-pro-notice a { color:var(--accent); text-decoration:underline; text-underline-offset:2px; }
+.deadline-pro-notice a { color:var(--accent-ink); text-decoration:underline; text-underline-offset:2px; }
 
 /* Section titles start at the same edge as the task checkboxes. */
 @media (hover:hover) and (min-width:721px){

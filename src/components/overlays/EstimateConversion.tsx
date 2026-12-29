@@ -30,12 +30,13 @@ export function EstimateConversion({ target, openRequest = 0, hideTrigger = fals
   const [previewTarget, setPreviewTarget] = useState(target);
   const [open, setOpen] = useState(false);
   const selectedTarget = open ? previewTarget : target;
-  const plan = useMemo(() => planEstimateConversion(Object.values(snapshot.items), selectedTarget), [snapshot.items, selectedTarget]);
+  const needsPlan = open || !hideTrigger;
+  const plan = useMemo(() => needsPlan ? planEstimateConversion(Object.values(snapshot.items), selectedTarget) : null,
+    [needsPlan, snapshot.items, selectedTarget]);
   const [running, setRunning] = useState(false);
   const [finished, setFinished] = useState(false);
   const [jobs, setJobs] = useState<Record<string, Job>>({});
   const [submitted, setSubmitted] = useState<Plan | null>(null);
-  const preview = submitted ?? plan;
   const allowed = selectedTarget === 'tag' || canStoreDurations(snapshot.user);
 
   useEffect(() => {
@@ -63,6 +64,9 @@ export function EstimateConversion({ target, openRequest = 0, hideTrigger = fals
     }).catch(() => { /* keep the honest pending state if the outbox cannot be read */ });
     return () => { active = false; };
   }, [finished, demo, submitted, pendingCount, snapshot.items]);
+
+  if (!plan) return null;
+  const preview = submitted ?? plan;
 
   async function run() {
     if (running || !allowed) return;
@@ -105,7 +109,7 @@ export function EstimateConversion({ target, openRequest = 0, hideTrigger = fals
       {!hideTrigger && <button className="btn" disabled={!allowed || plan.changes.length === 0} onClick={() => { setPreviewTarget(target); setFinished(false); setSubmitted(null); setJobs({}); setOpen(true); }}>
         {t(target === 'duration' ? 'estimates.convertDuration' : 'estimates.convertTag', { count: plan.changes.length })}
       </button>}
-      <Overlay open={open} onClose={() => { if (!running) setOpen(false); }} label={t('estimates.preview')} size="sm">
+      {open && <Overlay open={open} onClose={() => { if (!running) setOpen(false); }} label={t('estimates.preview')} size="sm">
         <div className="sheet-head conversion-head"><h2>{t('estimates.preview')}</h2><p>{t('estimates.previewCount', { count: preview.changes.length, skipped: preview.skipped.length })}</p>
           {submitted && <><progress max={Math.max(1, preview.changes.length)} value={done + failed} aria-label={t('estimates.progress')} /><div role="status" aria-live="polite" className="conversion-summary">{t('estimates.progressCount', { done, total: preview.changes.length })}{queued > 0 && <span>{t('estimates.waitingCount', { count: queued })}</span>}{failed > 0 && <span>{t('estimates.failedCount', { count: failed })}</span>}</div></>}
         </div>
@@ -121,7 +125,7 @@ export function EstimateConversion({ target, openRequest = 0, hideTrigger = fals
           <div><button className="btn" disabled={running} onClick={() => setOpen(false)}>{t('common.close')}</button>
           {!finished && <button className="btn primary" disabled={running || plan.changes.length === 0} onClick={() => void run()}>{running && <Icon name="repeat" size="sm" className="conversion-spin" />}{t(running ? 'common.loading' : 'estimates.run')}</button>}</div>
         </div>
-      </Overlay>
+      </Overlay>}
     </>
   );
 }

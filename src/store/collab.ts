@@ -1,3 +1,4 @@
+import { shallow } from 'zustand/shallow';
 import { fetchProjectPeople } from '@/api/projectPeople';
 import { schedulePersist } from './helpers';
 import { canAssign } from '@/domain/assignees';
@@ -32,22 +33,28 @@ export const createCollabSlice: Slice<CollabSlice> = (set, get) => ({
         const response = await fetchProjectPeople(projectId);
         if (get().demo || get().snapshot.user?.id !== owner || !get().snapshot.projects[projectId]) return;
         const states = response.collaborator_states ?? response.collaborators_states;
-        set((state) => {
-          const snapshot = state.snapshot;
-          const collaborators = { ...snapshot.collaborators };
-          for (const person of response.collaborators ?? []) {
-            collaborators[person.id] = { ...collaborators[person.id], ...person };
+        const snapshot = get().snapshot;
+        let collaborators = snapshot.collaborators;
+        for (const person of response.collaborators ?? []) {
+          const merged = { ...collaborators[person.id], ...person };
+          if (shallow(collaborators[person.id], merged)) continue;
+          if (collaborators === snapshot.collaborators) collaborators = { ...collaborators };
+          collaborators[person.id] = merged;
+        }
+        let collaboratorStates = snapshot.collaboratorStates;
+        if (states !== undefined) {
+          const previous = (collaboratorStates ?? []).filter((person) => person.project_id === projectId);
+          const next = states.filter((person) => person.project_id === projectId && !person.is_deleted);
+          if (!collaboratorStates || previous.length !== next.length || next.some((person, i) => !shallow(person, previous[i]))) {
+            collaboratorStates = [...(collaboratorStates ?? []).filter((person) => person.project_id !== projectId), ...next];
           }
-          return { snapshot: {
-            ...snapshot, collaborators,
-            collaboratorStates: states === undefined ? snapshot.collaboratorStates : [
-              ...(snapshot.collaboratorStates ?? []).filter((person) => person.project_id !== projectId),
-              ...states.filter((person) => person.project_id === projectId && !person.is_deleted),
-            ],
-            projects: response.project ? { ...snapshot.projects, [projectId]: { ...snapshot.projects[projectId], ...response.project, id: projectId } } : snapshot.projects,
-          } };
-        });
+        }
+        const current = snapshot.projects[projectId];
+        const project = response.project ? { ...current, ...response.project, id: projectId } : current;
+        const projects = shallow(current, project) ? snapshot.projects : { ...snapshot.projects, [projectId]: project };
         entry.loadedAt = Date.now();
+        if (projects === snapshot.projects && collaborators === snapshot.collaborators && collaboratorStates === snapshot.collaboratorStates) return;
+        set({ snapshot: { ...snapshot, collaborators, collaboratorStates, projects } });
         schedulePersist(get().snapshot);
       } catch {
         // Preserve the last known membership offline or on a permission error.

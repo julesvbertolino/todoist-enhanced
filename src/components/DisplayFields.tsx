@@ -14,6 +14,7 @@ import { useStore } from '@/store/store';
 import { markerStyle } from '@/domain/colors';
 import { calendarPrefs } from '@/domain/calendar';
 import { defaultViewPrefs } from '@/domain/types';
+import { canStoreDurations } from '@/domain/estimates';
 import type {
   CalendarPrefs, DisplayMode, DisplayPriority, GroupKey, Label, SortKey, ViewPrefs,
 } from '@/domain/types';
@@ -50,6 +51,8 @@ export function DisplayFields({
   const { t } = useT();
   const [tagMode, setTagMode] = useState<'include' | 'exclude'>('include');
   const estimateStorage = useStore((s) => s.prefs.estimateStorage);
+  const user = useStore((s) => s.snapshot.user);
+  const demo = useStore((s) => s.demo);
   const showQuickGroup = useStore((s) => s.prefs.showQuickGroup);
   const setPrefs = useStore((s) => s.setPrefs);
   const isCalendar = value.mode === 'calendar';
@@ -187,6 +190,12 @@ export function DisplayFields({
             ? setFilters({ labels: next ?? [], excludeLabels: (filters.excludeLabels ?? []).filter((name) => !next?.includes(name)) })
             : setFilters({ excludeLabels: next ?? [], labels: filters.labels.filter((name) => !next?.includes(name)) })}
         />
+        {viewKey !== 'today' && viewKey !== 'upcoming' && <Select inlineFilter={{ label: t('dateFilter.date'), icon: 'calendar' }} ariaLabel={t('dateFilter.date')} value={filters.date ?? 'all'} changed={changed(filters.date ?? 'all', 'all')} onChange={(date) => setFilters({ date: date as NonNullable<typeof filters.date> })}
+          options={(['all', 'overdue', 'today', 'week', 'next7', 'month', 'next30', 'none'] as const).map((id) => ({ value: id, label: t(id === 'none' ? 'dateFilter.noneDate' : `dateFilter.${id}`) }))} />}
+        {(demo || canStoreDurations(user)) && <Select inlineFilter={{ label: t('dateFilter.deadline'), icon: 'deadline' }} ariaLabel={t('dateFilter.deadline')} value={filters.deadline ?? 'all'} changed={changed(filters.deadline ?? 'all', 'all')} onChange={(deadline) => setFilters({ deadline: deadline as NonNullable<typeof filters.deadline> })}
+          options={(['all', 'overdue', 'today', 'week', 'next7', 'month', 'next30', 'none'] as const).map((id) => ({ value: id, label: t(id === 'none' ? 'dateFilter.noneDeadline' : `dateFilter.${id}`) }))} />}
+        <Select inlineFilter={{ label: t('dateFilter.created'), icon: 'clock' }} ariaLabel={t('dateFilter.created')} value={filters.created ?? 'all'} changed={changed(filters.created ?? 'all', 'all')} onChange={(created) => setFilters({ created: created as NonNullable<typeof filters.created> })}
+          options={(['all', 'today', 'last7', 'last30'] as const).map((id) => ({ value: id, label: t(id === 'all' ? 'dateFilter.anyTime' : `dateFilter.${id}`) }))} />
       </div>
       <div className="display-toggles">
         {scheduledLabel && (

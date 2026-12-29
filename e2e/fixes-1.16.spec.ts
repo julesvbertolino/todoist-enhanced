@@ -111,8 +111,8 @@ test('#115 the changelog opens from Settings, in the app', async ({ demo: page }
   await expect(dialog.getByRole('button', { name: 'Got it' })).toBeFocused();
   // A version picker jumps to a release.
   await dialog.getByRole('button', { name: 'Versions' }).click();
-  await page.getByRole('option', { name: 'Version 1.12.0', exact: true }).click();
-  await expect(dialog.getByRole('region', { name: 'Version 1.12.0' })).toBeInViewport();
+  await page.getByRole('option', { name: 'Version 1.12', exact: true }).click();
+  await expect(dialog.getByRole('region', { name: 'Version 1.12', exact: true })).toBeInViewport();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
 });

@@ -4,7 +4,7 @@ import { InsightsButton } from '@/components/InsightsButton';
 import { HireNote } from '@/components/HireNote';
 import { useMemo, useState, type ReactNode } from 'react';
 import { PageHeader } from '@/components/PageHeader';
-import { SubtasksProvider } from '@/components/TaskRow';
+import { SubtaskSortProvider, SubtasksProvider } from '@/components/TaskRow';
 import { DisplayMenu } from '@/components/DisplayMenu';
 import { PomodoroButton } from '@/components/PomodoroButton';
 import { PageMenu } from '@/components/PageMenu';
@@ -87,12 +87,12 @@ function UpcomingBody({ onOpen, onInsights, onUnestimated, onAddTaskTo }: Upcomi
   const sources = useMemo(() => new Map(pool.filter((item) => item.projection).map((item) => [item.id, item.projection!.sourceId])), [pool]);
   const childrenOf = useMemo(() => (id: string) => sourceChildrenOf(sources.get(id) ?? id), [sources, sourceChildrenOf]);
   const scoped = useMemo(
-    () => applyFilters(pool, { ...current.filters, includeScheduled: true }, snapshot, childrenOf),
-    [pool, current.filters, snapshot, childrenOf],
+    () => applyFilters(pool, { ...current.filters, includeScheduled: true }, snapshot, childrenOf, today),
+    [pool, current.filters, snapshot, childrenOf, today],
   );
 
-  const futureScoped = useMemo(() => applyFilters(futurePool, { ...current.filters, includeScheduled: true }, snapshot, childrenOf), [futurePool, current.filters, snapshot, childrenOf]);
-  const earlyScoped = useMemo(() => applyFilters(early, { ...current.filters, includeScheduled: true }, snapshot, childrenOf), [early, current.filters, snapshot, childrenOf]);
+  const futureScoped = useMemo(() => applyFilters(futurePool, { ...current.filters, includeScheduled: true }, snapshot, childrenOf, today), [futurePool, current.filters, snapshot, childrenOf, today]);
+  const earlyScoped = useMemo(() => applyFilters(early, { ...current.filters, includeScheduled: true }, snapshot, childrenOf, today), [early, current.filters, snapshot, childrenOf, today]);
   const overdue = earlyScoped.filter((item) => bucketOf(item, today) === 'overdue');
   const dueToday = earlyScoped.filter((item) => bucketOf(item, today) === 'today');
 
@@ -104,8 +104,8 @@ function UpcomingBody({ onOpen, onInsights, onUnestimated, onAddTaskTo }: Upcomi
     const week = weekLabel().toLowerCase();
     await updateMany(overdue.map((item) => item.id), (item) => ({ due: dueForDate(item.due, target), labels: item.labels.filter((label) => label.toLowerCase() !== week) }), t('task.rescheduledMany', { count: overdue.length }));
   }
-  const lateAction = <button className="reschedule-overdue" aria-label={t('group.rescheduleAll')} title={t('group.rescheduleAll')} onClick={() => void rescheduleOverdue()}><Icon name="calendar" size="sm" /></button>;
-  const sorted = (list: typeof scoped) => sortItems(list, current.sort, childrenOf, 'day', snapshot, true, prefs.workspaceOrder);
+  const lateAction = <button className="reschedule-overdue" aria-label={t('group.rescheduleAll')} title={t('group.rescheduleAll')} onClick={() => void rescheduleOverdue()}><Icon name="calendar" size="sm" /><span>{t('group.rescheduleAll')}</span></button>;
+  const sorted = (list: typeof scoped) => sortItems(list, current.sort, childrenOf, 'day', snapshot, prefs.workspaceOrder);
   const leadingGroups = [
     ...(overdue.length ? [{ id: 'overdue', title: t('group.overdue'), items: sorted(overdue), action: lateAction, accent: 'late' as const }] : []),
     { id: toApiDate(today), title: formatDayHeading(today, locale), items: sorted(dueToday) },
@@ -182,6 +182,8 @@ function UpcomingBody({ onOpen, onInsights, onUnestimated, onAddTaskTo }: Upcomi
   return (
     <div className={pageClass(current)}>
       <PageHeader
+        name={t('nav.upcoming')}
+        icon={<Icon name="upcoming" />}
         recap
         hireNote={!hireInList}
         title={t('nav.upcoming')}
@@ -276,8 +278,8 @@ function UpcomingBody({ onOpen, onInsights, onUnestimated, onAddTaskTo }: Upcomi
 export function UpcomingView(props: UpcomingViewProps) {
   const prefs = useStore((s) => s.prefs);
   return (
-    <SubtasksProvider value={viewPrefs(prefs, 'upcoming').filters.showSubtasks}>
+    <SubtasksProvider value={viewPrefs(prefs, 'upcoming').filters.showSubtasks}><SubtaskSortProvider value={viewPrefs(prefs, 'upcoming').sort}>
       <UpcomingBody {...props} />
-    </SubtasksProvider>
+    </SubtaskSortProvider></SubtasksProvider>
   );
 }

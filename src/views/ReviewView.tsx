@@ -16,14 +16,14 @@ import { useStore } from '@/store/store';
 import { completionTick } from '@/store/tick';
 import { navigate } from '@/hooks/useRoute';
 import { rootItems } from '@/store/selectors';
-import { markerStyle } from '@/domain/colors';
+import { markerStyle, projectColor } from '@/domain/colors';
 import { nextOccurrence, nextOccurrenceLabel } from '@/domain/nextOccurrence';
 import { formatDuration, effectiveEstimate } from '@/domain/estimates';
 import { dueDate, formatRelativeDay } from '@/domain/dates';
 import { isCountableCompletion, summariseInsights } from '@/domain/insights';
 import { summariseLoad, weeklyCapacity } from '@/domain/load';
 import {
-  Bars, ChartCard, Donut, SplitBar, seriesColor,
+  Bars, ChartCard, Donut, SplitBar,
   type BarDatum, type SliceDatum,
 } from '@/components/charts';
 import { intlDate } from '@/lib/intl';
@@ -38,6 +38,7 @@ import {
 import type { TranslationKey } from '@/i18n';
 import { byChildOrder } from '@/domain/orderKey';
 import { plainTitle, renderTitle } from '@/domain/markdown';
+import { intlTag } from '@/i18n';
 
 /** The destination each action stands for, in the drop table's own terms. */
 const targetFor = (action: ReviewAction): DropTarget => {
@@ -210,11 +211,11 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
       value: summary.priorities[`p${p}` as 'p1'],
       color: `var(--p${p})`,
     }));
-    const byProject: SliceDatum[] = summary.byProject.map((entry, at) => ({
+    const byProject: SliceDatum[] = summary.byProject.map((entry) => ({
       key: entry.projectId,
       label: entry.name,
       value: entry.count,
-      color: seriesColor(at),
+      color: projectColor(snapshot.projects[entry.projectId]),
     }));
     /* The seven days of the week under review, in order, including the ones
        nothing was finished on — a gap is part of the shape — each carrying the
@@ -339,7 +340,7 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
               </button>
             </span>
             <span className="rangelabel">
-              {formatRange(weekRange, locale === 'fr' ? 'fr-FR' : 'en-GB')}
+              {formatRange(weekRange, intlTag(locale))}
               {weekOffset === -1 && <small> · {t('review.lastWeek')}</small>}
               {weekOffset === 0 && <small> · {t('review.thisWeek')}</small>}
             </span>
@@ -582,7 +583,7 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
             )}
             {project && !project.inbox_project && (
               <span className="proj" style={markerStyle(project.color, false)}>
-                #{project.name}
+                <span className="projmark">#</span>{project.name}
               </span>
             )}
           </span>
@@ -775,7 +776,7 @@ export function ReviewView({ onOpen }: ReviewViewProps) {
           <span>{formatRelativeDay(new Date(done.completed_at), locale)}</span>
           {project && !project.inbox_project && (
             <span className="proj" style={markerStyle(project.color, false)}>
-              #{project.name}
+              <span className="projmark">#</span>{project.name}
             </span>
           )}
         </span>
@@ -1013,7 +1014,7 @@ function Estimates({
                 {project && !project.inbox_project && (
                   <span className="meta">
                     <span className="proj" style={markerStyle(project.color, false)}>
-                      #{project.name}
+                      <span className="projmark">#</span>{project.name}
                     </span>
                   </span>
                 )}

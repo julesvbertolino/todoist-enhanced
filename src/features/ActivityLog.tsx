@@ -18,6 +18,7 @@ import {
 import { activityText, type ActivityT } from './activityText';
 import { ActivityFilterBar } from './ActivityFilterBar';
 import { useActivity } from './useActivity';
+import { intlTag, type Locale } from '@/i18n';
 
 export type Surface = 'task' | 'project' | 'global';
 
@@ -53,13 +54,13 @@ const TONE: Record<string, Row['tone']> = {
   archived: 'info', unarchived: 'info', shared: 'info', left: 'info', moved: 'edit',
 };
 
-function niceValue(change: ActivityChange, locale: 'en' | 'fr', t: ActivityT, value: string | null): string {
+function niceValue(change: ActivityChange, locale: Locale, t: ActivityT, value: string | null): string {
   if (!value) return change.field === 'assignee' ? t('to.nobody') : t('to.noDate');
   if (change.field === 'due' && /^\d{4}-\d{2}-\d{2}/.test(value)) return formatRelativeDay(new Date(`${value.slice(0, 10)}T12:00:00`), locale);
   return clip(value);
 }
 
-function useRows(events: ActivityEvent[], t: ActivityT, locale: 'en' | 'fr'): Row[] {
+function useRows(events: ActivityEvent[], t: ActivityT, locale: Locale): Row[] {
   const snapshot = useStore((s) => s.snapshot);
   return useMemo(() => events.map((event): Row => {
     const person = (id: string) => (id === snapshot.user?.id ? t('you') : assigneeName(snapshot, id, t('someone')));
@@ -93,8 +94,8 @@ function useRows(events: ActivityEvent[], t: ActivityT, locale: 'en' | 'fr'): Ro
   }), [events, snapshot, t, locale]);
 }
 
-const clock = (d: Date, locale: 'en' | 'fr') =>
-  intlDate(locale === 'fr' ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+const clock = (d: Date, locale: Locale) =>
+  intlDate(intlTag(locale), { hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
 
 /* ---------- Pieces ---------- */
 
@@ -170,7 +171,7 @@ function Changes({ row, t, diff }: { row: Row; t: ActivityT; diff?: boolean }) {
       </span>
     )))}</div>;
 }
-interface DesignProps { rows: Row[]; t: ActivityT; locale: 'en' | 'fr'; surface: Surface; onOpen?: (id: string) => void }
+interface DesignProps { rows: Row[]; t: ActivityT; locale: Locale; surface: Surface; onOpen?: (id: string) => void }
 
 function dayRows(rows: Row[]) {
   const byId = new Map(rows.map((r) => [r.event.id, r]));

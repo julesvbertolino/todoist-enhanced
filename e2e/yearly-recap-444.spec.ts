@@ -47,7 +47,7 @@ test('January announcement reads no history until opened and stays dismissed', a
   await page.clock.setFixedTime(new Date('2027-01-05T12:00:00Z'));
   const user = { id: 'recap-account', full_name: 'Test User', inbox_project_id: 'inbox', is_premium: true, karma: 1000 };
   const marker = 'Enhanced for Todoist · settings (edited by the app, please leave as is)';
-  let content = `${marker}\n\n${JSON.stringify({ onboarded: true, setupDone: true, estimateStorage: 'tag', pomodoroAsked: true, seenVersion: VERSION })}`;
+  let content = `${marker}\n\n${JSON.stringify({ onboarded: true, setupDone: true, estimateStorage: 'tag', pomodoroAsked: true, seenVersion: VERSION, recapChoiceSeen: true })}`;
   let historyRequests = 0;
   const historyStarts: number[] = [];
   let releaseHistory: (() => void) | undefined;

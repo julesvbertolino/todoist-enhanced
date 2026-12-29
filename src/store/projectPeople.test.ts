@@ -1,3 +1,4 @@
+import { schedulePersist } from './helpers';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/api/projectPeople', () => ({ fetchProjectPeople: vi.fn() }));
 vi.mock('./helpers', () => ({ schedulePersist: vi.fn() }));
@@ -68,4 +69,20 @@ describe('project membership read-back', () => {
     const { state, slice } = setup(); state.demo = true; await slice.loadProjectPeople('p');
     state.demo = false; await slice.loadProjectPeople('missing'); expect(fetch).not.toHaveBeenCalled();
   });
+});
+
+it('skips unchanged read-backs but applies a role change immediately', async () => {
+  const { state, slice } = setup();
+  await slice.loadProjectPeople('p');
+  const first = state.snapshot;
+  fetch.mockResolvedValueOnce({ ...response(), project: { name: 'p' } });
+  await slice.loadProjectPeople('p', true);
+  expect(state.snapshot).toBe(first);
+  expect(schedulePersist).toHaveBeenCalledTimes(1);
+  fetch.mockResolvedValueOnce({ ...response(), collaborator_states: [
+    { project_id: 'p', user_id: 'a', state: 'active', role: 'READ_ONLY' },
+  ] });
+  await slice.loadProjectPeople('p', true);
+  expect(state.snapshot.collaboratorStates?.[0].role).toBe('READ_ONLY');
+  expect(schedulePersist).toHaveBeenCalledTimes(2);
 });

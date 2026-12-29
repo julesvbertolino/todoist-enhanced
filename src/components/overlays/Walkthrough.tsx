@@ -4,7 +4,7 @@ import { PomodoroDisplayChoice } from '../PomodoroDisplayChoice';
 import { Overlay } from './Overlay';
 import { Icon, type IconName } from '../Icon';
 import {
-  AccentChoice, BackgroundChoice, EstimateStorageChoice, LayoutChoice, TaskChipsChoice,
+  AccentChoice, BackgroundChoice, EstimateStorageChoice, LayoutChoice,
 } from '../Choosers';
 import { DetailsEditor } from '../DetailsEditor';
 import { SidebarNavEditor } from '../SidebarNavEditor';
@@ -18,6 +18,7 @@ import { markOnboarded } from '@/domain/onboarding';
 import { avatarUrl } from '@/domain/colors';
 import { karmaStanding } from '@/domain/karma';
 import type { TranslationKey } from '@/i18n';
+import { intlTag } from '@/i18n';
 
 /**
  * The setup, once per account, v2 included: it is asked of every account
@@ -174,7 +175,7 @@ export function Walkthrough({
                 <span className="setup-rankbar"><i style={{ width: `${karma.progress}%` }} /></span>
                 {karma.remaining !== null && karma.next && (
                   <small>{t('setup.welcome.karma', {
-                    remaining: karma.remaining.toLocaleString(locale === 'fr' ? 'fr-FR' : 'en-GB'),
+                    remaining: karma.remaining.toLocaleString(intlTag(locale)),
                     next: t(`karma.${karma.next.key}` as TranslationKey),
                   })}</small>
                 )}
@@ -213,14 +214,12 @@ export function Walkthrough({
                       aria-hidden={current.id !== id}
                     >
                       <h2>{t(`setup.${id}.title` as TranslationKey)}</h2>
-                      <p>{t(`setup.${id}.hint` as TranslationKey)}</p>
                     </div>
                   ))}
                 </div>
               ) : (
                 <div key={current.id} className="setup-title hh active">
                   <h2>{title}</h2>
-                  <p>{hint}</p>
                 </div>
               )}
             </header>
@@ -238,7 +237,7 @@ export function Walkthrough({
                       <SwitchRow
                         icon="search"
                         title={t('settings.sidebarSearch')}
-                        hint={t('settings.sidebarSearchHint')}
+                        hint={t('setup.sidebar.searchHint')}
                         checked={prefs.sidebarSearch}
                         onChange={() => setPrefs({ sidebarSearch: !prefs.sidebarSearch })}
                       />
@@ -276,10 +275,6 @@ export function Walkthrough({
                       <DetailsEditor />
                     </div>
                     <div>
-                      <h3>{t('settings.taskChips')}</h3>
-                      <TaskChipsChoice value={prefs.taskChips} onChange={(taskChips) => setPrefs({ taskChips })} />
-                    </div>
-                    <div>
                       <h3>{t('settings.taskOpen')}</h3>
                       <div className="segmented full" role="radiogroup" aria-label={t('settings.taskOpen')}>
                         {TASK_OPENS.map((option) => (
@@ -298,10 +293,9 @@ export function Walkthrough({
                     </div>
                     {prefs.pomodoroEnabled && <div>
                       <h3>{t('pomodoro.setupTitle')}</h3>
-                      <p className="setup-hint">{t('pomodoro.intro')}</p>
                       <PomodoroDisplayChoice value={prefs.pomodoroDisplay} onChange={(pomodoroDisplay) => setPrefs({ pomodoroDisplay, pomodoroAsked: true })} />
                     </div>}
-                    <div>
+                    <div id="setup-estimate-storage">
                       <h3>{t('setup.estimates.title')}</h3>
                       <EstimateStorageChoice
                         value={prefs.estimateStorage}
@@ -350,9 +344,6 @@ export function Walkthrough({
 
             <footer className="setup-foot">
               {/* Written out, not only a tooltip: a finger never sees a title. */}
-              {current.id === 'content' && mustChooseStorage && (
-                <p className="setup-hint" role="status">{t('setup.estimates.required')}</p>
-              )}
               <div className="setup-actions">
                 <button className="btn soft" onClick={() => go(step - 1)}>
                   {t('review.back')}

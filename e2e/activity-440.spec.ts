@@ -5,7 +5,7 @@ test.describe('activity log prototype (#440)', () => {
     await demo.locator('[data-task-id] .ttitle').first().click();
     await expect(demo.locator('.taskthread-switch')).toHaveCount(0);
     await expect(demo.locator('.activitylog')).toHaveCount(0);
-    await demo.getByRole('button', { name: 'More actions' }).click();
+    await demo.locator('.detail-tools').getByRole('button', { name: 'More actions' }).click();
     await demo.locator('.opt', { hasText: 'Activity' }).click();
     const dialog = demo.locator('.tasklog');
     await expect(dialog.locator('.activitylog .act-group').first()).toBeVisible();

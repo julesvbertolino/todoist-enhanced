@@ -1,4 +1,5 @@
 import { useMenuKeys } from '@/hooks/useMenuKeys';
+import { useToday } from '@/hooks/useToday';
 import { isUncompletable } from '@/domain/types';
 import { useSafeDisconnect } from '@/hooks/useSafeDisconnect';
 import { readFolderState, writeFolderState } from '@/domain/folderState';
@@ -8,7 +9,7 @@ import { SidebarScrollbar } from './SidebarScrollbar';
 import { isToday } from '@/domain/dates';
 import { viewPrefs } from '@/store/prefs';
 import { assigneeItems } from '@/domain/assignees';
-import { datedRoots, labelRoots, childIndex, makeChildrenOf, openItems, applyFilters } from '@/store/selectors';
+import { datedRoots, labelCounts, childIndex, makeChildrenOf, openItems, applyFilters } from '@/store/selectors';
 import { useFilterCounts } from '@/hooks/useFilterResult';
 import { FilterMark } from './FilterMark';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -29,12 +30,12 @@ import { ProjectIcon } from './ProjectIcon';
 import type { GroupKey, ViewId } from '@/domain/types';
 import type { DropTarget } from '@/domain/dnd';
 import type { TranslationKey } from '@/i18n';
-import { SyncStatus } from './SyncStatus';
+import { SyncMenuItem, SyncPanel, SyncStatus } from './SyncStatus';
 import { applyUpdate, useUpdateCard, useUpdateReady } from '@/lib/appUpdate';
 import { UpdateCard } from './UpdateCard';
 import { Droppable } from './dnd/Droppable';
 import { ProjectDropRow, ProjectRowSortable } from './dnd/ProjectRowSortable';
-import { coffeeUrl, FEEDBACK_URL, VERSION } from '@/app-info';
+import { coffeeUrl, FEEDBACK_URL, VERSION, displayVersion } from '@/app-info';
 import { ProjectMenu } from './ProjectMenu';
 import { FolderMenu } from './FolderMenu';
 import { DraggableTag } from './dnd/DraggableTag';
@@ -43,6 +44,8 @@ import type { ProjectSheetTarget } from './overlays/ProjectSheet';
 import { byChildOrder, byLabelOrder } from '@/domain/orderKey';
 import { visibleSidebarNav, type SidebarItemId } from '@/domain/sidebar';
 import { useOutsidePress } from '@/hooks/useOutsidePress';
+import { openStatusEditor, useUserStatus, writeUserStatus } from '@/hooks/useUserStatus';
+import { statusEndParts } from '@/domain/userStatus';
 
 interface SidebarProps {
   route: Route;
@@ -102,9 +105,11 @@ export function Sidebar({
     return () => observer.disconnect();
   }, []);
   const { t, locale } = useT();
+  const status = useUserStatus();
+  const filterDay = useToday();
   const updateReady = useUpdateReady();
   const announcing = useUpdateCard();
-  const { snapshot, items } = useData();
+  const { snapshot, items, childrenOf } = useData();
   const prefs = useStore((state) => state.prefs);
   const sheet = variant === 'sheet';
   const collapsed = useStore((s) => s.prefs.sidebarCollapsed) && !sheet;
@@ -113,11 +118,21 @@ export function Sidebar({
   const eisenhowerEnabled = useStore((s) => s.prefs.eisenhowerEnabled);
   const sidebarNav = useStore((s) => s.prefs.sidebarNav);
   const showSearch = useStore((s) => s.prefs.sidebarSearch);
+  const savedPosition = useStore((s) => s.prefs.sidebarAccountPosition);
+  const atTop = savedPosition === 'top';
+  const searchButton = showSearch && (
+    <button className="searchbtn account-search" onClick={onSearch}>
+      <Icon name="search" />
+      <span>{t('nav.search')}</span>
+      <kbd>⌘K</kbd>
+    </button>
+  );
   const showCounts = useStore((s) => s.prefs.sidebarCounts);
   const disconnect = useSafeDisconnect();
   const demo = useStore((s) => s.demo);
   const draggingProjectId = useStore((s) => s.draggingProjectId);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [syncAnchor, setSyncAnchor] = useState<HTMLElement | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLButtonElement>(null);
   const menuKeys = useMenuKeys(menuOpen, () => { setMenuOpen(false); profileRef.current?.focus(); });
@@ -181,18 +196,32 @@ export function Sidebar({
 
   const inboxId = snapshot.user?.inbox_project_id;
   const counts = useMemo(() => {
+    if (!showCounts) return null;
     const now = new Date();
+    // Several pages share the same assignees. Keep their indexes local to this calculation.
+    const scopes = new Map<string, { scoped: typeof snapshot; open: typeof items; children: typeof childrenOf }>();
+    const forAssignees = (selection?: string[] | null) => {
+      if (selection == null) return { scoped: snapshot, open: items, children: childrenOf };
+      const key = JSON.stringify(selection);
+      let result = scopes.get(key);
+      if (!result) {
+        const scoped = { ...snapshot, items: assigneeItems(snapshot, selection) };
+        result = { scoped, open: openItems(scoped), children: makeChildrenOf(childIndex(scoped)) };
+        scopes.set(key, result);
+      }
+      return result;
+    };
     const scope = (key: string) => {
       const filters = viewPrefs(prefs, key).filters;
-      const scoped = { ...snapshot, items: assigneeItems(snapshot, filters.assignees) };
+      const { scoped, open, children } = forAssignees(filters.assignees);
       /* A project's count is Todoist's: every open task, subtasks included,
          so the Inbox and the projects read the same number in both apps. */
       /* The page lists its tasks under its own grouping and "Show subtasks"
          (#409): the count reads them from the same place. Upcoming never groups. */
       const dated = (group: GroupKey, layout: boolean) =>
-        datedRoots(openItems(scoped), scoped, group, { subtasks: filters.showSubtasks, layout, quick: prefs.showQuickGroup, quickThreshold: prefs.quickThreshold });
-      const list = key === 'upcoming' ? dated('none', false) : ['today', 'week'].includes(key) ? dated(viewPrefs(prefs, key).group, viewPrefs(prefs, key).group === 'none') : key === 'inbox' ? openItems(scoped) : rootItems(openItems(scoped));
-      return applyFilters(list, ['today', 'week', 'upcoming'].includes(key) ? { ...filters, includeScheduled: true } : filters, snapshot, makeChildrenOf(childIndex(scoped))).filter((item) => !isUncompletable(item));
+        datedRoots(open, scoped, group, { subtasks: filters.showSubtasks, layout, quick: prefs.showQuickGroup, quickThreshold: prefs.quickThreshold });
+      const list = key === 'upcoming' ? dated('none', false) : ['today', 'week'].includes(key) ? dated(viewPrefs(prefs, key).group, viewPrefs(prefs, key).group === 'none') : key === 'inbox' ? open : rootItems(open);
+      return applyFilters(list, ['today', 'week', 'upcoming'].includes(key) ? { ...filters, includeScheduled: true } : filters, snapshot, children, filterDay).filter((item) => !isUncompletable(item));
     };
     return {
       inbox: inboxId ? scope('inbox').filter((i) => i.project_id === inboxId).length : 0,
@@ -205,15 +234,15 @@ export function Sidebar({
       week: weekItems(scope('week'), now).filter((item) => viewPrefs(prefs, 'week').filters.includeScheduled || !isToday(item, now)).length,
       matrix: (() => {
         const filters = viewPrefs(prefs, 'matrix').filters;
-        const scoped = assigneeItems(snapshot, filters.assignees);
-        const workspaceItems = filters.workspaces.length ? Object.fromEntries(Object.entries(scoped).filter(([, item]) => filters.workspaces.includes(snapshot.projects[item.project_id]?.workspace_id ?? 'personal'))) : scoped;
-        return matrixRoots(openItems({ ...snapshot, items: workspaceItems }), snapshot.projects, matrixSettings(prefs, snapshot.user?.start_day)).cards.filter((item) => !isUncompletable(item)).length;
+        const { open } = forAssignees(filters.assignees);
+        const workspaceItems = filters.workspaces.length ? open.filter((item) => filters.workspaces.includes(snapshot.projects[item.project_id]?.workspace_id ?? 'personal')) : open;
+        return matrixRoots(workspaceItems, snapshot.projects, matrixSettings(prefs, snapshot.user?.start_day)).cards.filter((item) => !isUncompletable(item)).length;
       })(),
       month: monthItems(scope('month')).length,
       someday: somedayItems(scope('someday')).length,
       byProject: projectCounts(items),
     };
-  }, [items, inboxId, snapshot, prefs]);
+  }, [items, childrenOf, showCounts, inboxId, snapshot, prefs, filterDay]);
 
   /** Favourites are Todoist's own star, not a separate list this app keeps. */
   const favourites = useMemo(() => {
@@ -228,6 +257,8 @@ export function Sidebar({
       .sort(byLabelOrder);
     return { labels, projects, filters };
   }, [snapshot.labels, snapshot.projects, snapshot.filters]);
+  const tags = useMemo(() => showCounts && favourites.labels.length ? labelCounts(items, snapshot) : null,
+    [showCounts, favourites.labels, items, snapshot]);
   const filterCounts = useFilterCounts(favourites.filters);
 
   /* A menu that only closes by pressing its own button is a menu that follows
@@ -252,6 +283,7 @@ export function Sidebar({
   const workspaceOrder = useStore((s) => s.prefs.workspaceOrder);
   const workspaces = useMemo(() => projectTree(snapshot, workspaceOrder), [snapshot, workspaceOrder]);
   const user = snapshot.user;
+  const [failedAvatar, setFailedAvatar] = useState<string>();
   const avatar = avatarUrl(user);
   const karma = karmaStanding(user?.karma);
   const initials = (user?.full_name ?? '?')
@@ -323,13 +355,13 @@ export function Sidebar({
     switch (id) {
       case 'inbox':
         // Dropping on Inbox means filing there, which is a plain project move.
-        return navItem('inbox', 'inbox', 'nav.inbox', counts.inbox,
+        return navItem('inbox', 'inbox', 'nav.inbox', counts?.inbox ?? 0,
           inboxId ? { kind: 'project', projectId: inboxId } : undefined);
-      case 'today': return navItem('today', 'calendar', 'nav.today', counts.today, { kind: 'today' });
-      case 'week': return navItem('week', 'week', 'nav.week', counts.week, { kind: 'anytime' });
-      case 'month': return navItem('month', 'calendar', 'nav.month', counts.month, { kind: 'month' });
+      case 'today': return navItem('today', 'calendar', 'nav.today', counts?.today ?? 0, { kind: 'today' });
+      case 'week': return navItem('week', 'week', 'nav.week', counts?.week ?? 0, { kind: 'anytime' });
+      case 'month': return navItem('month', 'calendar', 'nav.month', counts?.month ?? 0, { kind: 'month' });
       case 'upcoming': return navItem('upcoming', 'upcoming', 'nav.upcoming', 0);
-      case 'someday': return navItem('someday', 'someday', 'nav.someday', counts.someday, { kind: 'someday' });
+      case 'someday': return navItem('someday', 'someday', 'nav.someday', counts?.someday ?? 0, { kind: 'someday' });
       case 'review': return navItem('review', 'check', 'nav.review', 0);
       case 'dashboard':
         return navItem('insights', 'trend', 'nav.dashboard', 0, undefined,
@@ -337,7 +369,7 @@ export function Sidebar({
       case 'logbook':
         return navItem('insights', 'tasks', 'insights.logbook', 0, undefined,
           { id: 'logbook', current: insightsOnLogbook });
-      case 'matrix': return navItem('matrix', 'dashboard', 'nav.matrix', counts.matrix);
+      case 'matrix': return navItem('matrix', 'dashboard', 'nav.matrix', counts?.matrix ?? 0);
       case 'labels': return navItem('labels', 'tag', 'nav.labels', 0);
       case 'filters':
         return navItem('filters', 'filter', 'nav.filters', 0, undefined,
@@ -398,7 +430,7 @@ export function Sidebar({
     }
 
     const rowKey = `${keyPrefix}${project.id}`;
-    const count = counts.byProject.get(project.id) ?? 0;
+    const count = counts?.byProject.get(project.id) ?? 0;
     const folderLike = children.length > 0 && count === 0;
     const menuOpen = rowMenu?.key === rowKey;
     const childrenOpen = openFolders[project.id] ?? true;
@@ -522,115 +554,19 @@ export function Sidebar({
         (theme.css), and `inert` takes it out of the tab order and out of reach
         of a screen reader while it is away. */}
     <aside
-      className={`sidebar${sheet ? ' sidebar-sheet' : ''}`}
+      className={`sidebar${sheet ? ' sidebar-sheet' : ''}${atTop ? ' account-at-top' : ''}`}
       // React 18's types do not know `inert` yet; the browser does.
       {...({ inert: collapsed ? '' : undefined } as object)}
       aria-hidden={collapsed || undefined}
     >
-      <div className="side-top" ref={menuRef}>
-        <button
-          ref={profileRef}
-          className="profile"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((v) => !v)}
-        >
-          <span className="avatar">
-            {avatar
-              ? <img src={avatar} alt="" width={30} height={30} referrerPolicy="no-referrer" />
-              : initials}
-          </span>
-          <span className="identity">
-            <span className="idname">
-              <strong>{firstName(user?.full_name)}</strong>
-              <Icon name="caret" size="sm" />
-            </span>
-            {karma ? (
-              <span className="karma" title={t('karma.progress', {
-                remaining: karma.remaining ?? 0,
-                next: karma.next ? t(`karma.${karma.next.key}` as TranslationKey) : '',
-              })}>
-                <small>{t(`karma.${karma.rank.key}` as TranslationKey)}</small>
-                <span className="karmabar" aria-hidden="true">
-                  <i style={{ width: `${karma.progress}%` }} />
-                </span>
-              </span>
-            ) : (
-              <small>{user?.email ?? ''}</small>
-            )}
-          </span>
-        </button>
-
-        {/* Notifications and conflicts, one door. The dot says there is
-            something behind it, and says nothing about how much. */}
-        <button
-          className="iconbtn bellbtn"
-          data-tour="notifications"
-          aria-label={t('issues.title')}
-          title={t('issues.title')}
-          onClick={onIssues}
-        >
-          <Icon name="bell" />
-          {issuesCount > 0 && <span className="belldot" aria-hidden="true" />}
-        </button>
-        {!sheet && (
-          <button
-            className="iconbtn"
-            aria-label={t('nav.collapseSidebar')}
-            title={t('nav.collapseSidebar')}
-            onClick={() => setPrefs({ sidebarCollapsed: true })}
-          >
-            <Icon name="sidebar" />
-          </button>
-        )}
-
-        {menuOpen && (
-          <div ref={menuKeys} className="menu" style={{ display: 'block' }}>
-            <button onClick={() => { setMenuOpen(false); navigate('settings'); }}>
-              <Icon name="settings" />
-              {t('nav.settings')}
-            </button>
-            <button onClick={() => { setMenuOpen(false); navigate('insights', 'logbook'); }}><Icon name="tasks" />{t('insights.logbook')}</button>
-            <button onClick={() => { setMenuOpen(false); navigate('insights'); }}><Icon name="trend" />{t('nav.dashboard')}</button>
-            <button onClick={() => { setMenuOpen(false); navigate('review'); }}><Icon name="check" />{t('nav.review')}</button>
-            <button onClick={() => { setMenuOpen(false); navigate('activity'); }}><Icon name="clock" />{menuLabel(locale).title}</button>
-            <hr />
-            <button onClick={() => { setMenuOpen(false); window.dispatchEvent(new Event('enhanced:changelog')); }}>
-              <Icon name="sparkles" />
-              {t('nav.whatsNew')}
-              <small>{VERSION}</small>
-            </button>
-            <button onClick={() => { setMenuOpen(false); window.open(FEEDBACK_URL, '_blank', 'noopener,noreferrer'); }}>
-              <Icon name="bug" />
-              <span className="account-feedback-copy"><span>{t('nav.feedbackQuick')}</span></span>
-            </button>
-            <button onClick={() => { setMenuOpen(false); window.open(coffeeUrl('account-menu'), '_blank', 'noopener,noreferrer'); }}>
-              <Icon name="coffee" />
-              {t('nav.coffee')}
-            </button>
-            <hr />
-            <button className="danger" onClick={() => { setMenuOpen(false); void disconnect(); }}>
-              <Icon name="logout" />
-              {demo ? t('demo.exit') : t('nav.signOut')}
-            </button>
-          </div>
-        )}
-      </div>
 
       <SidebarScrollbar scrollRef={scrollRef} />
-      <div ref={scrollRef} className="side-scroll" onScroll={(event) => {
+      <div ref={scrollRef} className={`side-scroll${showSearch ? '' : ' no-search'}`} onScroll={(event) => {
         const element = event.currentTarget;
         element.classList.add('is-scrolling');
         if (scrollTimer.current) clearTimeout(scrollTimer.current);
         scrollTimer.current = setTimeout(() => element.classList.remove('is-scrolling'), 900);
       }}>
-        {showSearch && (
-          <button className="searchbtn" onClick={onSearch}>
-            <Icon name="search" />
-            <span>{t('nav.search')}</span>
-            <kbd>⌘K</kbd>
-          </button>
-        )}
-
         <nav aria-label={t('nav.projects')}>
           {navBlock(visibleNav.main)}
           {visibleNav.main.length > 0 && visibleNav.other.length > 0 && <div className="nav-gap" />}
@@ -650,7 +586,7 @@ export function Sidebar({
             {favourites.projects.map((p) =>
               projectNode({ project: p, children: [] }, 'fav-'))}
             {favourites.labels.map((l) =>
-              tagItem(l.name, l.color, labelRoots(items, l.name, snapshot).filter((item) => !isUncompletable(item)).length))}
+              tagItem(l.name, l.color, tags?.get(l.name.toLowerCase()) ?? 0))}
             {/* The count is Todoist's answer to the query, asked again when
                 the tasks change; it shows once Todoist has answered. */}
             {favourites.filters.map((f) => (
@@ -694,24 +630,119 @@ export function Sidebar({
       </div>
 
       <div className="side-foot" ref={footRef}>
-        <button className="addbtn" onClick={onAddTask}>
-          {t('nav.addTask')}
-          <Icon name="plus" />
-        </button>
-        <div className="footrow">
-          <SyncStatus />
-        </div>
-        {updateReady && (
-          <div className="updatewrap">
-            {!sheet && <UpdateCard />}
-            <button className={`updatebtn${announcing && !sheet ? ' announced' : ''}`} onClick={applyUpdate} title={t('update.hint')}>
-              <Icon name="sparkles" size="sm" />
-              <span>{t('update.available')}</span>
-              <strong>{t('update.apply')}</strong>
+        <SyncStatus />
+        {/* The announcement first; once answered, or on a phone where it floats
+            over the page, the line that keeps the update at hand. */}
+        {updateReady && (announcing && !sheet ? <UpdateCard /> : (
+          <button className="updatebtn" onClick={applyUpdate} title={t('update.hint')}>
+            <span>{t('update.available')}</span>
+            <strong>{t('update.install')}</strong>
+          </button>
+        ))}
+        <div className={`side-account-area${showSearch ? ' with-search' : ''}`}>
+          {!atTop && searchButton}
+          <div className="side-capsule" ref={menuRef}>
+            <button
+              ref={profileRef}
+              className="profile"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((v) => !v)}
+            >
+              <span className="profile-picture">
+                <span className="avatar">
+                  {avatar && avatar !== failedAvatar
+                    ? <img src={avatar} onError={() => setFailedAvatar(avatar)} alt="" width={30} height={30} referrerPolicy="no-referrer" />
+                    : initials}
+                </span>
+                {status?.emoji && <span className="profile-status-emoji" aria-label={status.message ?? undefined}>{status.emoji}</span>}
+              </span>
+              <span className="identity">
+                <span className="idname">
+                  <strong>{firstName(user?.full_name)}</strong>
+                  <Icon name="caret" size="sm" />
+                </span>
+                {karma && (
+                  <span className="karma" title={`${t(`karma.${karma.rank.key}` as TranslationKey)} · ${t('karma.progress', {
+                    remaining: karma.remaining ?? 0,
+                    next: karma.next ? t(`karma.${karma.next.key}` as TranslationKey) : '',
+                  })}`}>
+                    <span className="karmabar" aria-hidden="true">
+                      <i style={{ width: `${karma.progress}%` }} />
+                    </span>
+                  </span>
+                )}
+              </span>
             </button>
+
+            {/* Notifications and conflicts, one door. The dot says there is
+                something behind it, and says nothing about how much. */}
+            <button
+              className="iconbtn bellbtn"
+              data-tour="notifications"
+              aria-label={t('issues.title')}
+              title={t('issues.title')}
+              onClick={() => { setMenuOpen(false); onIssues(); }}
+            >
+              <Icon name="bell" />
+              {issuesCount > 0 && <span className="belldot" aria-hidden="true" />}
+            </button>
+            <button
+              className="capsule-add"
+              aria-label={t('nav.addTask')}
+              title={t('nav.addTask')}
+              data-tip-shortcut="Q"
+              data-tip-label={t('nav.addTask')}
+              onClick={() => { setMenuOpen(false); onAddTask(); }}
+            >
+              <Icon name="plus" />
+            </button>
+
+            {menuOpen && (
+              <div ref={menuKeys} className="menu" style={{ display: 'block' }}>
+                {status ? <div className="account-status">
+                  <span className="account-status-emoji" aria-hidden="true">{status.emoji || <Icon name="react" size="sm" />}</span>
+                  <div className="account-status-copy"><span>{status.message}</span>{status.active_until && Number.isFinite(Date.parse(status.active_until)) && (() => {
+                    const end = statusEndParts(new Date(status.active_until), locale, filterDay);
+                    return <small>{end.day === 'date' ? t('status.ends', { date: end.value }) : t(end.day === 'today' ? 'status.endsToday' : 'status.endsTomorrow', { time: end.value })}</small>;
+                  })()}</div>
+                  <div className="account-status-actions"><button type="button" aria-label={t('status.edit')} title={t('status.edit')} onClick={() => { setMenuOpen(false); openStatusEditor(profileRef.current); }}><Icon name="edit" size="sm" /></button><button type="button" aria-label={t('status.clear')} title={t('status.clear')} onClick={() => { setMenuOpen(false); void writeUserStatus(null); profileRef.current?.focus(); }}><Icon name="trash" size="sm" /></button></div>
+                </div> : <button onClick={() => { setMenuOpen(false); openStatusEditor(profileRef.current); }}><Icon name="react" />{t('status.set')}</button>}
+                <hr />
+                <button onClick={() => { setMenuOpen(false); navigate('settings'); }}>
+                  <Icon name="settings" />
+                  {t('nav.settings')}
+                </button>
+                <button onClick={() => { setMenuOpen(false); navigate('insights', 'logbook'); }}><Icon name="tasks" />{t('insights.logbook')}</button>
+                <button onClick={() => { setMenuOpen(false); navigate('insights'); }}><Icon name="trend" />{t('nav.dashboard')}</button>
+                <button onClick={() => { setMenuOpen(false); navigate('review'); }}><Icon name="check" />{t('nav.review')}</button>
+                <button onClick={() => { setMenuOpen(false); navigate('activity'); }}><Icon name="clock" />{menuLabel(locale).title}</button>
+                <hr />
+                <button onClick={() => { setMenuOpen(false); window.dispatchEvent(new Event('enhanced:changelog')); }}>
+                  <Icon name="sparkles" />
+                  {t('nav.whatsNew')}
+                  <small>{displayVersion(VERSION)}</small>
+                </button>
+                <button onClick={() => { setMenuOpen(false); window.open(FEEDBACK_URL, '_blank', 'noopener,noreferrer'); }}>
+                  <Icon name="bug" />
+                  <span className="account-feedback-copy"><span>{t('nav.feedbackQuick')}</span></span>
+                </button>
+                <button onClick={() => { setMenuOpen(false); window.open(coffeeUrl('account-menu'), '_blank', 'noopener,noreferrer'); }}>
+                  <Icon name="coffee" />
+                  {t('nav.coffee')}
+                </button>
+                <SyncMenuItem onOpen={() => { setMenuOpen(false); setSyncAnchor(profileRef.current); }} onDone={() => setMenuOpen(false)} />
+                <hr />
+                <button className="danger" onClick={() => { setMenuOpen(false); void disconnect(); }}>
+                  <Icon name="logout" />
+                  {demo ? t('demo.exit') : t('nav.signOut')}
+                </button>
+              </div>
+            )}
           </div>
-        )}
-            </div>
+          {atTop && searchButton}
+        </div>
+      </div>
+      {syncAnchor && <SyncPanel anchor={syncAnchor} onClose={() => setSyncAnchor(null)} />}
 
       {hint && createPortal(
         <span className="gohint" style={{ top: hint.top, left: hint.left }} role="presentation">
@@ -721,7 +752,7 @@ export function Sidebar({
         </span>,
         document.body,
       )}
-      {!sheet && <SidebarResize hidden={collapsed} />}
+      {!sheet && <SidebarResize hidden={collapsed} onCollapse={() => setPrefs({ sidebarCollapsed: true })} />}
     </aside>
     {collapsed && (
       <div className="expand-wrap">

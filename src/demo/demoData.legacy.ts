@@ -56,7 +56,7 @@ interface Copy {
   completed: string[];
 }
 
-const COPY: Record<Locale, Copy> = {
+const COPY: Partial<Record<Locale, Copy>> & { en: Copy } = {
   fr: {
     person: 'Camille Durand',
     email: 'camille@demo.test',

@@ -10,7 +10,8 @@ import { usePhone } from '@/hooks/usePhone';
 import { useProjectPeople } from '@/hooks/useProjectPeople';
 import { AssigneeBadge } from '../AssigneeBadge';
 import { AssigneeField } from '../AssigneeField';
-import { useCreateTag } from '@/hooks/useCreateTag';
+import { TagPicker } from '../TagPicker';
+import { withTagToggled } from '@/domain/labels';
 import { Fragment, Suspense, lazy, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { copyText, isTemporaryId, todoistTaskUrl } from '@/api/links';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
@@ -45,15 +46,16 @@ import { TaskNameField } from '../TaskNameField';
 import { PlacementField } from '../PlacementField';
 const TaskThread = lazy(() => import('@/features/TaskThread').then((module) => ({ default: module.TaskThread })));
 const CommentThread = lazy(() => import('../CommentThread').then((module) => ({ default: module.CommentThread })));
+import { ReminderPanel } from '../ReminderPanel';
 import { DateField } from '../DateField';
 import { markerStyle } from '@/domain/colors';
 import { assignees } from '@/domain/sharing';
 import { ESTIMATE_PREFIX, displayTaskContent, isUncompletable, toggleUncompletableContent, toDisplayPriority, toTodoistPriority, weekLabel, type Item, monthLabel } from '@/domain/types';
 import { dropMutation, type DropTarget } from '@/domain/dnd';
 import { taskShortcuts } from '../DatePicker';
-import { matchesSearch } from '@/domain/search';
 import { byLabelOrder } from '@/domain/orderKey';
 import { intlDate } from '@/lib/intl';
+import type { TranslationKey } from '@/i18n';
 
 interface TaskDetailProps {
   taskId: string | null;
@@ -270,24 +272,6 @@ const KEY_FOR_PROP: Record<string, string> = Object.fromEntries(
   Object.entries(PANEL_KEYS).map(([key, prop]) => [prop, key.toUpperCase()]),
 );
 
-/**
- * A property's name, with the key that opens it.
- *
- * Small and faint, and beside the name rather than in place of anything: a
- * shortcut nobody can see is a shortcut nobody has, and the way these are
- * learnt is by noticing them while doing the thing the slow way. On a phone
- * there is no keyboard to tell about, so there is nothing to say.
- */
-function PropLabel({ name, prop }: { name: string; prop: string }) {
-  const key = KEY_FOR_PROP[prop];
-  return (
-    <span className="proplabel">
-      {name}
-      {key && <kbd className="propkey" aria-hidden="true">{key}</kbd>}
-    </span>
-  );
-}
-
 export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
   const phone = usePhone();
   const pendingWrites = useStore((s) => s.pendingCount);
@@ -315,8 +299,10 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
   const item = taskId ? snapshot.items[taskId] : null;
   const skipDate = item ? nextOccurrence(item) : null;
   useEffect(() => {
-    if (!item || !takeCommentsRequest(item.id)) return;
+    if (!item) return;
     const frame = requestAnimationFrame(() => {
+      /* Taken here, not before: an effect cleaned up before its frame would lose the request. */
+      if (!takeCommentsRequest(item.id)) return;
       const section = document.querySelector<HTMLElement>('.detail-body .comments');
       section?.scrollIntoView({ block: 'nearest' });
       section?.querySelector<HTMLTextAreaElement>('textarea')?.focus({ preventScroll: true });
@@ -379,8 +365,6 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
   const tagsButton = useRef<HTMLButtonElement>(null);
   const tagsPanel = useRef<HTMLDivElement | null>(null);
   const moreButton = useRef<HTMLButtonElement>(null);
-  const [tagQuery, setTagQuery] = useState('');
-  const newTagChoice = useCreateTag(tagQuery);
   const createLabelOn = useStore((s) => s.createLabelOn);
   const panelRef = useRef<HTMLDivElement>(null);
   const menuRef = useMenuKeys(menuOpen, () => setMenuOpen(false));
@@ -425,6 +409,9 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
          the question, and "." opened the panel's menu (#125). */
       if (!isTopOverlay(overlayId)) return;
       const target = event.target as HTMLElement | null;
+      /* Beside the page, keys pressed out there belong to the list (#490). */
+      const beside = panelRef.current?.closest('.overlay.nonmodal');
+      if (beside && !beside.contains(target)) return;
       if (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA'
         || target?.isContentEditable) return;
       // A picker already open is driving the keyboard itself.
@@ -472,6 +459,12 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
   }, [askThenDelete, item, overlayId]);
 
   // Re-seed the editable fields whenever a different task is opened.
+  /* Another row clicked beside the panel takes this one's place: what was typed is saved on the task it was
+     typed on first (#490). Keyed by task, as the next one renders before this one is left. */
+  const unsaved = useRef<Record<string, (() => void) | undefined>>({});
+  const shownId = item?.id;
+  useEffect(() => () => { if (shownId) unsaved.current[shownId]?.(); }, [shownId]);
+
   useEffect(() => {
     if (!item) return;
     setTitle(displayTaskContent(item));
@@ -513,8 +506,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
   const priority = toDisplayPriority(item.priority);
   const due = dueDate(item);
   /* No day, but committed to the week or the month: the start date says so, in words. */
-  const hasTag = (name: string) => item.labels.some((l) => l.toLowerCase() === name.toLowerCase());
-  const horizonText = item.due ? null : hasTag(weekLabel()) ? t('nav.sideWeek') : hasTag(monthLabel()) ? t('nav.month') : null;
+
   const moveTo = (target: DropTarget) => {
     const mutation = dropMutation(item, target);
     if (mutation?.update) return updateTask(item.id, mutation.update);
@@ -542,27 +534,6 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
     const right = Object.values(snapshot.labels).find((l) => l.name === b);
     return (left && right ? byLabelOrder(left, right) : 0) || a.localeCompare(b);
   });
-  const allTags = Object.values(snapshot.labels)
-    .filter((l) => !l.is_deleted && !l.name.startsWith('est-'))
-    .sort(byLabelOrder);
-  const filteredTags = allTags.filter((label) => matchesSearch(label.name, tagQuery));
-
-  const { name: newTag, available: canCreateTag, busy: creatingTag } = newTagChoice;
-  async function createAndAttachTag() {
-    if (!item) return;
-    if (!newTagChoice.available || newTagChoice.busy) return;
-    const taskId = item.id;
-    const query = newTagChoice.name;
-    setTagQuery('');
-    await createLabelOn(taskId, query);
-  }
-
-  const toggleTag = (name: string) => void updateTask(item.id, {
-    labels: item.labels.includes(name)
-      ? item.labels.filter((label) => label !== name)
-      : [...item.labels, name],
-  });
-
   /**
    * Saves the title, and everything the title turned out to be saying.
    *
@@ -656,6 +627,9 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
     setFocusDescription(false);
     releaseTitle();
   };
+  unsaved.current[item.id] = variant === 'side' && (editingTitle || editingDescription) && (titleDirty || description !== item.description)
+    ? commitTitle : undefined;
+
   /* The box is ticked on the text as it is now, not as it was when the panel
      opened: two ticks in a row, or one after a sync, lose neither (#157). */
   const tickChecklist = (line: number) => {
@@ -710,10 +684,16 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
      `item_update` takes neither a project nor a section, so the field used to
      move the task on screen only. One row, in one place: first on a wide
      screen, last of the chips on a phone. */
+  const propertyTip = (prop: string, label: TranslationKey) => ({
+    'data-tip-label': t(label),
+    'data-tip-shortcut': KEY_FOR_PROP[prop],
+    'data-tip-above': 'true',
+  });
   const projectProp = (
-          <div className="prop" data-prop="project">
-            <PropLabel name={t('detail.project')} prop="project" />
+          <div className="prop" data-prop="project" {...propertyTip('project', 'tip.project')}>
+            <span className="proplabel">{t('detail.project')}</span>
             <PlacementField
+              plainProject
               matchWidth
               ariaLabel={t('detail.project')}
               value={{ projectId: item.project_id, sectionId: item.section_id }}
@@ -772,14 +752,6 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
               </button>
             </span>
           ))}
-          {/* The task's own name ends the trail. On a phone it is dropped:
-              the headline two lines below says it already, and said twice in
-              a column 375px wide it is the whole top of the panel spent on
-              one sentence. */}
-          <span className="crumbstep crumbself">
-            <span className="crumb-sep">/</span>
-            <span className="crumbhere" aria-current="page">{plainTitle(editingTitle ? title : displayTaskContent(item))}</span>
-          </span>
         </nav>
 
         <div className="detail-tools">
@@ -956,6 +928,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
                    of the name when it is saved. */
                 <TaskNameField
                   value={title}
+                  richInitially={formattedTitle && editingTitle}
                   onChange={setTitle}
                   onSubmit={commitTitle}
                   onCancel={cancelTitle}
@@ -1120,13 +1093,15 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
 
         <aside className="detail-side">
           {!phone && projectProp}
-          <div className="prop" data-prop="start">
-            <PropLabel name={t('detail.startDate')} prop="start" />
+          <div className={!due && !item.due?.is_recurring ? 'prop empty-date' : 'prop'} data-prop="start" {...(due ? propertyTip('start', 'tip.startChange') : propertyTip('start', 'tip.startAdd'))}>
+            <span className="proplabel">{t('detail.startDate')}</span>
             <DateField
+              compactEmpty
               withTime
+              reminderTaskId={item.id}
               value={due ? (hasTime(item.due) ? toApiDateTime(due) : toApiDate(due)) : ''}
               label={t('detail.startDate')}
-              placeholder={horizonText ?? t('date.pick')}
+              placeholder={t('date.pick')}
               shortcuts={taskShortcuts(t, locale, {
                 day: (date) => void moveTo({ kind: 'day', date }),
                 today: () => void moveTo({ kind: 'today' }),
@@ -1169,9 +1144,11 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
               the composer; on a wide screen this wrapper draws nothing and they are the
               rows they always were, project first (#294). */}
           <div className="propchips">
-          <div className="prop" data-prop="deadline">
-            <PropLabel name={t('detail.deadline')} prop="deadline" />
+          <div className={!deadline ? 'prop empty-date' : 'prop'} data-prop="deadline" {...(deadline ? propertyTip('deadline', 'tip.deadlineChange') : propertyTip('deadline', 'tip.deadlineAdd'))}>
+            <span className="proplabel">{t('detail.deadline')}</span>
             <DateField
+              compactEmpty
+              icon="deadline"
               premiumDeadline
               upgradeSource="task-detail-deadline"
               value={deadline ? toApiDate(deadline) : ''}
@@ -1184,11 +1161,11 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
             />
           </div>
 
-          <div className="prop" data-prop="estimate">
-            <PropLabel name={t('detail.estimate')} prop="estimate" />
+          <div className={minutes === null ? 'prop empty-date' : 'prop'} data-prop="estimate" {...(minutes !== null ? propertyTip('estimate', 'tip.durationChange') : propertyTip('estimate', 'tip.durationAdd'))}>
+            <span className="proplabel">{t('detail.estimate')}</span>
             {/* The same face as the date, the deadline and the project beside it; the chooser is the
                 one the row's menu opens, with the usual durations and a field for the others. */}
-            <DurationField
+            <DurationField compactEmpty={!computed} compact
               minutes={computed ? null : minutes}
               pendingWrites={pendingWrites}
               placeholder={
@@ -1206,8 +1183,8 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
             />
           </div>
 
-          <div className="prop" data-prop="priority">
-            <PropLabel name={t('detail.priority')} prop="priority" />
+          <div className="prop" data-prop="priority" {...propertyTip('priority', 'tip.priority')}>
+            <span className="proplabel">{t('detail.priority')}</span>
             {/* One chip on a phone, as in the composer: four pills would be most of the row. */}
             {phone ? (
               <Select
@@ -1258,26 +1235,22 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
             </div>
           )}
 
-          <div className="prop" data-prop="tags">
+          <div className="prop" data-prop="tags" {...propertyTip('tags', 'tip.tags')}>
             <span className="prophead">
-              <PropLabel name={t('detail.labels')} prop="tags" />
+              <span className="proplabel">{t('detail.labels')}</span>
               <button
                 ref={tagsButton}
                 className="propadd"
                 aria-label={t('composer.labels')}
                 title={t('composer.labels')}
                 aria-expanded={tagPickerOpen}
-                onClick={() => setTagPickerOpen((openNow) => {
-                  if (!openNow) setTagQuery('');
-                  return !openNow;
-                })}
+                onClick={() => setTagPickerOpen((openNow) => !openNow)}
               >
                 <Icon name="plus" size="sm" />
               </button>
             </span>
 
             <div className="pills">
-              {visibleLabels.length === 0 && <span className="psub">{t('detail.noTags')}</span>}
               {visibleLabels.map((label) => {
                 const known = Object.values(snapshot.labels).find((l) => l.name === label);
                 return (
@@ -1285,7 +1258,6 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
                      cleanly when long, and its own button to take it off this
                      task. The tag itself is never deleted from here. */
                   <span key={label} className="pill tagpill" style={markerStyle(known?.color)}>
-                    <Icon name="tag" size="sm" />
                     <span className="tagname" title={label}>{label}</span>
                     <button
                       type="button"
@@ -1310,46 +1282,20 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
                    the list it opens can land below the fold. Bring it up. */
                 ref={(node) => { tagsPanel.current = node; node?.scrollIntoView({ block: 'nearest' }); }}
               >
-                <div className="pickersearch">
-                  <Icon name="search" size="sm" />
-                  <input
-                    autoFocus
-                    value={tagQuery}
-                    placeholder={t('nav.search')}
-                    aria-label={t('nav.search')}
-                    onChange={(event) => setTagQuery(event.target.value)}
-                    onKeyDown={(event) => {
-                      event.stopPropagation();
-                      if (event.key === 'Enter' && canCreateTag) {
-                        event.preventDefault();
-                        void createAndAttachTag();
-                      } else if (event.key === 'Enter' && filteredTags[0]) {
-                        event.preventDefault();
-                        toggleTag(filteredTags[0].name);
-                      }
-                      if (event.key === 'Escape') setTagPickerOpen(false);
-                    }}
-                  />
-                </div>
-                {canCreateTag && <button className="opt" disabled={creatingTag} onClick={() => void createAndAttachTag()}><Icon name="plus" size="sm" />{t('estimates.createTag', { name: newTag })}</button>}
-                {allTags.length === 0 && <p className="menuhint">{t('labels.none')}</p>}
-                {allTags.length > 0 && filteredTags.length === 0 && <p className="menuhint">{t('search.noResults')}</p>}
-                {filteredTags.map((label) => (
-                  <label className="checkrow" key={label.id}>
-                    <input
-                      type="checkbox"
-                      checked={item.labels.includes(label.name)}
-                      onChange={() => toggleTag(label.name)}
-                    />
-                    <Icon name="tag" size="sm" className="taglabel" style={markerStyle(label.color, false)} />
-                    <span>{label.name}</span>
-                  </label>
-                ))}
+                <TagPicker
+                  stateOf={(name) => (item.labels.includes(name) ? 'on' : 'off')}
+                  onToggle={(name) => void updateTask(item.id, { labels: withTagToggled(item.labels, name) })}
+                  create={(name) => createLabelOn(item.id, name)}
+                />
               </div>
             )}
           </div>
 
           {phone && projectProp}
+          </div>
+          <div className="prop task-reminders" data-prop="reminders">
+            <ReminderPanel key={item.id} sidebar taskId={item.id} value={item.due?.date ?? ''}
+              onSetDate={() => panelRef.current?.querySelector<HTMLButtonElement>('[data-prop="start"] button')?.click()} />
           </div>
         </aside>
       </div>

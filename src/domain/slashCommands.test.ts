@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { slashQuery, slashRange } from './slashCommands';
+import { matchSlashCommands, slashQuery, slashRange } from './slashCommands';
+
+it('matches command names and aliases independently of the translated label', () => {
+  const commands = ['h1', 'h2', 'quote', 'code', 'checklist', 'bullets', 'numbered'].map((key) => ({ key, detail: '' }));
+  const labels: Record<string, string> = { h1: 'Titre', h2: 'Sous-titre', quote: 'Citation', code: 'Code', checklist: 'Liste de tâches', bullets: 'Puces', numbered: 'Numérotée' };
+  for (const [query, expected] of Object.entries({ h1: 'h1', h2: 'h2', quote: 'quote', code: 'code', todo: 'checklist', ul: 'bullets', ol: 'numbered', titre: 'h1' })) {
+    expect(matchSlashCommands(commands, query, (command) => labels[command.key])[0]?.key).toBe(expected);
+  }
+  expect(matchSlashCommands(commands, 'heading', (command) => command.key === 'h1' ? 'Heading' : '')[0]?.key).toBe('h1');
+});
 describe('slash command trigger', () => {
   it('recognizes a command at a line start or after whitespace', () => {
     expect(slashQuery('  /list', 7)).toEqual({ from: 2, query: 'list' });

@@ -6,6 +6,7 @@ import { clearProjectPeopleCache } from './collab';
 import { usePomodoro } from './pomodoro';
 /** Talking to Todoist: signing in and out, reading, writing, the offline queue, the demo. */
 import { verifyEstimateWrites } from './estimate-safety';
+import { withAutoReminders, withoutReminderFailures } from '@/domain/autoReminder';
 import { auth } from '@/api/auth';
 import { completeSignIn } from '@/api/oauth';
 import { ApiError, NotConnectedError } from '@/api/client';
@@ -144,7 +145,7 @@ export async function flushQueue(
     await checkTurn(generation);
     await idb.settleQueue(result.delivered, [...safety.pending, ...result.undelivered], result.mapping, get().snapshot, account);
     set({ pendingCount: (await idb.readQueue()).length });
-    const failures = result.failures.filter((f) => !safety.handled.has(f.uuid));
+    const failures = withoutReminderFailures(result.failures.filter((f) => !safety.handled.has(f.uuid)), commands);
     if (failures.length > 0) {
       recordRefusal('write', failures, commands.filter((cmd) => failures.some((f) => f.uuid === cmd.uuid)).map((cmd) => cmd.type));
       get().toast(
@@ -309,6 +310,7 @@ async function sendNow(
   after: ReturnType<typeof emptySnapshot>,
   release: () => void,
   generation: number,
+  onRefused?: () => void,
 ): Promise<Record<string, string>> {
   /* Claimed before they were queued, so no flush can have sent them: they are
      this write's to send, even on a device whose outbox cannot be written. */
@@ -328,6 +330,9 @@ async function sendNow(
        a word is indistinguishable from a click that never registered. */
     if (result.failures.length > 0) {
       merged = revertRefused(merged, before, toSend, result.failures);
+      // Only the root creation warrants restoring a draft. An accessory
+      // failure must never invite a second creation of the accepted parent.
+      if (result.failures.some(f => f.uuid === commands[0].uuid)) onRefused?.();
       /* In development, the refused commands and Todoist's full answer, to
          diagnose a refusal on a real account (#28). */
       if (import.meta.env.DEV) {
@@ -351,7 +356,7 @@ async function sendNow(
     await idb.settleQueue(result.delivered, [...safety.pending, ...result.undelivered], result.mapping, get().snapshot, before.user?.id);
     set({ pendingCount: (await idb.readQueue()).length });
 
-    const failures = result.failures.filter((f) => !safety.handled.has(f.uuid));
+    const failures = withoutReminderFailures(result.failures.filter((f) => !safety.handled.has(f.uuid)), toSend);
     if (failures.length > 0) {
       recordRefusal('write', failures, toSend.filter((cmd) => failures.some((f) => f.uuid === cmd.uuid)).map((cmd) => cmd.type));
       get().toast(explainFailures(
@@ -602,7 +607,7 @@ export const createSyncSlice: Slice<SyncSlice> = (set, get) => ({
    * so it survives a reload, and at Todoist. A failure rolls the screen back
    * rather than leaving it showing something Todoist never accepted.
    */
-  async apply(commands, optimistic, options) {
+  async apply(requested, optimistic, options) {
     const generation = sessionGeneration;
     const before = get().snapshot;
     const after = optimistic(before);
@@ -624,6 +629,9 @@ export const createSyncSlice: Slice<SyncSlice> = (set, get) => ({
       window.setTimeout(() => window.location.reload(), 2500);
       return {};
     }
+
+    /* A task given a time gets the reminder Todoist's apps would add (#439). */
+    const commands = withAutoReminders(before, requested);
 
     if (commands.some((entry) => entry.type.startsWith('item_'))) invalidateHistory();
 
@@ -648,6 +656,7 @@ export const createSyncSlice: Slice<SyncSlice> = (set, get) => ({
         return {};
       }
       checkSession(generation);
+      options?.creation?.onQueued();
       schedulePersist(get().snapshot);
       set({ pendingCount: (await idb.readQueue()).length });
 
@@ -658,7 +667,7 @@ export const createSyncSlice: Slice<SyncSlice> = (set, get) => ({
 
       /* A write made while another one is answered (the estimate fallback)
          is already inside the turn: waiting for it would wait for itself. */
-      const send = () => sendNow(get, set, commands, before, after, release, generation);
+      const send = () => sendNow(get, set, commands, before, after, release, generation, options?.creation?.onRefused);
       return await (options?.inTurn ? send() : exclusive(send));
     } finally {
       release();

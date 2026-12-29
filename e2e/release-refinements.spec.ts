@@ -1,4 +1,4 @@
-import { test, expect, go, rows } from './demo';
+import { test, expect, go, rows, chooseLanguage } from './demo';
 import { resolve } from 'node:path';
 test.skip(process.env.PLAYWRIGHT_DEV !== '1', 'Controlled development fixtures');
 test('date views remove the scheduled switch; This week filters Today only', async ({ demo: page }) => {
@@ -27,7 +27,7 @@ test('date views remove the scheduled switch; This week filters Today only', asy
 });
 test('French weekday wording creates one unified chip and projects weekdays as ordinary rows', async ({ demo: page }) => {
   await go(page, '#/settings');
-  await page.getByRole('radiogroup', { name: 'Language' }).getByRole('radio', { name: 'Français' }).click();
+  await chooseLanguage(page, 'Français');
   await page.keyboard.press('q');
   const title = page.locator('.composerbox textarea').first();
   await title.fill('test chaque jour de la semaine #123');
@@ -108,13 +108,6 @@ test('task properties keep rounded borders and a quiet hover', async ({ demo: pa
 
 test('Insights does not move while pressed and its dark state stays readable', async ({ demo: page }) => {
   const button = page.locator('.insights-control');
-  const initial = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
-  await page.evaluate(async () => {
-    const path = performance.getEntriesByType('resource').map((entry) => entry.name).find((url) => /\/src\/store\/store\.ts(?:\?|$)/.test(url))!;
-    const { useStore } = await import(path); useStore.getState().setPrefs({ accent: 'blue' });
-  });
-  await expect(page.locator('html')).toHaveAttribute('data-accent', 'blue');
-  expect(await button.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(initial);
   const before = await button.boundingBox();
   await button.hover(); await page.mouse.down();
   const pressed = await button.boundingBox();
@@ -204,7 +197,7 @@ test('Today stays reachable by keyboard when hidden in the sidebar and excluded 
 
 test('relative hours create a date chip rather than a duration chip', async ({ demo: page }) => {
   await go(page, '#/settings');
-  await page.getByRole('radiogroup', { name: 'Language' }).getByRole('radio', { name: 'Français' }).click();
+  await chooseLanguage(page, 'Français');
   await page.keyboard.press('q');
   const input = page.locator('.composerbox textarea').first();
   for (const phrase of ['Appeler dans deux heures', 'Appeler dans 2 heures', 'Appeler dans 30 minutes']) {

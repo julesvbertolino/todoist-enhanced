@@ -9,7 +9,7 @@ test('#103 a Logbook row opens its completed task, by click and by Enter', async
   await row.click();
   await expect(page.locator('.detail-headline.done')).toBeVisible();
   await expect(page.locator('.detail-done')).toContainText('Completed on');
-  await expect(page.locator('.crumbself')).toContainText(title);
+  await expect(page.locator('.detail-headline')).toContainText(title);
 
   // Escape hands the keyboard back to the row it came from; Enter opens it again.
   await page.keyboard.press('Escape');

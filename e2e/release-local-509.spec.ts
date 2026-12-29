@@ -42,15 +42,14 @@ test('rich pasted links remain in the description after saving', async ({ demo: 
   await expect(links.nth(1)).toHaveAttribute('href', 'https://example.com/ticket');
 });
 
-test('breadcrumb displays punctuation in a pasted linked title', async ({ demo: page }) => {
+test('a row displays punctuation in a pasted linked title', async ({ demo: page }) => {
   await go(page, '#/inbox');
   await rows(page).first().locator('.ttitle').click();
   const title = page.getByRole('textbox', { name: 'Task', exact: true });
   await title.click();
   await title.fill('[d&rsquo;organisation &#8211; test](https://example.com)');
-  await expect(page.locator('.crumbhere[aria-current="page"]')).toHaveText('d’organisation – test');
   await page.locator('.titleactions .primary').click();
-  await expect(page.locator('.crumbhere[aria-current="page"]')).toHaveText('d’organisation – test');
+  await expect(rows(page).locator('.ttitle').filter({ hasText: 'd’organisation' })).toHaveText('d’organisation – test');
 });
 
 test('ending a linked focus session keeps an unfinished title and description', async ({ demo: page }) => {

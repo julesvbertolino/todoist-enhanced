@@ -177,11 +177,11 @@ export function CalendarSurface({ viewKey, items, onOpen, onAddTaskTo, childrenO
     if (!everywhere) {
       /* This week's own undated tasks are the ones tagged for the week: any other undated task belongs to another page. */
       const here = pool.filter((item) => !item.due && !item.checked && (viewKey !== 'week' || bucketOf(item) === 'anytime'));
-      return sortItems(here, current.sort, childrenOf, 'day', snapshot);
+      return sortItems(here, current.sort, childrenOf, 'day', snapshot, prefs.workspaceOrder);
     }
     const candidates = allItems.filter((item) => !item.due && !item.checked && !item.is_deleted && (current.filters.showSubtasks || !item.parent_id));
-    return sortItems(applyFilters(candidates, { ...current.filters, includeScheduled: true }, snapshot, childrenOf), current.sort, childrenOf, 'day', snapshot);
-  }, [everywhere, viewKey, pool, allItems, current.filters, current.sort, childrenOf, snapshot]);
+    return sortItems(applyFilters(candidates, { ...current.filters, includeScheduled: true }, snapshot, childrenOf), current.sort, childrenOf, 'day', snapshot, prefs.workspaceOrder);
+  }, [everywhere, viewKey, pool, allItems, current.filters, current.sort, childrenOf, snapshot, prefs.workspaceOrder]);
   const chooseSource = (value: 'view' | 'all') => useStore.getState().setViewPrefs(viewKey, { calendar: { ...options, undatedSource: value } });
   const visibleItems = useMemo(() => {
     if (!drag?.moved || !drag.placement) return forecast.items;
@@ -201,7 +201,7 @@ export function CalendarSurface({ viewKey, items, onOpen, onAddTaskTo, childrenO
     return [...forecast.items.map((item) => group.has(item.id) && item.id !== drag.item.id && !item.checked && dueDate(item) ? shifted(item) : item)
       .filter((item) => item.id !== drag.item.id), shifted(drag.item)];
   }, [forecast.items, drag, picked]);
-  const sorted = sortItems(visibleItems, current.sort, childrenOf, 'day', snapshot);
+  const sorted = sortItems(visibleItems, current.sort, childrenOf, 'day', snapshot, prefs.workspaceOrder);
   const onSave = (id: string, place: Placement, resize: boolean) => {
     const failed = () => useStore.getState().toast(t('calendar.failed'), undefined, { tone: 'error' });
     const { selection: chosen, snapshot: current } = useStore.getState();

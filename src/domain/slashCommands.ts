@@ -1,5 +1,17 @@
 import { inlineSpans } from './inlineMarks';
 
+const aliases: Record<string, readonly string[]> = { checklist: ['todo'], bullets: ['ul'], numbered: ['ol'] };
+
+/** Match language-independent command names as well as translated labels. */
+export function matchSlashCommands<T extends { key: string; detail: string }>(commands: readonly T[], query: string, label: (command: T) => string): T[] {
+  const needle = query.toLocaleLowerCase();
+  const names = (command: T) => [command.key, ...(aliases[command.key] ?? [])];
+  const score = (command: T) => names(command).some((name) => name === needle) && needle ? 2
+    : Number(label(command).toLocaleLowerCase().split(/\s+/).some((word) => word.startsWith(needle)));
+  return commands.filter((command) => [label(command), command.detail, ...names(command)].some((value) => value.toLocaleLowerCase().includes(needle)))
+    .sort((a, b) => score(b) - score(a));
+}
+
 /** Slash is available at the start of visible text or after visible whitespace. */
 export function slashQuery(line: string, caret: number): { from: number; query: string } | null {
   const before = line.slice(0, caret);

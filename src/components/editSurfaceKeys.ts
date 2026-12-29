@@ -2,8 +2,16 @@ import type { KeyboardEvent } from 'react';
 
 /** Move between title and description only at the edges, leaving normal editing keys alone. */
 export function editSurfaceKeys(event: KeyboardEvent<HTMLElement>, title: HTMLInputElement | HTMLTextAreaElement | null) {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !title) return;
-  if (event.key === 'ArrowDown' && event.target === title && title.selectionStart === title.value.length && title.selectionEnd === title.value.length) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const richTitle = event.currentTarget.querySelector<HTMLElement>('.mdedit.title .cm-content');
+  const isRichAtEnd = () => {
+    const selection = window.getSelection();
+    if (!richTitle || !selection?.isCollapsed || !selection.rangeCount || !richTitle.contains(selection.anchorNode)) return false;
+    const after = selection.getRangeAt(0).cloneRange();
+    after.selectNodeContents(richTitle); after.setStart(selection.anchorNode!, selection.anchorOffset);
+    return after.toString().length === 0;
+  };
+  if (event.key === 'ArrowDown' && ((title && event.target === title && title.selectionStart === title.value.length && title.selectionEnd === title.value.length) || (event.target === richTitle && isRichAtEnd()))) {
     const description = event.currentTarget.querySelector<HTMLElement>('.descedit .cm-content, .descedit textarea');
     if (!description) return;
     event.preventDefault();
@@ -34,7 +42,11 @@ export function editSurfaceKeys(event: KeyboardEvent<HTMLElement>, title: HTMLIn
     if (!atStart) return;
     event.preventDefault();
     event.stopPropagation();
-    title.focus();
-    title.setSelectionRange(title.value.length, title.value.length);
+    if (title) { title.focus(); title.setSelectionRange(title.value.length, title.value.length); }
+    else if (richTitle) {
+      richTitle.focus();
+      const range = document.createRange(); range.selectNodeContents(richTitle); range.collapse(false);
+      const selection = window.getSelection(); selection?.removeAllRanges(); selection?.addRange(range);
+    }
   }
 }

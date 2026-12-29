@@ -15,7 +15,7 @@ const PREVIEW_COUNT: Partial<Record<SidebarItemId, string>> = {
 };
 
 /** What a preview is about, so it shows only what the choice beside it changes. */
-export type PreviewStage = 'appearance' | 'accent' | 'density' | 'organisation' | 'metadata' | 'login';
+export type PreviewStage = 'appearance' | 'accent' | 'organisation' | 'metadata' | 'login';
 
 /** The window the picture is drawn in, before it is scaled down to the room it has. */
 const WINDOW_W = 1280;
@@ -26,7 +26,7 @@ const WINDOW_H = 700;
  *
  * It is the app's own markup, drawn once at the size of a laptop window and
  * scaled down, so the sidebar, the columns, the chips, the colour, the layout,
- * the background and the density in it are the ones the real page wears; the
+ * the background in it are the ones the real page wears; the
  * tasks are illustrative and are not a second task store, and nothing in it
  * can be clicked, focused or changed (#177, #178). The Quick Tasks column is
  * blue whatever the accent is, Eisenhower is only ever a destination in the
@@ -38,7 +38,6 @@ export function WorkspacePreview({ stage, layout = 'inline' }: {
   layout?: 'inline' | 'stage';
 }) {
   const { t } = useT();
-  const density = useStore((s) => s.prefs.density);
   const weekLayout = useStore((s) => s.prefs.weekLayout);
   const showToday = useStore((s) => viewPrefs(s.prefs, 'week').filters.includeScheduled);
   const eisenhower = useStore((s) => s.prefs.eisenhowerEnabled);
@@ -76,7 +75,6 @@ export function WorkspacePreview({ stage, layout = 'inline' }: {
   return (
     <aside
       className={`polish-preview pvframe ${layout === 'stage' ? 'preview-stage-fill' : 'preview-inline'}`}
-      data-density={density}
       data-stage={stage}
       role="img"
       aria-label={t('preview.title')}
@@ -88,21 +86,12 @@ export function WorkspacePreview({ stage, layout = 'inline' }: {
         >
           <div className="app">
             <aside className="sidebar">
-              <div className="side-top">
-                <span className="profile">
-                  <span className="avatar"><b>RH</b></span>
-                  <span className="identity">
-                    <strong>{t('preview.person')}</strong>
-                    <span className="karma"><small>{t('preview.rank')}</small><span className="karmabar"><i style={{ width: '42%' }} /></span></span>
-                  </span>
-                </span>
-                <span className="iconbtn"><Icon name="bell" /></span>
-                <span className="iconbtn"><Icon name="sidebar" /></span>
-              </div>
-              <div className="side-scroll">
-                {search && (
+              {search && (
+                <div className="side-top">
                   <span className="searchbtn"><Icon name="search" /><span>{t('nav.search')}</span><kbd>⌘K</kbd></span>
-                )}
+                </div>
+              )}
+              <div className={`side-scroll${search ? '' : ' no-search'}`}>
                 {visible.main.map((id) => (
                   <PreviewNav
                     key={id} icon={ENTRY[id].icon} label={t(ENTRY[id].label)}
@@ -120,7 +109,17 @@ export function WorkspacePreview({ stage, layout = 'inline' }: {
                 <PreviewProject name="Work" count={counts ? '3' : undefined} />
               </div>
               <div className="side-foot">
-                <span className="addbtn"><Icon name="plus" />{t('nav.addTask')}</span>
+                <div className="side-capsule">
+                  <span className="profile">
+                    <span className="profile-picture"><span className="avatar"><b>RH</b></span></span>
+                    <span className="identity">
+                      <strong>{t('preview.person')}</strong>
+                      <span className="karma"><span className="karmabar"><i style={{ width: '42%' }} /></span></span>
+                    </span>
+                  </span>
+                  <span className="iconbtn"><Icon name="bell" /></span>
+                  <span className="capsule-add"><Icon name="plus" /></span>
+                </div>
               </div>
             </aside>
             <div className="workspace">
@@ -254,8 +253,7 @@ function PreviewCard({ title, minutes, sub, late }: {
 
 /**
  * The list a task row is drawn in, from the user's own choices: what a row
- * shows (taskFields), in what order (detailOrder), in which style (the page
- * carries it as data-chips). Illustrative, like the rest of the preview.
+ * shows (taskFields) and in what order (detailOrder). Illustrative, like the rest of the preview.
  */
 function PreviewList() {
   const { t } = useT();

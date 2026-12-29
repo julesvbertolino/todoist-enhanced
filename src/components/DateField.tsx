@@ -7,12 +7,17 @@ import { toneOfDay } from '@/domain/dates';
 import { Icon, type IconName } from './Icon';
 import { useT } from '@/hooks/useT';
 import { useStore } from '@/store/store';
+import type { Reminder } from '@/domain/types';
 import { DatePicker, dayAndTime, parse, type DateShortcut, type RecurrenceReading } from './DatePicker';
 import type { DurationControl } from './DatePickerPanels';
 import { firstDayOfRule } from '@/domain/repeatRule';
 import { canStoreDurations } from '@/domain/estimates';
 
 interface DateFieldProps {
+  compactEmpty?: boolean;
+  reminderTaskId?: string;
+  reminderDrafts?: Reminder[];
+  onReminderDraftsChange?: (reminders: Reminder[]) => void;
   /** An API date string, or empty for no date. */
   value: string;
   /** `how.clearTime`: the time was taken off on purpose (see DatePicker). */
@@ -74,9 +79,9 @@ interface DateFieldProps {
  * menu and the bulk bar show (#110), opened from a field.
  */
 export function DateField({
-  value, onChange, label, placeholder, min, max, clearable = true, shortcuts,
+  compactEmpty, value, onChange, label, placeholder, min, max, clearable = true, shortcuts,
   variant = 'field', icon = 'calendar', withTime = false, premiumDeadline = false, upgradeSource = 'deadline-picker',
-  recurrence = null, onRecurrence, onClearRecurrence, showRecurrenceClear = true, duration, skip,
+  recurrence = null, onRecurrence, onClearRecurrence, showRecurrenceClear = true, duration, skip, reminderTaskId, reminderDrafts, onReminderDraftsChange,
 }: DateFieldProps) {
   const chip = variant === 'chip';
   const { t, locale } = useT();
@@ -194,6 +199,9 @@ export function DateField({
     >
       {locked ? <div className="deadline-pro-notice"><p>{t('deadline.proRequired')} <a href={`https://www.todoist.com/pricing?utm_source=todoist_enhanced&utm_medium=referral&utm_campaign=product&utm_content=${encodeURIComponent(upgradeSource)}`} target="_blank" rel="noopener noreferrer">{t('deadline.learnMore')}</a></p></div> : <DatePicker
         value={value}
+        reminderTaskId={reminderTaskId}
+        reminderDrafts={reminderDrafts}
+        onReminderDraftsChange={onReminderDraftsChange}
         label={label}
         min={min}
         max={max}
@@ -265,6 +273,7 @@ export function DateField({
         data-tip-above={ruleFace ? 'true' : undefined}
         onClick={() => setOpen((v) => !v)}
       >
+        {compactEmpty && !value && !ruleFace ? <Icon name="plus" size="sm" /> : <>
         <Icon name={ruleFace ? 'repeat' : icon} size="sm" />
         <span className="fselect-value">
           {/* A rule says when better than the one occurrence it is on. */}
@@ -277,8 +286,15 @@ export function DateField({
             ? dayAndTime(withTime ? value : value.slice(0, 10), locale, dateFormat, hour12)
             : (placeholder ?? label)}
         </span>
-        {!chip && <Icon name="caret" size="sm" />}
+        {!chip && !compactEmpty && <Icon name="caret" size="sm" />}
+        </>}
       </button>
+      {compactEmpty && value && clearable && (
+        <button type="button" className="property-clear" aria-label={t(premiumDeadline ? 'date.clearDeadline' : 'date.clear')}
+          onClick={() => { onChange(''); close(true); }}>
+          <Icon name="close" size="sm" />
+        </button>
+      )}
       {/* An optional adjacent clear control; the composer keeps this action inside the picker. */}
       {chip && showRecurrenceClear && recurrence && onClearRecurrence && (
         <button

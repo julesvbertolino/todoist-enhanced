@@ -62,13 +62,13 @@ test.describe('lists and the keyboard (third pass)', () => {
     await expect(page.locator('.screen.active [data-task-id]:focus')).toHaveCount(1);
   });
 
-  test('a section header shows its count and time as one grey pill', async ({ demo: page }) => {
+  test('a section header shows its count and time as one quiet line', async ({ demo: page }) => {
     await go(page, '#/week');
     const stats = page.locator('.screen.active .group .gstats').first();
     await expect(stats).toBeVisible();
     await expect(stats.locator('.gtime')).toBeVisible();
     expect(await stats.locator('.gtime').evaluate((node) => getComputedStyle(node, '::before').content)).toContain('·');
-    expect(await stats.evaluate((node) => getComputedStyle(node).borderRadius)).toBe('99px');
+    expect(await stats.evaluate((node) => getComputedStyle(node).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
   });
 
   test('every column of a week board ends with a line that adds a task', async ({ demo: page }) => {
@@ -192,7 +192,7 @@ test.describe('the open task (third pass)', () => {
     await expect.poll(() => rows(page).count()).toBeGreaterThan(before);
   });
 
-  test('a link in the title reads as the list shows it, and opens its Markdown when clicked', async ({ demo: page }) => {
+  test('a link in the title reads as the list shows it, and keeps its URL in the rich editor', async ({ demo: page }) => {
     await go(page, '#/project/site');
     await rows(page).first().locator('.ttitle').click();
     const dialog = page.getByRole('dialog', { name: 'Task', exact: true });
@@ -202,7 +202,9 @@ test.describe('the open task (third pass)', () => {
     await expect(dialog.locator('.titleview a')).toHaveText('video');
     await expect(dialog.locator('.titleview')).toContainText('Watch the intro (video)');
     await dialog.locator('.titleview').click({ position: { x: 5, y: 5 } });
-    await expect(dialog.getByRole('textbox', { name: 'Task' })).toHaveValue(/\[video\]\(https:\/\/example\.com\/intro\)/);
+    const link = dialog.getByRole('textbox', { name: 'Task' }).locator('.md-link');
+    await expect(link).toHaveText('video');
+    await expect(link).toHaveAttribute('data-href', 'https://example.com/intro');
   });
 });
 
@@ -221,11 +223,8 @@ test.describe('the notification window (third pass)', () => {
 });
 
 test.describe('settings and the panels (third pass)', () => {
-  test('the metadata choices share a line, the open-in choice is two pictures, and there is no website link', async ({ demo: page }) => {
+  test('the open-in choice is two pictures, and there is no website link', async ({ demo: page }) => {
     await go(page, '#/settings');
-    const cards = page.locator('#lists .chipscard');
-    const tops = await cards.evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().top)));
-    expect(new Set(tops).size).toBe(1);
     await expect(page.locator('#lists .openchoice').getByRole('radio')).toHaveCount(2);
     await expect(page.getByRole('link', { name: 'Open the website' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Today and This week' })).toHaveCount(0);

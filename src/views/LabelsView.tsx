@@ -1,5 +1,4 @@
 import { SurveyBanner } from '@/components/SurveyBanner';
-import { isUncompletable } from '@/domain/types';
 import { HireNote } from '@/components/HireNote';
 import { useMemo, useRef, useState } from 'react';
 import { useDndMonitor } from '@dnd-kit/core';
@@ -16,7 +15,7 @@ import { copyText, todoistLabelUrl } from '@/api/links';
 import {
   TAG_DRAG_PREFIX, TAG_DROP_PREFIX, TAG_TOP_DROP_ID, useTagDrag, useTagTopDrop,
 } from '@/components/dnd/DraggableTag';
-import { labelRoots } from '@/store/selectors';
+import { labelCounts } from '@/store/selectors';
 import { markerStyle } from '@/domain/colors';
 import type { Label } from '@/domain/types';
 import { byLabelOrder } from '@/domain/orderKey';
@@ -41,6 +40,9 @@ export function LabelsView() {
         .sort(byLabelOrder),
     [snapshot.labels],
   );
+
+  const counts = useMemo(() => labelCounts(items, snapshot), [items, snapshot]);
+  const order = useMemo(() => labels.map((label) => label.name), [labels]);
 
   /* While a tag is carried the rows show the order it would leave: the others step aside and the dashed place
      it left moves to where it would land. Nothing is written until it is dropped. */
@@ -117,8 +119,8 @@ export function LabelsView() {
               key={label.id}
               label={label}
               shift={shiftOf(index)}
-              order={labels.map((l) => l.name)}
-              count={labelRoots(items, label.name, snapshot).filter((item) => !isUncompletable(item)).length}
+              order={order}
+              count={counts.get(label.name.toLowerCase()) ?? 0}
               onEdit={() => setSheet({ mode: 'edit', labelId: label.id })}
             />
           ))}

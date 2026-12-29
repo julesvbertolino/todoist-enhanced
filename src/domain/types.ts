@@ -237,18 +237,41 @@ export interface Reminder {
   type: 'relative' | 'absolute' | 'location';
   due: TodoistDue | null;
   minute_offset?: number;
+  is_urgent?: boolean;
+  notify_uid?: string;
   is_deleted: boolean;
+}
+
+/** Capabilities returned by Todoist for the current user's plan. */
+export interface UserPlanInfo {
+  reminders: boolean;
+  reminders_at_due: boolean;
+  max_reminders_time: number;
+  max_reminders_location: number;
+}
+
+export interface UserPlanLimits { current: UserPlanInfo; next?: UserPlanInfo | null }
+
+/** Status fields are merged by Todoist; unknown effect properties must survive edits. */
+export interface UserStatus {
+  message?: string | null;
+  emoji?: string | null;
+  active_until?: string | null;
+  effects?: { pause_notifications?: object | null; pause_activity?: object | null; [key: string]: unknown } | null;
 }
 
 export interface TodoistUser {
   id: string;
   email: string;
   full_name: string;
+  status?: UserStatus | null;
   inbox_project_id: string;
   tz_info: { timezone: string; hours: number; minutes: number; is_dst: number };
   start_day: number; // 1 = Monday .. 7 = Sunday
   premium_status?: string;
   is_premium?: boolean;
+  /** Minutes before a task with a time that Todoist's apps add a reminder; see `autoReminder.ts`. */
+  auto_reminder?: number | null;
   lang?: string;
   image_id?: string | null;
   avatar_big?: string | null;
@@ -305,6 +328,7 @@ export interface Snapshot {
   notes: Record<string, Note>;
   reminders: Record<string, Reminder>;
   user: TodoistUser | null;
+  user_plan_limits?: UserPlanLimits | null;
   completedProjectCounts?: Record<string, number>;
   syncToken: string;
   syncedAt: number | null;
@@ -487,7 +511,13 @@ export type SortKey =
   | 'estimate-desc'
   | 'label';
 
+export type DateFilter = 'all' | 'overdue' | 'today' | 'week' | 'next7' | 'month' | 'next30' | 'none';
+export type CreatedFilter = 'all' | 'today' | 'last7' | 'last30';
+
 export interface ViewFilters {
+  date?: DateFilter;
+  deadline?: DateFilter;
+  created?: CreatedFilter;
   /** null = everyone, [] = nobody; @me and @unassigned are stable account-relative tokens. */
   assignees?: string[] | null;
   workspaces: string[];
@@ -573,13 +603,10 @@ const defaultGroup = (viewKey?: string): GroupKey => {
 /**
  * What a view opens as.
  *
- * Not manual order. Manual is Todoist's `child_order`, and on a list nobody
- * has deliberately arranged that is not an order at all — it is whatever order
- * things were added in, which puts a p1 below three p4s on a page opened to
- * decide what to do next. A view opens by priority; a sort set by hand on a
- * view stays set, and so does the manual order of a page that has been
- * arranged by hand, because dropping a task into a place is itself the act of
- * asking for one.
+ * A project, the Inbox included, opens in its own order, the one arranged in
+ * Todoist, subtasks too (#700). The pages that draw from several projects have
+ * no order of their own, so they open by priority. A sort chosen on a view
+ * stays chosen.
  */
 export const defaultViewPrefs = (viewKey?: string): ViewPrefs => ({
   mode: 'list',
@@ -587,6 +614,7 @@ export const defaultViewPrefs = (viewKey?: string): ViewPrefs => ({
   /* Upcoming is read in time order: by date (then Todoist's own order within
      a day) inside each day, week or month (#98). The matrix keeps the order it
      always had, date then priority, and lets it be changed (#447). */
-  sort: viewKey === 'upcoming' ? 'due' : viewKey === 'matrix' ? 'smart' : 'priority',
+  sort: viewKey === 'upcoming' ? 'due' : viewKey === 'matrix' ? 'smart'
+    : viewKey === 'inbox' || viewKey?.startsWith('project:') ? 'manual' : 'priority',
   filters: defaultFilters(viewKey),
 });

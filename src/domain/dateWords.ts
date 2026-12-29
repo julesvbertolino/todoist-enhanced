@@ -1,5 +1,7 @@
 import { readNaturalDate } from './nlp';
 import { toApiDate } from './dates';
+import { packOf } from './languagePacks';
+import type { Locale } from '@/i18n';
 
 /**
  * The date phrases worth offering while somebody types one.
@@ -50,7 +52,7 @@ const LIMIT = 3;
  */
 export function dateSuggestions(
   typed: string,
-  locale: 'en' | 'fr',
+  locale: Locale,
   now = new Date(),
 ): DateSuggestion[] {
   const query = fold(typed.trim());
@@ -59,15 +61,17 @@ export function dateSuggestions(
   const digits = query.match(/^(\d{1,2})$/);
   if (digits) return daysOfMonth(Number(digits[1]), now);
 
+  const pack = packOf(locale);
   const other = locale === 'fr' ? 'en' : 'fr';
   const out: DateSuggestion[] = [];
 
   /* Both languages, whatever the interface is set to — somebody reading
      French may well type "tomorrow" — with the interface's own words first,
      because those are the ones they are most likely to mean. */
-  for (const word of [...WORDS[locale], ...WORDS[other]]) {
+  const words = pack ? pack.suggestions : [...WORDS[locale as 'en' | 'fr'], ...WORDS[other]];
+  for (const word of words) {
     if (!fold(word).startsWith(query)) continue;
-    const reading = readNaturalDate(word, now);
+    const reading = readNaturalDate(word, now, pack ? { locale } : {});
     // A phrase the parser cannot read back is a suggestion that would lie.
     if (!reading) continue;
     out.push({ word, date: reading.date });

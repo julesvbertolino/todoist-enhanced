@@ -10,7 +10,7 @@ import { useData } from '@/hooks/useData';
 import { useStore } from '@/store/store';
 import { usePomodoro } from '@/store/pomodoro';
 import { completionTick } from '@/store/tick';
-import { rootItems } from '@/store/selectors';
+import { rootItems, projectRanks } from '@/store/selectors';
 import { effectiveEstimate, formatDuration, parseDurationInput } from '@/domain/estimates';
 import {
   FIT_CHOICES, countedMinutes, drawOne, fitsIn, suggestDuration, type FitBucketKey,
@@ -75,6 +75,8 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
     const time = (item: Item) => countedMinutes(item, childrenOf, quickThreshold) ?? 0;
     const byTime = (a: Item, b: Item) => time(a) - time(b);
     const byPriority = (a: Item, b: Item) => b.priority - a.priority;
+    const { snapshot, prefs } = useStore.getState();
+    const ranks = projectRanks(snapshot, prefs.workspaceOrder);
     const compare = sort === 'priority'
       ? (a: Item, b: Item) => byPriority(a, b) || byTime(a, b)
       : sort === 'longest'
@@ -82,7 +84,8 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
         : (a: Item, b: Item) => byTime(a, b) || byPriority(a, b);
     return result.buckets
       .flatMap((bucket) => bucket.items.map((item) => ({ item, when: bucket.key })))
-      .sort((a, b) => compare(a.item, b.item));
+      /* Equal on time and priority: the sidebar's order, as in the lists. */
+      .sort((a, b) => compare(a.item, b.item) || (ranks.get(a.item.project_id) ?? Infinity) - (ranks.get(b.item.project_id) ?? Infinity));
   }, [result, sort, childrenOf, quickThreshold]);
 
   /* "Surprise me": one task of those listed, picked at random and lit in the
@@ -133,7 +136,7 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
-      if (document.querySelector('.overlay.open, .popover, .rowmenu, .bulkpop, .datepanel')) return;
+      if (document.querySelector('.overlay.open:not(.nonmodal), .popover, .rowmenu, .bulkpop, .datepanel')) return;
       event.preventDefault();
       closeSidePanel('time');
     };

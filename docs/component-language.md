@@ -93,7 +93,8 @@ variant: it is inline autocomplete, not a menu.
 
 The composer's planning line draws `DateField`, `PlacementField` and
 `Select` with `variant="chip"`: the same pickers, a rounded face that says
-the value, or a dashed "+ Deadline" while nothing is set (`unset`). The
+the value, or the option's name while nothing is set (`unset`; icon only on a
+phone). The
 estimate chip opens `EstimateField` in place. A new planning value in the
 composer is one more chip on that line, using the same variant.
 
@@ -109,16 +110,19 @@ composer is one more chip on that line, using the same variant.
 Same values and flags everywhere; the bulk list should become the same
 `Select` option rendering.
 
-### Labels — 🔴
+### Labels — ✅
 
-| Where | Now |
+`TagPicker` everywhere a tag is chosen for a task: search, the matching tags,
+then a line that creates the name typed when no tag has it. The place that
+hosts it only says what is on (`on`, `off`, or `mixed` for a selection) and
+where it opens.
+
+| Where | Host |
 | --- | --- |
-| Composer, task panel | `.tagpicker` popover, built twice (`Composer.tsx`, `TaskDetail.tsx`) |
-| Bulk bar → Tags | own checkbox list (`.checkrow`), tri-state |
-| Title shorthand `@tag` | `TaskNameField` list |
-
-Canonical to converge on: one **tag picker** with the bulk bar's tri-state as
-its variant for a selection.
+| Composer, task panel | `.tagpicker` popover under the Tags chip |
+| Bulk bar → Tags | the bar's own popover, tri-state |
+| Table view → Tags column | `TagCell`, a popover hung from the cell |
+| Title shorthand `@tag` | `TaskNameField` list, a completion and not a picker |
 
 ### Duration / estimate — ✅
 
@@ -180,8 +184,8 @@ Next: `.btn.danger` and `.opt.danger` share one colour pair; `sm` becomes
 
 A `TaskGroup` can say something about what is in it with `accent`: `late`
 (Behind schedule, red), `quick` (Quick, blue) and `dust` (Gathering dust,
-amber). An accent is a wash behind the group, a heading colour and a count
-chip, from tokens that exist in both schemes (`--late-*`, `--wash-quick-deep`,
+amber). An accent is a wash behind the group and a heading colour; the count
+beside it is plain muted text, as everywhere, from tokens that exist in both schemes (`--late-*`, `--wash-quick-deep`,
 `--dust-*`); a new meaning is a new token family and a new accent, never a
 one-off colour. `subtitle` is the quiet "· over 3 months" after a title. Such
 a group takes no drop and has no "Add task" line unless the page says so: it
@@ -193,12 +197,20 @@ A panel that must stay beside the page it answers about (I have time: its pill
 is clicked again to put it away, the page behind is left alone) is not modal.
 On a phone it is a full-screen sheet with 44px targets.
 
+## One look for a task row (#716)
+
+There is no density and no metadata style to choose. A row has 11px above and
+below (10px on a phone); the title is the strongest thing on it; project,
+section and tags are muted text and only their icon carries their colour; dates
+keep Todoist's colours. Accounts that saved the old settings keep the values in
+their synced comment, unread: dropping them would make an older version and this
+one rewrite that comment in turn.
+
 ## Next migrations, in order
 
 1. Project and section: one destination list (Move, bulk Move, `PlacementField`).
-2. Labels: one tag picker with a tri-state variant.
-3. Inline-edit fields: one style.
-4. Priority in the bulk bar through `Select`'s option rendering.
+2. Inline-edit fields: one style.
+3. Priority in the bulk bar through `Select`'s option rendering.
 
 ## Estimate storage and tag creation (1.20)
 

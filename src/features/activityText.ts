@@ -1,3 +1,5 @@
+import type { Locale } from '@/i18n';
+import { activityWords as more } from './activityWords';
 /**
  * The words of the activity log, in both languages.
  *
@@ -5,7 +7,8 @@
  * is a prototype: the English dictionary is in the entry chunk, and the log
  * is a lazy chunk. If a design is chosen, these move into `src/i18n`.
  */
-type Lang = 'en' | 'fr';
+type Lang = Locale;
+
 const words = {
   en: {
     'name.kind': 'Action', 'name.project': 'Project', 'name.workspace': 'Workspace', 'name.tag': 'Tag', 'name.person': 'Person', 'name.period': 'Date',
@@ -62,7 +65,7 @@ const words = {
 export type ActivityKey = keyof typeof words.en;
 
 export function activityText(locale: Lang) {
-  const table = words[locale] as Record<string, string>;
+  const table = ((words as Partial<Record<Lang, object>>)[locale] ?? more[locale as keyof typeof more] ?? words.en) as Record<string, string>;
   return (key: ActivityKey, values?: Record<string, string | number>): string => {
     let out = table[key] ?? (words.en as Record<string, string>)[key] ?? key;
     if (values) for (const [name, value] of Object.entries(values)) out = out.replace(`{${name}}`, String(value));

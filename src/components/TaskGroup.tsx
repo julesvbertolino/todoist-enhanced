@@ -117,7 +117,8 @@ export function TaskGroup({
     <section
       ref={(node) => { if (node) groupAnswers.set(node, { list, target: dropTarget }); }}
       {...{ [GROUP_ATTR]: '' }}
-      className={`${className}${sectionId ? ' has-section-slots' : ''}${isOver ? ' dropping' : ''}`}
+      className={`${className}${sectionId ? ' has-section-slots' : ''}${sectionDrag.isDragging ? ' section-list-source' : ''}${isOver ? ' dropping' : ''}`}
+      data-section-id={sectionId}
       /* The tour points at these by name rather than by class, so renaming a
          class cannot silently leave it highlighting the wrong thing. */
       data-tour={mark === 'quick' ? 'quick' : undefined}

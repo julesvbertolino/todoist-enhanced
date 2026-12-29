@@ -20,6 +20,8 @@ export interface Command {
   temp_id?: string;
   /** Local read-back metadata, retained in the outbox and never sent to Todoist. */
   estimateMinutes?: number | null;
+  /** Locally generated automatic reminders may fail without failing their task. */
+  automaticReminder?: boolean;
 }
 
 export const newUuid = (): string =>
@@ -74,7 +76,7 @@ function encodedSize(commands: Command[], token: string): number {
   const form = new URLSearchParams({
     sync_token: token,
     resource_types: JSON.stringify(SYNC_RESOURCE_TYPES),
-    commands: JSON.stringify(commands.map(({ estimateMinutes: _estimate, ...cmd }) => cmd)),
+    commands: JSON.stringify(commands.map(({ estimateMinutes: _estimate, automaticReminder: _automatic, ...cmd }) => cmd)),
   });
   return new TextEncoder().encode(form.toString()).length;
 }
@@ -154,7 +156,7 @@ export async function sendCommands(
              for the next read, and a token moved past a change the answer did
              not carry means that change is never read (#467). */
           resource_types: JSON.stringify(SYNC_RESOURCE_TYPES),
-          commands: JSON.stringify(batch.map(({ estimateMinutes: _estimate, ...cmd }) => cmd)),
+          commands: JSON.stringify(batch.map(({ estimateMinutes: _estimate, automaticReminder: _automatic, ...cmd }) => cmd)),
         },
       });
       // A 200 response is not an acknowledgement of commands it does not name.
@@ -193,13 +195,13 @@ export async function sendCommands(
         const status = response.sync_status?.[cmd.uuid];
         if (!status || status === 'ok') continue;
         const throttled = status.error_code === 429 || /RATE_LIMIT|TOO_MANY_REQUESTS/i.test(status.error_tag ?? '');
-        const serverFailure = status.error_code >= 500 && status.error_code <= 599;
+        const serverFailure = (status.error_code >= 500 && status.error_code <= 599) || status.error_tag === 'SERVICE_UNAVAILABLE';
         if (throttled || serverFailure || (deferredTempIds.size > 0 && dependsOn(cmd, deferredTempIds))) {
           transient.add(cmd.uuid);
           if (cmd.temp_id) deferredTempIds.add(cmd.temp_id);
-          if (throttled) {
-            transientStatus = 429;
-            const extra = status as typeof status & { error_extra?: { retry_after?: number } };
+          if (throttled) transientStatus = 429;
+          const extra = status as typeof status & { error_extra?: { retry_after?: number } };
+          if (throttled || typeof extra.error_extra?.retry_after === 'number') {
             pauseForServer((extra.error_extra?.retry_after ?? 1) * 1000);
           }
           continue;

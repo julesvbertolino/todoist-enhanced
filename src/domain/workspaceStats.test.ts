@@ -1,5 +1,6 @@
+import { item } from '@/test/items';
 import { describe, expect, it } from 'vitest';
-import { elapsed, weeklyCompletions, WORKSPACE_FRESH_MS, WORKSPACE_GAP_MS, workspaceRefreshDelay, workspaceSignature } from './workspaceStats';
+import { workspaceTaskCounts, elapsed, weeklyCompletions, WORKSPACE_FRESH_MS, WORKSPACE_GAP_MS, workspaceRefreshDelay, workspaceSignature } from './workspaceStats';
 
 const now = new Date(2026, 9, 22, 12);
 describe('elapsed', () => {
@@ -62,4 +63,13 @@ describe('My projects refresh (#527)', () => {
     }
     expect(reads).toBe(Math.ceil(3_600_000 / WORKSPACE_FRESH_MS));
   });
+});
+
+it('separates local project counts and ignores deleted tasks and open headings', () => {
+  const counts = workspaceTaskCounts({
+    a: item(), b: item({ checked: true }), c: item({ content: '* Note' }),
+    d: item({ is_deleted: true, checked: true }), e: item({ project_id: 'archived' }),
+  });
+  expect(counts.get('inbox')).toEqual({ open: 1, done: 1 });
+  expect(counts.get('archived')).toEqual({ open: 1, done: 0 });
 });

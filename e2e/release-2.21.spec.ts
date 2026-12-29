@@ -150,7 +150,7 @@ test('#336 after an update, the missed releases are grouped by category, each wi
   await expect(dialog.locator('.whatsnew-feed > li').first()).toContainText('pure black');
   await expect(dialog.locator('.whatsnew-feed > li').first().locator('.changelog-preview')).toBeVisible();
   const versions = await dialog.locator('.whatsnew-version').allInnerTexts();
-  expect(new Set(versions)).toEqual(new Set(['Version 2.20.0', 'Version 2.21.0']));
+  expect(new Set(versions)).toEqual(new Set(['Version 2.20', 'Version 2.21']));
 });
 
 test('#335 a heading sorts and reverses; its chevron filters, moves and hides the column', async ({ demo: page }) => {

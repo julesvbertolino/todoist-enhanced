@@ -1,6 +1,8 @@
 import { addMonths, addYears } from 'date-fns';
 import { toApiDate, type DateFormat } from './dates';
 import { MONTH_WORDS, WEEKDAY_WORDS } from './dateVocabulary';
+import { packOf } from './languagePacks';
+import type { Locale } from '@/i18n';
 
 /**
  * Reading a date out of what somebody typed.
@@ -32,7 +34,7 @@ export interface DateReadingOptions {
   dateFormat?: DateFormat;
   bareTime?: boolean;
   /** Omit for the bilingual date picker and recurrence reader. */
-  locale?: 'en' | 'fr';
+  locale?: Locale;
 }
 
 /**
@@ -43,7 +45,7 @@ export interface DateReadingOptions {
  * ordinary way is one character shorter than it started — which is a mark
  * drawn a character to the left of the word it belongs to.
  */
-const fold = (text: string): string =>
+export const foldKeepingLength = (text: string): string =>
   text
     .toLowerCase()
     .split('')
@@ -65,7 +67,7 @@ export interface TimeReading {
 }
 
 /** A time of day appearing anywhere in the phrase: "at 14:00", "2pm", "à 9h30". */
-export function readTime(text: string, locale?: 'en' | 'fr'): TimeReading | null {
+export function readTime(text: string, locale?: Locale): TimeReading | null {
   const span = (match: RegExpMatchArray) => {
     /* The pattern may have eaten the space in front of the time, and that
        space belongs to the sentence rather than to the reading. */
@@ -80,6 +82,14 @@ export function readTime(text: string, locale?: 'en' | 'fr'): TimeReading | null
     let hours = Number(ampm[1]) % 12;
     if (ampm[3].toLowerCase() === 'pm') hours += 12;
     return { hours, minutes: Number(ampm[2] ?? 0), ...span(ampm) };
+  }
+  const pack = packOf(locale);
+  for (const pattern of pack?.times ?? []) {
+    const clock = text.match(pattern);
+    if (!clock) continue;
+    const hours = Number(clock[1]);
+    if (hours > 23 || Number(clock[2] ?? 0) > 59) return null;
+    return { hours, minutes: Number(clock[2] ?? 0), ...span(clock) };
   }
   const hm = text.match(/(?<![\p{L}\p{N}_])(?:at|à|a)?\s*(\d{1,2})\s*[h:]\s*(\d{2})?\b/iu);
   if (hm) {
@@ -104,7 +114,7 @@ export function readTime(text: string, locale?: 'en' | 'fr'): TimeReading | null
     [/\bafternoon\b/i, 14], [/\bmorning\b/i, 9], [/\b(?:evening|tonight)\b/i, 19],
     [/\bnoon\b/i, 12], [/\bnight\b/i, 21],
   ];
-  const parts = locale === 'fr' ? french : locale === 'en' ? english : [...french, ...english];
+  const parts = pack ? pack.dayParts : locale === 'fr' ? french : locale === 'en' ? english : [...french, ...english];
   for (const [pattern, hours] of parts) {
     const match = text.match(pattern);
     if (match) return { hours, minutes: 0, ...span(match) };
@@ -125,7 +135,7 @@ const TIME_GAP = 3;
 export function readNaturalDate(
   raw: string, now = new Date(), options: DateReadingOptions = {},
 ): DateReading | null {
-  const text = fold(raw);
+  const text = foldKeepingLength(raw);
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
   /**
@@ -167,17 +177,19 @@ export function readNaturalDate(
     };
   };
 
+  const pack = packOf(options.locale);
+
   // Relative hours/minutes are an offset from now, never a duration estimate.
   const amounts: Record<string, number> = { un: 1, une: 1, a: 1, an: 1, one: 1,
     deux: 2, two: 2, trois: 3, three: 3, quatre: 4, four: 4, cinq: 5, five: 5,
     six: 6, sept: 7, seven: 7, huit: 8, eight: 8, neuf: 9, nine: 9,
     dix: 10, ten: 10, onze: 11, eleven: 11, douze: 12, twelve: 12 };
-  const offsetPattern = options.locale === 'fr' ? /\bdans\s+(\d{1,3}|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze)\s*(heures?|h|minutes?|min|mn)\b/ : options.locale === 'en' ? /\bin\s+(\d{1,3}|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(hours?|h|minutes?|mins?|min)\b/ : /\b(?:in|dans)\s+(\d{1,3}|un|une|a|an|one|deux|two|trois|three|quatre|four|cinq|five|six|sept|seven|huit|eight|neuf|nine|dix|ten|onze|eleven|douze|twelve)\s*(hours?|heures?|h|minutes?|mins?|min|mn)\b/;
+  const offsetPattern = pack ? pack.offset : options.locale === 'fr' ? /\bdans\s+(\d{1,3}|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze)\s*(heures?|h|minutes?|min|mn)\b/ : options.locale === 'en' ? /\bin\s+(\d{1,3}|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(hours?|h|minutes?|mins?|min)\b/ : /\b(?:in|dans)\s+(\d{1,3}|un|une|a|an|one|deux|two|trois|three|quatre|four|cinq|five|six|sept|seven|huit|eight|neuf|nine|dix|ten|onze|eleven|douze|twelve)\s*(hours?|heures?|h|minutes?|mins?|min|mn)\b/;
   const offset = text.match(offsetPattern);
   if (offset) {
-    const count = /^\d+$/.test(offset[1]) ? Number(offset[1]) : amounts[offset[1]];
+    const count = /^\d+$/.test(offset[1]) ? Number(offset[1]) : (pack?.amounts ?? amounts)[offset[1]];
     if (count > 0) {
-      const minutes = count * (/^(?:h|heure|hour)/.test(offset[2]) ? 60 : 1);
+      const minutes = count * ((pack?.hourUnit ?? /^(?:h|heure|hour)/).test(offset[2]) ? 60 : 1);
       const when = new Date(now.getTime() + minutes * 60_000);
       const pad = (n: number) => String(n).padStart(2, '0');
       return { date: `${toApiDate(when)}T${pad(when.getHours())}:${pad(when.getMinutes())}:00`,
@@ -194,7 +206,7 @@ export function readNaturalDate(
     [/\b(this (?:morning|afternoon|evening)|tonight)\b/, 0], [/\btoday\b/, 0],
     [/\bafter tomorrow\b/, 2], [/\b(tomorrow|tmrw?|tmw)\b/, 1],
   ];
-  const plain = options.locale === 'fr' ? frenchDays : options.locale === 'en' ? englishDays : [...frenchDays, ...englishDays];
+  const plain = pack ? pack.days : options.locale === 'fr' ? frenchDays : options.locale === 'en' ? englishDays : [...frenchDays, ...englishDays];
   for (const [pattern, offset] of plain) {
     const match = text.match(pattern);
     if (match) return found(addDays(today, offset), match);
@@ -203,28 +215,28 @@ export function readNaturalDate(
   /* Todoist's own short forms, "tod" and "tom" (#283). Those two are also first
      names, so they only count when typed in lower case: "call Tom" stays a task
      about Tom. */
-  const short = options.locale === 'fr' ? null : text.match(/\b(tod|tom)\b/);
+  const short = pack || options.locale === 'fr' ? null : text.match(/\b(tod|tom)\b/);
   if (short && raw.slice(short.index!, short.index! + short[0].length) === short[0]) {
     return found(addDays(today, short[0] === 'tod' ? 0 : 1), short);
   }
 
   // "next week" / "la semaine prochaine" — the coming Monday
-  const nextWeek = text.match(options.locale === 'fr' ? /\b(?:la )?semaine prochaine\b/ : options.locale === 'en' ? /\bnext week\b/ : /\b(next week|semaine prochaine|la semaine prochaine)\b/);
+  const nextWeek = text.match(pack ? pack.nextWeek : options.locale === 'fr' ? /\b(?:la )?semaine prochaine\b/ : options.locale === 'en' ? /\bnext week\b/ : /\b(next week|semaine prochaine|la semaine prochaine)\b/);
   if (nextWeek) {
     return found(addDays(today, ((8 - today.getDay()) % 7) || 7), nextWeek);
   }
 
   // "in 3 days" / "dans 2 semaines"
-  const relative = text.match(options.locale === 'fr' ? /\bdans\s+(\d{1,3}|un|une)\s+(jours?|semaines?|mois)\b/ : options.locale === 'en' ? /\bin\s+(\d{1,3}|a|an|one)\s+(days?|weeks?|months?)\b/ : /\b(?:in|dans)\s+(\d{1,3}|un|une|a|an|one)\s+(days?|jours?|weeks?|semaines?|months?|mois)\b/);
+  const relative = text.match(pack ? pack.relative : options.locale === 'fr' ? /\bdans\s+(\d{1,3}|un|une)\s+(jours?|semaines?|mois)\b/ : options.locale === 'en' ? /\bin\s+(\d{1,3}|a|an|one)\s+(days?|weeks?|months?)\b/ : /\b(?:in|dans)\s+(\d{1,3}|un|une|a|an|one)\s+(days?|jours?|weeks?|semaines?|months?|mois)\b/);
   if (relative) {
     const count = /^\d+$/.test(relative[1]) ? Number(relative[1]) : 1;
-    const weeks = relative[2].startsWith('week') || relative[2].startsWith('semaine');
-    const months = relative[2].startsWith('month') || relative[2] === 'mois';
+    const weeks = pack ? pack.weekUnit.test(relative[2]) : relative[2].startsWith('week') || relative[2].startsWith('semaine');
+    const months = pack ? pack.monthUnit.test(relative[2]) : relative[2].startsWith('month') || relative[2] === 'mois';
     return found(months ? addMonths(today, count) : addDays(today, count * (weeks ? 7 : 1)), relative);
   }
 
-  const english = options.locale !== 'fr';
-  const french = options.locale !== 'en';
+  const english = !pack && options.locale !== 'fr';
+  const french = !pack && options.locale !== 'en';
   const named: Array<[RegExp, (date: Date) => Date]> = [
     ...(english ? [
       [/\bthis weekend\b/, (d: Date) => addDays(d, (6 - d.getDay() + 7) % 7)],
@@ -242,13 +254,19 @@ export function readNaturalDate(
       [/\b(?:l'|la )?annee prochaine\b/, (d: Date) => addYears(d, 1)],
       [/\bun jour\b/, (d: Date) => addMonths(d, 2)],
     ] as Array<[RegExp, (date: Date) => Date]> : []),
+    ...(pack ? [
+      [pack.nextWeekend, (d: Date) => addDays(d, (6 - d.getDay() + 7) % 7 + 7)],
+      [pack.weekend, (d: Date) => addDays(d, (6 - d.getDay() + 7) % 7)],
+      [pack.nextMonth, (d: Date) => addMonths(d, 1)],
+      [pack.nextYear, (d: Date) => addYears(d, 1)],
+    ] as Array<[RegExp, (date: Date) => Date]> : []),
   ];
   for (const [pattern, date] of named) {
     const match = text.match(pattern);
     if (match) return found(date(today), match);
   }
 
-  const languages = options.locale ? [options.locale] : ['en', 'fr'] as const;
+  const languages: Array<'en' | 'fr'> = pack ? [] : options.locale ? [options.locale as 'en' | 'fr'] : ['en', 'fr'];
   /* "10 sept", "3 mars", "1er juillet", "July 1st", "sept 10": the next
      occurrence of that calendar day. Use the selected language when provided;
      each month is matched by its exact words with a boundary after them. When
@@ -256,9 +274,9 @@ export function readNaturalDate(
      the caller reads on from there for a later one. */
   let earliest: { at: number; day: Date; match: RegExpMatchArray } | null = null;
   for (let month = 0; month < 12; month += 1) {
-    const alternatives = languages.flatMap((language) => MONTH_WORDS[language][month].split('|')).sort((a, b) => b.length - a.length).join('|');
+    const alternatives = (pack ? pack.months[month].split('|') : languages.flatMap((language) => MONTH_WORDS[language][month].split('|'))).sort((a, b) => b.length - a.length).join('|');
     const words = `(?:${alternatives})\\.?(?![a-z])`;
-    const dayFirst = text.match(new RegExp(`\\b(\\d{1,2})(?:er|e|st|nd|rd|th)?\\s+${words}`));
+    const dayFirst = text.match(new RegExp(`\\b(\\d{1,2})(?:er|e|st|nd|rd|th)?\\s+${pack?.ofMonth ?? ''}${words}`));
     const monthFirst = text.match(new RegExp(`\\b${words}\\s+(\\d{1,2})(?:er|st|nd|rd|th)?\\b`));
     for (const match of [dayFirst, monthFirst]) {
       if (!match) continue;
@@ -271,6 +289,11 @@ export function readNaturalDate(
     }
   }
   if (earliest) return found(earliest.day, earliest.match);
+
+  for (let index = 0; pack && index < 7; index += 1) {
+    const match = text.match(new RegExp(pack.weekdays[index]));
+    if (match) return found(addDays(today, ((index - today.getDay() + 7) % 7) || 7), match);
+  }
 
   for (const language of languages) {
     for (let index = 0; index < 7; index += 1) {
@@ -306,7 +329,7 @@ export function readNaturalDate(
   }
 
   // An ordinal without a month means the next real occurrence of that day.
-  const ordinal = text.match(options.locale === 'fr' ? /\b(\d{1,2})(?:er|e|eme)\b/ : options.locale === 'en' ? /\b(\d{1,2})(?:st|nd|rd|th)\b/ : /\b(\d{1,2})(?:st|nd|rd|th|er|eme|e)\b/);
+  const ordinal = pack ? null : text.match(options.locale === 'fr' ? /\b(\d{1,2})(?:er|e|eme)\b/ : options.locale === 'en' ? /\b(\d{1,2})(?:st|nd|rd|th)\b/ : /\b(\d{1,2})(?:st|nd|rd|th|er|eme|e)\b/);
   if (ordinal) {
     const day = Number(ordinal[1]);
     if (day >= 1 && day <= 31) {
@@ -323,7 +346,7 @@ export function readNaturalDate(
     if (time) {
       const token = text.slice(time.start, time.end);
       // Small h-values remain durations; explicit prefixes and clock formats are unambiguous.
-      const explicit = /^(?:at|a)\s/.test(token) || /:|(?:am|pm)\b/.test(token);
+      const explicit = /^(?:at|a|alle|ore|om|as)\s/.test(token) || /:|(?:am|pm)\b/.test(token);
       const clock = /\d/.test(token) && (explicit || time.hours >= 7);
       if (clock) {
         const day = new Date(today);

@@ -1,13 +1,17 @@
+import { readFileSync } from 'node:fs';
 import { test, expect, go } from './demo';
+const { version: VERSION } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 test('account menu offers hidden pages and supports keyboard navigation', async ({ demo: page }) => {
   const profile = page.locator('.sidebar:not(.sidebar-sheet) .profile');
   await profile.click();
-  const menu = page.locator('.sidebar:not(.sidebar-sheet) .side-top .menu');
+  const menu = page.locator('.sidebar:not(.sidebar-sheet) .side-capsule .menu');
   await expect(menu.getByRole('button', { name: 'Journal' })).toBeVisible();
   await expect(menu.getByRole('button', { name: 'Dashboard' })).toBeVisible();
   await expect(menu.getByRole('button', { name: 'Review' })).toBeVisible();
-  await expect(menu.getByRole('button', { name: /What.s new/ })).toContainText('2.47.0');
+  await expect(menu.getByRole('button', { name: /What.s new/ })).toContainText(VERSION.replace(/\.0$/, ''));
+  await expect(menu.getByRole('button', { name: 'Set a status' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('button', { name: 'Settings' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(menu.getByRole('button', { name: 'Journal' })).toBeFocused();
@@ -35,7 +39,7 @@ for (const [background, theme] of [['plain', 'light'], ['colored', 'light'], ['c
       document.documentElement.dataset.theme = t;
     }, [background, theme]);
     await page.locator('.sidebar:not(.sidebar-sheet) .profile').click();
-    const menu = page.locator('.sidebar:not(.sidebar-sheet) .side-top .menu');
+    const menu = page.locator('.sidebar:not(.sidebar-sheet) .side-capsule .menu');
     const feedback = menu.getByRole('button', { name: 'Report a bug or feedback' });
     const [row, icon] = await Promise.all([feedback.boundingBox(), feedback.locator('.ic').boundingBox()]);
     expect(Math.abs((icon!.y + icon!.height / 2) - (row!.y + row!.height / 2))).toBeLessThan(1);

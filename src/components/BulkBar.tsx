@@ -1,5 +1,5 @@
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
-import { useCreateTag } from '@/hooks/useCreateTag';
+import { TagPicker, type TagState } from './TagPicker';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { EstimateField } from './EstimateField';
 import { Icon, type IconName } from './Icon';
@@ -13,7 +13,7 @@ import { toDisplayPriority, toTodoistPriority, type DisplayPriority } from '@/do
 import type { DropTarget } from '@/domain/dnd';
 import { matchesSearch } from '@/domain/search';
 import { formatDayOrName, formatTime } from '@/domain/dates';
-import { byChildOrder, byLabelOrder, bySectionOrder } from '@/domain/orderKey';
+import { byChildOrder, bySectionOrder } from '@/domain/orderKey';
 import { useOutsidePress } from '@/hooks/useOutsidePress';
 
 /**
@@ -162,6 +162,8 @@ function BulkMenu({
       closeFromKeys();
       return;
     }
+    /* The tag picker walks its list from its own field (#704). */
+    if (target instanceof HTMLElement && target.hasAttribute('data-own-arrows')) return;
     const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
     if (step === 0) return;
     const items = panelItems();
@@ -242,8 +244,6 @@ export function BulkBar() {
   const toast = useStore((s) => s.toast);
   const snapshot = useDataSnapshot();
   const [projectQuery, setProjectQuery] = useState('');
-  const [tagQuery, setTagQuery] = useState('');
-  const newTag = useCreateTag(tagQuery);
 
   /* The bar and the toasts share the foot of the window, and the toast that
      answers a bulk action used to land on the very buttons the next one needs.
@@ -341,19 +341,10 @@ export function BulkBar() {
   const filteredDestinations = destinations.filter((destination) =>
     matchesSearch(destination.search, projectQuery));
 
-  /* Only the tags in play, plus every tag that exists: the point of the panel
-     is usually to take one off, and the ones already on the selection are the
-     answer to that. Estimates are labels too, and are not tags — they have a
-     field of their own everywhere else in the app. */
-  const tags = Object.values(snapshot.labels)
-    .filter((l) => !l.is_deleted && !l.name.startsWith('est-'))
-    .sort(byLabelOrder);
-  const filteredTags = tags.filter((label) => matchesSearch(label.name, tagQuery));
-
   /** How many of the selected tasks carry this tag: none, some, or all. */
-  const tagState = (name: string): 'none' | 'some' | 'all' => {
+  const tagState = (name: string): TagState => {
     const on = picked.filter((item) => item.labels.includes(name)).length;
-    return on === 0 ? 'none' : on === picked.length ? 'all' : 'some';
+    return on === 0 ? 'off' : on === picked.length ? 'on' : 'mixed';
   };
 
   const setTag = (name: string, on: boolean) => {
@@ -384,15 +375,6 @@ export function BulkBar() {
       t('bulk.prioritySet', { count: ids.length, priority: `P${priority}` }),
     );
   };
-
-  async function createAndSetTag() {
-    const ids = [...selection];
-    const name = await newTag.create();
-    if (name) {
-      await updateMany(ids, (item) => item.labels.includes(name) ? null : { labels: [...item.labels, name] }, t('bulk.labels'));
-      setTagQuery('');
-    }
-  }
 
   return (
     <div ref={measureBar} className="bulkbar" role="toolbar" aria-label={t('bulk.title')}>
@@ -519,51 +501,12 @@ export function BulkBar() {
 
       <BulkMenu icon="tag" label={t('bulk.labels')}>
         {() => (
-          <>
-            <div className="pickersearch">
-              <Icon name="search" size="sm" />
-              <input
-                autoFocus
-                value={tagQuery}
-                placeholder={t('nav.search')}
-                aria-label={t('nav.search')}
-                onChange={(event) => setTagQuery(event.target.value)}
-                onKeyDown={(event) => {
-                  event.stopPropagation();
-                  if (event.key === 'Enter' && newTag.available) {
-                    event.preventDefault(); void createAndSetTag();
-                  } else if (event.key === 'Enter' && filteredTags[0]) {
-                    event.preventDefault();
-                    const first = filteredTags[0];
-                    setTag(first.name, tagState(first.name) !== 'all');
-                  }
-                }}
-              />
-            </div>
-            <div className="bulkpop-list">
-              {newTag.available && <button className="opt" disabled={newTag.busy} onClick={() => void createAndSetTag()}><Icon name="plus" size="sm" />{t('estimates.createTag', { name: newTag.name })}</button>}
-              {tags.length === 0 && <p className="menuhint">{t('labels.none')}</p>}
-              {tags.length > 0 && filteredTags.length === 0 && <p className="menuhint">{t('search.noResults')}</p>}
-              {filteredTags.map((label) => {
-                const state = tagState(label.name);
-                return (
-                  <label className="checkrow" key={label.id}>
-                    <input
-                      type="checkbox"
-                      checked={state === 'all'}
-                      /* Some of them, not all: the box says so rather than
-                         pretending the answer is no, and clicking it puts the
-                         tag on the ones that are missing it. */
-                      ref={(node) => { if (node) node.indeterminate = state === 'some'; }}
-                      onChange={() => setTag(label.name, state !== 'all')}
-                    />
-                    <Icon name="tag" size="sm" className="taglabel" style={markerStyle(label.color, false)} />
-                    <span>{label.name}</span>
-                  </label>
-                );
-              })}
-            </div>
-          </>
+          <TagPicker
+            stateOf={tagState}
+            /* A mixed tag goes on the tasks that are missing it. */
+            onToggle={(name) => setTag(name, tagState(name) !== 'on')}
+            onCreated={(name) => setTag(name, true)}
+          />
         )}
       </BulkMenu>
 

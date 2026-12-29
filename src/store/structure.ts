@@ -4,6 +4,7 @@ import { command, type Command, moveItem, newUuid, updateItem } from '@/api/comm
 import { patchItem } from './helpers';
 import type { Snapshot } from '@/domain/types';
 import { translate } from '@/i18n';
+import { navigate } from '@/hooks/useRoute';
 import { patchParent } from '@/domain/order';
 import { byChildOrder, byLabelOrder, bySectionOrder, keyBetween, keysInOrder } from '@/domain/orderKey';
 import type { Slice, StructureSlice } from './types';
@@ -446,7 +447,31 @@ export const createStructureSlice: Slice<StructureSlice> = (_set, get) => ({
       ...snapshot,
       projects: { ...snapshot.projects, [id]: { ...project, is_archived: true } },
     }));
-    get().toast(translate(get().prefs.locale, 'project.archived', { name: project.name }));
+    get().toast(translate(get().prefs.locale, 'project.archived', { name: project.name }), () => void get().unarchiveProject(project));
+  },
+  async unarchiveProject(project) {
+    /* Not queued offline: the read that brings its tasks back has to follow. */
+    if (!get().demo && !navigator.onLine) return false;
+    const { id, name } = project;
+    /* Todoist restores a project to the top level, without its old parent. */
+    await get().apply([command('project_unarchive', { id })], (snapshot) => ({
+      ...snapshot,
+      projects: { ...snapshot.projects, [id]: { ...project, is_archived: false, parent_id: null } },
+    }));
+    const restored = get().snapshot.projects[id];
+    if (!restored || restored.is_archived) return false;
+    get().toast(translate(get().prefs.locale, 'project.restored', { name }), undefined,
+      { action: { label: translate(get().prefs.locale, 'project.open'), run: () => navigate('project', id) } });
+    /* An incremental read does not bring back what was archived with the
+       project, so one full read does. If a read is already under way, wait
+       for it, a few seconds at most. */
+    let attempts = 10;
+    const readAll = () => {
+      if (get().syncState !== 'syncing') void get().refresh(true);
+      else if (attempts-- > 0) setTimeout(readAll, 1000);
+    };
+    readAll();
+    return true;
   },
   async deleteProject(id) {
     const snapshot = get().snapshot;

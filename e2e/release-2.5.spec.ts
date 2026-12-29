@@ -23,7 +23,7 @@ async function openAccount(page: Page, projects: Array<Record<string, unknown>>,
     localStorage.setItem('onboarded', JSON.stringify(['account-test']));
     const db = await new Promise<IDBDatabase>((resolve, reject) => { const request = indexedDB.open('todoist-enhancements'); request.onupgradeneeded = () => { const d = request.result; for (const [name, options] of [['snapshot', undefined], ['prefs', undefined], ['queue', { keyPath: 'uuid' }]] as const) if (!d.objectStoreNames.contains(name)) d.createObjectStore(name, options); }; request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const tx = db.transaction('prefs', 'readwrite');
-    tx.objectStore('prefs').put({ locale: 'en', onboarded: true, setupDone: true, pomodoroAsked: true, seenVersion: version, estimateStorage: 'tag', hireNoteSeen: true }, 'preferences');
+    tx.objectStore('prefs').put({ locale: 'en', onboarded: true, setupDone: true, pomodoroAsked: true, seenVersion: version, recapChoiceSeen: true, estimateStorage: 'tag', hireNoteSeen: true }, 'preferences');
     await new Promise<void>((resolve, reject) => { tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); });
     db.close();
   }, seenVersion);
@@ -72,7 +72,7 @@ test('a Mac that cannot say its chip: the line points at the app, and the button
   await page.goto('/');
   const line = page.locator('.macapp-line');
   await expect(line).toBeVisible();
-  await expect(line.getByRole('link', { name: 'Download and install' })).toHaveAttribute('href', REPO);
+  await expect(line.getByRole('link', { name: 'Download for Mac' })).toHaveAttribute('href', `${REPO}#install-in-three-steps`);
   await expect(line.locator('a[href$=".dmg"]')).toHaveCount(0);
 
   await openAccount(page, []);
@@ -204,7 +204,7 @@ async function openWorkspaceAccount(page: Page, options: { refuse?: string } = {
     localStorage.setItem('onboarded', JSON.stringify(['account-test']));
     const db = await new Promise<IDBDatabase>((resolve, reject) => { const request = indexedDB.open('todoist-enhancements'); request.onupgradeneeded = () => { const d = request.result; for (const [name, options] of [['snapshot', undefined], ['prefs', undefined], ['queue', { keyPath: 'uuid' }]] as const) if (!d.objectStoreNames.contains(name)) d.createObjectStore(name, options); }; request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const tx = db.transaction('prefs', 'readwrite');
-    tx.objectStore('prefs').put({ locale: 'en', onboarded: true, setupDone: true, pomodoroAsked: true, seenVersion: version, estimateStorage: 'tag', hireNoteSeen: true }, 'preferences');
+    tx.objectStore('prefs').put({ locale: 'en', onboarded: true, setupDone: true, pomodoroAsked: true, seenVersion: version, recapChoiceSeen: true, estimateStorage: 'tag', hireNoteSeen: true }, 'preferences');
     await new Promise<void>((resolve, reject) => { tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); });
     db.close();
   }, VERSION);

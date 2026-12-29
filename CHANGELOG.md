@@ -30,7 +30,7 @@ translation lives in CHANGELOG.fr.md.
   someone who has not seen the screen would ask "what does that mean?", rewrite it.
 - A picture is added only when it helps to understand the idea. It shows the
   thing itself and carries no title, caption or hint of its own: the entry
-  already says what it is. Pictures all sit in the same 5:2 frame, about 370 px wide on screen: crop the capture to the thing itself, with no margin, so its text stays readable at that size.
+  already says what it is. Compose new illustrations in 16:9 and check them at the actual display width, down to 264 px in the full history.
 - An entry, title included, is at most 350 characters. A title is understood
   at a glance, by someone who does not know the feature: "Choose the width of
   your lists", not "Comfortable width".
@@ -41,6 +41,97 @@ translation lives in CHANGELOG.fr.md.
   its X" chains.
 - Only what a person using the app can see or do. No technical work, no
   intermediate states of the same release.
+
+**How to illustrate an entry**
+
+Enhanced is a task manager built on Todoist. People reading What's new may
+know Todoist but have never used this feature in Enhanced. Help them find
+the control and understand the result without reading a second explanation.
+
+1. Check the shipped Enhanced screen, component and English labels. Compare
+   the previous visual. Identify the location, gesture and visible effect.
+   Keep the detail that proves the change, even if it is only a dot on
+   Display. If the behavior is uncertain, verify it before drawing.
+2. Draw one recognizable moment. Keep just enough surrounding interface
+   to locate it. Anchor a menu to its trigger, leave the target visible
+   during a drag and highlight parsed words inside the task title.
+   For quick subtask actions, show the open parent, a subtask and its
+   open quick menu. A pencil alone only communicates renaming.
+3. Use short, plausible English UI text. Keep real commands, names and
+   values. Omit editorial headings, captions and decorative text. Check
+   that times, counts and percentages agree. Use only one pointer and
+   keep the target legible. Avoid generic diagrams, cropped screenshots
+   and unnecessary nested cards.
+4. Draw a standalone 1600 × 900 SVG with a 500 × 281.25 viewBox. Allow
+   roughly 20–32 drawing units around the scene. Draw it on the shared
+   backdrop, a gradient from #FAFAFC (top left) to #E9EAF0 (bottom right),
+   the same for every picture, with white surfaces, #252532 text, #706D70 secondary text, #E8E7EC dividers
+   and #BC3830 accents on #FFF0ED. Keep meaningful colors for priorities,
+   tags, project icons and themes. Use rounded corners, consistent line
+   icons and subtle shadows on raised surfaces. Preserve icon licenses.
+   Use an Inter-like sans serif, 20–24 units for the main task, 17–20
+   for controls and 15–17 for details. Shorten labels before shrinking.
+5. When exploring options, vary the moment, framing or interaction across
+   two or three proposals. Changing only colors, values or cursor position
+   does not count. Keep approved choices intact. Compare adjacent entries
+   to catch repeated layouts.
+6. Review at 264 px in the full history and 324 px on mobile. Hide the editorial title and
+   check that the location, action and outcome are clear in three seconds.
+   Check contrast, clipping and overlap. Verify each visual by release
+   and entry position in both languages, especially after reordering.
+   Keep proposals separate from published assets until approved.
+
+## 2.48.0
+
+🆕 **Three new languages in beta.** Italian, Dutch and Brazilian Portuguese are now available in the app. Choose your language in Settings and type dates naturally in your tasks, with words like “domani”, “morgen” or “amanhã”. These languages are in beta, so feel free to share your feedback !
+
+🆕 **Define your status.** From the user menu, choose an emoji and a message, set an end date, and pause your notifications or Karma if you want. Your status syncs both ways with Todoist.
+
+🆕 **Tasks can have reminders.** Add one or more reminders to a task, depending on your Todoist plan. Set a date and time or a reminder before the task starts, and mark it as urgent if needed. Location reminders aren’t shown in Enhanced and must be managed in Todoist.
+
+🆕 **Filter your tasks by date.** In a project, the Display menu now lets you filter tasks by start date, deadline or creation date. Perfect to combine with multiple views within a project.
+
+🆕 **Your quarter in review.** The yearly recap now has a sibling : you can opt in to a quarterly recap every three months. It’s off by default and can be turned on or off in Settings.
+
+🆕 **Fold the columns of a board.** Collapse columns to make room for the ones you need, then expand them individually or all at once.
+
+🆕 **Find and restore archived projects.** Open “My projects” or a workspace from the sidebar and show archived projects. Restore a project to bring it back with its tasks, or undo if you archived one by mistake.
+
+🎨 **A new look for your sidebar.** Your account menu, notifications and Add task button are now together at the bottom of the sidebar. If the search bar is enabled, it joins them there too. Prefer the menu at the top ? You can change its position in Settings.
+
+🎨 **See which icons sync with Todoist.** The project icon selector now shows which icons also appear in the official Todoist app and which ones stay in Enhanced.
+
+🎨 **A clearer, calmer look.** Task titles stand out more, while projects and tags are more discreet. Boards and Settings also have tighter spacing. The density and task style settings have been replaced with one consistent look.
+
+🎨 **The app is faster.** Opening projects and adding tasks should feel more responsive. Pictures in What’s New also appear sooner.
+
+🎨 **Page headers stay visible as you scroll.** The page name and Display button now stay at the top, so you can change your view from anywhere in a list. On your phone, Display joins Search in the top bar.
+
+🎨 **See formatting while editing a task title.** Formatted text now appears as you edit a title, without the Markdown markers. Links show their name instead of the full Markdown.
+
+🎨 **Find the right parent project.** When editing a project, the Parent project list now shows each project’s icon and colour, so it’s easier to find the one you need.
+
+🎨 **Keep working beside an open task.** On a computer, the task panel no longer blocks the page. Click another task to switch, or keep changing your list. Close the panel with Escape or ✕.
+
+🎨 **Easier-to-read accent colours.** Coloured text stands out better, especially in dark mode, and buttons keep their colour with a soft highlight under the pointer.
+
+🎨 **Projects open in your order.** Projects and the Inbox now show tasks in the order you arranged them, like in Todoist. Choose Priority or another sort in Display whenever you prefer.
+
+🐛 **Project charts show the right colours.** Project charts in Weekly Review and the dashboard now use each project’s own colour.
+
+🐛 **Your lists follow your sidebar’s order.** When tasks share a date and a priority, My week, tags and filters now list them project by project, as in your sidebar. A task with a time comes first.
+
+🐛 **No more empty Today in My week.** Switch off today’s tasks in Display and the Today section now disappears with them.
+
+🐛 **Sorting now applies to subtasks.** Sort a view by date, priority or name and the subtasks under each task follow the same order.
+
+🐛 **Find formatting commands by name.** Type /h1, /h2, /quote, /code, /todo, /ul or /ol in a description to find the corresponding command in either language.
+
+🐛 **Right-click to fix spelling.** While typing in a task field inside a list, right-click now opens your browser’s menu with spelling suggestions.
+
+🐛 **Find or create a tag from Table view.** In the Tags column, type to find a tag or create a new one without opening the task. Tags now work the same way everywhere you add them, and Enter picks the first match.
+
+🐛 **More comfortable on your phone.** Menu rows and buttons are easier to tap, and labels and counts line up. An open task shows its full project name, and you can close it by swiping down from the top of its page.
 
 ## 2.47.0
 
@@ -91,6 +182,8 @@ translation lives in CHANGELOG.fr.md.
 🐛 **Long project names no longer overflow on board cards.** On a board, a project name too long for its column now ends with an ellipsis instead of running past the card.
 
 🐛 **Account menu fixes.** Disconnect is visible again in a coloured sidebar, and Report a bug lines up with the other entries.
+
+🐛 **Tasks with a time get their reminder.** A task you give a date and a time now gets the default reminder from your Todoist settings, like in the Todoist apps, so the notification arrives. Needs a paid Todoist plan.
 
 ## 2.46.1
 
@@ -405,8 +498,6 @@ translation lives in CHANGELOG.fr.md.
 🐛 **Performance improvements.** The app loads less code on startup and stays more responsive when you open a task, type or scroll. Synchronization does less work when nothing has changed, and Review no longer keeps the processor busy while idle.
 
 ## 2.22.0
-
-🆕 **See a project’s progress.** A circle beside projects without a custom icon fills as you complete tasks.
 
 🆕 **Filter your dashboard.** In Display, choose priorities and tags to focus the dashboard on the work you want to review. The filters apply to completed work and the previous period too.
 

@@ -13,6 +13,7 @@
      bottom (things that stick to the page) to the top (what follows the
      pointer). The values are the ones each layer already had. */
   --z-board-dots:10;
+  --z-page-bar:11;
   --z-expand:12;
   --z-toolbar:14;
   --z-mobile-top:15;
@@ -65,6 +66,7 @@
      surface, and line draws the border of an outlined control. */
   --accent:#d1453b;
   --accent-dark:#b03830;
+  --accent-ink:var(--accent);
   --accent-soft:#feefe5;       /* the selected navigation pill */
   --accent-tint:#fff1f1;       /* a quiet button on the page */
   --accent-line:#eddede;       /* the border of an outlined button */
@@ -214,6 +216,7 @@
      from pale tints to deep ones. */
   --accent:#d1453b;
   --accent-dark:#ff8f85;
+  --accent-ink:var(--accent-dark);
   --accent-soft:#3b2523;
   --accent-tint:#322120;
   --accent-line:#4b3230;
@@ -316,14 +319,14 @@
    colours come from Todoist and are not ours at all.
    ========================================================================== */
 [data-accent="red"]:not(:root){
-  --accent:#d1453b; --accent-dark:#b03830;
+  --accent:#d1453b; --accent-dark:#b03830; --accent-ink:var(--accent);
   --accent-soft:#feefe5; --accent-tint:#fff1f1; --accent-line:#eddede;
   --accent-wash:#fff5f5; --accent-wash-deep:#ffefec; --accent-badge:#f4c7c2;
   --sidebar:#fff9f9; --tb-on-line:#f2c8c2;
   --today-line:#f0cdc6; --today-wash:#fdf7f5;
 }
 [data-theme="dark"] [data-accent="red"]:not(:root){
-  --accent:#d1453b; --accent-dark:#ff8f85;
+  --accent:#d1453b; --accent-dark:#ff8f85; --accent-ink:var(--accent-dark);
   --accent-soft:#3b2523; --accent-tint:#322120; --accent-line:#4b3230;
   --accent-wash:#2a1f1e; --accent-wash-deep:#34211f; --accent-badge:#5c302c;
   --sidebar:#242323; --tb-on-line:#5c3430;
@@ -334,7 +337,7 @@
 /* orange: #e0701f */
 :root[data-accent="orange"],
 [data-accent="orange"]:not(:root){
-  --accent:#e8731c; --accent-dark:#a4551d;
+  --accent:#e8731c; --accent-dark:#a4551d; --accent-ink:var(--accent-dark);
   --accent-soft:#ffefe4; --accent-tint:#fff6f1; --accent-line:#efe3dc;
   --accent-wash:#fff8f5; --accent-wash-deep:#fff6ec; --accent-badge:#fad8bd;
   --sidebar:#fffbf9; --tb-on-line:#f7d9bd;
@@ -342,7 +345,7 @@
 }
 :root[data-accent="orange"][data-theme="dark"],
 [data-theme="dark"] [data-accent="orange"]:not(:root){
-  --accent:#e8731c; --accent-dark:#f3bc91;
+  --accent:#e8731c; --accent-dark:#f3bc91; --accent-ink:var(--accent);
   --accent-soft:#3e2d20; --accent-tint:#34271e; --accent-line:#4e3b2d;
   --accent-wash:#2b231d; --accent-wash-deep:#36281d; --accent-badge:#614027;
   --sidebar:#262321; --tb-on-line:#61432b;
@@ -351,7 +354,7 @@
 /* amber: #d9a200 */
 :root[data-accent="amber"],
 [data-accent="amber"]:not(:root){
-  --accent:#f2b705; --accent-dark:#926e07;
+  --accent:#f2b705; --accent-dark:#926e07; --accent-ink:var(--accent-dark);
   --accent-soft:#fff8e4; --accent-tint:#fffbf1; --accent-line:#f1eada;
   --accent-wash:#fffcf5; --accent-wash-deep:#fffcec; --accent-badge:#ffefb7;
   --sidebar:#fffdf9; --tb-on-line:#fff1b5;
@@ -359,7 +362,7 @@
 }
 :root[data-accent="amber"][data-theme="dark"],
 [data-theme="dark"] [data-accent="amber"]:not(:root){
-  --accent:#f2b705; --accent-dark:#f3dc91;
+  --accent:#f2b705; --accent-dark:#f3dc91; --accent-ink:var(--accent);
   --accent-soft:#42391c; --accent-tint:#38301b; --accent-line:#534828;
   --accent-wash:#2e291a; --accent-wash-deep:#3a3319; --accent-badge:#6b581e;
   --sidebar:#272520; --tb-on-line:#695923;
@@ -368,7 +371,7 @@
 /* green: #4c8631 */
 :root[data-accent="green"],
 [data-accent="green"]:not(:root){
-  --accent:#4b8430; --accent-dark:#497b31;
+  --accent:#4b8430; --accent-dark:#497b31; --accent-ink:var(--accent);
   --accent-soft:#eefbe8; --accent-tint:#f7fdf3; --accent-line:#e4ebe0;
   --accent-wash:#f9fef6; --accent-wash-deep:#f2fdee; --accent-badge:#d3eec8;
   --sidebar:#fbfefa; --tb-on-line:#d1ecc8;
@@ -376,7 +379,7 @@
 }
 :root[data-accent="green"][data-theme="dark"],
 [data-theme="dark"] [data-accent="green"]:not(:root){
-  --accent:#4b8430; --accent-dark:#b0f094;
+  --accent:#4b8430; --accent-dark:#b0f094; --accent-ink:var(--accent-dark);
   --accent-soft:#2b3826; --accent-tint:#273022; --accent-line:#3a4833;
   --accent-wash:#22281f; --accent-wash-deep:#263122; --accent-badge:#3d5632;
   --sidebar:#232522; --tb-on-line:#3f5736;
@@ -385,7 +388,7 @@
 /* teal: #008c8c */
 :root[data-accent="teal"],
 [data-accent="teal"]:not(:root){
-  --accent:#008484; --accent-dark:#068383;
+  --accent:#008484; --accent-dark:#068383; --accent-ink:var(--accent);
   --accent-soft:#e4ffff; --accent-tint:#f1fffe; --accent-line:#daf1f0;
   --accent-wash:#f5fffe; --accent-wash-deep:#ecfdff; --accent-badge:#b7fdff;
   --sidebar:#f9ffff; --tb-on-line:#b5fbff;
@@ -393,7 +396,7 @@
 }
 :root[data-accent="teal"][data-theme="dark"],
 [data-theme="dark"] [data-accent="teal"]:not(:root){
-  --accent:#008484; --accent-dark:#91f1f3;
+  --accent:#008484; --accent-dark:#91f1f3; --accent-ink:var(--accent-dark);
   --accent-soft:#1c4142; --accent-tint:#1b3837; --accent-line:#285353;
   --accent-wash:#1a2d2e; --accent-wash-deep:#19393a; --accent-badge:#1e696b;
   --sidebar:#202726; --tb-on-line:#236869;
@@ -402,7 +405,7 @@
 /* blue: #246fe0 */
 :root[data-accent="blue"],
 [data-accent="blue"]:not(:root){
-  --accent:#246fe0; --accent-dark:#2260bb;
+  --accent:#246fe0; --accent-dark:#2260bb; --accent-ink:var(--accent);
   --accent-soft:#e4efff; --accent-tint:#f1f8ff; --accent-line:#dce5ef;
   --accent-wash:#f5faff; --accent-wash-deep:#ecf2ff; --accent-badge:#bdd3f9;
   --sidebar:#f9fcff; --tb-on-line:#bdd1f7;
@@ -410,7 +413,7 @@
 }
 :root[data-accent="blue"][data-theme="dark"],
 [data-theme="dark"] [data-accent="blue"]:not(:root){
-  --accent:#246fe0; --accent-dark:#91b7f3;
+  --accent:#246fe0; --accent-dark:#91b7f3; --accent-ink:var(--accent-dark);
   --accent-soft:#202c3d; --accent-tint:#1e2734; --accent-line:#2d3a4e;
   --accent-wash:#1d222b; --accent-wash-deep:#1d2636; --accent-badge:#273d61;
   --sidebar:#212326; --tb-on-line:#2b3f61;
@@ -419,7 +422,7 @@
 /* indigo: #4b5bd6 */
 :root[data-accent="indigo"],
 [data-accent="indigo"]:not(:root){
-  --accent:#4b5bd6; --accent-dark:#2f3eb1;
+  --accent:#4b5bd6; --accent-dark:#2f3eb1; --accent-ink:var(--accent);
   --accent-soft:#e5e8fe; --accent-tint:#f1f4ff; --accent-line:#dee1ed;
   --accent-wash:#f5f7ff; --accent-wash-deep:#ecedff; --accent-badge:#c2c6f4;
   --sidebar:#f9faff; --tb-on-line:#c2c4f2;
@@ -427,7 +430,7 @@
 }
 :root[data-accent="indigo"][data-theme="dark"],
 [data-theme="dark"] [data-accent="indigo"]:not(:root){
-  --accent:#4b5bd6; --accent-dark:#919bf3;
+  --accent:#4b5bd6; --accent-dark:#919bf3; --accent-ink:var(--accent-dark);
   --accent-soft:#23253b; --accent-tint:#202232; --accent-line:#30334b;
   --accent-wash:#1e1f2a; --accent-wash-deep:#1f2134; --accent-badge:#2c315c;
   --sidebar:#212226; --tb-on-line:#30345c;
@@ -436,7 +439,7 @@
 /* purple: #7656bb */
 :root[data-accent="purple"],
 [data-accent="purple"]:not(:root){
-  --accent:#7656bb; --accent-dark:#60449c;
+  --accent:#7656bb; --accent-dark:#60449c; --accent-ink:var(--accent);
   --accent-soft:#eee9fa; --accent-tint:#f6f3fd; --accent-line:#e3e0eb;
   --accent-wash:#f8f6fd; --accent-wash-deep:#f4effc; --accent-badge:#d6caec;
   --sidebar:#fbfafe; --tb-on-line:#d6caeb;
@@ -444,7 +447,7 @@
 }
 :root[data-accent="purple"][data-theme="dark"],
 [data-theme="dark"] [data-accent="purple"]:not(:root){
-  --accent:#7656bb; --accent-dark:#b498ec;
+  --accent:#7656bb; --accent-dark:#b498ec; --accent-ink:var(--accent-dark);
   --accent-soft:#2c2737; --accent-tint:#27232f; --accent-line:#3a3447;
   --accent-wash:#232028; --accent-wash-deep:#272231; --accent-badge:#3f3455;
   --sidebar:#232225; --tb-on-line:#413755;
@@ -453,7 +456,7 @@
 /* pink: #c2418f */
 :root[data-accent="pink"],
 [data-accent="pink"]:not(:root){
-  --accent:#c2418f; --accent-dark:#a33a7a;
+  --accent:#c2418f; --accent-dark:#a33a7a; --accent-ink:var(--accent);
   --accent-soft:#fce7f4; --accent-tint:#fef2fa; --accent-line:#ecdfe8;
   --accent-wash:#fef6fb; --accent-wash-deep:#fdeef6; --accent-badge:#f0c6de;
   --sidebar:#fef9fd; --tb-on-line:#eec6dc;
@@ -461,7 +464,7 @@
 }
 :root[data-accent="pink"][data-theme="dark"],
 [data-theme="dark"] [data-accent="pink"]:not(:root){
-  --accent:#c2418f; --accent-dark:#f391cb;
+  --accent:#c2418f; --accent-dark:#f391cb; --accent-ink:var(--accent-dark);
   --accent-soft:#392531; --accent-tint:#31222b; --accent-line:#493240;
   --accent-wash:#291f25; --accent-wash-deep:#32212b; --accent-badge:#583048;
   --sidebar:#252224; --tb-on-line:#583449;
@@ -470,7 +473,7 @@
 /* cocoa: #8a5a44 */
 :root[data-accent="cocoa"],
 [data-accent="cocoa"]:not(:root){
-  --accent:#8a5a44; --accent-dark:#8b5d49;
+  --accent:#8a5a44; --accent-dark:#8b5d49; --accent-ink:var(--accent);
   --accent-soft:#f8efeb; --accent-tint:#fcf6f4; --accent-line:#eae3e1;
   --accent-wash:#fdf8f7; --accent-wash-deep:#fbf5f0; --accent-badge:#e9d7cd;
   --sidebar:#fefbfa; --tb-on-line:#e7d7cd;
@@ -478,7 +481,7 @@
 }
 :root[data-accent="cocoa"][data-theme="dark"],
 [data-theme="dark"] [data-accent="cocoa"]:not(:root){
-  --accent:#8a5a44; --accent-dark:#e3b7a1;
+  --accent:#8a5a44; --accent-dark:#e3b7a1; --accent-ink:var(--accent-dark);
   --accent-soft:#352d28; --accent-tint:#2e2724; --accent-line:#453b36;
   --accent-wash:#272321; --accent-wash-deep:#2f2824; --accent-badge:#514037;
   --sidebar:#252322; --tb-on-line:#52423a;
@@ -487,7 +490,7 @@
 /* graphite: #2b2f3a */
 :root[data-accent="graphite"],
 [data-accent="graphite"]:not(:root){
-  --accent:#2b2f3a; --accent-dark:#5d657b;
+  --accent:#2b2f3a; --accent-dark:#5d657b; --accent-ink:var(--accent);
   --accent-soft:#eef0f4; --accent-tint:#f6f8fa; --accent-line:#e4e5e7;
   --accent-wash:#f9f9fb; --accent-wash-deep:#f3f4f8; --accent-badge:#d5d8e1;
   --sidebar:#fbfcfd; --tb-on-line:#d4d7e0;
@@ -495,7 +498,7 @@
 }
 :root[data-accent="graphite"][data-theme="dark"],
 [data-theme="dark"] [data-accent="graphite"]:not(:root){
-  --accent:#2b2f3a; --accent-dark:#b3bbd1;
+  --accent:#2b2f3a; --accent-dark:#b3bbd1; --accent-ink:var(--accent-dark);
   --accent-soft:#2c2d32; --accent-tint:#27282b; --accent-line:#3a3c41;
   --accent-wash:#232325; --accent-wash-deep:#27282c; --accent-badge:#3e414a;
   --sidebar:#232324; --tb-on-line:#41434b;
@@ -519,7 +522,7 @@ ul{margin:0;padding:0;list-style:none}
 /* one focus ring for the entire product (v1 had none) */
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* every control confirms the press — never a glow, just a small scale */
-.btn:active,.tb:active,.iconbtn:active,.addrow:active,.attn:active,.searchbtn:active,.addbtn:active{transform:scale(.97)}
+.btn:active,.tb:active,.iconbtn:active,.addrow:active,.attn:active,.searchbtn:active{transform:scale(.97)}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 @media (prefers-reduced-motion:no-preference){
@@ -544,7 +547,7 @@ ul{margin:0;padding:0;list-style:none}
 /* Hugeicons draws its stroke on every path; this lets the per-place weights below reach them. */
 .ic *{stroke-width:inherit}
 /* 2px beside semibold labels, 1.5px beside regular body text */
-.btn .ic,.tb .ic,.addbtn .ic,.ptitle .ic{stroke-width:1.75}
+.btn .ic,.tb .ic,.ptitle .ic{stroke-width:1.75}
 .meta .ic,.est .ic,.metrics .ic,.upnext .ic{stroke-width:1.5}
 .ic-sm{width:14px;height:14px}
 .ic-lg{width:20px;height:20px}
@@ -616,9 +619,6 @@ ul{margin:0;padding:0;list-style:none}
 .wsavatar{width:19px;height:19px;flex:0 0 auto;display:grid;place-items:center;border-radius:var(--r-sm);
   color:#fff;font-size:9px;font-weight:700}
 .ws{display:flex;align-items:center;gap:7px;min-width:0;color:var(--text);font-weight:600}
-.addbtn{width:100%;min-height:40px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);
-  border-radius:var(--r-ctl);color:var(--on-accent,#fff);background:var(--accent);font-size:var(--fs-14);font-weight:600;letter-spacing:-.02em}
-.addbtn:hover{background:var(--accent-dark)}
 
 /* ==========================================================================
    4. WORKSPACE + PAGE HEADER — identical structure on every list view
@@ -635,6 +635,24 @@ ul{margin:0;padding:0;list-style:none}
 .ptitle{display:flex;align-items:center;gap:10px;font-size:var(--fs-26);font-weight:700;letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
 .psub{margin-top:4px;max-width:68ch;color:var(--muted);font-size:var(--fs-13);line-height:1.55;text-wrap:pretty}
 .pactions{display:flex;align-items:center;gap:var(--s2);flex:0 0 auto}
+.pactions-home{display:contents}
+/* The compact bar (#703): it sticks from where the header ends, takes no room,
+   and paints its background to both edges of the page without widening it. */
+.pagebar{position:sticky;top:0;z-index:var(--z-page-bar);height:0}
+.pagebar:has(.popover){z-index:var(--z-pop)}
+.pagebar-in{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:var(--s5);
+  height:52px;opacity:0;visibility:hidden}
+.pagebar-in.on{opacity:1;visibility:visible;transition:opacity .15s ease-out}
+.pagebar-in::before,.pagebar-in::after{content:"";position:absolute;z-index:-1;inset:0;background:var(--surface);
+  box-shadow:0 0 0 100vmax var(--surface);clip-path:inset(0 -100vmax);pointer-events:none}
+.pagebar-in::after{top:auto;height:1px;background:var(--border);box-shadow:0 0 0 100vmax var(--border)}
+.pagebar-title{display:flex;align-items:center;gap:var(--s2);min-width:0;font-size:var(--fs-14);font-weight:650;letter-spacing:-.01em}
+.pagebar-title > span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pagebar-title .ic{flex:0 0 auto}
+.pagebar-title .hash{width:16px;height:16px}
+.pagebar-title .hash .ic{width:16px;height:16px}
+.mobile-top-actions{display:contents}
+@media (prefers-reduced-motion:reduce){.pagebar-in.on{transition:none}}
 
 .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;
   border:1px solid transparent;border-radius:var(--r-ctl);background:var(--btn-soft);letter-spacing:-.02em;white-space:nowrap;
@@ -642,7 +660,7 @@ ul{margin:0;padding:0;list-style:none}
 .btn:hover{background:var(--btn-soft-hover)}
 .btn .ic{color:var(--muted)}
 .btn.primary{color:var(--on-accent,#fff);border-color:var(--accent);background:var(--accent)}
-.btn.primary:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+.btn.primary:hover{background:var(--accent);box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--on-accent,#fff) 12%,transparent);border-color:var(--accent)}
 .btn.primary .ic{color:var(--on-accent,#fff)}
 .btn.quiet{border-color:transparent;background:transparent}
 .btn.quiet:hover{background:var(--hover)}
@@ -650,7 +668,7 @@ ul{margin:0;padding:0;list-style:none}
    of the brand: a quiet fill, an outline, and an outline that speaks up. */
 .btn.tint{border-color:transparent;background:var(--accent-tint);color:var(--muted)}
 .btn.tint:hover{border-color:var(--accent-line);background:var(--accent-tint)}
-.btn.tint .ic{color:var(--accent)}
+.btn.tint .ic{color:var(--accent-ink)}
 .btn.outline{border-color:var(--accent-line);background:var(--surface)}
 .btn.outline:hover{border-color:var(--accent);background:var(--accent-tint)}
 .btn.lg{padding:0 20px}
@@ -717,7 +735,7 @@ ul{margin:0;padding:0;list-style:none}
 .pop button,.pop label{width:100%;min-height:32px;padding:0 var(--s2);display:flex;align-items:center;gap:var(--s2);
   border-radius:var(--r-sm);font-size:var(--fs-13);text-align:left;cursor:pointer}
 .pop button:hover,.pop label:hover{background:var(--subtle)}
-.pop .tick{margin-left:auto;color:var(--accent);opacity:0}
+.pop .tick{margin-left:auto;color:var(--accent-ink);opacity:0}
 .pop button[aria-checked="true"] .tick{opacity:1}
 .pop input[type=checkbox]{width:15px;height:15px;accent-color:var(--accent)}
 .pop .reset{color:var(--muted);font-size:var(--fs-12)}
@@ -811,7 +829,7 @@ ul{margin:0;padding:0;list-style:none}
    up with every completable one around it. */
 .check.nocheck{border-color:transparent;background:transparent;cursor:default}
 .check.nocheck:hover{background:transparent}
-.meta{display:flex;width:100%;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px;color:var(--muted);font-size:var(--fs-12)}
+.meta{display:flex;width:100%;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:4px;color:var(--muted);font-size:var(--fs-12)}
 .meta > span{display:inline-flex;align-items:center;gap:4px}
 .meta .ic{width:13px;height:13px}
 /* The recurring marker and the project hash are centred badges, not rows. */
@@ -832,6 +850,8 @@ ul{margin:0;padding:0;list-style:none}
   background:var(--marker-soft,var(--subtle));color:var(--muted);font-size:var(--fs-12)}
 /* In a task row it gets air above and below too, without making the row taller. */
 .tag .ic{width:11px;height:11px;color:var(--marker,var(--faint))}
+/* In a task's details a tag is words like the rest: only its icon is coloured. */
+.meta .tag{padding:0;background:none}
 /* project reference: ONE treatment everywhere (v1 had 3: coloured inline,
    plain grey inline, and a right-hand grey column) */
 .proj{display:inline-flex;align-items:center;gap:3px;font-weight:600}
@@ -1069,7 +1089,6 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
   .app{height:100dvh;display:flex;flex-direction:column}
   .workspace{flex:1;min-height:0;height:auto;padding-bottom:0;display:flex;flex-direction:column}
   .screen.active{flex:1;min-height:0;height:auto}
-  .expand-wrap{display:none!important}
 
   .mobile-top{flex:0 0 auto;min-height:48px;
     padding:env(safe-area-inset-top) var(--s3) 0;
@@ -1139,7 +1158,7 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
     background:var(--surface);border-top:1px solid var(--border)}
   .mobile-nav button{display:grid;justify-items:center;align-content:center;
     color:var(--muted);font-weight:600}
-  .mobile-nav button[aria-current="page"]{color:var(--accent)}
+  .mobile-nav button[aria-current="page"]{color:var(--accent-ink)}
   .mobile-nav .fab{color:#fff}
   .mobile-nav .fab i{width:46px;height:46px;display:grid;place-items:center;border-radius:var(--r-full);
     background:var(--accent);box-shadow:0 2px 8px rgba(28,25,23,.16)}
@@ -1184,11 +1203,7 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
 /* The list reads at the size of the field that opens it, not the page's body text. */
 .multiselect-options { font-size: var(--fs-14, 14px); }
 /* In a table cell the list is as light as the cell: smaller type, tighter lines (#430). */
-.multiselect-options.compact { font-size: var(--fs-13, 13px); padding: 4px; }
-.multiselect-options.compact label { gap: 8px; padding: 4px 6px; }
-.multiselect-options.compact .multiselect-check { width: 16px; height: 16px; border-radius: 4px; }
-.multiselect-options.compact .multiselect-all { padding: 5px 8px; font-size: inherit; margin-bottom: 3px; }
-.multiselect-any { margin-bottom: 5px; padding-bottom: 7px !important; border-bottom: 1px solid var(--border); border-radius: 7px 7px 0 0 !important; }
+.multiselect-options label.multiselect-any { margin-bottom: 5px; padding-bottom: 7px; border-bottom: 1px solid var(--border); border-radius: 7px 7px 0 0; }
 
 .row-assignee:not(.assigned) .fselect-face:is(:hover, .open) .person-avatar { color: var(--text); }
 

@@ -90,7 +90,7 @@ export function DisplayMenu({
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  useOutsidePress(open, (target) => !ref.current || ref.current.contains(target), () => setOpen(false));
+  useOutsidePress(open, (target) => !ref.current || ref.current.contains(target) || Boolean(import.meta.env.DEV && target instanceof Element && target.closest('.properties-prototype')), () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };

@@ -15,6 +15,7 @@ interface DurationFieldProps {
   pendingWrites?: number;
   /** In a table cell: no chevron. */
   compact?: boolean;
+  compactEmpty?: boolean;
   onCommit: (minutes: number | null) => void | Promise<'accepted' | 'pending' | 'failed' | void>;
 }
 
@@ -23,7 +24,7 @@ interface DurationFieldProps {
  * and a chevron, and a chooser with the usual durations and a field for the others. Typing in the
  * chooser takes what the field has always taken: 45, 1h30, 90 min.
  */
-export function DurationField({ minutes, placeholder, pendingWrites, compact = false, onCommit }: DurationFieldProps) {
+export function DurationField({ minutes, placeholder, pendingWrites, compact = false, compactEmpty, onCommit }: DurationFieldProps) {
   const { t, locale } = useT();
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
@@ -98,10 +99,18 @@ export function DurationField({ minutes, placeholder, pendingWrites, compact = f
         aria-label={t('detail.estimate')}
         onClick={() => setOpen((now) => !now)}
       >
+        {compactEmpty && minutes === null ? <Icon name="plus" size="sm" /> : <>
         <Icon name="clock" size="sm" />
         <span className="fselect-value">{minutes === null ? placeholder : formatDuration(minutes, locale)}</span>
-        {!compact && <Icon name="caret" size="sm" />}
+        {!compact && !compactEmpty && <Icon name="caret" size="sm" />}
+        </>}
       </button>
+      {compactEmpty && minutes !== null && (
+        <button type="button" className="property-clear" aria-label={t('task.removeEstimate')}
+          onClick={() => { choose(null); }}>
+          <Icon name="close" size="sm" />
+        </button>
+      )}
       {status && <span className={`est-feedback ${status}`} aria-hidden="true">
         {status === 'pending' ? <span className="est-pulse" /> : <Icon name={status === 'accepted' ? 'check' : 'close'} size="sm" />}
       </span>}

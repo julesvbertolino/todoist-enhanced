@@ -1,12 +1,15 @@
+import { packOf } from './languagePacks';
 import { inlineSpans } from './inlineMarks';
 import { readClockRange } from './clockRange';
 import { readNaturalDate } from './nlp';
 import type { DateFormat } from './dates';
 import { findLinks } from './markdown';
 import { readRecurrence, type RecurrenceLang } from './recurrence';
+import { ruleWithTime } from './repeatRule';
 import { parseDurationInput } from './estimates';
 import { colorValue } from './colors';
 import type { DisplayPriority, Snapshot } from './types';
+import type { Locale } from '@/i18n';
 
 /**
  * Everything a task's name is carrying, and exactly where it carries it.
@@ -112,7 +115,7 @@ export function parseShorthand(
   /** Who a task of this project can be given to, for `+name`. Asked once the project is known. */
   peopleOf?: (projectId: string | null) => Array<{ id: string; name: string }>,
   baseDate?: string,
-  locale?: 'en' | 'fr',
+  locale?: Locale,
 ): Shorthand {
   const ranges: Highlight[] = [];
   const claim = (start: number, length: number, kind: HighlightKind, tone?: string, keep?: boolean) =>
@@ -280,9 +283,9 @@ export function parseShorthand(
     let text = mask(raw, [...ranges, ...refused, ...linkRanges, ...formattedRanges]);
     let last: { at: number; length: number; reading: ReturnType<typeof readRecurrence> } | null = null;
     for (let guard = 0; guard < 8; guard += 1) {
-      const repeat = readRecurrence(text);
+      const repeat = readRecurrence(text, locale);
       if (!repeat) break;
-      if (!locale || repeat.lang === locale) last = { at: repeat.index, length: repeat.matched.length, reading: repeat };
+      if (!locale || packOf(locale) || repeat.lang === locale) last = { at: repeat.index, length: repeat.matched.length, reading: repeat };
       text = blank(text, repeat.index, repeat.matched.length);
     }
     if (last?.reading) {
@@ -326,6 +329,12 @@ export function parseShorthand(
     if (day) date = `${day}T${hour}:${minute}:00`;
   }
 
+  /* Todoist is sent the repeat rule alone, so a time read apart from it ("domani
+     alle 10 ogni lunedì") has to travel inside the rule or it is lost. */
+  if (packOf(locale) && recurrence && date?.includes('T') && !/ at \d/.test(recurrence.string)) {
+    recurrence = { ...recurrence, string: ruleWithTime(recurrence.string, 'en', date.slice(11, 16)) };
+  }
+
   // Small standalone h-values are durations; explicit clock readings have already claimed their range.
   const durationText = mask(raw, [...ranges, ...refused, ...linkRanges, ...formattedRanges]);
   for (const match of durationText.matchAll(/(?<![\p{L}\p{N}_])([1-6]\s*h(?:\s*[0-5]\d)?)(?![\p{L}\p{N}_])/giu)) {
@@ -366,7 +375,7 @@ export function parseShorthand(
  * left alone.
  */
 export function savedRefusals(
-  raw: string, snapshot: Snapshot, naturalDates: boolean, dateFormat: DateFormat = 'dmy', locale?: 'en' | 'fr',
+  raw: string, snapshot: Snapshot, naturalDates: boolean, dateFormat: DateFormat = 'dmy', locale?: Locale,
 ): TextRange[] {
   const refused: TextRange[] = [];
   for (let guard = 0; guard < 16; guard += 1) {

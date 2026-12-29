@@ -3,7 +3,7 @@ import { test, expect, go, rows } from './demo';
 test.describe('notifications, sharing and assignment (v2)', () => {
   test('the bell opens Todoist notifications first when one is unread, and marking them read clears it', async ({ demo: page }) => {
     await go(page, '#/week');
-    const bell = page.locator('.sidebar .side-top').getByRole('button', { name: 'Notifications' });
+    const bell = page.locator('.sidebar .side-capsule').getByRole('button', { name: 'Notifications' });
     await expect(bell.locator('.belldot')).toBeVisible();
     await bell.click();
     const dialog = page.getByRole('dialog', { name: 'Notifications' });

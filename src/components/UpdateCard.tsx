@@ -4,10 +4,10 @@ import { applyUpdate, dismissUpdateCard, useUpdateCard } from '@/lib/appUpdate';
 /**
  * The announcement of a new version: once, until it is answered.
  *
- * On a computer it sits over the line at the foot of the sidebar and points
- * at it, so "Later" leaves the person knowing where the update waits. Where
- * that line cannot be seen (a phone, a collapsed sidebar) it floats on its
- * own. It never takes the keyboard: whatever is being typed carries on.
+ * On a computer it sits at the foot of the sidebar, over the account capsule,
+ * and "Later" folds it into the line that keeps the update at hand, in the
+ * same place. Where the sidebar cannot be seen (a phone, a collapsed sidebar)
+ * it floats on its own. It never takes the keyboard: whatever is being typed carries on.
  */
 export function UpdateCard({ floating = false }: { floating?: boolean }) {
   const { t } = useT();

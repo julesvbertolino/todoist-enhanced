@@ -1,3 +1,4 @@
+import { packOf } from '@/domain/languagePacks';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
@@ -12,6 +13,7 @@ import {
   type MonthlyAnchor, type RepeatRule, type RepeatUnit,
 } from '@/domain/repeatRule';
 import { intlDate } from '@/lib/intl';
+import { intlTag, type Locale } from '@/i18n';
 
 /* The keys the row or the list behind a picker also listen to: inside a
    panel they belong to the field or the button they are pressed on. */
@@ -33,7 +35,7 @@ const QUARTERS = Array.from({ length: 96 }, (_, at) =>
 /* Todoist's durations: the quarters up to an hour, then every half hour. */
 const DURATIONS = [15, 30, 45, ...Array.from({ length: 46 }, (_, at) => 60 + at * 30)];
 
-const intl = (locale: 'en' | 'fr') => (locale === 'fr' ? 'fr-FR' : 'en-GB');
+const intl = (locale: Locale) => (intlTag(locale));
 const digits = (text: string) => text.toLowerCase().replace(/\s+/g, '').replace(/h/g, ':');
 
 /** The task's duration, where the picker's context has one to change. */
@@ -271,7 +273,7 @@ const preset = (patch: Partial<RepeatRule>, time: string | null): RepeatRule => 
 export function RepeatPresets({ start, time, current, onApply, onCustom, onStop }: RepeatPresetsProps) {
   const { t, locale } = useT();
   const weekday = intlDate(intl(locale), { weekday: 'long' }).format(start);
-  const monthDay = locale === 'fr' ? (start.getDate() === 1 ? '1er' : String(start.getDate())) : ordinalEn(start.getDate());
+  const monthDay = dayOfMonth(locale, start.getDate());
   const dayMonth = intlDate(intl(locale), { day: 'numeric', month: 'long' }).format(start);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -300,7 +302,7 @@ export function RepeatPresets({ start, time, current, onApply, onCustom, onStop 
   return (
     <div className="datepicker-sub datepicker-options" ref={listRef} onKeyDown={onKey}>
       {presets.map(({ key, label, rule }) => {
-        const on = current !== null && bare(buildRule(rule, locale, start).string) === bare(current);
+        const on = current !== null && bare(buildRule(rule, locale === 'fr' ? 'fr' : 'en', start).string) === bare(current);
         return (
           <button key={key} type="button" className={`opt${on ? ' on' : ''}`} onClick={() => onApply(rule)}>
             <span><Icon name="repeat" size="sm" /> {label}</span>
@@ -374,8 +376,8 @@ export function RepeatDialog({ start, initial, replaces, onApply, onCancel }: Re
 
   const endTyped = ends ? endText.trim() : '';
   const endRead = useMemo(
-    () => (endTyped ? readNaturalDate(endTyped, new Date(), { dateFormat }) : null),
-    [endTyped, dateFormat],
+    () => (endTyped ? readNaturalDate(endTyped, new Date(), { dateFormat, locale: packOf(locale) ? locale : undefined }) : null),
+    [endTyped, dateFormat, locale],
   );
   const end = endRead ? endRead.date.slice(0, 10) : null;
   const endProblem = !endTyped ? null
@@ -383,16 +385,16 @@ export function RepeatDialog({ start, initial, replaces, onApply, onCancel }: Re
       : end < toApiDate(start) ? t('repeat.endBefore') : null;
 
   const effective: RepeatRule = { ...rule, end: ends ? end : null };
-  const built = buildRule(effective, locale, start);
+  const built = buildRule(effective, locale === 'fr' ? 'fr' : 'en', start);
   const canApply = !endProblem && !(ends && !end);
 
   const weekdayName = (day: number, style: 'long' | 'narrow') =>
     intlDate(intl(locale), { weekday: style }).format(new Date(2026, 9, 11 + day)); // 11 Oct 2026 is a Sunday
   const nth = weekOfMonth(start);
-  const ordinal = locale === 'fr' ? (nth === 1 ? '1er' : `${nth}e`) : ordinalEn(nth);
+  const ordinal = nthOf(locale, nth);
   const monthLabel: Record<MonthlyAnchor, string> = {
     day: t('repeat.monthDay', {
-      day: locale === 'fr' ? (start.getDate() === 1 ? '1er' : String(start.getDate())) : ordinalEn(start.getDate()),
+      day: dayOfMonth(locale, start.getDate()),
     }),
     weekday: nth > 4
       ? t('repeat.monthLastWeekday', { weekday: weekdayName(start.getDay(), 'long') })
@@ -588,4 +590,15 @@ const ordinalEn = (n: number): string => {
   const tens = n % 100;
   if (tens >= 11 && tens <= 13) return `${n}th`;
   return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`;
+};
+
+/** "the 15th": English and French say it as a rank, the others mostly as a number. */
+const dayOfMonth = (locale: Locale, day: number): string =>
+  locale === 'en' ? ordinalEn(day) : locale === 'fr' && day === 1 ? '1er' : String(day);
+
+/** "2nd", as in the second Tuesday. */
+const nthOf = (locale: Locale, nth: number): string => {
+  if (locale === 'en') return ordinalEn(nth);
+  if (locale === 'fr') return nth === 1 ? '1er' : `${nth}e`;
+  return locale === 'nl' ? `${nth}e` : `${nth}º`;
 };

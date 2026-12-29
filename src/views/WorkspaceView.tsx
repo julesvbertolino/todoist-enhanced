@@ -1,5 +1,4 @@
 import { SurveyBanner } from '@/components/SurveyBanner';
-import { isUncompletable } from '@/domain/types';
 import { useEffect, useMemo, useState } from 'react';
 import { subDays } from 'date-fns';
 import { buildDemoCompleted } from '@/demo/demoData';
@@ -8,7 +7,7 @@ import { useT } from '@/hooks/useT';
 import { navigate } from '@/hooks/useRoute';
 import { fetchProjectCounts, fetchWorkspaceArchive, fetchWorkspaceCollection, updateWorkspaceRole, type WorkspaceMember } from '@/api/workspaces';
 import { fetchCompleted } from '@/api/completed';
-import { elapsed, weeklyCompletions, weeksStart, workspaceRefreshDelay, workspaceSignature } from '@/domain/workspaceStats';
+import { workspaceTaskCounts, elapsed, weeklyCompletions, weeksStart, workspaceRefreshDelay, workspaceSignature } from '@/domain/workspaceStats';
 import { WorkspaceAvatar } from '@/components/WorkspaceFilter';
 import { ProjectIcon } from '@/components/ProjectIcon';
 import { projectIconOf } from '@/domain/projectIcons';
@@ -19,12 +18,14 @@ import { markerStyle } from '@/domain/colors';
 import { Icon } from '@/components/Icon';
 import { projectTree, type ProjectNode } from '@/store/selectors';
 import { intlDate } from '@/lib/intl';
+import { intlTag } from '@/i18n';
 
 interface WorkspaceExtra { archive?: Project[]; members?: WorkspaceMember[]; projects?: Project[]; counts?: Record<string, number>; weeks?: Record<string, number[]>; fetchedAt?: number; signature?: string }
 export function WorkspaceView({ workspaceId }: { workspaceId: string }) {
   const { t, locale } = useT();
   const snapshot = useStore((s) => s.snapshot);
   const demo = useStore((s) => s.demo);
+  const taskCounts = useMemo(() => workspaceTaskCounts(snapshot.items), [snapshot.items]);
   const demoCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     if (demo) for (const item of buildDemoCompleted(locale)) counts[item.project_id] = (counts[item.project_id] ?? 0) + 1;
@@ -41,6 +42,8 @@ export function WorkspaceView({ workspaceId }: { workspaceId: string }) {
   const [showArchive, setShowArchive] = useState(false);
   const [roles, setRoles] = useState<Record<string, string>>({});
   const [roleFailed, setRoleFailed] = useState(false);
+  const [restoring, setRestoring] = useState<Record<string, boolean>>({});
+  const unarchiveProject = useStore((s) => s.unarchiveProject);
   const personal = workspaceId === 'personal';
   const account = snapshot.user?.id;
   /* Not the sync time (#527): only a change to what the figures count asks for a new read. */
@@ -113,11 +116,11 @@ export function WorkspaceView({ workspaceId }: { workspaceId: string }) {
   const members = (demo ? [{ user_id: 'demo-user', full_name: snapshot.user?.full_name ?? 'Sam', user_email: snapshot.user?.email ?? '', role: 'ADMIN' }, ...Object.values(snapshot.collaborators).map((person) => ({ user_id: person.id, full_name: person.full_name, user_email: person.email, role: 'MEMBER', is_deleted: false }))] : extra.members)?.filter((member) => !member.is_deleted);
   const weeks = demo ? weeklyCompletions(buildDemoCompleted(locale), new Date()) : extra.weeks;
   const now = new Date();
-  const dateFormat = intlDate(locale === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const dateFormat = intlDate(intlTag(locale), { day: 'numeric', month: 'long', year: 'numeric' });
   const rows = entries.map(({ project, depth, projectCount }) => {
-    const items = Object.values(snapshot.items).filter((item) => item.project_id === project.id && !item.is_deleted);
-    const active = snapshot.projects[project.id] ? items.filter((item) => !item.checked && !isUncompletable(item)).length : undefined;
-    const completed = demo ? (demoCounts[project.id] ?? 0) + items.filter((item) => item.checked).length : extra.counts !== undefined && snapshot.projects[project.id] ? extra.counts[project.id] ?? 0 : snapshot.completedProjectCounts?.[project.id];
+    const counts = taskCounts.get(project.id);
+    const active = snapshot.projects[project.id] ? counts?.open ?? 0 : undefined;
+    const completed = demo ? (demoCounts[project.id] ?? 0) + (counts?.done ?? 0) : extra.counts !== undefined && snapshot.projects[project.id] ? extra.counts[project.id] ?? 0 : snapshot.completedProjectCounts?.[project.id];
     const progress = active !== undefined && completed !== undefined ? (active + completed ? Math.round(100 * completed / (active + completed)) : 0) : undefined;
     return { project, depth, projectCount, active, completed, progress };
   });
@@ -159,9 +162,16 @@ export function WorkspaceView({ workspaceId }: { workspaceId: string }) {
   </section>;
   const meta = (done: number | undefined, open: number | undefined) => done === undefined || open === undefined ? null : <span className="workspace-meta">
     <i aria-hidden="true">·</i><span><b>{done}</b>/{done + open} {t('workspace.completedLabel')}</span><i aria-hidden="true">·</i><span>{t('workspace.openLabel', { count: open })}</span></span>;
-  const archived = (archive ?? []).filter((p) => !p.is_deleted && !p.is_folder);
+  /* A project restored here is active in the snapshot before the archive is read again. */
+  /* The personal endpoint also returns the shared spaces' archives: keep this page's own. */
+  const archived = (archive ?? []).filter((p) => !p.is_deleted && !p.is_folder && (!personal || !p.workspace_id) && snapshot.projects[p.id]?.is_archived !== false);
+  const restore = async (project: Project) => {
+    setRestoring((all) => ({ ...all, [project.id]: true }));
+    await unarchiveProject(project);
+    setRestoring((all) => ({ ...all, [project.id]: false }));
+  };
   const archivedProgress = (project: Project) => {
-    const open = Object.values(snapshot.items).filter((item) => item.project_id === project.id && !item.is_deleted && !item.checked && !isUncompletable(item)).length;
+    const open = taskCounts.get(project.id)?.open ?? 0;
     const done = demo ? demoCounts[project.id] : extra.counts?.[project.id];
     return done === undefined ? undefined : { done, open, progress: done + open ? Math.round(100 * done / (done + open)) : 0 };
   };
@@ -214,14 +224,15 @@ export function WorkspaceView({ workspaceId }: { workspaceId: string }) {
           : <div className="workspace-projects">{archived.map((project) => {
             const when = project.archived_date ? new Date(project.archived_date) : null;
             const stats = archivedProgress(project);
-            return <a className="workspace-project workspace-archive" key={project.id} onClick={demo ? (event) => event.preventDefault() : undefined} href={`https://app.todoist.com/app/project/${encodeURIComponent(project.id)}`} target="_blank" rel="noopener noreferrer" style={markerStyle(project.color)}>
-              <span className="workspace-project-name">{marker(project)}
+            return <div className="workspace-project workspace-archive" key={project.id} style={markerStyle(project.color)}>
+              <a className="workspace-project-name" onClick={demo ? (event) => event.preventDefault() : undefined} href={`https://app.todoist.com/app/project/${encodeURIComponent(project.id)}`} target="_blank" rel="noopener noreferrer">{marker(project)}
                 <span className="workspace-name"><span>{project.name}</span>
-                  {meta(stats?.done, stats?.open)}</span></span>
+                  {meta(stats?.done, stats?.open)}</span></a>
               {ring(stats?.progress, project.name)}
-              <span />
               <span className="workspace-when">{when && Number.isFinite(when.getTime()) ? t('workspace.archivedOn', { date: dateFormat.format(when) }) : ''}</span>
-            </a>;
+              <button type="button" className="btn sm workspace-restore" disabled={restoring[project.id] || (offline && !demo)}
+                aria-label={t('project.restoreName', { name: project.name })} onClick={() => void restore(project)}>{t('project.restore')}</button>
+            </div>;
           })}</div>}
       </section>}
     </div>}

@@ -35,6 +35,6 @@ export function ProjectIcon({
 const Grid = lazy(() => import('./ProjectIconPicker').then((module) => ({ default: module.ProjectIconGrid })));
 
 /** The icon search and grid, loaded the first time a sheet or a menu asks for it. */
-export function ProjectIconGrid(props: { value: string | null; onPick: (iconId: string | null) => void; focusSearch?: boolean }) {
+export function ProjectIconGrid(props: { value: string | null; onPick: (iconId: string | null) => void; focusSearch?: boolean; showTodoistIcons?: boolean }) {
   return <Suspense fallback={null}><Grid {...props} /></Suspense>;
 }

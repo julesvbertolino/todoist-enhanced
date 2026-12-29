@@ -20,6 +20,7 @@ import type { Item } from '@/domain/types';
 import type { TranslationKey } from '@/i18n';
 import { plainTitle } from '@/domain/markdown';
 import { intlDate } from '@/lib/intl';
+import { intlTag } from '@/i18n';
 
 interface InsightsPanelProps {
   open: boolean;
@@ -100,7 +101,7 @@ export function InsightsPanel({
 
   const weekBars: BarDatum[] = useMemo(() => {
     const counts = new Map(summary.byDay.map((day) => [day.date, day.count]));
-    const intl = locale === 'fr' ? 'fr-FR' : 'en-GB';
+    const intl = intlTag(locale);
     return daysOf(window7).map((at) => {
       const key = format(at, 'yyyy-MM-dd');
       return {
@@ -139,7 +140,7 @@ export function InsightsPanel({
         <div className="icard late">
           <div className="ihead">
             <div className="ikicker">{t('insights.behindSchedule')}</div>
-            <strong style={{ color: 'var(--accent)', fontSize: 'var(--fs-16)' }}>{late.length}</strong>
+            <strong style={{ color: 'var(--accent-ink)', fontSize: 'var(--fs-16)' }}>{late.length}</strong>
           </div>
           <div className="latelist">
             {late.slice(0, 4).map((item) => (

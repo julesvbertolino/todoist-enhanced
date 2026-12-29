@@ -76,12 +76,15 @@ test('#320 adding a section focuses without moving a fully visible field', async
   await expect(board).toContainText('Release section');
 });
 
-test('#324 overdue action is an accessible red calendar button', async ({ demo: page }) => {
+test('#324 overdue action is an accessible red button, named on a wide screen (#716)', async ({ demo: page }) => {
   const button = page.locator('.screen.active .reschedule-overdue').first();
   await expect(button).toHaveAccessibleName('Move all to today');
   await expect(button).toHaveAttribute('title', 'Move all to today');
-  await expect(button).toHaveText('');
-  expect(await button.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('50%');
+  await expect(button).toHaveText('Move all to today');
+  await expect(button).toHaveCSS('background-color', 'rgb(209, 69, 59)');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(button.locator('span')).toBeHidden();
+  await page.setViewportSize({ width: 1280, height: 720 });
   await button.click();
   await expect(page.getByRole('dialog')).toContainText('Move');
 });
@@ -209,14 +212,16 @@ test('privacy explains the absence of analytics', async ({ demo: page }) => {
   await go(page, '#/settings');
   const section = page.locator('#privacy');
   await expect(section).toBeAttached();
-  await section.locator('summary').click();
+  const heading = section.getByRole('heading', { name: 'No usage tracking' });
+  await expect(heading).toBeVisible();
   await expect(section.getByRole('switch')).toHaveCount(0);
   await expect(section).toContainText('No usage tracking');
   await expect(page.locator('[data-counter]')).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
-  await section.locator('summary').scrollIntoViewIfNeeded();
+  await heading.scrollIntoViewIfNeeded();
+  await expect(heading).toBeInViewport();
   expect(await section.boundingBox()).toEqual(expect.objectContaining({ width: expect.any(Number) }));
   expect((await section.boundingBox())!.width).toBeGreaterThan(300);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: '../../outputs/privacy-mobile-2.17.0.png', fullPage: true });
+  await page.screenshot({ path: test.info().outputPath('privacy-mobile-2.17.0.png'), fullPage: true });
 });

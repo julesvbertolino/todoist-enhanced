@@ -1,10 +1,10 @@
 /* Pomodoro: one native pill in the toolbar, and a full-screen timer. */
-.pomo-control{display:inline-flex;align-items:center;position:relative;height:32px;border-radius:999px;background:var(--hover);color:var(--text);font-size:12px;overflow:visible}
-.pomo-control button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;color:inherit;font:inherit;font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:999px}
+.pomo-control{display:inline-flex;align-items:center;position:relative;height:34px;border-radius:999px;background:var(--hover);color:var(--text);font-size:12px;overflow:visible}
+.pomo-control button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;color:inherit;font:inherit;font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:999px}
 .pomo-main{padding:0 12px}
 .pomo-control.is-running .pomo-main{padding:0 6px 0 11px}
-.pomo-pause{width:30px;padding:0;color:var(--muted)!important}
-.pomo-pause:hover,.pomo-pause:focus-visible{background:var(--border);color:var(--text)!important}
+.pomo-control .pomo-pause{width:30px;padding:0;color:var(--muted)}
+.pomo-control .pomo-pause:hover,.pomo-control .pomo-pause:focus-visible{background:var(--border);color:var(--text)}
 .pomo-control.is-paused .pomo-time{color:var(--muted)}
 .pomo-control.is-paused .pomo-ring{opacity:.6}
 .pomo-ring .ring-track,.pomo-ring .ring-value{fill:none;stroke-width:1.8}
@@ -91,7 +91,7 @@
 .pomo-fs-meta{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin:0 0 4px 30px}
 .pomo-fs-meta span{display:inline-flex;align-items:center;gap:6px}
 
-.pomo-linked{color:var(--accent);flex:none}
+.pomo-linked{color:var(--accent-ink);flex:none}
 .pomo-popover-link{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:11px;color:var(--muted)}
 .pomo-popover-link button{margin-left:auto;font-size:11px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 .pomo-popover-linkbtn{display:inline-flex;align-items:center;gap:7px;justify-self:start;margin-top:12px;padding:6px 10px;border-radius:8px;background:var(--hover);font-size:12px}

@@ -258,6 +258,7 @@ test('#343 selected tags keep their order when the server changes the labels arr
     store.setState({ snapshot: { ...state.snapshot, items: { ...state.snapshot.items, [item.id]: { ...item, labels: ['quick', 'week', 'waiting'] } } } });
   });
   const tags = page.locator('.detail-side .tagpill');
+  await expect(tags).toHaveCount(3);
   const before = await tags.allTextContents();
   await page.evaluate(() => {
     const store = (window as unknown as { __store: Store }).__store, state = store.getState();
@@ -302,14 +303,14 @@ test('#349 the rectangle starts from the margins, the header and the gap under s
   }
 });
 
-test('#343 the task menu sets Deadline between two separators', async ({ demo: page }) => {
+test('#343 the task menu groups Deadline and Reminders between separators', async ({ demo: page }) => {
   await row(page, 'Rebuild the home page').click({ button: 'right' });
   const deadline = page.getByRole('button', { name: 'Deadline', exact: true });
-  const [above, button, below] = await deadline.evaluate((node) => {
+  const [above, button, reminders, below] = await deadline.evaluate((node) => {
     const rule = (el: Element | null) => el?.tagName === 'HR';
-    return [rule(node.previousElementSibling), node.tagName === 'BUTTON', rule(node.nextElementSibling)];
+    return [rule(node.previousElementSibling), node.tagName === 'BUTTON', node.nextElementSibling?.textContent?.trim(), rule(node.nextElementSibling?.nextElementSibling ?? null)];
   });
-  expect([above, button, below]).toEqual([true, true, true]);
+  expect([above, button, reminders, below]).toEqual([true, true, 'Reminders', true]);
   const mark = page.getByRole('button', { name: 'Open in Todoist' }).locator('svg');
   await expect(mark).toHaveCSS('stroke', 'none');
   /* A light grey of its own: the solid mark is heavier than the line icons around it. */
@@ -338,7 +339,7 @@ test('#338 a typing comment frame is greyer, a long comment scrolls past the but
   await expect(page.locator('.comment-new .comment-field')).toHaveCSS('overflow-y', 'hidden');
 });
 
-test('a new version is announced once over the sidebar line, and floats where that line is hidden', async ({ demo: page }) => {
+test('a new version is announced once over the account capsule, then folds into the update line', async ({ demo: page }) => {
   test.skip(process.env.PLAYWRIGHT_DEV !== '1', 'Controlled store scenario');
   const offer = () => page.evaluate(() => (window as unknown as { __offerUpdate: () => void }).__offerUpdate());
   const applied = () => page.evaluate(() => (window as unknown as { __updateApplied?: boolean }).__updateApplied);
@@ -346,15 +347,17 @@ test('a new version is announced once over the sidebar line, and floats where th
   await offer();
   const line = page.locator('.updatebtn').first();
   const card = page.locator('.updatecard:not(.floating)');
-  await expect(line).toBeVisible();
+  // One at a time: the line takes the card's place once the card is answered.
   await expect(card).toBeVisible();
+  await expect(line).toHaveCount(0);
   await expect(card).toContainText('New version available');
   await expect(page.locator('.toast')).toHaveCount(0);
   await expect(page.locator('.updatecard.floating')).toHaveCount(0);
-  // The card points at the line: it sits right above it, as wide as it.
-  const [c, l] = [(await card.boundingBox())!, (await line.boundingBox())!];
+  // It sits right above the capsule, as wide as it.
+  const [c, l] = [(await card.boundingBox())!, (await page.locator('.sidebar .side-capsule').boundingBox())!];
   expect(c.y + c.height).toBeLessThan(l.y);
   expect(Math.abs(c.x - l.x)).toBeLessThan(2);
+  expect(Math.abs(c.width - l.width)).toBeLessThan(2);
   // Typing carries on: the card never takes the keyboard.
   await expect(card.locator(':focus')).toHaveCount(0);
   await card.getByRole('button', { name: 'Later' }).click();
@@ -415,14 +418,15 @@ test('#339 an opened subtask says so above its title and opens its parent', asyn
   });
   await go(page, `#/project/${sub.project}`);
   await page.locator(`.screen.active [data-task-id="${sub.parent}"] .ttitle`).first().click();
-  const shown = page.locator('.crumbself .crumbhere');
-  const parentTitle = (await shown.innerText()).trim();
+  const shown = page.locator('.detail-headline textarea');
+  await expect(shown).not.toHaveValue('');
+  const parentTitle = (await shown.inputValue()).trim();
   await expect(page.locator('.subtaskof')).toHaveCount(0);
   await page.locator('.subtasktitle').filter({ hasText: sub.title.slice(0, 10) }).first().click();
   const line = page.locator('.subtaskof');
   await expect(line).toContainText('Subtask of');
   await expect(line.getByRole('button')).toHaveText(parentTitle);
   await line.getByRole('button').click();
-  await expect(shown).toHaveText(parentTitle);
+  await expect(shown).toHaveValue(parentTitle);
   await expect(page.locator('.subtaskof')).toHaveCount(0);
 });
