@@ -24,6 +24,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run check:bundle
+      - run: node scripts/check-source.mjs
 
   # The demo journeys, in a real browser. On pull requests, and by hand from
   # the Actions tab before tagging a release.
