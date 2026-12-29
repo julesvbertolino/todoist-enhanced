@@ -8,6 +8,10 @@ Chaque ligne est marquée :
 - 🎨 Amélioré : ce qui existait et fonctionne ou se présente mieux,
 - 🐛 Corrigé : un bug ou une régression corrigés.
 
+## 2.49.0
+
+🎨 **Synchronisez plus de vues.** Vos réglages et vos vues enregistrées prennent moins de place dans Todoist. Un message dans les réglages vous prévient quand vous approchez de la limite de synchronisation.
+
 ## 2.48.0
 
 🆕 **Trois nouvelles langues en bêta.** Enhanced est maintenant disponible en italien, néerlandais et portugais du Brésil. Choisissez votre langue dans les paramètres et écrivez vos dates naturellement, avec des mots comme « domani », « morgen » ou « amanhã ». Ces langues sont en bêta, vos retours sont les bienvenus !

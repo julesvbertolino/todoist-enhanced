@@ -81,6 +81,10 @@ the control and understand the result without reading a second explanation.
    and entry position in both languages, especially after reordering.
    Keep proposals separate from published assets until approved.
 
+## 2.49.0
+
+🎨 **Sync more saved views.** Your settings and saved views take up less space in Todoist. Settings now warns you when you’re close to the sync limit.
+
 ## 2.48.0
 
 🆕 **Three new languages in beta.** Italian, Dutch and Brazilian Portuguese are now available in the app. Choose your language in Settings and type dates naturally in your tasks, with words like “domani”, “morgen” or “amanhã”. These languages are in beta, so feel free to share your feedback !
