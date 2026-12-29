@@ -24,8 +24,10 @@ describe('editorial changelog illustrations', () => {
       expect(changelogVisual(release.version, 2)).toBe('illustration:2.48.0-0');
       expect(release.changes[3].text).toContain(dateText);
       expect(changelogVisual(release.version, 3)).toBe('illustration:2.48.0-1');
-      expect(changelogVisual(release.version, 6)).toBe('illustration:2.48.0-6');
-      expect(release.changes[6].text).toContain(source === english ? 'Fold the columns' : 'Repliez les colonnes');
+      expect(changelogVisual(release.version, 5)).toBe('illustration:2.48.0-6');
+      expect(release.changes[5].text).toContain(source === english ? 'Fold the columns' : 'Repliez les colonnes');
+      expect(changelogVisual(release.version, 6)).toBe('illustration:2.48.0-5');
+      expect(release.changes[6].text).toContain(source === english ? 'Find and restore archived projects' : 'Retrouvez et restaurez les projets archivés');
       expect(release.changes[7].text).toContain(source === english ? 'A new look for your sidebar' : 'Un nouveau look pour votre barre latérale');
       expect(changelogVisual(release.version, 7)).toBe('illustration:2.48.0-7');
       expect(release.changes[8].text).toContain(iconText);
