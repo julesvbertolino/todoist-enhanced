@@ -14,8 +14,8 @@ export const CHANGELOG_VISUALS = {
   '2.48.0:2': 'illustration:2.48.0-0',
   '2.48.0:3': 'illustration:2.48.0-1',
   '2.48.0:4': 'illustration:2.48.0-4',
-  '2.48.0:5': 'illustration:2.48.0-5',
-  '2.48.0:6': 'illustration:2.48.0-6', // A board column folded into a rail.
+  '2.48.0:5': 'illustration:2.48.0-6',
+  '2.48.0:6': 'illustration:2.48.0-5', // An archived project restored from the workspace.
   '2.48.0:7': 'illustration:2.48.0-7', // The account controls with search.
   '2.48.0:8': 'illustration:2.48.0-2',
   '2.47.0:0': 'illustration:2.47.0-0', // Include or exclude tags in Display.

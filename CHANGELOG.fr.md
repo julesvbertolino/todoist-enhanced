@@ -10,41 +10,41 @@ Chaque ligne est marquée :
 
 ## 2.48.0
 
-🆕 **Trois nouvelles langues en bêta.** Enhanced parle désormais italien, néerlandais et portugais du Brésil. Choisissez votre langue dans les paramètres et écrivez vos dates avec : « domani », « morgen », « amanhã ».
+🆕 **Trois nouvelles langues en bêta.** Enhanced est maintenant disponible en italien, néerlandais et portugais du Brésil. Choisissez votre langue dans les paramètres et écrivez vos dates naturellement, avec des mots comme « domani », « morgen » ou « amanhã ». Ces langues sont en bêta, vos retours sont les bienvenus !
 
-🆕 **Définissez votre statut.** Depuis le menu du compte, choisissez un emoji et un nom, fixez une fin et mettez en pause vos notifications et votre karma si vous voulez. Le statut se synchronise avec Todoist.
+🆕 **Définissez votre statut.** Depuis le menu du compte, choisissez un emoji et un message, fixez une date de fin et mettez en pause vos notifications ou votre karma si vous voulez. Votre statut se synchronise dans les deux sens avec Todoist.
 
-🆕 **Des rappels sur vos tâches.** Choisissez une date et une heure ou un délai avant le début de la tâche, ou rendez le rappel urgent. Les rappels de lieu ne sont pas pris en charge.
+🆕 **Des rappels sur vos tâches.** Ajoutez un ou plusieurs rappels à une tâche, selon votre abonnement Todoist. Choisissez une date et une heure ou un délai avant le début de la tâche, et marquez le rappel comme urgent si besoin. Les rappels de lieu ne sont pas affichés dans Enhanced et restent à gérer dans Todoist.
 
-🆕 **Filtrez vos tâches par date.** Dans le menu Affichage d’un projet, filtrez les tâches par date de début, échéance ou date de création.
+🆕 **Filtrez vos tâches par date.** Dans un projet, le menu Affichage permet maintenant de filtrer par date de début, échéance ou date de création. Idéal à combiner avec plusieurs vues dans un projet.
 
-🆕 **Votre récap trimestriel.** Le récap annuel a désormais un petit frère : vous pouvez choisir un récap tous les trois mois. Activez-le ou désactivez-le dans les paramètres.
+🆕 **Votre récap trimestriel.** Le récap annuel a désormais un petit frère : vous pouvez choisir un récap tous les trois mois. Désactivé par défaut, il peut être activé ou désactivé dans les paramètres.
 
-🆕 **Restaurez un projet archivé.** Sur la page Mes projets ou d’un espace, affichez les archives et choisissez Restaurer. Il revient au premier niveau avec ses tâches. Archivé par erreur ? Annulez.
+🆕 **Repliez les colonnes d’un tableau.** Repliez des colonnes pour faire de la place à celles dont vous avez besoin, puis dépliez-les une par une ou toutes à la fois.
 
-🆕 **Repliez les colonnes d’un tableau.** Repliez des colonnes pour faire de la place à celles dont vous avez besoin. Dépliez-les une par une ou toutes à la fois.
+🆕 **Retrouvez et restaurez les projets archivés.** Ouvrez « Mes projets » ou un espace depuis la barre latérale et affichez les projets archivés. Restaurez un projet avec ses tâches, ou annulez si vous l’avez archivé par erreur.
 
-🎨 **Un nouveau look pour votre barre latérale.** Votre compte, les notifications et l’ajout de tâche sont maintenant réunis en bas de la barre latérale. Vous les préférez en haut ? Choisissez leur position dans Paramètres → Barre latérale.
+🎨 **Un nouveau look pour votre barre latérale.** Le menu du compte, les notifications et l’ajout de tâche sont maintenant réunis en bas de la barre latérale. La barre de recherche les rejoint si elle est activée. Vous préférez le menu en haut ? Changez sa position dans les paramètres.
 
-🎨 **Repérez les icônes synchronisées avec Todoist.** Le sélecteur d’icônes de vos projets indique celles qui apparaissent aussi dans l’application Todoist, et celles qui restent dans Enhanced.
+🎨 **Repérez les icônes synchronisées avec Todoist.** Le sélecteur d’icônes de vos projets indique celles qui apparaissent aussi dans l’application Todoist et celles qui restent dans Enhanced.
 
-🎨 **Une interface plus claire et plus calme.** Les titres ressortent, projets et tags sont plus discrets, tableaux et paramètres plus resserrés. La création nomme chaque option. Les réglages de densité et de style des tâches disparaissent au profit d’un seul affichage.
+🎨 **Une interface plus claire et plus calme.** Les titres des tâches ressortent davantage, tandis que projets et tags sont plus discrets. Tableaux et paramètres sont aussi plus resserrés. Les réglages de densité et de style des tâches laissent place à un affichage unique.
 
-🎨 **Les pages gardent leur en-tête quand vous défilez.** Le nom de la page et le bouton Affichage restent en haut, pour changer la vue depuis n’importe où dans une liste. Sur téléphone, Affichage rejoint la recherche dans la barre du haut.
+🎨 **L’app est plus rapide.** L’ouverture des projets et l’ajout de tâches devraient être plus réactifs. Les images des nouveautés apparaissent aussi plus vite.
 
-🎨 **Visualisez la mise en forme des titres.** Le texte mis en forme s’affiche pendant que vous modifiez un titre, sans les marqueurs Markdown. Un lien écrit [nom](adresse), tapé ou collé, ne montre que son nom.
+🎨 **Les en-têtes restent visibles quand vous défilez.** Le nom de la page et le bouton Affichage restent en haut pour changer la vue depuis n’importe où dans une liste. Sur téléphone, Affichage rejoint la recherche dans la barre du haut.
 
-🎨 **Repérez le projet parent d’un coup d’œil.** Quand vous modifiez un projet, la liste Projet parent affiche chacun avec son icône et sa couleur.
+🎨 **Visualisez la mise en forme des titres.** Le texte mis en forme s’affiche pendant que vous modifiez un titre, sans les marqueurs Markdown. Les liens montrent leur nom plutôt que le Markdown complet.
 
-🎨 **Travaillez à côté d’une tâche ouverte.** Sur ordinateur, le volet d’une tâche ne bloque plus la page. Cliquez sur une autre tâche pour en changer, ou continuez à modifier la liste. Fermez avec Échap ou ✕.
+🎨 **Trouvez le bon projet parent.** Quand vous modifiez un projet, la liste Projet parent affiche l’icône et la couleur de chaque projet pour le retrouver plus facilement.
 
-🎨 **Des couleurs plus lisibles.** Le texte coloré ressort mieux, surtout en mode sombre, et les boutons gardent leur couleur avec un léger reflet au survol.
+🎨 **Travaillez à côté d’une tâche ouverte.** Sur ordinateur, le volet d’une tâche ne bloque plus la page. Cliquez sur une autre tâche pour en changer ou continuez à modifier la liste. Fermez le volet avec Échap ou ✕.
 
-🎨 **Vos projets dans votre ordre.** Un projet et la Boîte de réception affichent les tâches comme vous les avez rangées, comme dans Todoist. Choisissez Priorité ou un autre tri dans Affichage quand vous voulez.
+🎨 **Des couleurs d’accent plus lisibles.** Le texte coloré ressort mieux, surtout en mode sombre, et les boutons gardent leur couleur avec un léger reflet au survol.
 
-🎨 **L’app est plus rapide.**
+🎨 **Vos projets dans votre ordre.** Les projets et la Boîte de réception affichent les tâches comme vous les avez rangées, comme dans Todoist. Choisissez Priorité ou un autre tri dans Affichage quand vous voulez.
 
-🐛 **Les projets ont maintenant la bonne couleur dans la revue hebdomadaire.** Les graphiques de la revue hebdomadaire et du tableau de bord affichent désormais la couleur de chaque projet.
+🐛 **Les graphiques affichent les bonnes couleurs.** Les graphiques de projets de la revue hebdomadaire et du tableau de bord utilisent maintenant la couleur de chaque projet.
 
 🐛 **Vos listes suivent l’ordre de la barre latérale.** À date et priorité égales, Ma semaine, les tags et les filtres classent les tâches par projet, comme dans la barre latérale. Une tâche avec une heure passe devant.
 
@@ -52,15 +52,13 @@ Chaque ligne est marquée :
 
 🐛 **Le tri s’applique aux sous-tâches.** Triez une vue par date, priorité ou nom : les sous-tâches de chaque tâche suivent le même ordre.
 
-🐛 **Corrigez l’orthographe au clic droit.** Pendant que vous écrivez dans un champ d’une tâche en liste, le clic droit ouvre le menu du navigateur, avec les suggestions.
-
 🐛 **Retrouvez les commandes de mise en forme par leur nom.** Dans une description, tapez /h1, /h2, /quote, /code, /todo, /ul ou /ol pour trouver la commande correspondante dans les deux langues.
+
+🐛 **Corrigez l’orthographe au clic droit.** Pendant que vous écrivez dans un champ d’une tâche en liste, le clic droit ouvre le menu du navigateur, avec les suggestions.
 
 🐛 **Trouvez ou créez un tag depuis la vue Tableau.** Dans la colonne Tags, tapez pour trouver un tag ou en créer un sans ouvrir la tâche. Les tags s’ajoutent maintenant de la même façon partout, et Entrée choisit le premier résultat.
 
 🐛 **Plus confortable sur téléphone.** Les lignes du menu et les boutons sont plus faciles à toucher, les noms et les compteurs sont alignés. Une tâche ouverte affiche le nom complet de son projet et se ferme en glissant vers le bas depuis le haut de sa page.
-
-🐛 **Les images des nouveautés s’affichent plus vite.** Ouvrez les nouveautés depuis le menu du compte : les images de la dernière version se chargent maintenant en même temps que le texte.
 
 ## 2.47.0
 
