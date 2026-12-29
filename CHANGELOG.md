@@ -97,6 +97,8 @@ the control and understand the result without reading a second explanation.
 
 🆕 **Fold the columns of a board.** Collapse columns to make room for the ones you need. Expand them individually or all at once.
 
+🎨 **A new look for your sidebar.** Your account, notifications and Add task are now together at the bottom of the sidebar. Prefer them at the top? Choose their position in Settings → Sidebar.
+
 🎨 **See which icons sync with Todoist.** The icon selector for your projects shows which icons also appear in the official Todoist app, and which ones only stay in Enhanced.
 
 🎨 **A clearer, calmer look.** Task titles stand out, projects and tags are quieter, and boards and settings are tighter. New tasks name each option. Density and task style settings are gone: one well-spaced look.

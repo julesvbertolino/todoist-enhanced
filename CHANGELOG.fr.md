@@ -24,6 +24,8 @@ Chaque ligne est marquée :
 
 🆕 **Repliez les colonnes d’un tableau.** Repliez des colonnes pour faire de la place à celles dont vous avez besoin. Dépliez-les une par une ou toutes à la fois.
 
+🎨 **Un nouveau look pour votre barre latérale.** Votre compte, les notifications et l’ajout de tâche sont maintenant réunis en bas de la barre latérale. Vous les préférez en haut ? Choisissez leur position dans Paramètres → Barre latérale.
+
 🎨 **Repérez les icônes synchronisées avec Todoist.** Le sélecteur d’icônes de vos projets indique celles qui apparaissent aussi dans l’application Todoist, et celles qui restent dans Enhanced.
 
 🎨 **Une interface plus claire et plus calme.** Les titres ressortent, projets et tags sont plus discrets, tableaux et paramètres plus resserrés. La création nomme chaque option. Les réglages de densité et de style des tâches disparaissent au profit d’un seul affichage.
