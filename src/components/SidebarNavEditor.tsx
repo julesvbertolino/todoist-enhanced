@@ -21,6 +21,7 @@ export const ENTRY: Record<SidebarItemId, { icon: IconName; label: TranslationKe
   upcoming: { icon: 'upcoming', label: 'nav.upcoming' },
   someday: { icon: 'someday', label: 'nav.someday' },
   review: { icon: 'check', label: 'nav.review' },
+  goals: { icon: 'goal', label: 'nav.goals' },
   dashboard: { icon: 'trend', label: 'nav.dashboard' },
   logbook: { icon: 'tasks', label: 'insights.logbook' },
   matrix: { icon: 'dashboard', label: 'nav.matrix' },

@@ -142,6 +142,8 @@ export function readSettingsComment(
   const json = content.slice(SETTINGS_COMMENT_MARKER.length).trim();
   try {
     const value = JSON.parse(json);
+    // A newer schema may encode fields this client would otherwise reset.
+    if (value?.v !== undefined && value.v !== 1 && value.v !== 2) return null;
     return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
   } catch {
     return null;

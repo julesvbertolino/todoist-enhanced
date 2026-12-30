@@ -1,3 +1,4 @@
+import { GoalMenuItem, GoalProperty } from '@/features/goals/GoalMenu';
 import { inlineSpans } from '@/domain/inlineMarks';
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
 import { TodoistMark } from '../TodoistMark';
@@ -823,6 +824,7 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
                     <span><Icon name="clock" size="sm" /> {menuLabel(locale).title}</span>
                   </button>
                 )}
+                {!item.parent_id && <GoalMenuItem source={`t:${item.id}`} onClose={() => setMenuOpen(false)} />}
                 <button
                   className="opt"
                   onClick={() => {
@@ -1234,6 +1236,8 @@ export function TaskDetail({ taskId, onClose, onOpen }: TaskDetailProps) {
                 onChange={(next) => void assignTask(item.id, next)} />
             </div>
           )}
+
+          <GoalProperty item={item} />
 
           <div className="prop" data-prop="tags" {...propertyTip('tags', 'tip.tags')}>
             <span className="prophead">

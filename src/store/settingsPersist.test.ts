@@ -206,3 +206,17 @@ it('leaves legacy comments alone until a real change and never sends an oversize
   await state.ensurePreferencesTask();
   expect(sent).toHaveBeenCalledTimes(1);
 });
+
+it.each(['{"v":3,"zip":"opaque"}', '{', '{"v":"2"}'])('preserves unreadable settings and duplicates: %s', async payload => {
+  const unknown = accountSays(false, 10);
+  unknown.content = unknown.content.split('\n')[0] + '\n\n' + payload;
+  expect(readSettingsComment(unknown.content)).toBeNull();
+  start(true, unknown);
+  const state = useStore.getState();
+  await state.ensurePreferencesTask(true);
+  const valid = { ...accountSays(false, 1), id: 'other' };
+  useStore.setState({ snapshot: { ...state.snapshot, notes: { [valid.id]: valid, [unknown.id]: unknown } } });
+  await state.ensurePreferencesTask();
+  await state.ensurePreferencesTask(true);
+  expect(sent).not.toHaveBeenCalled();
+});

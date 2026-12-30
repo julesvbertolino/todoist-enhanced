@@ -83,7 +83,15 @@ the control and understand the result without reading a second explanation.
 
 ## 2.49.0
 
+🆕 **Set goals and see your progress.** Open Goals in the sidebar and choose the projects, sections or tasks that count. Each goal shows what is done and what is left. Follow up to five at a time, pause them, or mark them as achieved.
+
+🆕 **Focus mode allows you to tackle one task at a time.** Press Focus in your views and projects, or in “I have time”, to see a single task, a 25-minute timer and what comes next. Complete it, skip it or move it to tomorrow.
+
+🆕 **Sections can have descriptions.** Add a few words when you create a section, or later with Edit in its ••• menu. They stay on one line; hover over them, or tap on a phone, to read everything.
+
 🎨 **Sync more saved views.** Your settings and saved views take up less space in Todoist. Settings now warns you when you’re close to the sync limit.
+
+🐛 **Section menus open on phones.** Tap ••• beside a section’s title in a list to rename, move or archive it.
 
 ## 2.48.0
 

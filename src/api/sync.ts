@@ -153,6 +153,18 @@ function mergeStates(
   return JSON.stringify(values) === JSON.stringify(current) ? current : values;
 }
 
+/** Todoist's completed counts of one kind, from entries that also name sections and tasks. */
+export function mergeCounts(
+  current: Record<string, number> | undefined, info: SyncResponse['completed_info'], kind: 'project_id' | 'section_id', full: boolean,
+): Record<string, number> {
+  const next = {
+    ...(full ? {} : current),
+    ...Object.fromEntries((info ?? []).filter((entry) => entry[kind] && !entry.item_id && (kind === 'section_id' || !entry.section_id) && Number.isFinite(entry.completed_items))
+      .map((entry) => [entry[kind]!, entry.completed_items])),
+  };
+  return current && JSON.stringify(next) === JSON.stringify(current) ? current : next;
+}
+
 export function applySync(snapshot: Snapshot, response: SyncResponse): Snapshot {
   const full = response.full_sync;
   const removed = response.refreshedFolderWorkspaces ?? [];
@@ -162,11 +174,11 @@ export function applySync(snapshot: Snapshot, response: SyncResponse): Snapshot 
      full read as on an incremental one (#466). */
   const keepUnread = (response.failedFolderWorkspaces ?? []).length > 0;
   const folders = removed.length || keepUnread ? mergeCollection(snapshot.folders ?? {}, incomingFolders, true) : mergeCollection(snapshot.folders ?? {}, response.folders, full);
-  const counts = {
-    ...(full ? {} : snapshot.completedProjectCounts),
-    ...Object.fromEntries((response.completed_info ?? []).filter((info) => info.project_id && !info.section_id && !info.item_id && Number.isFinite(info.completed_items))
-      .map((info) => [info.project_id!, info.completed_items])),
-  };
+  const counts = mergeCounts(snapshot.completedProjectCounts, response.completed_info, 'project_id', full);
+  /* A copy kept from before section counts existed is not whole until it is
+     read in full: it stays absent rather than looking like zero. */
+  const sectionCounts = full || snapshot.completedSectionCounts
+    ? mergeCounts(snapshot.completedSectionCounts, response.completed_info, 'section_id', full) : undefined;
   return {
     folders,
     items: mergeCollection(snapshot.items, response.items, full),
@@ -188,7 +200,8 @@ export function applySync(snapshot: Snapshot, response: SyncResponse): Snapshot 
     collaboratorStates: mergeStates(snapshot.collaboratorStates ?? [], response.collaborator_states ?? response.collaborators_states, full),
     user: response.user && JSON.stringify(response.user) !== JSON.stringify(snapshot.user) ? response.user : snapshot.user,
     user_plan_limits: response.user_plan_limits ?? snapshot.user_plan_limits ?? null,
-    completedProjectCounts: JSON.stringify(counts) === JSON.stringify(snapshot.completedProjectCounts) ? snapshot.completedProjectCounts : counts,
+    completedProjectCounts: counts,
+    ...(sectionCounts ? { completedSectionCounts: sectionCounts } : {}),
     syncToken: response.sync_token,
     syncedAt: Date.now(),
   };

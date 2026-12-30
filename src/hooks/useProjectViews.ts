@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { useStore } from '@/store/store';
-import { viewPrefs } from '@/store/prefs';
+import { settingsCommentContent, SETTINGS_WARNING, SETTINGS_BUDGET, viewPrefs } from '@/store/prefs';
 import { useT } from '@/hooks/useT';
 import {
   MAIN_VIEW, MAX_VIEWS, activeTab, cloneSettings, moveTab, neighbourAfterDelete, newViewId, tabsOf, uniqueName,
@@ -32,14 +32,24 @@ export function useProjectViews(projectId: string) {
 
   const select = (id: string) => store().setActiveView(projectId, id);
 
+  function openNew(id: string) {
+    select(id);
+    const size = settingsCommentContent(store().prefs).length;
+    if (size >= SETTINGS_WARNING) {
+      store().toast(t(size > SETTINGS_BUDGET ? 'settings.syncPaused' : 'settings.syncWarning'), undefined, {
+        action: { label: t('settings.title'), run: () => { window.location.hash = '#/settings'; } },
+      });
+    }
+    return id;
+  }
+
   /** Makes a view with these settings and opens it; null when the project is full. */
   const add = (name: string, settings: Partial<ViewPrefs>): string | null => {
     if (tabs.length >= MAX_VIEWS) return null;
     const id = newViewId(tabs);
     store().setViewPrefs(keyOf(id), cloneSettings({ ...defaultViewPrefs(keyOf(id)), ...settings }));
     persist([...tabs, { id, name: uniqueName(tabs, name, t('views.panel')) }]);
-    select(id);
-    return id;
+    return openNew(id);
   };
 
   const rename = (id: string, name: string) => {
@@ -56,8 +66,7 @@ export function useProjectViews(projectId: string) {
     const next = [...tabs];
     next.splice(at + 1, 0, { id: copy, name: uniqueName(tabs, t('views.duplicateName', { name: from?.name ?? '' }), t('views.panel')) });
     persist(next);
-    select(copy);
-    return copy;
+    return openNew(copy);
   };
 
   const remove = (id: string) => {

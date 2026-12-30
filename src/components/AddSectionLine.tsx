@@ -1,11 +1,13 @@
+import { useState } from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { useStore } from '@/store/store';
+import { SectionForm } from './SectionNote';
 
 interface AddSectionLineProps {
   label: string;
   /** Identifies the position, so a dragged section can be dropped into it. */
   slotId: string;
-  onAdd: () => void;
+  onAdd: (name: string, description: string) => void;
 }
 
 /**
@@ -22,12 +24,15 @@ export function AddSectionLine({ label, slotId, onAdd }: AddSectionLineProps) {
      slots open up and show themselves for as long as a section is in flight. */
   const armed = useStore((s) => s.draggingSectionId !== null);
 
+  const [open, setOpen] = useState(false);
+  if (open) return <SectionForm onSave={onAdd} onClose={() => setOpen(false)} />;
+
   return (
     <div
       ref={setNodeRef}
       className={`addsection-slot${armed ? ' armed' : ''}${isOver ? ' over' : ''}`}
     >
-      <button className="addsection" onClick={onAdd} aria-label={label}>
+      <button className="addsection" onClick={() => setOpen(true)} aria-label={label}>
         <span className="addsection-rule" aria-hidden="true" />
         <span className="addsection-label">{label}</span>
         <span className="addsection-rule" aria-hidden="true" />

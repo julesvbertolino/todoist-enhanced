@@ -1,3 +1,4 @@
+import { Note, SectionForm } from './SectionNote';
 import { ProjectedTask } from './ProjectedTask';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
@@ -81,6 +82,7 @@ export function TaskGroup({
     });
   };
   const [menuOpen, setMenuOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
   const moreRef = useRef<HTMLButtonElement>(null);
   /* A real section is dragged by its grip, and by its whole heading when there
      is no room for a grip: held with a finger, or pulled with a mouse in a
@@ -126,7 +128,8 @@ export function TaskGroup({
       {sectionId && <SectionDropSlots id={sectionId} />}
       {/* A section just created has no name yet, and it is the heading that
           carries the field you name it in. */}
-      {(title || sectionId) && (
+      {editing && <SectionForm id={sectionId} onClose={() => setEditing(false)} />}
+      {(title || sectionId) && !editing && (
         <div className="gheadblock">
         <div className="ghead" ref={sectionId ? sectionDrag.setNodeRef : undefined} onPointerDown={sectionId ? headPress : undefined}>
           {/* A section is dragged by its own handle, so a click on the heading
@@ -216,11 +219,7 @@ export function TaskGroup({
                     anchor={moreRef.current}
                     onClose={() => setMenuOpen(false)}
                     onDelete={onDelete}
-                    onEdit={() => {
-                      const field = document.querySelector<HTMLInputElement>(`[data-section-name="${CSS.escape(sectionId)}"]`);
-                      field?.focus();
-                      field?.select();
-                    }}
+                    onEdit={() => setEditing(true)}
                   />
                 )}
               </>
@@ -228,6 +227,7 @@ export function TaskGroup({
           ) : null}
         </div>
 
+        {sectionId && !collapsed && <Note id={sectionId} />}
         </div>
       )}
 

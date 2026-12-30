@@ -10,10 +10,11 @@ import { useProjectPeople } from '@/hooks/useProjectPeople';
 import { useProjectCompleted } from '@/hooks/useProjectCompleted';
 import { InsightsButton } from '@/components/InsightsButton';
 import { HireNote } from '@/components/HireNote';
-import { useCallback, useEffect, useMemo, useRef, useState, Fragment } from 'react';
+import { useCallback, useEffect, useMemo, useState, Fragment } from 'react';
 import { PageHeader } from '@/components/PageHeader';
 import { SubtaskSortProvider, SubtasksProvider } from '@/components/TaskRow';
 import { DisplayMenu } from '@/components/DisplayMenu';
+import { Launch } from '@/components/Session';
 import { PomodoroButton } from '@/components/PomodoroButton';
 import { TaskGroup } from '@/components/TaskGroup';
 import { ModeSurface } from '@/components/ModeSurface';
@@ -36,7 +37,6 @@ import type { TaskPlacement } from '@/domain/dnd';
 import { useData } from '@/hooks/useData';
 import type { Item } from '@/domain/types';
 import { useStore } from '@/store/store';
-import { newUuid } from '@/api/commands';
 import { viewPrefs } from '@/store/prefs';
 import { applyFilters, groupRoots, pullQuick, sortItems } from '@/store/selectors';
 import { summariseLoad } from '@/domain/load';
@@ -128,39 +128,7 @@ function ProjectBody({
     if (ok) await removeSection(group.id);
   };
 
-  /* Two clicks in a row on the same seam must not leave two unnamed sections
-     with the cursor in neither (#186). */
-  const lastAdded = useRef(0);
-  const addSection = async (index: number) => {
-    const now = Date.now();
-    if (now - lastAdded.current < 700) return;
-    lastAdded.current = now;
-
-    /* The id is chosen here, before Todoist is asked: creating the section
-       only answers after the round trip, by which time the section already
-       has its real id and nothing is called by the temporary one. */
-    const id = newUuid();
-    const created = createSection(projectId, index, undefined, id);
-
-    /* The field does not exist until React has rendered the new section, and
-       one frame is not always enough. Poll briefly rather than guess a delay.
-       The section may be asked for by its temporary id or, if Todoist has
-       answered meanwhile, by the real one. */
-    let tries = 0;
-    const focus = () => {
-      const real = useStore.getState().resolvedIds[id];
-      const field = document.querySelector<HTMLInputElement>(
-        `[data-section-name="${id}"], [data-section-name="${real ?? id}"]`,
-      );
-      field?.focus();
-      field?.select();
-      // The click that created the section also re-renders the list around it,
-      // which hands focus back to the body; keep asking until it sticks.
-      if (document.activeElement !== field && tries++ < 30) setTimeout(focus, 30);
-    };
-    setTimeout(focus, 30);
-    await created;
-  };
+  const addSection = (index: number, name: string, description: string) => void createSection(projectId, index, name, description);
   /* The settings this page reads are those of its active saved view (#333). */
   const projectViews = useProjectViews(projectId);
   const viewKey = projectViews.activeKey;
@@ -409,6 +377,7 @@ function ProjectBody({
         )}
         actions={
           <>
+            <Launch page={viewKey} items={scoped} />
             <PomodoroButton />
             <DisplayMenu
               viewKey={viewKey}
@@ -468,7 +437,7 @@ function ProjectBody({
       {current.mode === 'list' && project.inbox_project && sections.length === 0 && !current.filters.showCompleted && !items.some((item) => item.project_id === projectId && !item.checked && !item.is_deleted) ? (
         <EmptyState view="inbox" onAdd={() => onAddTaskTo({ projectId })} />
       ) : current.mode === 'table' && current.group === 'none' ? (
-        <TableSurface viewKey={viewKey} childrenOf={childrenOf} onOpen={onOpen} onAddSection={(index) => void addSection(index)}
+        <TableSurface viewKey={viewKey} childrenOf={childrenOf} onOpen={onOpen} onAddSection={addSection}
           groups={[
             { items: looseItems, childrenOf, onOpen,
               dropTarget: { kind: 'section', sectionId: null, projectId }, reorderable: 'project', onAddTask: () => onAddTaskTo({ projectId }) },
@@ -496,7 +465,7 @@ function ProjectBody({
           /* The board is the project's sections side by side, so it can add
              one too, without a trip to the list (#108). */
           onAddSection={current.group === 'none'
-            ? (name) => { void createSection(projectId, sections.length, name); }
+            ? (...section) => addSection(sections.length, ...section)
             : undefined}
           addToGroup={(key) => {
             if (current.group === 'step') return () => onAddTaskTo({ projectId, labels: [stepLabel(key as Step)] });
@@ -543,7 +512,7 @@ function ProjectBody({
             <AddSectionLine
               label={t('section.add')}
               slotId={String(index)}
-              onAdd={() => void addSection(index)}
+              onAdd={(...section) => addSection(index, ...section)}
             />
             <TaskGroup
               title={group.title}
@@ -565,7 +534,7 @@ function ProjectBody({
           <AddSectionLine
             label={t('section.add')}
             slotId={String(sections.length)}
-            onAdd={() => void addSection(sections.length)}
+            onAdd={(...section) => addSection(sections.length, ...section)}
           />
         </div>
       ) : current.mode === 'list' && current.group === 'scheduled' ? (

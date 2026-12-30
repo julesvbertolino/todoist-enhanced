@@ -109,9 +109,6 @@ export function SettingsView() {
         </div>
 
       </div>
-      {size >= SETTINGS_WARNING && <p className="capalert" role="status">
-        {t(size > SETTINGS_BUDGET ? 'settings.syncPaused' : 'settings.syncWarning')}
-      </p>}
       <HireNote />
       <SurveyBanner />
 
@@ -190,6 +187,17 @@ export function SettingsView() {
                   </div>
                 </div>
               )}
+            </div>
+
+            <div className="setfcard settings-space" data-state={size > SETTINGS_BUDGET ? 'paused' : size >= SETTINGS_WARNING ? 'warning' : 'normal'}>
+              <div><strong>{t('settings.storageTitle')}</strong><span>{size.toLocaleString(intl)} / {SETTINGS_BUDGET.toLocaleString(intl)}</span></div>
+              <div className="space-track" role="meter" aria-label={t('settings.storageTitle')} aria-valuemin={0} aria-valuemax={SETTINGS_BUDGET} aria-valuenow={Math.min(size, SETTINGS_BUDGET)}>
+                <i style={{ width: Math.min(100, size / SETTINGS_BUDGET * 100) + '%' }} />
+              </div>
+              <small>{t('settings.storageReserve')}</small>
+              {size >= SETTINGS_WARNING && <p role="status">
+                {t(size > SETTINGS_BUDGET ? 'settings.syncPaused' : 'settings.syncWarning')}
+              </p>}
             </div>
 
             {/* Always there, and not dismissible: it is the one way the project

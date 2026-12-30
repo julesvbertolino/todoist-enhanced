@@ -349,7 +349,7 @@ export interface AppState {
   updateSectionFields: (id: string, args: Record<string, unknown>) => Promise<void>;
   /** Creates a section at `index` and hands back its id, so the caller can focus its name. */
   /** A new section at `index`, under `name` or the untitled placeholder the list's field then selects. */
-  createSection: (projectId: string, index: number, name?: string, tempId?: string) => Promise<string>;
+  createSection: (projectId: string, index: number, name: string, description?: string) => Promise<string>;
   /* `tempId` lets a caller know the new section's id before Todoist has
      answered, which this only does after the round trip (#186). */
   /** Moves a section, and the tasks in it, to a new position in its project. */

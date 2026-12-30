@@ -577,8 +577,8 @@ export const createStructureSlice: Slice<StructureSlice> = (_set, get) => ({
       return { ...snapshot, projects: { ...snapshot.projects, [id]: { ...project, ...args } } };
     });
   },
-  async createSection(projectId, index, name, wantedId) {
-    const tempId = wantedId ?? newUuid();
+  async createSection(projectId, index, name, description) {
+    const tempId = newUuid();
 
     /* The new section takes the clicked position, and everything from there
        down moves one place. Giving it the same order as an existing section
@@ -587,19 +587,16 @@ export const createStructureSlice: Slice<StructureSlice> = (_set, get) => ({
       .filter((s) => s.project_id === projectId && !s.is_archived && !s.is_deleted)
       .sort(bySectionOrder);
 
-    /* Todoist refuses a section with no name. It is created under a
-       placeholder the field then selects, so typing replaces it. */
-    const untitled = name?.trim() || translate(get().prefs.locale, 'section.untitled');
-
     const { orderKey, shifted } = placeSection(existing, index);
     const commands = [
       {
         type: 'section_add',
         uuid: newUuid(),
         temp_id: tempId,
-        args: orderKey
-          ? { name: untitled, project_id: projectId, order_key: orderKey }
-          : { name: untitled, project_id: projectId, section_order: index },
+        args: {
+          name, project_id: projectId, ...(description && { description }),
+          ...(orderKey ? { order_key: orderKey } : { section_order: index }),
+        },
       },
       ...shifted.map((section, offset) =>
         command('section_update', { id: section.id, section_order: index + offset + 1 })),
@@ -611,7 +608,7 @@ export const createStructureSlice: Slice<StructureSlice> = (_set, get) => ({
         sections[section.id] = { ...section, section_order: index + offset + 1 };
       });
       sections[tempId] = {
-        id: tempId, project_id: projectId, name: untitled,
+        id: tempId, project_id: projectId, name, description,
         section_order: index, order_key: orderKey, is_archived: false, is_deleted: false,
       };
       return { ...snapshot, sections };

@@ -20,6 +20,7 @@ import { ProjectMenu } from '@/components/ProjectMenu';
 import { PageHeader } from '@/components/PageHeader';
 import { SubtaskSortProvider, SubtasksProvider } from '@/components/TaskRow';
 import { DisplayMenu } from '@/components/DisplayMenu';
+import { Launch } from '@/components/Session';
 import { PomodoroButton } from '@/components/PomodoroButton';
 import { MatrixSurface } from '@/components/MatrixBoard';
 import { ModeSurface } from '@/components/ModeSurface';
@@ -291,6 +292,7 @@ function SimpleListBody({
         subtitle={filter ? <FilterDescription filter={filter} /> : undefined}
         actions={
           <>
+            <Launch page={viewKey} items={[...split.quick, ...dustSplit.dust, ...ordered]} />
             <PomodoroButton />
             <DisplayMenu
               viewKey={viewKey}

@@ -1,3 +1,4 @@
+import { attachToGoal, GoalChoice } from '@/features/goals/GoalMenu';
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Overlay } from './Overlay';
@@ -69,6 +70,7 @@ export function ProjectSheet({ target, onClose }: ProjectSheetProps) {
 
   const editing = target?.mode === 'edit' ? snapshot.projects[target.projectId] : undefined;
 
+  const [goal, setGoal] = useState('');
   const [name, setName] = useState('');
   const [color, setColor] = useState('charcoal');
   const [description, setDescription] = useState('');
@@ -110,6 +112,7 @@ export function ProjectSheet({ target, onClose }: ProjectSheetProps) {
       setIconOpen(false);
       return;
     }
+    setGoal('');
     setName('');
     setColor('charcoal');
     setDescription('');
@@ -232,6 +235,7 @@ export function ProjectSheet({ target, onClose }: ProjectSheetProps) {
         },
       );
       if (view !== 'list') setViewPrefs(`project:${id}`, { mode: view });
+      if (goal) void attachToGoal('p', id, goal);
       target.onCreated?.(id);
     }
     onClose();
@@ -335,6 +339,7 @@ export function ProjectSheet({ target, onClose }: ProjectSheetProps) {
         </div>
 
         <div className="pjrows">
+          {!isEdit && <GoalChoice row value={goal} onChange={setGoal} />}
           {/* Only worth asking when there is somewhere else for it to go. In an
               edit, changing it moves the project, with its tasks. */}
           {workspaces.length > 0 && (

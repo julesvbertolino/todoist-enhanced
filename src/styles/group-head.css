@@ -17,7 +17,13 @@
 }
 .addsection-col:hover{color:var(--text);border-color:var(--muted);background:var(--hover)}
 .addsection-col:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.addsection-form{gap:var(--s3)}
+.addsection-form{display:grid;gap:var(--s2);width:100%;margin:var(--s4) 0}
+.addsection-form.col{margin:0;align-content:start}
+/* In a table: the width in view, not the whole scrolled one. */
+.table-scroll:has(.addsection-form){container-type:inline-size}
+.task-table .addsection-form{position:sticky;left:0;width:calc(100cqw - 8px);margin-inline:4px;z-index:3}
+textarea.addsection-field{font-weight:400;line-height:1.5;resize:none;field-sizing:content;max-height:180px}
+@media(max-width:720px){.addsection-field{font-size:16px}.addsection-actions .btn{min-height:44px}}
 .addsection-field{
   width:100%;padding:7px 10px;border:1px solid var(--border-strong);border-radius:var(--r-ctl);
   background:var(--surface);color:var(--text);font:inherit;font-size:var(--fs-13);font-weight:700;
@@ -194,6 +200,11 @@
 .chead-title .gnamewrap[role="button"]:hover,.chead-title .gnamewrap[role="button"]:focus-visible,.chead-title .gnamearea:focus{background:var(--hover)}
 .chead-title .gnamewrap[role="button"]:hover,.chead-title .gnamearea:focus{background:var(--hover)}
 .ghead .gmore{opacity:1}
+/* On a phone the title's enlarged touch area lay over the menu button. */
+@media (hover:none),(max-width:720px){
+.ghead .gmore{position:relative;z-index:1}
+.ghead .gmore::after{content:"";position:absolute;inset:-9px}
+}
 .task-table .ghead{padding-left:calc(var(--fz-check) + 6px)}
 .board-section-grip{border:0;background:none;color:var(--muted);cursor:grab;padding:2px;touch-action:none}
 .board-section-slot{position:absolute;top:0;bottom:0;width:50%;pointer-events:none;z-index:3}

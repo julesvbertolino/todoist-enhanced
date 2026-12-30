@@ -102,7 +102,7 @@ export function PomodoroFocus() {
 
 const FOCUSABLE = 'button, [href], input, textarea, select, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 
-function TaskPanel({ item }: { item: Item }) {
+export function TaskPanel({ item, queue }: { item: Item; queue?: boolean }) {
   const { t, locale } = useT();
   const { childrenOf } = useData();
   const updateTask = useStore((s) => s.updateTask);
@@ -195,6 +195,7 @@ function TaskPanel({ item }: { item: Item }) {
           {minutes !== null && <span><Icon name="clock" size="sm" />{formatDuration(minutes, locale)}</span>}
         </p>
       )}
+      {queue && <Properties item={item} />}
       <div className="pomo-fs-desc">
       {editing ? (
         <DescriptionEditor
@@ -237,5 +238,20 @@ function TaskPanel({ item }: { item: Item }) {
         </div>
       )}
     </article>
+  );
+}
+
+/** Deadline and tags in the queue: two tags, then the rest on demand. */
+function Properties({ item }: { item: Item }) {
+  const { t, locale } = useT();
+  const [all, setAll] = useState(false);
+  const labels = item.labels.filter((label) => !label.startsWith('est-'));
+  if (!labels.length && !item.deadline) return null;
+  return (
+    <div className="ast-props">
+      {item.deadline && <span><Icon name="deadline" size="sm" />{new Date(`${item.deadline.date}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}</span>}
+      {labels.slice(0, all ? undefined : 2).map((label) => <span key={label}><Icon name="tag" size="sm" />{label}</span>)}
+      {labels.length > 2 && <button aria-expanded={all} onClick={() => setAll(!all)}>{all ? t('session.fewer') : `+${labels.length - 2}`}</button>}
+    </div>
   );
 }

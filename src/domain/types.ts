@@ -330,6 +330,8 @@ export interface Snapshot {
   user: TodoistUser | null;
   user_plan_limits?: UserPlanLimits | null;
   completedProjectCounts?: Record<string, number>;
+  /** Absent in a snapshot saved before 2.49: a goal's page then asks for it once. */
+  completedSectionCounts?: Record<string, number>;
   syncToken: string;
   syncedAt: number | null;
 }
@@ -460,6 +462,7 @@ export type ViewId =
   /** Every saved filter, to open or star. */
   | 'filters'
   | 'matrix'
+  | 'goals'
   | 'insights'
   | 'search';
 

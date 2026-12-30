@@ -363,6 +363,7 @@ export function Sidebar({
       case 'upcoming': return navItem('upcoming', 'upcoming', 'nav.upcoming', 0);
       case 'someday': return navItem('someday', 'someday', 'nav.someday', counts?.someday ?? 0, { kind: 'someday' });
       case 'review': return navItem('review', 'check', 'nav.review', 0);
+      case 'goals': return navItem('goals', 'goal', 'nav.goals', 0);
       case 'dashboard':
         return navItem('insights', 'trend', 'nav.dashboard', 0, undefined,
           { current: route.view === 'insights' && !insightsOnLogbook });

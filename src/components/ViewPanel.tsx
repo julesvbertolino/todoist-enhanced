@@ -7,8 +7,8 @@ import { VIEW_MODES } from '@/components/viewModes';
 import { useConfirm } from '@/components/overlays/Confirm';
 import { useT } from '@/hooks/useT';
 import { useStore } from '@/store/store';
-import { viewPrefs } from '@/store/prefs';
-import { cloneSettings } from '@/domain/projectViews';
+import { settingsCommentContent, SETTINGS_WARNING, SETTINGS_BUDGET, viewPrefs } from '@/store/prefs';
+import { cloneSettings, newViewId, uniqueName } from '@/domain/projectViews';
 import { defaultViewPrefs, type ViewPrefs } from '@/domain/types';
 import type { TranslationKey } from '@/i18n';
 import type { ProjectViewsApi } from '@/hooks/useProjectViews';
@@ -59,8 +59,17 @@ export function NewViewPanel({ api, anchor, onClose }: { api: ProjectViewsApi; a
   const prefs = useStore((s) => s.prefs);
   const [name, setName] = useState('');
   const [draft, setDraft] = useState<ViewPrefs>(() => defaultViewPrefs(api.keyOf('draft')));
+  const candidate = name || t(`toolbar.${draft.mode}` as TranslationKey);
+  const [id] = useState(() => newViewId(api.tabs));
+  const size = settingsCommentContent({
+    ...prefs, listFullWidth: draft.fullWidth ?? prefs.listFullWidth,
+    views: { ...prefs.views, [api.keyOf(id)]: draft },
+    projectViews: { ...prefs.projectViews, [api.projectId]: {
+      tabs: [...api.tabs, { id, name: uniqueName(api.tabs, candidate, t('views.panel')) }],
+    } },
+  }).length;
   const create = () => {
-    api.add(name || t(`toolbar.${draft.mode}` as TranslationKey), draft);
+    api.add(candidate, draft);
     onClose();
   };
   return (
@@ -73,6 +82,10 @@ export function NewViewPanel({ api, anchor, onClose }: { api: ProjectViewsApi; a
           <RoundAction icon="check" label={t('views.create')} kind="primary" onClick={create} />
         </div>
       </div>
+      {size >= SETTINGS_WARNING && <div role="status" className={`view-warning${size > SETTINGS_BUDGET ? ' over' : ''}`}>
+        <strong>{t('settings.storageTitle')} · {size.toLocaleString(prefs.locale)} / {SETTINGS_BUDGET.toLocaleString(prefs.locale)}</strong>
+        {t(size > SETTINGS_BUDGET ? 'settings.willPause' : 'settings.syncWarning')}
+      </div>}
       <ViewBody api={api} name={name} onName={setName} onNameEnter={create} value={draft} onChange={(patch) => setDraft((now) => ({ ...now, ...patch }))} />
     </AnchoredPanel>
   );

@@ -421,6 +421,8 @@ export const createPreferencesSlice: Slice<PreferencesSlice> = (set, get) => ({
       }
 
       if (!stillOwner()) return;
+      // A newer or broken comment must never be treated as a stale duplicate.
+      if (comments.some(note => !readSettingsComment(note.content))) return;
       const [current, ...duplicates] = comments;
       const prefs = get().prefs;
       const content = settingsCommentContent(prefs);

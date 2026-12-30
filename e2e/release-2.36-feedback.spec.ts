@@ -18,7 +18,7 @@ test('an empty project keeps section creation and exposes it in the project menu
   await expect(field).toBeFocused();
   await field.fill('Ideas');
   await field.press('Enter');
-  await expect(field).toHaveValue('Ideas');
+  await expect(active.locator('[data-value="Ideas"]')).toHaveCount(1);
 });
 
 test('the current changelog contains this release independently of 2.35', async ({ demo: page }) => {
@@ -40,5 +40,5 @@ test('a project sidebar menu opens inline section creation in that project', asy
   await expect(field).toBeFocused();
   await field.fill('Planning');
   await field.press('Enter');
-  await expect(field).toHaveValue('Planning');
+  await expect(page.locator('.screen.active').locator('[data-value="Planning"]')).toHaveCount(1);
 });
