@@ -15,7 +15,7 @@ import { useTodoistLinks } from './hooks/useTodoistLinks';
 const Issues = lazy(() => import('./components/overlays/Issues').then((module) => ({ default: module.Issues })));
 const Search = lazy(() => import('./components/overlays/Search').then((module) => ({ default: module.Search })));
 const Shortcuts = lazy(() => import('./components/overlays/Shortcuts').then((module) => ({ default: module.Shortcuts })));
-import { InsightsPanel } from './components/overlays/InsightsPanel';
+const InsightsPanel = lazy(() => import('./components/overlays/InsightsPanel').then((module) => ({ default: module.InsightsPanel })));
 import { unreadCount } from './domain/notifications';
 import { ProjectSheet, type ProjectSheetTarget } from './components/overlays/ProjectSheet';
 const Unestimated = lazy(() => import('./components/overlays/Unestimated').then((module) => ({ default: module.Unestimated })));
@@ -779,6 +779,9 @@ function AppShell({
   placement, setPlacement,
 }: ShellProps) {
   const { t, locale } = useT();
+  /* Fetched on first use, then kept so that it can play its way out. */
+  const insightsUsed = useRef(false);
+  if (insightsOpen) insightsUsed.current = true;
   /* The navigation answers a click at once; the page it leads to is drawn
      behind it, and a second click starts over rather than waiting (#514).
      Everything that describes the page on screen follows the page. */
@@ -1180,7 +1183,7 @@ function AppShell({
       {(phone || sidebarCollapsed) && <UpdateCard floating />}
       <InstallPrompt />
 
-      <InsightsPanel
+      {insightsUsed.current && <Suspense fallback={null}><InsightsPanel
         /* The Inbox is a project too, and gets the same totals as one (#239). */
         projectId={insightsProject}
         viewKey={insightsProject ? undefined : route.view === 'label' ? `label:${route.id}` : route.view === 'filter' ? `filter:${route.id}` : route.view}
@@ -1189,7 +1192,7 @@ function AppShell({
         contextLabel={contextLabel}
         items={insightsProject ? rootItems(openItems(snapshot)).filter((item) => item.project_id === insightsProject) : contextItems}
         onOpenTask={openTask}
-      />
+      /></Suspense>}
     </div>
   );
 }
