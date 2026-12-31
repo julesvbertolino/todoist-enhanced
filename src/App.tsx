@@ -1,3 +1,4 @@
+import { Session } from './components/Session';
 import { PropertiesPrototype } from './components/PropertiesPrototype';
 import { screenTop } from '@/hooks/usePageActions';
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
@@ -14,10 +15,10 @@ import { useTodoistLinks } from './hooks/useTodoistLinks';
 const Issues = lazy(() => import('./components/overlays/Issues').then((module) => ({ default: module.Issues })));
 const Search = lazy(() => import('./components/overlays/Search').then((module) => ({ default: module.Search })));
 const Shortcuts = lazy(() => import('./components/overlays/Shortcuts').then((module) => ({ default: module.Shortcuts })));
-import { InsightsPanel } from './components/overlays/InsightsPanel';
+const InsightsPanel = lazy(() => import('./components/overlays/InsightsPanel').then((module) => ({ default: module.InsightsPanel })));
 import { unreadCount } from './domain/notifications';
 import { ProjectSheet, type ProjectSheetTarget } from './components/overlays/ProjectSheet';
-import { Unestimated } from './components/overlays/Unestimated';
+const Unestimated = lazy(() => import('./components/overlays/Unestimated').then((module) => ({ default: module.Unestimated })));
 import { ConfirmProvider } from './components/overlays/Confirm';
 import { Overlay } from './components/overlays/Overlay';
 import { IconTooltips } from './components/IconTooltips';
@@ -37,11 +38,13 @@ const ActivityView = lazy(() => import('./views/ActivityView').then((module) => 
 const InsightsView = lazy(() => import('./views/InsightsView').then((module) => ({ default: module.InsightsView })));
 const ReviewView = lazy(() => import('./views/ReviewView').then((module) => ({ default: module.ReviewView })));
 const SettingsView = lazy(() => import('./views/SettingsView').then((module) => ({ default: module.SettingsView })));
+const GoalsView = lazy(() => import('./features/goals/GoalsView').then((module) => ({ default: module.GoalsView })));
 const EisenhowerView = lazy(() => import('./views/EisenhowerView').then((module) => ({ default: module.EisenhowerView })));
 import { ConnectView } from './views/ConnectView';
 const EstimateStorageDialog = lazy(() => import('./components/overlays/EstimateStorageDialog').then((module) => ({ default: module.EstimateStorageDialog })));
 const EstimateConversion = lazy(() => import('./components/overlays/EstimateConversion').then((module) => ({ default: module.EstimateConversion })));
 const Walkthrough = lazy(() => import('./components/overlays/Walkthrough').then((module) => ({ default: module.Walkthrough })));
+import { GoalPickerHost } from './features/goals/GoalMenu';
 import { PomodoroFocus } from './components/overlays/PomodoroFocus';
 const ShareSheet = lazy(() => import('./components/overlays/ShareSheet').then((module) => ({ default: module.ShareSheet })));
 const RecapChoice = lazy(() => import('./components/overlays/RecapChoice').then((module) => ({ default: module.RecapChoice })));
@@ -518,7 +521,9 @@ export function App() {
       </Suspense>}
       {/* Fetched on first use, then kept so that it can play its way out. */}
       {shareUsed.current && <Suspense fallback={null}><ShareSheet projectId={shareProject} onClose={() => setShareProject(null)} /></Suspense>}
+      <Session />
       <PomodoroFocus />
+      <GoalPickerHost />
       <MacUpdateCard enabled={!QUICK_ADD && ready && (connected || demo) && !tourOpen && !walkthroughOpen && !whatsNew} />
       {!QUICK_ADD && ready && (connected || demo) && <YearlyRecapEntry />}
       {(connected || demo) && <ProjectLogHost onOpen={setOpenTaskId} />}
@@ -774,6 +779,9 @@ function AppShell({
   placement, setPlacement,
 }: ShellProps) {
   const { t, locale } = useT();
+  /* Fetched on first use, then kept so that it can play its way out. */
+  const insightsUsed = useRef(false);
+  if (insightsOpen) insightsUsed.current = true;
   /* The navigation answers a click at once; the page it leads to is drawn
      behind it, and a second click starts over rather than waiting (#514).
      Everything that describes the page on screen follows the page. */
@@ -1004,6 +1012,7 @@ function AppShell({
           {route.view === 'project' && route.id && (
             <ProjectView projectId={route.id} revealSectionId={route.sectionId} {...viewProps} />
           )}
+          {route.view === 'goals' && <GoalsView id={route.id} onOpen={openTask} />}
           {route.view === 'review' && <ReviewView onOpen={openTask} />}
           {route.view === 'activity' && <ActivityView onOpen={openTask} />}
           {route.view === 'insights' && <InsightsView onOpen={openTask} />}
@@ -1163,18 +1172,18 @@ function AppShell({
           />
         </div>
       </Overlay>
-      <Unestimated
+      {unestimatedOpen && <Suspense fallback={null}><Unestimated
         open={unestimatedOpen}
         onClose={() => { setUnestimatedOpen(false); setUnestimatedFor(null); }}
         items={unestimatedItems}
         onOpen={openTask}
-      />
+      /></Suspense>}
       <BulkBar />
       {/* Where the sidebar's line cannot be seen, the new version is announced on its own. */}
       {(phone || sidebarCollapsed) && <UpdateCard floating />}
       <InstallPrompt />
 
-      <InsightsPanel
+      {insightsUsed.current && <Suspense fallback={null}><InsightsPanel
         /* The Inbox is a project too, and gets the same totals as one (#239). */
         projectId={insightsProject}
         viewKey={insightsProject ? undefined : route.view === 'label' ? `label:${route.id}` : route.view === 'filter' ? `filter:${route.id}` : route.view}
@@ -1183,7 +1192,7 @@ function AppShell({
         contextLabel={contextLabel}
         items={insightsProject ? rootItems(openItems(snapshot)).filter((item) => item.project_id === insightsProject) : contextItems}
         onOpenTask={openTask}
-      />
+      /></Suspense>}
     </div>
   );
 }

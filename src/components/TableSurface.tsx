@@ -23,7 +23,7 @@ import type { TaskGroupProps } from './TaskGroup';
 export function TableSurface({ groups, viewKey, childrenOf, onOpen, onAddSection }: {
   groups: Array<TaskGroupProps>; viewKey: string; childrenOf: (id: string) => Item[]; onOpen: (id: string) => void;
   /** A project's table: the first group is the tasks in no section, the others are its sections; the seam between two sections can make a new one. */
-  onAddSection?: (index: number) => void;
+  onAddSection?: (index: number, name: string, description: string) => void;
 }) {
   const { t, locale } = useT();
   const prefs = useStore((s) => s.prefs);
@@ -115,12 +115,12 @@ export function TableSurface({ groups, viewKey, childrenOf, onOpen, onAddSection
           const groupChildren = group.childrenOf ?? childrenOf;
           const sorted = sortItems(group.items, current.sort, groupChildren, group.reorderable || 'project', snapshot, prefs.workspaceOrder);
           return <Fragment key={`${group.sectionId ?? group.title ?? ''}-${index}`}>
-            {onAddSection && index > 0 && <AddSectionLine label={t('section.add')} slotId={String(index - 1)} onAdd={() => onAddSection(index - 1)} />}
+            {onAddSection && index > 0 && <AddSectionLine label={t('section.add')} slotId={String(index - 1)} onAdd={(...section) => onAddSection(index - 1, ...section)} />}
             <TaskGroup {...group} viewKey={viewKey}
               items={current.tableDescending ? sorted.reverse() : sorted} childrenOf={groupChildren} onOpen={onOpen} keepWhenEmpty />
           </Fragment>;
         })}
-        {onAddSection && <AddSectionLine label={t('section.add')} slotId={String(groups.length - 1)} onAdd={() => onAddSection(groups.length - 1)} />}
+        {onAddSection && <AddSectionLine label={t('section.add')} slotId={String(groups.length - 1)} onAdd={(...section) => onAddSection(groups.length - 1, ...section)} />}
         <footer className="table-footer"><span>{t('metrics.tasks', { count: summary.taskCount })} · {formatDuration(total, locale)}</span></footer>
       </div>
     </div>

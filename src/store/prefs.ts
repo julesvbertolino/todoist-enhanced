@@ -1,4 +1,5 @@
 import type { Locale } from '@/i18n';
+import { defaultViewNames } from '@/i18n/viewNames';
 import { DEFAULT_COMPLETION_CHOICE, isCompletionChoice, type CompletionChoice } from '@/lib/completionSound';
 import type { EstimateStorage, ViewId } from '@/domain/types';
 import { DEFAULT_MONTH_LABEL, DEFAULT_WEEK_LABEL, defaultViewPrefs, type ViewPrefs } from '@/domain/types';
@@ -7,7 +8,7 @@ import { defaultCapacity, type DailyCapacity } from '@/domain/load';
 import { DATE_FORMATS, type DateFormat } from '@/domain/dates';
 import { DEFAULT_DUST_MONTHS, isDustMonths, type DustMonths } from '@/domain/views';
 import { defaultSidebarNav, readSidebarNav, type SidebarNav } from '@/domain/sidebar';
-import { isViewKey, readProjectViews, readStringMap, type ProjectViews } from '@/domain/projectViews';
+import { MAIN_VIEW, isViewKey, readProjectViews, readStringMap, type ProjectViews } from '@/domain/projectViews';
 import {
   defaultDetailOrder, defaultTaskFields, readDetailOrder, readTaskFields, type DetailChip, type TaskFields,
 } from '@/domain/taskDetails';
@@ -83,60 +84,67 @@ export function syncedPreferences(prefs: Preferences): SyncedPreferences {
       ...(isViewKey(key) ? { filters: view.filters } : {}),
     }]);
   const sortedViews = Object.fromEntries(Object.entries(projectViews).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
-  return fitToComment({ ...rest, projectViews: sortedViews, views: Object.fromEntries(projectViews_) });
+  return { ...rest, projectViews: sortedViews, views: Object.fromEntries(projectViews_) };
 }
 
-/**
- * Todoist refuses a comment longer than 15,000 characters (INVALID_ARGUMENT_VALUE),
- * and the views of every page ever opened on a device pile up in the settings.
- * Over the budget, the least precious part goes first: the filters of saved
- * views, then the views at the end of the list, so the comment is always
- * accepted. The same cut is made when comparing, so nothing is rewritten for it.
- */
+// Keep the margin below Todoist's 15,000 characters. Truncating a v2
+// comment would reset the omitted views on every other device.
 export const SETTINGS_BUDGET = 13_000;
-function fitToComment(synced: SyncedPreferences): SyncedPreferences {
-  const size = (value: SyncedPreferences) => JSON.stringify({ ...value, savedAt: 0 }).length + SETTINGS_COMMENT_MARKER.length + 2;
-  if (size(synced) <= SETTINGS_BUDGET) return synced;
-  let views = Object.fromEntries(Object.entries(synced.views).map(([key, view]) => {
-    const { filters: _filters, ...bare } = view;
-    return [key, bare];
-  })) as SyncedPreferences['views'];
-  const keys = Object.keys(views);
-  let fitted = { ...synced, views };
-  while (keys.length > 0 && size(fitted) > SETTINGS_BUDGET) {
-    delete views[keys.pop()!];
-    views = { ...views };
-    fitted = { ...synced, views };
+export const SETTINGS_WARNING = 12_000;
+type StoredView = Omit<Partial<SyncedView>, 'filters'> & { filters?: Partial<ViewPrefs['filters']> };
+type StoredSettings = Omit<Partial<SyncedPreferences>, 'views'> & {
+  views?: Record<string, StoredView>;
+  savedAt?: number;
+  v?: number;
+};
+
+function differences<T extends object>(value: T, defaults: T): Partial<T> {
+  return Object.fromEntries(Object.entries(value).filter(([key, part]) =>
+    part !== defaults[key as keyof T] && canonical(part) !== canonical(defaults[key as keyof T]))) as Partial<T>;
+}
+
+// v2 omissions follow future defaults. Older clients keep their local
+// values instead, so a reset may only reach them after they upgrade.
+function compactPreferences(prefs: Preferences): StoredSettings {
+  const { views, projectViews, ...general } = syncedPreferences(prefs);
+  // A fixed baseline lets an English account override a French browser.
+  const stored: StoredSettings = { ...differences(general, defaultPreferences('en')), v: 2 };
+  for (const [key, { filters, ...display }] of Object.entries(views)) {
+    const { filters: base, mode, group, sort } = defaultViewPrefs(key);
+    const delta: StoredView = differences(display, {
+      mode, group, sort, showCompleted: base.showCompleted, showSubtasks: base.showSubtasks,
+    });
+    if (filters) {
+      const { showCompleted: _done, showSubtasks: _sub, ...changed } = differences(filters, base);
+      if (Object.keys(changed).length) delta.filters = changed;
+    }
+    if (Object.keys(delta).length) (stored.views ??= {})[key] = delta;
   }
-  return fitted;
+  for (const [id, project] of Object.entries(projectViews)) {
+    const [tab] = project.tabs;
+    if (project.tabs.length === 1 && tab.id === MAIN_VIEW && tab.name === defaultViewNames[prefs.locale]) continue;
+    (stored.projectViews ??= {})[id] = project;
+  }
+  return stored;
 }
 
-/** The settings as the comment holds them: what travels, and when it was written. */
-type StoredSettings = SyncedPreferences & { savedAt?: number };
+export const settingsKey = (prefs: Preferences): string => canonical(compactPreferences(prefs));
 
-/**
- * The comment's text: the marker line, then the settings as one line of JSON,
- * stamped with the time they were written. Todoist keeps no edit date on a
- * comment, and the stamp is what says which of two comments is the current
- * one if an account ever ends up with more than one.
- */
 export function settingsCommentContent(prefs: Preferences, savedAt = Date.now()): string {
-  const stored: StoredSettings = { ...syncedPreferences(prefs), savedAt };
-  return `${SETTINGS_COMMENT_MARKER}\n\n${JSON.stringify(stored)}`;
+  return SETTINGS_COMMENT_MARKER + '\n\n' + canonical({ ...compactPreferences(prefs), savedAt });
 }
-
-/** What would be written, as one comparable text. */
-export const settingsKey = (prefs: Preferences): string => JSON.stringify(syncedPreferences(prefs));
 
 /** The settings a comment carries, with their stamp, or null if it is not ours. */
 export function readSettingsComment(
   content: string,
-): (Partial<SyncedPreferences> & { savedAt?: number }) | null {
+): StoredSettings | null {
   if (!content.startsWith(SETTINGS_COMMENT_MARKER)) return null;
   const json = content.slice(SETTINGS_COMMENT_MARKER.length).trim();
   try {
     const value = JSON.parse(json);
-    return value && typeof value === 'object' ? value : null;
+    // A newer schema may encode fields this client would otherwise reset.
+    if (value?.v !== undefined && value.v !== 1 && value.v !== 2) return null;
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
   } catch {
     return null;
   }
@@ -149,8 +157,9 @@ export function readSettingsComment(
 export function settingsCommentMatches(content: string, prefs: Preferences): boolean {
   const stored = readSettingsComment(content);
   if (!stored) return false;
-  const { savedAt: _stamp, ...rest } = stored;
-  return canonical(rest) === canonical(syncedPreferences(prefs));
+  // A 2.48 client can carry v through while writing full settings.
+  // Normalise both forms so mixed versions never rewrite for format alone.
+  return settingsKey(mergeSynced(defaultPreferences('en'), stored, 'en')) === settingsKey(prefs);
 }
 
 /* Key order says nothing: a version that knows a setting and one that only
@@ -165,17 +174,31 @@ const canonical = (value: unknown) => JSON.stringify(value, (_key, part) => part
  */
 export function mergeSynced(
   local: Preferences,
-  remote: Partial<SyncedPreferences> & { savedAt?: number },
+  remote: StoredSettings,
   locale: Locale,
 ): Preferences {
-  const { views: remoteViews, savedAt: _stamp, ...settings } = remote;
+  const { views: remoteViews, savedAt: _stamp, v, ...changes } = remote;
+  const compact = (v ?? 1) >= 2;
+  const settings = compact ? { ...defaultPreferences('en'), ...changes } : changes;
   const legacyMatrixHorizon = settings.eisenhowerHorizon ?? (settings.eisenhowerEnabled
     ? (settings.eisenhowerShowFuture ? 'all' : 'today') : local.eisenhowerHorizon);
   const hydrated = hydratePreferences({ ...local, ...settings, eisenhowerHorizon: legacyMatrixHorizon, views: undefined, estimateStorage: settings.estimateStorage ?? null }, locale);
   const views = { ...local.views };
+  // Reset only shared fields. Table widths and ordinary page filters stay local.
+  if (compact) {
+    for (const [key, view] of Object.entries(views)) {
+      const base = defaultViewPrefs(key);
+      views[key] = {
+        ...view, ...base, calendar: undefined, matrix: undefined,
+        filters: isViewKey(key) ? base.filters : {
+          ...view.filters, showCompleted: base.filters.showCompleted, showSubtasks: base.filters.showSubtasks,
+        },
+      };
+    }
+  }
   for (const [key, shared] of Object.entries(remoteViews ?? {})) {
     if (!shared) continue;
-    const mine = local.views[key] ?? defaultViewPrefs(key);
+    const mine = views[key] ?? defaultViewPrefs(key);
     views[key] = {
       ...mine,
       mode: knownMode(shared.mode, mine.mode),
@@ -191,7 +214,7 @@ export function mergeSynced(
       },
     };
   }
-  return { ...hydrated, sidebarCollapsed: local.sidebarCollapsed, views };
+  return { ...hydrated, sidebarCollapsed: local.sidebarCollapsed, activeViews: local.activeViews, views };
 }
 
 /** The views that make sense as a landing page: no view that needs an id. */

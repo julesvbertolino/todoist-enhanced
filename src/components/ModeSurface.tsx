@@ -1,3 +1,4 @@
+import { Note, SectionForm } from './SectionNote';
 import { LoadRing } from './LoadRing';
 import { reorderRelative } from '@/domain/order';
 import { SectionMenu } from './SectionMenu';
@@ -68,7 +69,7 @@ interface ModeSurfaceProps {
    * the last one (#108). Only a project's board, grouped by its sections,
    * has sections to add to.
    */
-  onAddSection?: (name: string) => Promise<void> | void;
+  onAddSection?: (name: string, description: string) => Promise<void> | void;
   /**
    * Groups a list leads with, above whatever it was grouped by (the Quick
    * group, #154). A board has no such lead, and never draws one.
@@ -305,6 +306,7 @@ function BoardSurface(props: ModeSurfaceProps) {
      counted, because how many columns fit depends on the window. */
   /* The column that adds a section is a column like the others as far as the
      page is concerned: it takes a whole place, never half of one (#99). */
+  const [editingSection, setEditingSection] = useState<string | null>(null);
   const slots = columns.length + (props.onAddSection ? 1 : 0);
   useEffect(() => {
     const board = boardRef.current;
@@ -472,6 +474,7 @@ function BoardSurface(props: ModeSurfaceProps) {
             {collapsed.includes(column.id) ? <button className="board-rail" data-collapse-id={column.id} aria-expanded="false" aria-label={t('nav.expandGroup', { name: column.title })} onClick={() => setColumnCollapsed(column.id, false)}>
               <Icon name="arrow-right" size="sm" /><strong>{column.title}</strong><small>{load.taskCount}</small>
             </button> : <>
+            {editingSection === column.id ? <SectionForm id={column.id} onClose={() => setEditingSection(null)} /> : <>
             <BoardSectionHeader id={column.onRename ? column.id : undefined}>
               <button className="iconbtn sm board-collapse" data-collapse-id={column.id} aria-expanded="true" aria-label={t('nav.collapseGroup', { name: column.title })} onClick={() => setColumnCollapsed(column.id, true)}><Icon name="caret" size="sm" /></button>
               <div className="chead-title">
@@ -487,13 +490,16 @@ function BoardSurface(props: ModeSurfaceProps) {
                 ) : (
                   <strong>{column.title}</strong>
                 )}
+                {column.onRename && <span className="ast-count">{load.taskCount}</span>}
                 <small className={load.level === 'over' ? 'over' : undefined}>
                   {column.dropTarget?.kind === 'day' && <LoadRing percentage={load.percentage} />} {[t('metrics.tasks', { count: load.taskCount }), ...parts].join(' · ')}
                 </small>
               </div>
               {column.action}
-              {column.onDelete && column.dropTarget?.kind === 'section' && <BoardSectionMenu id={column.id} name={column.title} projectId={column.dropTarget.projectId} onDelete={column.onDelete} />}
+              {column.onDelete && column.dropTarget?.kind === 'section' && <BoardSectionMenu id={column.id} name={column.title} projectId={column.dropTarget.projectId} onDelete={column.onDelete} onEdit={() => setEditingSection(column.id)} />}
             </BoardSectionHeader>
+            {columns.some((c) => c.onRename) && <Note id={column.onRename ? column.id : undefined} board />}
+            </>}
             {/* A column is a list its cards take a place in, like a list's
                 group: the place follows the pointer between the cards (#20).
                 Its heading and its "Add task" stay put; the cards between
@@ -548,7 +554,7 @@ function BoardSurface(props: ModeSurfaceProps) {
         })}
         {props.onAddSection && (
           <AddSectionColumn
-            onAdd={(name) => {
+            onAdd={(...section) => {
               const board = boardRef.current;
               if (board) {
                 beforeAddScroll.current = board.scrollLeft;
@@ -556,7 +562,7 @@ function BoardSurface(props: ModeSurfaceProps) {
                 board.style.scrollSnapType = 'none';
                 board.style.overflowAnchor = 'none';
               }
-              return props.onAddSection!(name);
+              return props.onAddSection!(...section);
             }}
             onAdded={() => {
               /* Replace Add in the current viewport with the new section.
@@ -606,57 +612,14 @@ function BoardSurface(props: ModeSurfaceProps) {
  */
 function AddSectionColumn({
   onAdd, onAdded,
-}: { onAdd: (name: string) => Promise<void> | void; onAdded: () => void }) {
+}: { onAdd: (name: string, description: string) => Promise<void> | void; onAdded: () => void }) {
   const { t } = useT();
   const [editing, setEditing] = useState(false);
-  const [name, setName] = useState('');
-  const fieldRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => { if (editing) fieldRef.current?.focus({ preventScroll: true }); }, [editing]);
-
-  const cancel = () => { setEditing(false); setName(''); };
-  const submit = () => {
-    const trimmed = name.trim();
-    if (!trimmed) { cancel(); return; }
-    void onAdd(trimmed);
-    setName('');
-    setEditing(false);
-    onAdded();
-  };
 
   return (
     <div className="coladdsection">
       {editing ? (
-        <form
-          className="col addsection-form"
-          onSubmit={(e) => { e.preventDefault(); submit(); }}
-        >
-          <input
-            ref={fieldRef}
-            className="addsection-field"
-            value={name}
-            placeholder={t('section.name')}
-            aria-label={t('section.name')}
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => {
-              e.stopPropagation();
-              if (e.key === 'Escape') { e.preventDefault(); cancel(); }
-            }}
-            onBlur={(e) => {
-              // Leaving for one of the form's own buttons is not leaving.
-              if (e.relatedTarget && e.currentTarget.form?.contains(e.relatedTarget as Node)) return;
-              if (!name.trim()) cancel();
-            }}
-          />
-          <div className="addsection-actions">
-            <button type="button" className="btn quiet" onClick={cancel}>
-              {t('common.cancel')}
-            </button>
-            <button type="submit" className="btn primary" disabled={!name.trim()}>
-              {t('section.add')}
-            </button>
-          </div>
-        </form>
+        <SectionForm className="col" onClose={() => setEditing(false)} onSave={(...section) => { void onAdd(...section); onAdded(); }} />
       ) : (
         <button className="addsection-col" onClick={() => setEditing(true)}>
           <Icon name="plus" size="sm" />
@@ -686,9 +649,9 @@ function BoardSectionSlots({ id }: { id: string }) {
   return <><span ref={before.setNodeRef} className={`board-section-slot before${before.isOver ? ' over' : ''}`} /><span ref={after.setNodeRef} className={`board-section-slot after${after.isOver ? ' over' : ''}`} /></>;
 }
 
-function BoardSectionMenu({ id, name, projectId, onDelete }: { id: string; name: string; projectId: string; onDelete: () => void }) {
+function BoardSectionMenu({ id, name, projectId, onDelete, onEdit }: { id: string; name: string; projectId: string; onDelete: () => void; onEdit: () => void }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const anchor = useRef<HTMLButtonElement>(null);
-  return <><button ref={anchor} className="iconbtn sm" aria-label={t('section.actions')} title={t('section.actions')} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((value) => !value)}><Icon name="more" size="sm" /></button>{open && <SectionMenu sectionId={id} name={name} projectId={projectId} anchor={anchor.current} onClose={() => setOpen(false)} onDelete={onDelete} onEdit={() => { const input = document.querySelector<HTMLElement>(`[data-section-name="${CSS.escape(id)}"]`); input?.focus(); input?.click(); }} />}</>;
+  return <><button ref={anchor} className="iconbtn sm" aria-label={t('section.actions')} title={t('section.actions')} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((value) => !value)}><Icon name="more" size="sm" /></button>{open && <SectionMenu sectionId={id} name={name} projectId={projectId} anchor={anchor.current} onClose={() => setOpen(false)} onDelete={onDelete} onEdit={onEdit} />}</>;
 }

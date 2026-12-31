@@ -10,7 +10,7 @@ import { useId, useState, type CSSProperties, type ReactNode } from 'react';
  */
 
 /** Categorical slots, in fixed order. Validated for colour-vision separation. */
-export const SERIES = [
+const SERIES = [
   'var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)',
   'var(--series-5)', 'var(--series-6)', 'var(--series-7)', 'var(--series-8)',
 ] as const;
@@ -136,102 +136,6 @@ export function Bars({
             ? ` · ${referenceLabel} ${shown.reference}` : '')
           : ' '}
       </p>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-
-export interface RankedDatum {
-  key: string;
-  label: string;
-  value: number;
-  /** Overrides the palette when the entity already owns a colour. */
-  color?: string;
-}
-
-interface RankedBarsProps {
-  data: RankedDatum[];
-  format?: (value: number) => string;
-  max?: number;
-  emptyLabel?: string;
-  /** Caps the list and folds the rest into one row. */
-  limit?: number;
-  otherLabel?: string;
-}
-
-/**
- * Magnitude across named things.
- *
- * Values are printed beside every bar, which is what lets the lighter hues in
- * the palette carry meaning without relying on colour alone.
- */
-export function RankedBars({
-  data, format, max, emptyLabel, limit, otherLabel = 'Other',
-}: RankedBarsProps) {
-  if (data.length === 0) return <p className="chart-empty">{emptyLabel}</p>;
-
-  let rows = data;
-  if (limit && data.length > limit) {
-    const head = data.slice(0, limit);
-    const tail = data.slice(limit);
-    rows = [
-      ...head,
-      {
-        key: 'other',
-        label: otherLabel,
-        value: tail.reduce((a, b) => a + b.value, 0),
-        color: 'var(--faint)',
-      },
-    ];
-  }
-
-  const ceiling = max ?? Math.max(1, ...rows.map((r) => r.value));
-
-  return (
-    <div className="ranked">
-      {rows.map((row, index) => (
-        <div className="rankedrow" key={row.key}>
-          <span className="rankedlabel" title={row.label}>{row.label}</span>
-          <span className="rankedtrack">
-            <i
-              style={{
-                width: `${Math.max(2, (row.value / ceiling) * 100)}%`,
-                background: row.color ?? seriesColor(index),
-              }}
-            />
-          </span>
-          <b className="rankedvalue">{format ? format(row.value) : row.value}</b>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-
-interface RingProps {
-  percentage: number;
-  label: string;
-  caption?: string;
-  color?: string;
-}
-
-/** A single proportion, stated as a number with the arc as support. */
-export function Ring({ percentage, label, caption, color }: RingProps) {
-  const safe = Math.max(0, Math.min(100, percentage));
-  return (
-    <div className="ringstat">
-      <div
-        className="ring"
-        style={{ '--ring': `${safe}%`, '--ringcolor': color ?? SERIES[0] } as React.CSSProperties}
-      >
-        <div><strong>{safe}%</strong></div>
-      </div>
-      <div className="ringtext">
-        <span className="stat-label">{label}</span>
-        {caption && <span className="stat-hint">{caption}</span>}
-      </div>
     </div>
   );
 }
@@ -502,99 +406,6 @@ export function SplitBar({ data, format, hideValues = false }: SplitBarProps) {
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-
-export interface CompareDatum extends BarDatum {
-  /** The same slot one period earlier, drawn as a tick at its level. */
-  previous?: number;
-}
-
-interface CompareBarsProps {
-  data: CompareDatum[];
-  height?: number;
-  format?: (value: number) => string;
-  labelEvery?: number;
-  emptyLabel?: string;
-  /** Names the two marks, which is what keeps them apart. */
-  currentLabel: string;
-  previousLabel: string;
-}
-
-/**
- * This period against the one before it.
- *
- * Both series share one axis — never two scales. Paired bars let the earlier
- * period be read directly next to this one, including when both are small.
- */
-export function CompareBars({
-  data, height = 150, format, labelEvery = 1, emptyLabel,
-  currentLabel, previousLabel,
-}: CompareBarsProps) {
-  const [hover, setHover] = useState<number | null>(null);
-  const id = useId();
-
-  if (data.length === 0 || data.every((datum) => datum.value === 0 && (datum.previous ?? 0) === 0)) {
-    return <p className="chart-empty">{emptyLabel}</p>;
-  }
-
-  const max = Math.max(1, ...data.map((d) => Math.max(d.value, d.previous ?? 0)));
-  const shown = hover === null ? null : data[hover];
-  const fmt = (value: number) => (format ? format(value) : String(value));
-  const total = data.reduce((sum, datum) => sum + datum.value, 0);
-  const previousTotal = data.reduce((sum, datum) => sum + (datum.previous ?? 0), 0);
-  const change = total - previousTotal;
-
-  return (
-    <div className="chart">
-      <div className="compare-summary">
-        <strong>{fmt(total)}</strong>
-        <span className={`compare-delta${change > 0 ? ' up' : change < 0 ? ' down' : ''}`}>
-          {change > 0 ? '+' : ''}{fmt(change)}
-        </span>
-        <small>{previousLabel}: {fmt(previousTotal)}</small>
-      </div>
-      <div className="chart-plot compare" style={{ height }} role="img" aria-labelledby={id}>
-        {data.map((datum, index) => (
-          <button
-            key={datum.key}
-            className={`slot${hover === index ? ' hovered' : ''}`}
-            onMouseEnter={() => setHover(index)}
-            onMouseLeave={() => setHover(null)}
-            onFocus={() => setHover(index)}
-            onBlur={() => setHover(null)}
-            aria-label={
-              `${datum.label}: ${currentLabel} ${fmt(datum.value)}`
-              + (datum.previous === undefined ? '' : `, ${previousLabel} ${fmt(datum.previous)}`)
-            }
-          >
-            <i className="bar previous" style={{ height: `${(datum.previous ?? 0) / max * 100}%` }} />
-            <i className={`bar current${datum.current ? ' today' : ''}`}
-              style={{ height: `${datum.value / max * 100}%` }} />
-          </button>
-        ))}
-      </div>
-
-      <div className="chart-axis">
-        {data.map((datum, index) => (
-          <span key={datum.key}>{index % labelEvery === 0 ? datum.label : ''}</span>
-        ))}
-      </div>
-
-      <ul className="legend inline">
-        <li><i className="swatch-bar" /><span className="legendname">{currentLabel}</span></li>
-        <li><i className="swatch-previous" /><span className="legendname">{previousLabel}</span></li>
-      </ul>
-
-      <p className="chart-readout" id={id} aria-live="polite">
-        {shown
-          ? `${shown.label} · ${currentLabel} ${fmt(shown.value)}`
-            + (shown.previous === undefined ? '' : ` · ${previousLabel} ${fmt(shown.previous)}`)
-          : ' '}
-      </p>
     </div>
   );
 }

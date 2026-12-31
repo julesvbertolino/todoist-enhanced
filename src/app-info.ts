@@ -8,7 +8,7 @@
  * cannot drift apart.
  */
 export const APP_NAME = 'Enhanced for Todoist';
-export const VERSION = '2.48.0';
+export const VERSION = '2.49.0';
 
 /** The version as people read it: the third figure shows only when it says something. */
 export const displayVersion = (version: string) => version.replace(/^(\d+\.\d+)\.0$/, '$1');

@@ -616,28 +616,6 @@
 /* What the field could still become: a short list, not a row of pills. Three
    lines at most — a fourth is a menu, and this is a hint. */
 
-/* The mail step stopped asking to be ticked: Next already means "done". */
-
-/* The coffee line.
-
-   Faint, small, and the same at every one of its two homes: a footnote at the
-   end of something that has finished, never a banner and never a thing to be
-   dismissed. The link is the only part that carries any colour, and only
-   under the pointer. */
-.coffeeline{
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;
-  margin-top:var(--s6);padding-top:var(--s4);border-top:1px solid var(--border);
-  color:var(--faint);font-size:var(--fs-12);text-align:center;
-}
-.coffeeline a{
-  display:inline-flex;align-items:center;gap:5px;
-  color:var(--muted);text-decoration:none;border-bottom:1px solid var(--border);
-}
-.coffeeline a:hover{color:var(--accent-dark);border-bottom-color:var(--accent)}
-.coffeeline .ic{width:14px;height:14px}
-/* The finished panel centres everything and caps its paragraphs at 48ch; the
-   line is not one of those paragraphs. */
-
 /* ---------- Moving a task by typing where it goes ---------- */
 /* The field and the list below it are the schedule menu's shape, because they
    ask the same thing: type, narrow, Enter. */
@@ -798,8 +776,6 @@
 }
 
 /* The trail keeps the places; the name of the task is the headline below it. */
-@media (max-width:720px){
-}
 
 /* ==========================================================================
    Phone gestures: swipe a row aside, hold it down
@@ -1039,7 +1015,6 @@
 .timepanel{position:fixed;z-index:var(--z-side-panel);width:min(420px,100vw);display:flex;
   flex-direction:column;background:var(--surface);border-left:1px solid var(--border);animation:timein .22s cubic-bezier(.16,1,.3,1)}
 @keyframes timein{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.timepanel{animation:none}}
 .timehead{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);
   padding:var(--s5) var(--s5) var(--s2)}
 .timehead h2{display:flex;align-items:center;gap:var(--s2);font-weight:700;
@@ -1145,7 +1120,6 @@
 @keyframes conversion-spin{to{transform:rotate(360deg)}}
 @media(max-width:480px){.estimate-toggle{flex-direction:column}.estimate-toggle button{min-height:56px}}
 .estimate-recommended{display:inline-block;margin-left:6px;padding:2px 5px;border-radius:var(--r-sm);background:var(--accent-soft);color:var(--accent-ink);font-size:var(--fs-11);font-weight:600}
-.create-tag-input{margin-top:8px}
 
 /* ---------- A note for Todoist's own people (HireNote) ---------- */
 /* Laid out exactly like a task row: the tint reaches past the row's ends with

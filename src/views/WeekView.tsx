@@ -1,3 +1,4 @@
+import { Launch } from '@/components/Session';
 import { EmptyState } from '@/components/EmptyState';
 import { stepLabel, type Step } from '@/domain/steps';
 import { LazyCalendar } from '@/components/LazySurfaces';
@@ -241,6 +242,7 @@ function WeekBody({
         title={scope === 'today' && dayNav ? <>{title}{dayNav}</> : title}
         actions={
           <>
+            <Launch page={`${viewKey}:${offset}`} items={weekColumns.flatMap((column) => column.items)} />
             <PomodoroButton />
             <DisplayMenu
               viewKey={viewKey}

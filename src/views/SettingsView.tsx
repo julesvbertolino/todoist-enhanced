@@ -7,7 +7,7 @@ import { HireNote } from '@/components/HireNote';
 import { MacAppCard } from '@/components/MacApp';
 import { EstimateConversion } from '@/components/overlays/EstimateConversion';
 import { canStoreDurations } from '@/domain/estimates';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BrandIcon, Icon, type IconName } from '@/components/Icon';
 import { Select } from '@/components/Select';
 import { COMPLETION_SOUNDS, playCompletionSound, type CompletionChoice, type CompletionSound } from '@/lib/completionSound';
@@ -21,7 +21,7 @@ import { avatarUrl } from '@/domain/colors';
 import { formatDuration, parseDurationInput } from '@/domain/estimates';
 import { defaultCapacity, weeklyCapacity, type DailyCapacity } from '@/domain/load';
 import { DATE_FORMATS, formatDay, type DateFormat } from '@/domain/dates';
-import { FALLBACK_HOME, HOME_VIEWS, type HomeView } from '@/store/prefs';
+import { FALLBACK_HOME, HOME_VIEWS, settingsCommentContent, SETTINGS_WARNING, SETTINGS_BUDGET, type HomeView } from '@/store/prefs';
 import { DEFAULT_MONTH_LABEL, DEFAULT_WEEK_LABEL } from '@/domain/types';
 import { DUST_MONTHS, isDustMonths } from '@/domain/views';
 import type { Locale, TranslationKey } from '@/i18n';
@@ -98,6 +98,7 @@ export function SettingsView() {
 
   const groupsInSidebar = projectTree(useDataSnapshot(), prefs.workspaceOrder);
 
+  const size = useMemo(() => settingsCommentContent(prefs).length, [prefs]);
   const weekly = weeklyCapacity(prefs.dailyCapacity, prefs.weeklyCapacityOverride);
 
   return (
@@ -186,6 +187,17 @@ export function SettingsView() {
                   </div>
                 </div>
               )}
+            </div>
+
+            <div className="setfcard settings-space" data-state={size > SETTINGS_BUDGET ? 'paused' : size >= SETTINGS_WARNING ? 'warning' : 'normal'}>
+              <div><strong>{t('settings.storageTitle')}</strong><span>{size.toLocaleString(intl)} / {SETTINGS_BUDGET.toLocaleString(intl)}</span></div>
+              <div className="space-track" role="meter" aria-label={t('settings.storageTitle')} aria-valuemin={0} aria-valuemax={SETTINGS_BUDGET} aria-valuenow={Math.min(size, SETTINGS_BUDGET)}>
+                <i style={{ width: Math.min(100, size / SETTINGS_BUDGET * 100) + '%' }} />
+              </div>
+              <small>{t('settings.storageReserve')}</small>
+              {size >= SETTINGS_WARNING && <p role="status">
+                {t(size > SETTINGS_BUDGET ? 'settings.syncPaused' : 'settings.syncWarning')}
+              </p>}
             </div>
 
             {/* Always there, and not dismissible: it is the one way the project

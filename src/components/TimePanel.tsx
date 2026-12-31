@@ -1,3 +1,4 @@
+import { Launch } from './Session';
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -269,6 +270,7 @@ export function TimePanel({ pageItems, pageLabel, onOpen, onUnestimated }: TimeP
 
             {ordered.length > 0 && (
               <div className="timelist">
+                <Launch items={ordered.map(({ item }) => item)} />
                 {ordered.map(({ item, when }) => (
                   <TimeRow key={item.id} item={item} when={when} onOpen={onOpen} drawn={item.id === drawn} />
                 ))}

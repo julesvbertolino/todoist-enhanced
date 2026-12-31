@@ -1,3 +1,4 @@
+import { GoalMenuItem } from '@/features/goals/GoalMenu';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
@@ -227,6 +228,7 @@ export function ProjectMenu({
       <button className="opt" role="menuitem" onClick={() => { onClose(); onEdit(); }}>
         <Icon name="edit" size="sm" /><span>{t('project.edit')}</span>
       </button>
+      <GoalMenuItem source={`p:${project.id}`} onClose={onClose} />
       {(demo || !isTemporaryId(project.id)) && (<>
         <button className="opt" role="menuitem" onClick={() => { onClose(); openProjectLog(project.id, 'comments'); }}>
           <Icon name="comment" size="sm" /><span>{log.comments}</span>

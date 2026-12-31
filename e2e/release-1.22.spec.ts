@@ -14,7 +14,7 @@ test('a section header shows its count after the title and offers a menu (#185)'
   await more.focus();
   await page.keyboard.press('Enter');
   const menu = page.getByRole('menu', { name: 'Section actions' });
-  await expect(menu.getByRole('menuitem')).toHaveText(['Edit', 'Move to…', 'Duplicate', 'Archive', 'Delete section']);
+  await expect(menu.getByRole('menuitem')).toHaveText(['Edit', 'Add to a goal', 'Move to…', 'Duplicate', 'Archive', 'Delete section']);
   await page.keyboard.press('Escape');
   await expect(menu).toHaveCount(0);
   await expect(more).toBeFocused();
@@ -52,15 +52,17 @@ test('the fold arrow is left of the title and a folded section stays folded (#18
   await expect(sectionBox(page, 'To do').locator('.task')).toHaveCount(0);
 });
 
-test('Add section puts the cursor in the name with the text selected (#186)', async ({ demo: page }) => {
+test('Add section puts the cursor in the name, then saves name and description (#186, #548)', async ({ demo: page }) => {
   await go(page, '#/project/home');
   await page.locator('.screen.active').getByRole('button', { name: 'Add section' }).first().click();
   const field = page.locator('.screen.active').getByRole('textbox', { name: 'Section name' }).first();
   await expect(field).toBeFocused();
-  await expect.poll(() => field.evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd, el.value.length]))
-    .toEqual([0, 'Untitled section'.length, 'Untitled section'.length]);
   await page.keyboard.type('Garage');
-  await expect(field).toHaveValue('Garage');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('Tools and bikes');
+  await page.keyboard.press('Enter');
+  const made = page.locator('.screen.active .gheadblock').filter({ has: page.locator('[data-value="Garage"]') });
+  await expect(made.locator('.ast-note')).toHaveText('Tools and bikes');
 });
 
 test('closing a task opened with the mouse leaves no focus ring, the keyboard keeps it (#183)', async ({ demo: page }) => {

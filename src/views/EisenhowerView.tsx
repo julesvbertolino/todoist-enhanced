@@ -2,6 +2,7 @@ import { Icon } from '@/components/Icon';
 import { HireNote } from '@/components/HireNote';
 import { useMemo } from 'react';
 import { EisenhowerDisplayMenu } from '@/components/EisenhowerDisplayMenu';
+import { Launch } from '@/components/Session';
 import { PageHeader } from '@/components/PageHeader';
 import { MatrixBoard } from '@/components/MatrixBoard';
 import { useData } from '@/hooks/useData';
@@ -46,7 +47,7 @@ export function EisenhowerView({ onOpen, onUnestimated }: EisenhowerViewProps) {
         title={t('matrix.title')}
         load={load}
         onOpenUnestimated={load.unestimatedCount > 0 ? onUnestimated : undefined}
-        actions={<EisenhowerDisplayMenu />}
+        actions={<><Launch page="matrix" items={cards} /><EisenhowerDisplayMenu /></>}
       />
 
       <MatrixBoard

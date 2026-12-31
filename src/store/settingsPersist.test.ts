@@ -189,3 +189,34 @@ it('keeps a task added while the preference read is in flight', async () => {
   expect(Object.values(useStore.getState().snapshot.items).map(item => item.content)).toEqual(['New task']);
   expect(writtenHour12()).toBe(true);
 });
+
+it('leaves legacy comments alone until a real change and never sends an oversized snapshot', async () => {
+  const comment = accountSays(false, 1);
+  comment.content = comment.content.split('\n')[0] + '\n\n{"onboarded":true}';
+  start(false, comment);
+  const state = useStore.getState();
+  await state.ensurePreferencesTask();
+  expect(sent).not.toHaveBeenCalled();
+  useStore.setState({ prefs: { ...state.prefs, workspaceOrder: ['x'.repeat(15000)] } });
+  await state.ensurePreferencesTask(true);
+  expect(sent).not.toHaveBeenCalled();
+  useStore.setState({ prefs: { ...state.prefs, hour12: true } });
+  await state.ensurePreferencesTask(true);
+  expect(writtenHour12()).toBe(true);
+  await state.ensurePreferencesTask();
+  expect(sent).toHaveBeenCalledTimes(1);
+});
+
+it.each(['{"v":3,"zip":"opaque"}', '{', '{"v":"2"}'])('preserves unreadable settings and duplicates: %s', async payload => {
+  const unknown = accountSays(false, 10);
+  unknown.content = unknown.content.split('\n')[0] + '\n\n' + payload;
+  expect(readSettingsComment(unknown.content)).toBeNull();
+  start(true, unknown);
+  const state = useStore.getState();
+  await state.ensurePreferencesTask(true);
+  const valid = { ...accountSays(false, 1), id: 'other' };
+  useStore.setState({ snapshot: { ...state.snapshot, notes: { [valid.id]: valid, [unknown.id]: unknown } } });
+  await state.ensurePreferencesTask();
+  await state.ensurePreferencesTask(true);
+  expect(sent).not.toHaveBeenCalled();
+});

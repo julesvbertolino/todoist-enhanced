@@ -8,6 +8,18 @@ Chaque ligne est marquée :
 - 🎨 Amélioré : ce qui existait et fonctionne ou se présente mieux,
 - 🐛 Corrigé : un bug ou une régression corrigés.
 
+## 2.49.0
+
+🆕 **Fixez-vous des objectifs et suivez vos progrès.** Ouvrez Objectifs dans la barre latérale et choisissez les projets, sections ou tâches qui comptent. Chaque objectif montre ce qui est fait et ce qui reste. Suivez-en jusqu’à cinq, mettez-les en pause ou marquez-les comme atteints.
+
+🆕 **Le mode Focus vous permet d’avancer une tâche à la fois.** Touchez Focus dans vos vues et vos projets, ou dans « J’ai du temps », pour voir une seule tâche, un minuteur de 25 minutes et la suite. Terminez-la, passez-la ou reportez-la à demain.
+
+🆕 **Les sections peuvent avoir une description.** Ajoutez quelques mots en créant une section, ou plus tard avec Modifier dans son menu •••. Ils tiennent sur une ligne ; survolez-les, ou touchez-les sur mobile, pour tout lire.
+
+🎨 **Synchronisez plus de vues.** Vos réglages et vos vues enregistrées prennent moins de place dans Todoist. Un message dans les réglages vous prévient quand vous approchez de la limite de synchronisation.
+
+🐛 **Le menu des sections s’ouvre sur mobile.** Touchez ••• à côté du titre d’une section, dans une liste, pour la renommer, la déplacer ou l’archiver.
+
 ## 2.48.0
 
 🆕 **Trois nouvelles langues en bêta.** Enhanced est maintenant disponible en italien, néerlandais et portugais du Brésil. Choisissez votre langue dans les paramètres et écrivez vos dates naturellement, avec des mots comme « domani », « morgen » ou « amanhã ». Ces langues sont en bêta, vos retours sont les bienvenus !

@@ -1,3 +1,4 @@
+import { attachToGoal, GoalChoice } from '@/features/goals/GoalMenu';
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
 import { usePhone } from '@/hooks/usePhone';
 import { useKeyboardInset } from '@/hooks/useKeyboardInset';
@@ -62,6 +63,8 @@ export function Composer({
 }: ComposerProps) {
   const { t, locale } = useT();
   const snapshot = useDataSnapshot();
+  /** Null until a goal is chosen: the task's place then decides. */
+  const [goal, setGoal] = useState<string | null>(null);
   const createTaskId = useStore((s) => s.createTaskId);
   const addComment = useStore((s) => s.addComment);
   const createTasks = useStore((s) => s.createTasks);
@@ -148,7 +151,7 @@ export function Composer({
   const captureDraft = () => ({
     owner: snapshot.user?.id, name, description, projectId, sectionId, responsibleUid,
     priority, labels, minutes, date, recurrence, deadline, reminderDrafts,
-    subtasks, subtaskDraft, subtaskRefusals, draftRefusals, refusals,
+    subtasks, subtaskDraft, subtaskRefusals, draftRefusals, refusals, goal,
   });
   const refused = useRef<ReturnType<typeof captureDraft>[]>([]);
   useEffect(() => {
@@ -159,6 +162,7 @@ export function Composer({
     const draft = refused.current.shift();
     const initialProject = defaultProjectId && snapshot.projects[defaultProjectId] && !snapshot.projects[defaultProjectId].is_deleted ? defaultProjectId : inboxId;
     setResponsibleUid(draft ? draft.responsibleUid : defaultResponsibleUid ?? null);
+    setGoal(draft?.goal ?? null);
     setName(draft?.name ?? '');
     setDescription(draft?.description ?? '');
     setLabels(draft?.labels ?? defaultLabels ?? []);
@@ -510,6 +514,7 @@ export function Composer({
       subtasks: lines,
       reminderDrafts,
     }, events);
+    if (id && goal !== null) void attachToGoal('t', id, goal || null);
 
     return id;
   }
@@ -697,6 +702,7 @@ export function Composer({
             <Icon name="tag" size="sm" />
             <span className="fselect-value">{t('composer.tag')}</span>
           </button>
+          <GoalChoice value={goal} place={{ project_id: projectId || inboxId, section_id: sectionId || null }} onChange={setGoal} />
 
           {tagsOpen && (
             <div

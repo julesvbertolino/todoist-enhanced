@@ -373,7 +373,7 @@ export function CommentThread({ itemId = '', projectId, titled = true }: { itemI
   const [newestFirst, setNewestFirst] = useState(false);
   const comments = useMemo(
     () => Object.values(notes)
-      .filter((n) => !n.is_deleted && (projectId ? n.project_id === projectId && !n.item_id : n.item_id === itemId))
+      .filter((n) => !n.is_deleted && (projectId ? n.project_id === projectId && !n.item_id && !n.content.startsWith('Enhanced for Todoist · ') : n.item_id === itemId))
       .sort((a, b) => a.posted_at.localeCompare(b.posted_at)),
     [notes, itemId, projectId],
   );

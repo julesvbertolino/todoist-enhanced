@@ -779,7 +779,7 @@ ul{margin:0;padding:0;list-style:none}
 .group.collapsed .gtoggle .caret{transform:rotate(-90deg)}
 .group.collapsed > :not(.gheadblock){display:none}
 /* project sections are structural, not just headings — make them read as such */
-.gtime{color:var(--muted);font-size:var(--fs-13);font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gtime{color:var(--muted);font-size:var(--fs-13);white-space:nowrap;font-variant-numeric:tabular-nums}
 .gtime::before{color:var(--border-strong)}
 /* What the title adds, said quietly: "· over 3 months" after Gathering dust. */
 .gsub{color:var(--muted);font-size:var(--fs-13);font-weight:500;min-width:0}
@@ -1135,7 +1135,6 @@ kbd{padding:2px 5px;border:1px solid var(--border-strong);border-radius:var(--r-
   /* the duration is the whole point of this product — v1 hid it on mobile.
      It moves into the meta row instead of disappearing. */
   .group{padding-inline:0}
-  .group.tinted-late,.group.tinted-quick{padding-inline:10px}
   /* a section action gets its own line rather than squeezing out the duration */
 
 

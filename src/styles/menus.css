@@ -155,7 +155,6 @@
 .rowmenu.floating,
 .rowmenu.floating.up{position:fixed;right:auto;bottom:auto;z-index:var(--z-sheet-menu)}
 .datepicker .pickersuggestions button{font-size:var(--fs-13)}
-.create-tag-input .pickersearch{margin:0}
 .popover button.opt .opt-action{margin-left:auto;flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:var(--muted)}
 .popover button.opt .opt-action:hover{background:var(--hover);color:var(--text)}
 .popover button.opt .listbox-label+.ic,.popover button.opt .listbox-text+.ic{margin-left:auto}

@@ -8,7 +8,7 @@ test('create a section, then rename it (#79)', async ({ demo: page }) => {
   await field.fill('Garage');
   await field.press('Enter');
   // Held by its section id, which stays put while the name changes.
-  const id = await field.getAttribute('data-section-name');
+  const id = await page.locator('.screen.active [data-value="Garage"] textarea').getAttribute('data-section-name');
   const name = page.locator(`.screen.active textarea[data-section-name="${id}"]`);
   await expect(name).toHaveValue('Garage');
 

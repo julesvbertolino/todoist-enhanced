@@ -1,3 +1,4 @@
+import { GoalMenuItem } from '@/features/goals/GoalMenu';
 import { repeatDescription } from '@/domain/repeatDescription';
 import { TodoistMark } from './TodoistMark';
 import { addDays, nextMonday, nextSaturday, startOfDay } from 'date-fns';
@@ -782,6 +783,7 @@ export function TaskActions({ item, childrenOf, onOpen, onKeep, contextOnly = fa
                 <span><Icon name="link" size="sm" /> {t('task.copyLink')}</span>
               </button>
             )}
+            {!item.parent_id && <GoalMenuItem source={`t:${item.id}`} onClose={() => setMenu('none')} />}
             <button className="opt" onClick={() => {
               setMenu('none'); void useStore.getState().duplicateTask(item.id).then(() => toast(t('task.duplicated')));
             }}><span><Icon name="copy" size="sm" />{t('task.duplicate')}</span></button>

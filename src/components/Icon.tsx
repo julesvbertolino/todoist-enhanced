@@ -18,6 +18,7 @@ import {
   CalendarClockIcon,
   CalendarXIcon,
   Cancel01Icon,
+  ChampionIcon,
   CheckListIcon,
   CheckmarkSquare02Icon,
   Clock01Icon,
@@ -96,7 +97,7 @@ export type IconName =
   | 'section' | 'sliders' | 'someday' | 'sort' | 'stack' | 'star' | 'subtask'
   | 'table' | 'tag' | 'tasks' | 'user' | 'eye' | 'sparkles' | 'info' | 'palette'
   | 'checkbox' | 'paperclip' | 'react' | 'copy' | 'trash' | 'arrow-up' | 'file' | 'image' | 'download'
-  | 'trend' | 'upcoming' | 'warning' | 'week' | 'lock' | 'globe'
+  | 'goal' | 'trend' | 'upcoming' | 'warning' | 'week' | 'lock' | 'globe'
   | 'bold' | 'italic' | 'strike' | 'heading1' | 'heading2' | 'quote' | 'code' | 'list-ordered';
 
 /** Hugeicons Free (Stroke Rounded), picked to stay close to the Lucide drawings they replace. */
@@ -184,6 +185,7 @@ const ICONS: Record<IconName, IconSvgElement> = {
   subtask: CornerDownRightIcon,
   tag: Tag01Icon,
   tasks: CheckListIcon,
+  goal: ChampionIcon,
   trend: TrendingUpIcon,
   upcoming: CalendarClockIcon,
   warning: Alert02Icon,

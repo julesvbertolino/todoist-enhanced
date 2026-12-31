@@ -94,7 +94,7 @@ test.describe('the sidebar (v2)', () => {
     // The keyboard sensor picks the row up a frame after the key, and each arrow is one step.
     await page.keyboard.press('Space');
     await page.waitForTimeout(150);
-    for (let i = 0; i < 4; i += 1) {
+    for (let i = 0; i < 5; i += 1) {
       await page.keyboard.press('ArrowUp');
       await page.waitForTimeout(150);
     }

@@ -1,6 +1,7 @@
 import { useDataSnapshot } from '@/hooks/useDataSnapshot';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { GoalMenuItem } from '@/features/goals/GoalMenu';
 import { Icon } from './Icon';
 import { useT } from '@/hooks/useT';
 import { useStore } from '@/store/store';
@@ -16,7 +17,7 @@ export interface SectionMenuProps {
   projectId: string;
   /** Asks the page to confirm and delete, as the trash button used to. */
   onDelete: () => void;
-  /** Puts the cursor in the section's name. */
+  /** Opens the section's title and description. */
   onEdit: () => void;
   /** The three dots it hangs from. */
   anchor: HTMLElement | null;
@@ -155,6 +156,7 @@ export function SectionMenu({ sectionId, name, projectId, onDelete, onEdit, anch
           <button className="opt" role="menuitem" onClick={() => { close(false); onEdit(); }}>
             <Icon name="edit" size="sm" /><span>{t('section.edit')}</span>
           </button>
+          <GoalMenuItem source={`s:${sectionId}`} onClose={() => close(false)} />
           <button className="opt" role="menuitem" onClick={() => setView('move')}>
             <Icon name="arrow-right" size="sm" /><span>{t('section.moveTo')}</span>
           </button>

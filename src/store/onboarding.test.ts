@@ -44,6 +44,11 @@ describe('withOnboarding', () => {
     expect(hasOnboarded('me')).toBe(true);
   });
 
+  it('reads an omitted v2 onboarding flag as false', () => {
+    expect(withOnboarding(account({ v: 2 }), prefs).onboarded).toBe(false);
+    expect(hasOnboarded('me')).toBe(false);
+  });
+
   it('leaves a new account to its walkthrough', () => {
     const next = withOnboarding(account({ onboarded: false, savedAt: 1 }), prefs);
     expect(hasOnboarded('me')).toBe(false);
