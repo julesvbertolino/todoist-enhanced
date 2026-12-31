@@ -1,40 +1,46 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DateField } from '@/components/DateField';
+import { DisplayMenu } from '@/components/DisplayMenu';
+import { EditableTitle } from '@/components/EditableTitle';
 import { Icon } from '@/components/Icon';
-import { ProgressRing } from '@/components/ProgressRing';
-import { Select } from '@/components/Select';
+import { ModeSurface } from '@/components/ModeSurface';
+import { PageMenu, type PageMenuItem } from '@/components/PageMenu';
 import { TaskGroup } from '@/components/TaskGroup';
+import { SubtaskSortProvider, SubtasksProvider } from '@/components/TaskRow';
 import { useConfirm } from '@/components/overlays/Confirm';
-import { Overlay } from '@/components/overlays/Overlay';
-import { markerStyle } from '@/domain/colors';
-import { counts, MAX_ACTIVE, MAX_OPEN, progressOf, withGoal, type Goal } from '@/domain/goals';
-import { matchesSearch } from '@/domain/search';
-import { displayTaskContent, toDisplayPriority, type CompletedItem, type Item } from '@/domain/types';
+import { MAX_ACTIVE, MAX_OPEN, progressOf, withGoal, type Goal, type GoalStatus, type Progress } from '@/domain/goals';
+import type { CompletedItem, DisplayMode, GroupKey, Item } from '@/domain/types';
 import { useData } from '@/hooks/useData';
 import { navigate } from '@/hooks/useRoute';
+import { useT } from '@/hooks/useT';
 import { achieveGoal, deleteGoal, goalBook, readGoalHistory, reopenGoal, saveGoals, settleGoals, tidyGoals, useGoalBook } from '@/store/goals';
+import { viewPrefs } from '@/store/prefs';
+import { applyFilters } from '@/store/selectors';
 import { useStore } from '@/store/store';
 import { useGoalRequest } from './GoalMenu';
-import { shortDate, useSaved } from './GoalPicker';
+import { useGoalDate, useSaved } from './GoalPicker';
+import { GoalSheet } from './GoalSheet';
 import { useGoalText } from './text';
 import './goals.css';
 
-const KINDS = ['p', 's', 't'] as const;
-type Grouping = 'bySource' | 'byPriority' | 'byDate' | 'byNone';
-type Sheet = { goal: Goal; step: 'name' | 'links' | 'manage' };
+/** One set of Display choices for every goal, as for every tag of a kind. */
+const VIEW = 'goals';
+const MODES: DisplayMode[] = ['list', 'board', 'table'];
+const GROUPS: GroupKey[] = ['none', 'project', 'section', 'priority', 'assignee', 'label', 'scheduled', 'estimate'];
 const blank = (sources: string[] = [], name = ''): Goal => ({ id: crypto.randomUUID(), name, date: '', state: 'active', sources, created: Date.now(), at: 0 });
+type Action = 'pause' | 'reopen' | 'achieve' | 'delete';
 
 export function GoalsView({ id, onOpen }: { id?: string; onOpen: (id: string) => void }) {
   const { snapshot, childrenOf } = useData();
   const demo = useStore((s) => s.demo);
   const owner = snapshot.user?.id;
   const { goals } = useGoalBook();
-  const { say, locale } = useGoalText();
+  const { say } = useGoalText();
+  const day = useGoalDate();
   const confirm = useConfirm();
   const saved = useSaved();
   const [history, setHistory] = useState<CompletedItem[]>([]);
-  const [sheet, setSheet] = useState<Sheet | null>(null);
-  const [grouping, setGrouping] = useState<Grouping>('bySource');
+  const [sheet, setSheet] = useState<Goal | null>(null);
   const loaded = goals.length > 0;
 
   /* Once per visit, never on a render or a sync: see readGoalHistory. */
@@ -55,7 +61,7 @@ export function GoalsView({ id, onOpen }: { id?: string; onOpen: (id: string) =>
     useGoalRequest.setState({ starting: null });
     const { items, projects, sections } = useStore.getState().snapshot;
     const at = key.slice(2);
-    setSheet({ goal: blank([key], items[at] ? '' : (projects[at] ?? sections[at])?.name ?? ''), step: 'name' });
+    setSheet(blank([key], items[at] ? '' : (projects[at] ?? sections[at])?.name ?? ''));
   }, []);
 
   const recent = useMemo(() => {
@@ -72,27 +78,29 @@ export function GoalsView({ id, onOpen }: { id?: string; onOpen: (id: string) =>
   const active = of('active'), paused = of('paused'), achieved = of('achieved').reverse();
   const full = active.length >= MAX_ACTIVE;
   const limit = active.length + paused.length >= MAX_OPEN;
-  const percent = (done: number, total: number) => total ? Math.floor(done * 100 / total) : 0;
-  const close = () => setSheet(null);
 
   const card = (one: Goal) => {
     const { done, total, status } = progress.get(one.id)!;
     return (
       <button key={one.id} className="goal-card" data-state={one.state} onClick={() => navigate('goals', one.id)}>
-        <div><strong>{one.name}</strong><small>{one.achieved ? say('achievedOn', { d: shortDate(one.achieved, locale) }) : shortDate(one.date, locale)}</small></div>
-        <div className="goal-bar" data-status={status}><i style={{ width: `${percent(done, total)}%` }} /></div>
-        <footer>{one.state === 'active' && <span>{say(status as 'track')}</span>}{say('tasks', { n: done, m: total })} <b>{percent(done, total)} %</b></footer>
+        <Bar done={done} total={total} status={status} />
+        <strong>{one.name}</strong>
+        <span className="goal-facts">
+          {one.achieved ? <span>{say('achievedOn', { d: day(one.achieved) })}</span>
+            : one.date && <span className="goal-deadline"><Icon name="deadline" size="sm" />{day(one.date)}</span>}
+          {one.state === 'active' && total > 0 && <Status status={status} />}
+          {total > 0 ? <span className="goal-count">{say('tasks', { n: done, m: total })}</span> : <span>{say('nothingYet')}</span>}
+        </span>
       </button>
     );
   };
-  const create = <button className="btn primary" disabled={full || limit} onClick={() => setSheet({ goal: blank(), step: 'name' })}><Icon name="plus" size="sm" />{say('create')}</button>;
+  const start = () => setSheet(blank());
 
-  const apply = async (draft: Goal) => {
-    const next = withGoal({ ...draft, name: draft.name.trim() }, goalBook(useStore.getState().snapshot).goals);
-    if (await saved(saveGoals(next))) { close(); navigate('goals', draft.id); }
+  const save = async (draft: Goal) => {
+    const next = withGoal({ ...draft, name: draft.name.trim().slice(0, 100) }, goalBook(useStore.getState().snapshot).goals);
+    return saved(saveGoals(next));
   };
-  const manage = async (one: Goal, action: 'pause' | 'reopen' | 'achieve' | 'delete') => {
-    close();
+  const act = async (one: Goal, action: Action) => {
     if (action === 'delete') {
       if (!await confirm({ title: say('removeTitle', { g: one.name }), body: say('removeBody'), confirmLabel: say('removeConfirm'), destructive: true })) return;
       await deleteGoal(one);
@@ -106,194 +114,111 @@ export function GoalsView({ id, onOpen }: { id?: string; onOpen: (id: string) =>
 
   return (
     <div className="page goals">
-      {!goal ? <>
-        <div className="goal-head"><h1 className="ptitle">{say('goals')}</h1>{loaded && create}</div>
+      {goal ? (
+        <Detail {...{ goal, onOpen, childrenOf }} progress={progress.get(goal.id)!} blocked={full || (limit && goal.state === 'achieved')}
+          onSave={(next) => void save(next)} onEdit={() => setSheet(goal)} onAct={(action) => void act(goal, action)} />
+      ) : <>
+        <div className="phead">
+          <div className="phead-text"><h1 className="ptitle">
+            <span className="ptitle-mark static" aria-hidden="true"><span className="hash goal-mark"><Icon name="goal" /></span></span>{say('goals')}
+          </h1></div>
+          {loaded && <div className="pactions">
+            <button className="btn accent" aria-label={say('create')} disabled={full || limit} onClick={start}><Icon name="plus" /><span className="tb-label">{say('create')}</span></button>
+          </div>}
+        </div>
         {!loaded ? (
           <div className="project-empty goal-empty">
             <svg viewBox="0 0 136 96" className="project-empty-art" aria-hidden="true" fill="none" stroke="var(--border-strong)" strokeWidth="1.7">
               {[38, 26, 14].map((r) => <circle key={r} cx="64" cy="50" r={r} />)}
               <path d="M64 50 105 9m-17 17V13L100 2v12h12l-11 12z" stroke="var(--accent)" strokeWidth="2.5" strokeLinejoin="round" /><circle cx="64" cy="50" r="4" fill="var(--accent)" stroke="none" />
             </svg>
-            <h2>{say('emptyTitle')}</h2><p>{say('emptyBody')}</p>{create}
+            <h2>{say('emptyTitle')}</h2><p>{say('emptyBody')}</p>
+            <button className="btn primary" onClick={start}><Icon name="plus" size="sm" />{say('create')}</button>
           </div>
         ) : <>
-          <div className="goal-subhead"><h2>{say('active')} <small>{active.length} / {MAX_ACTIVE}</small></h2></div>
-          {(full || limit) && <p className="goal-limit">{say(limit ? 'limitOpen' : 'limitActive')}</p>}
+          <h2 className="goal-label">{say('active')} <small>{active.length} / {MAX_ACTIVE}</small></h2>
+          {(full || limit) && <p className="goal-note">{say(limit ? 'limitOpen' : 'limitActive')}</p>}
           {active.length ? <div className="goal-cards">{active.map(card)}</div> : <p className="goal-note">{say('noneActive')}</p>}
           {([['paused', paused], ['achieved', achieved]] as const).map(([key, list]) => list.length > 0 && (
             <details className="goal-fold" open key={key}>
-              <summary><Icon name="caret" size="sm" />{say(key)} <small>{list.length}</small></summary>
+              <summary className="goal-label"><Icon name="caret" size="sm" />{say(key)} <small>{list.length}</small></summary>
               <div className="goal-cards">{list.map(card)}</div>
             </details>
           ))}
         </>}
-      </> : <Detail {...{ goal, onOpen, childrenOf, grouping, setGrouping }} progress={progress.get(goal.id)!} edit={(step) => setSheet({ goal, step })} />}
-      {sheet && <GoalSheet key={sheet.goal.id + sheet.step} {...{ sheet, goals, full, limit, apply, manage }} onStep={(goal, step) => setSheet({ goal, step })} onClose={close} />}
-    </div>
-  );
-}
-
-function Detail({ goal, progress, grouping, setGrouping, onOpen, childrenOf, edit }: {
-  goal: Goal; progress: ReturnType<typeof progressOf>; grouping: Grouping; setGrouping: (to: Grouping) => void;
-  onOpen: (id: string) => void; childrenOf: (id: string) => Item[]; edit: (step: Sheet['step']) => void;
-}) {
-  const { snapshot } = useData();
-  const { say, locale } = useGoalText();
-  const { open, recurring, done, total, status } = progress;
-  const order = (item: Item) => grouping === 'byPriority' ? toDisplayPriority(item.priority) : grouping === 'byDate' ? item.due?.date ?? '~' : 0;
-  const groups = new Map<string, Item[]>();
-  for (const item of [...open].sort((a, b) => order(a) < order(b) ? -1 : order(a) > order(b) ? 1 : a.child_order - b.child_order)) {
-    const key = grouping === 'bySource' ? snapshot.sections[item.section_id ?? '']?.name || snapshot.projects[item.project_id]?.name || ''
-      : grouping === 'byPriority' ? `P${toDisplayPriority(item.priority)}`
-        : grouping === 'byDate' ? shortDate(item.due?.date ?? '', locale) || say('noDate') : say('picked');
-    groups.set(key, [...groups.get(key) ?? [], item]);
-  }
-  return <>
-    <button className="goal-back" onClick={() => navigate('goals')}><Icon name="arrow-left" size="sm" /> {say('goals')}</button>
-    <div className="goal-head"><h1 className="ptitle">{goal.name}</h1><button className="btn" onClick={() => edit('manage')}><Icon name="more" size="sm" />{say('manage')}</button></div>
-    <div className="goal-progress" data-status={status}>
-      <ProgressRing done={done} total={total || 1} />
-      <div><strong>{say('done', { n: done, m: total })}</strong><small>{say(status)}{goal.state !== 'achieved' && <> · <Links goal={goal} edit={() => edit('links')} /></>}</small></div>
-      <div><small>{goal.achieved ? say('achieved') : say('target')}</small><strong>{shortDate(goal.achieved ?? goal.date, locale) || say('noDate')}</strong></div>
-    </div>
-    {goal.state !== 'achieved' && <>
-      <div className="goal-subhead"><h2>{say('remaining')} <small>{open.length}</small></h2>
-        <Select variant="chip" ariaLabel={say('group')} value={grouping} onChange={(value) => setGrouping(value as Grouping)}
-          options={(['bySource', 'byPriority', 'byDate', 'byNone'] as const).map((value) => ({ value, label: say(value) }))} /></div>
-      {[...groups].map(([key, items]) => <TaskGroup key={key} title={key} items={items} childrenOf={childrenOf} onOpen={onOpen} showProject />)}
-      {recurring.length > 0 && <TaskGroup title={say('recurring')} items={recurring} childrenOf={childrenOf} onOpen={onOpen} showProject />}
-      {!open.length && goal.sources.length > 0 && <p className="goal-note">{say('nothing')}</p>}
-    </>}
-  </>;
-}
-
-/** What a goal counts, out of the way: whole on hover, or on a tap. */
-function Links({ goal, edit }: { goal: Goal; edit: () => void }) {
-  const { snapshot } = useData();
-  const { say } = useGoalText();
-  const [open, show] = useState(false);
-  const delay = useRef<ReturnType<typeof setTimeout>>();
-  useEffect(() => () => clearTimeout(delay.current), []);
-  const links = goal.sources.filter((key) => key[0] !== 'x');
-  if (!links.length) return <button className="goal-more" onClick={edit}>{say('addTasks')}</button>;
-  const total = (kinds: string) => links.filter((key) => kinds.includes(key[0])).length;
-  const summary = ([['p', 'nProjects'], ['s', 'nSections'], ['td', 'nTasks']] as const)
-    .map(([kinds, key]) => total(kinds) && say(key, { n: total(kinds) })).filter(Boolean).join(', ');
-  const label = (key: string) => {
-    const id = key.slice(2);
-    const task = snapshot.items[id];
-    return snapshot.projects[id]?.name ?? snapshot.sections[id]?.name ?? (task ? displayTaskContent(task) : say('gone'));
-  };
-  return (
-    <span className="goal-links"
-      onPointerEnter={(event) => { if (event.pointerType === 'mouse') { clearTimeout(delay.current); show(true); } }}
-      onPointerLeave={(event) => { if (event.pointerType === 'mouse') delay.current = setTimeout(() => show(false), 150); }}
-      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) show(false); }}
-      onKeyDown={(event) => { if (event.key === 'Escape') show(false); }}
-    >
-      <button className="goal-more" aria-expanded={open} onClick={() => show(true)}>{summary}</button>
-      {open && <div className="popover" tabIndex={-1}>
-        {links.slice(0, 8).map((key) => <span key={key}><Icon name={key[0] === 'p' ? 'project' : key[0] === 's' ? 'section' : 'check'} size="sm" />{label(key)}</span>)}
-        {links.length > 8 && <span>+ {links.length - 8}</span>}
-        <hr /><button className="opt" onClick={() => { show(false); edit(); }}><span><Icon name="edit" size="sm" />{say('editLinks')}</span></button>
-      </div>}
-    </span>
-  );
-}
-
-function GoalSheet({ sheet, goals, full, limit, apply, manage, onStep, onClose }: {
-  sheet: Sheet; goals: Goal[]; full: boolean; limit: boolean;
-  apply: (goal: Goal) => Promise<void>; manage: (goal: Goal, action: 'pause' | 'reopen' | 'achieve' | 'delete') => Promise<void>;
-  onStep: (goal: Goal, step: Sheet['step']) => void; onClose: () => void;
-}) {
-  const { snapshot } = useData();
-  const { say } = useGoalText();
-  const [draft, setDraft] = useState(sheet.goal);
-  const [tab, setTab] = useState(0);
-  const [search, setSearch] = useState('');
-  const [saving, setSaving] = useState(false);
-  const { step } = sheet;
-  const known = goals.some((other) => other.id === draft.id);
-  const named = draft.name.trim();
-
-  const choices = useMemo(() => {
-    const projects = Object.values(snapshot.projects).filter((p) => !p.is_archived && !p.is_folder && !p.is_deleted);
-    const live = new Set(projects.map((p) => p.id));
-    return [
-      projects.map((p) => ({ key: `p:${p.id}`, name: p.name, where: '', color: p.color })),
-      Object.values(snapshot.sections).filter((s) => !s.is_deleted && !s.is_archived && live.has(s.project_id))
-        .map((s) => ({ key: `s:${s.id}`, name: s.name, where: snapshot.projects[s.project_id].name, color: snapshot.projects[s.project_id].color })),
-      Object.values(snapshot.items).filter((item) => counts(item) && !item.checked && live.has(item.project_id))
-        .map((item) => ({ key: `t:${item.id}`, name: displayTaskContent(item), where: snapshot.projects[item.project_id].name, color: '' })),
-    ];
-  }, [snapshot]);
-  const matches = step === 'links' ? choices[tab].filter((one) => matchesSearch(`${one.name} ${one.where}`, search)) : [];
-  // The chosen ones first: on a long account they would be lost in the list.
-  const listed = [...matches.filter((one) => sheet.goal.sources.includes(one.key)), ...matches.filter((one) => !sheet.goal.sources.includes(one.key))].slice(0, 200);
-  const left = useMemo(() => step === 'links' ? progressOf(draft, withGoal(draft, goals), snapshot, { now: new Date() }).open.length : 0, [step, draft, goals, snapshot]);
-  const submit = async () => {
-    if (!named || saving) return;
-    if (step === 'name') { onStep(draft, 'links'); return; }
-    setSaving(true);
-    await apply(draft);
-    setSaving(false);
-  };
-  const line = (icon: 'edit' | 'clock' | 'reset' | 'check' | 'trash', label: string, run: () => void, disabled = false) => (
-    <button className={`opt${icon === 'trash' ? ' danger' : ''}`} disabled={disabled} onClick={run}><span><Icon name={icon} size="sm" />{label}</span></button>
-  );
-  const goal = sheet.goal;
-  return (
-    <Overlay open onClose={onClose} label={say(known ? 'edit' : 'create')} size="sm">
-      <div className="sheet-head centered"><h2>{step !== 'name' && named ? draft.name : say(known ? 'edit' : 'create')}</h2><button className="iconbtn" aria-label={say('close')} onClick={onClose}><Icon name="close" /></button></div>
-      {step === 'manage' ? (
-        <div className="sheet-body goal-manage">
-          {goal.state !== 'achieved' && line('edit', say('edit'), () => onStep(goal, 'name'))}
-          {goal.state === 'active' ? line('clock', say('pause'), () => void manage(goal, 'pause'))
-            : line('reset', say(full ? 'reopenFull' : 'reopen'), () => void manage(goal, 'reopen'), full || (limit && goal.state === 'achieved'))}
-          {goal.state !== 'achieved' && line('check', say('achieve'), () => void manage(goal, 'achieve'))}
-          {line('trash', say('remove'), () => void manage(goal, 'delete'))}
-        </div>
-      ) : <>
-        <div className="sheet-body goal-form">
-          {step === 'name' ? <>
-            <div className="pcx goal-title"><span className="pcx-icon"><Icon name="goal" /></span><div className="pcx-main">
-              <input className="pcx-name" data-autofocus maxLength={100} value={draft.name} aria-label={say('title')} placeholder={say('example')}
-                onChange={(event) => setDraft({ ...draft, name: event.target.value })} onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) void submit(); }} />
-            </div></div>
-            <div className="pjrows"><div className="pjrow"><span>{say('target')}</span>
-              <DateField value={draft.date} onChange={(date) => setDraft({ ...draft, date: date.slice(0, 10) })} label={say('target')} placeholder={say('optional')} icon="calendar" /></div></div>
-          </> : <>
-            <div className="segmented goal-tabs" role="group" aria-label={say('content')}>
-              {(['projects', 'sections', 'picked'] as const).map((key, i) => {
-                const chosen = draft.sources.filter((one) => one[0] === KINDS[i]).length;
-                return <button key={key} type="button" aria-pressed={tab === i} onClick={() => { setTab(i); setSearch(''); }}><small>{say(key)}{chosen ? ` · ${chosen}` : ''}</small></button>;
-              })}
-            </div>
-            <div className="goal-search"><Icon name="search" size="sm" /><input data-autofocus type="search" value={search} onChange={(event) => setSearch(event.target.value)}
-              placeholder={say((['findProject', 'findSection', 'findTask'] as const)[tab])} aria-label={say((['findProject', 'findSection', 'findTask'] as const)[tab])} /></div>
-            <div className="goal-list">
-              {listed.map(({ key, name, where, color }) => {
-                const on = draft.sources.includes(key);
-                const other = goals.find((one) => one.id !== draft.id && one.state !== 'achieved' && one.sources.includes(key));
-                const about = [where, other && say(on ? 'leaves' : 'inside', { g: other.name })].filter(Boolean).join(' · ');
-                return (
-                  <button key={key} type="button" role="checkbox" aria-checked={on} onClick={() => setDraft({ ...draft, sources: on ? draft.sources.filter((one) => one !== key) : [...draft.sources, key] })}>
-                    {tab === 2 ? <Icon name="check" size="sm" /> : <span className="hash" style={markerStyle(color)}>#</span>}
-                    <span><b>{name}</b>{about && <small>{about}</small>}</span><i>{on && <Icon name="check" size="sm" />}</i>
-                  </button>
-                );
-              })}
-              {!matches.length && <p>{say('noMatch')}</p>}
-              {matches.length > listed.length && <p>+ {matches.length - listed.length}</p>}
-            </div>
-          </>}
-        </div>
-        <div className="sheet-foot goal-foot">
-          <small>{step === 'links' && (draft.sources.length ? say('count', { n: left }) + (draft.sources.some((key) => key[0] !== 't' && key[0] !== 'd') ? say('future') : '') : say('later'))}</small>
-          <button className="btn quiet" onClick={() => step === 'links' ? onStep(draft, 'name') : onClose()}>{say(step === 'links' ? 'back' : 'cancel')}</button>
-          <button className="btn primary" disabled={!named || saving} onClick={() => void submit()}>{say(step === 'name' ? 'next' : known ? 'save' : 'add')}</button>
-        </div>
       </>}
-    </Overlay>
+      {sheet && <GoalSheet key={sheet.id} goal={sheet} goals={goals} onSave={save} onClose={() => setSheet(null)} />}
+    </div>
+  );
+}
+
+function Bar({ done, total, status }: { done: number; total: number; status: GoalStatus }) {
+  return <span className="goal-bar" data-status={status}><i style={{ width: `${total ? done * 100 / total : 0}%` }} /></span>;
+}
+function Status({ status }: { status: GoalStatus }) {
+  const { say } = useGoalText();
+  return <span className="goal-status" data-status={status}>{say(status)}</span>;
+}
+
+/**
+ * One goal: its name, one line of facts, its bar, then its tasks, shown the way
+ * Display says like on any other page. What it counts is in Edit goal, and its
+ * status is said only when there is something to do about it.
+ */
+function Detail({ goal, progress, blocked, onOpen, childrenOf, onSave, onEdit, onAct }: {
+  goal: Goal; progress: Progress; blocked: boolean; onOpen: (id: string) => void; childrenOf: (id: string) => Item[];
+  onSave: (goal: Goal) => void; onEdit: () => void; onAct: (action: Action) => void;
+}) {
+  const { snapshot } = useData();
+  const { t } = useT();
+  const { say } = useGoalText();
+  const day = useGoalDate();
+  const prefs = useStore((s) => s.prefs);
+  const view = viewPrefs(prefs, VIEW);
+  const mode = MODES.includes(view.mode) ? view.mode : 'list';
+  const group = GROUPS.includes(view.group) ? view.group : 'project';
+  const { open, recurring, done, total, status } = progress;
+  const shown = useMemo(() => applyFilters(open, view.filters, snapshot, childrenOf), [open, view.filters, snapshot, childrenOf]);
+  const closed = goal.state === 'achieved';
+  const linked = goal.sources.some((key) => key[0] !== 'x');
+  const menu: PageMenuItem[] = [
+    ...(closed ? [] : [{ key: 'edit', icon: 'edit' as const, label: say('edit'), onPick: onEdit }]),
+    goal.state === 'active' ? { key: 'pause', icon: 'pause', label: say('pause'), onPick: () => onAct('pause') }
+      : { key: 'reopen', icon: 'reset', label: say(blocked ? 'reopenFull' : 'reopen'), disabled: blocked, onPick: () => onAct('reopen') },
+    ...(closed ? [] : [{ key: 'achieve', icon: 'check' as const, label: say('achieve'), onPick: () => onAct('achieve') }]),
+    { key: 'delete', icon: 'trash', label: say('remove'), danger: true, onPick: () => onAct('delete') },
+  ];
+  return (
+    <SubtasksProvider value={view.filters.showSubtasks}><SubtaskSortProvider value={view.sort}>
+      <button className="goal-back" onClick={() => navigate('goals')}><Icon name="arrow-left" size="sm" />{say('goals')}</button>
+      <div className="phead">
+        <div className="phead-text"><h1 className="ptitle">
+          {closed ? goal.name : <EditableTitle value={goal.name} label={say('title')} onCommit={(name) => onSave({ ...goal, name })} />}
+        </h1></div>
+        <div className="pactions">
+          {open.length > 0 && <DisplayMenu viewKey={VIEW} modes={MODES} groups={GROUPS} pageItems={open} />}
+          <PageMenu items={menu} label={say('manage')} />
+        </div>
+      </div>
+      <div className="goal-facts goal-summary">
+        {total > 0 && <span>{say('tasks', { n: done, m: total })}</span>}
+        {goal.achieved ? <span>{say('achievedOn', { d: day(goal.achieved) })}</span> : goal.date && (
+          <span className="goal-deadline"><DateField value={goal.date} icon="deadline" label={t('detail.deadline')} onChange={(date) => onSave({ ...goal, date: date.slice(0, 10) })} /></span>
+        )}
+        {(status === 'attention' || status === 'paused') && total > 0 && <Status status={status} />}
+      </div>
+      {total > 0 && <Bar done={done} total={total} status={status} />}
+      {closed ? null : !linked ? (
+        <div className="goal-rest"><p>{say('nothingYet')}</p><button className="btn accent" onClick={onEdit}><Icon name="plus" />{say('addTasks')}</button></div>
+      ) : open.length === 0 ? (
+        <div className="goal-rest"><p>{say('nothing')}</p>{total > 0 && <button className="btn accent" onClick={() => onAct('achieve')}><Icon name="check" />{say('achieve')}</button>}</div>
+      ) : shown.length === 0 ? (
+        // Display hides them all: a blank page would read as nothing left to do.
+        <div className="goal-rest"><p>{t('empty.filter.title')}</p></div>
+      ) : (
+        <ModeSurface items={shown} childrenOf={childrenOf} mode={mode} group={group} sort={view.sort} viewKey={VIEW} onOpen={onOpen} showProject={group !== 'project'} />
+      )}
+      {!closed && recurring.length > 0 && <TaskGroup title={say('recurring')} items={recurring} childrenOf={childrenOf} onOpen={onOpen} defaultCollapsed />}
+    </SubtaskSortProvider></SubtasksProvider>
   );
 }

@@ -43,6 +43,11 @@
 .col .task:not(:hover):not(:focus-within) .trow-end:has(.row-assignee.assigned) { background: transparent; box-shadow: none; }
 .col .trow-end .row-assignee .fselect-face { width: 26px; height: 26px; min-height: 26px; border-radius: 8px; }
 .col .trow-end .row-assignee.assigned .fselect-face { border-radius: 50%; }
+/* The actions float over the card, so an avatar that stays in view sits at the edge and the title keeps clear of it. */
+@media (min-width:721px){
+.col .trow-end .row-assignee.assigned { order: 2; }
+.col .task:has(.row-assignee.assigned) .ttitle { padding-right: 30px; }
+}
 .review-title-line .ttitle { min-width: 0; }
 .trow-actions{position:relative}
 .estrow.filled .estname .ttitle{color:var(--muted)}

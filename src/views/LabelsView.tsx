@@ -96,9 +96,9 @@ export function LabelsView() {
           <h1 className="ptitle">{t('nav.labels')}</h1>
         </div>
         <div className="pactions">
-          <button className="btn accent" onClick={() => setSheet({ mode: 'create' })}>
+          <button className="btn accent" aria-label={t('labels.new')} onClick={() => setSheet({ mode: 'create' })}>
             <Icon name="plus" />
-            {t('labels.new')}
+            <span className="tb-label">{t('labels.new')}</span>
           </button>
         </div>
       </div>

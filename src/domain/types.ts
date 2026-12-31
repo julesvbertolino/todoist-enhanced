@@ -541,7 +541,8 @@ export interface ViewFilters {
 }
 
 export const defaultFilters = (viewKey?: string): ViewFilters => ({
-  assignees: viewKey && !viewKey.startsWith('project:') && !viewKey.startsWith('filter:')
+  // A goal counts everyone's tasks, so it shows them too.
+  assignees: viewKey && viewKey !== 'goals' && !viewKey.startsWith('project:') && !viewKey.startsWith('filter:')
     ? ['@me', '@unassigned'] : null,
   workspaces: [],
   projects: [],
@@ -598,7 +599,7 @@ export interface ViewPrefs {
  */
 const defaultGroup = (viewKey?: string): GroupKey => {
   if (!viewKey) return 'none';
-  if (viewKey === 'someday' || viewKey.startsWith('label:')) return 'project';
+  if (viewKey === 'someday' || viewKey === 'goals' || viewKey.startsWith('label:')) return 'project';
   if (viewKey === 'upcoming') return 'day';
   return 'none';
 };

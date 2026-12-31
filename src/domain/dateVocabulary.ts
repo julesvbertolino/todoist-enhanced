@@ -15,7 +15,7 @@ export const MONTH_WORDS: Record<'en' | 'fr', string[]> = {
   en: ['january|jan', 'february|feb', 'march|mar', 'april|apr', 'may', 'june|jun',
     'july|jul', 'august|aug', 'september|sept|sep', 'october|oct', 'november|nov',
     'december|dec'],
-  fr: ['janvier|janv', 'fevrier|fevr', 'mars', 'avril|avr', 'mai', 'juin',
+  fr: ['janvier|janv|jan', 'fevrier|fevr', 'mars', 'avril|avr', 'mai', 'juin',
     'juillet|juil', 'aout', 'septembre|sept', 'octobre|oct', 'novembre|nov',
     'decembre|dec'],
 };

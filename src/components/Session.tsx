@@ -9,10 +9,11 @@ import { usePomodoroNow } from '@/hooks/usePomodoroClock';
 import { useData } from '@/hooks/useData';
 import { useT } from '@/hooks/useT';
 import { dueForDate } from '@/domain/recurrence';
-import { displayMsAt, formatClock } from '@/domain/pomodoro';
+import { displayMsAt, formatClock, progressAt } from '@/domain/pomodoro';
 import { effectiveEstimate, formatDuration } from '@/domain/estimates';
-import { displayTaskContent, isUncompletable, type Item } from '@/domain/types';
-import { isOverdue, toApiDate } from '@/domain/dates';
+import { plainTitle } from '@/domain/markdown';
+import { displayTaskContent, isUncompletable, toDisplayPriority, type Item } from '@/domain/types';
+import { toApiDate } from '@/domain/dates';
 import { Icon } from '@/components/Icon';
 import { TaskPanel } from '@/components/overlays/PomodoroFocus';
 import { PomodoroActionIcon } from '@/components/PomodoroActionIcon';
@@ -167,54 +168,60 @@ export function Session() {
   });
 
   if (!queue.open) return null;
-  const minutes = item ? minutesOf(item) : null;
-  const tone = item && isOverdue(item) ? ' late' : minutes != null && minutes <= 5 ? ' quick' : '';
-  const finished = timer.status === 'done';
+  const finished = linked && timer.status === 'done';
+  const total = queue.seen.length;
 
   return (
-    <dialog ref={dialog} className={`pomo-fs linked ast-session${tone}`} aria-label={t('pomodoro.focus')} onCancel={(event) => { event.preventDefault(); leave(); }}>
+    <dialog ref={dialog} className="pomo-fs linked ast-session" aria-label={t('pomodoro.focus')} onCancel={(event) => { event.preventDefault(); leave(); }}>
       <header>
         <span><HugeiconsIcon icon={FocusPointIcon} size={16} />{t('pomodoro.focus')}</span>
+        {item && <span className="ast-progress">
+          <i aria-hidden="true"><b style={{ width: `${(total - rows.length) * 100 / total}%` }} /></i>
+          <small>{t('session.left', { left: rows.length, total })}</small>
+        </span>}
         <button onClick={leave}>{t('session.leave')} <Icon name="close" size="sm" /></button>
       </header>
       {item ? (
         <div className="ast-work" data-long={(item.description?.length ?? 0) > 250 || undefined}>
-          <div className="pomo-fs-timer">
-            <div className="pomo-fs-digits">{linked ? formatClock(displayMsAt(timer, now)) : '25:00'}</div>
-            <span className="pomo-fs-phase">{t(running ? 'session.running' : linked && timer.status === 'paused' ? 'pomodoro.phase.paused' : 'pomodoro.title')}</span>
-            <div className="pomo-fs-controls">
+          <div className="ast-timer" data-state={linked ? timer.status : 'idle'}>
+            <div className="ast-dial">
+              <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" /><circle cx="60" cy="60" r="56" pathLength="1" strokeDasharray={`${linked && !finished ? 1 - progressAt(timer, now) : 1} 1`} /></svg>
+              <div className="ast-digits">{linked ? formatClock(displayMsAt(timer, now)) : '25:00'}</div>
+              {linked && <span className="ast-phase">{t(running ? 'session.running' : finished ? 'pomodoro.phase.done' : 'pomodoro.phase.paused')}</span>}
+            </div>
+            <div className="ast-controls">
               <button className="btn" onClick={() => (!linked ? pomodoro.start(item.id, false) : finished ? pomodoro.startNext() : pomodoro.togglePause())}>
-                <PomodoroActionIcon play={!running} size={15} />
+                <PomodoroActionIcon play={!running} size={14} />
                 {t(!linked ? 'session.start' : running ? 'pomodoro.pause' : finished ? 'session.next' : 'pomodoro.resume')}
               </button>
-              {linked && <button className="btn" onClick={pomodoro.end}>{t('session.reset')}</button>}
+              {linked && <button className="iconbtn" aria-label={t('session.reset')} title={t('session.reset')} onClick={pomodoro.end}><Icon name="reset" size="sm" /></button>}
             </div>
           </div>
           <div className="ast-deck">
-            <div className="ast-card" onClickCapture={(event) => {
+            <div className="ast-card" key={item.id} onClickCapture={(event) => {
               const target = event.target as HTMLElement;
               if (target.closest('.pomo-fs-titlerow .check')) { event.stopPropagation(); act('done'); }
               if (target.closest('.pomo-fs-open')) leave();
             }}>
-              <TaskPanel queue key={item.id} item={item} />
+              <TaskPanel queue item={item} />
               <div className="ast-actions">
                 <button className="btn quiet" onClick={() => act('later')}>{t('date.tomorrow')} <kbd>T</kbd></button>
                 <button className="btn quiet" onClick={() => act('skip')}>{t(queue.skips.includes(item.id) ? 'session.aside' : 'session.skip')} <kbd>→</kbd></button>
-                <button className="btn quiet ast-done" onClick={() => act('done')}><Icon name="check" size="sm" />{t('session.complete')} <kbd>E</kbd></button>
+                <button className="btn primary" onClick={() => act('done')}><Icon name="check" size="sm" />{t('session.complete')} <kbd>E</kbd></button>
               </div>
             </div>
             {rest.length > 0 && (
               <button className="ast-next" aria-expanded={list} onClick={() => setList(!list)}>
-                <Icon name="list-ordered" size="sm" />
-                <span>{list ? t('session.hideQueue') : displayTaskContent(rest[0])}</span>
-                <b>+{rest.length}</b><Icon name="caret" size="sm" />
+                {!list && <i className={`check p${toDisplayPriority(rest[0].priority)}`} aria-hidden="true" />}
+                <span>{list ? t('session.hideQueue') : plainTitle(displayTaskContent(rest[0]))}</span>
+                {!list && rest.length > 1 && <b>+{rest.length - 1}</b>}<Icon name="caret" size="sm" />
               </button>
             )}
             {list && rest.length > 0 && (
               <ol className="ast-queue">
                 {rest.map((task) => {
                   const estimate = minutesOf(task);
-                  return <li key={task.id}><span>{displayTaskContent(task)}</span><small>{estimate ? formatDuration(estimate, locale) : '—'}</small></li>;
+                  return <li key={task.id}><i className={`check p${toDisplayPriority(task.priority)}`} aria-hidden="true" /><span>{plainTitle(displayTaskContent(task))}</span><small>{estimate ? formatDuration(estimate, locale) : ''}</small></li>;
                 })}
               </ol>
             )}
@@ -222,7 +229,7 @@ export function Session() {
         </div>
       ) : (
         <div className="ast-end">
-          <Icon name="check" />
+          <span><Icon name="check" size="lg" /></span>
           <h1>{t('session.finished')}</h1>
           <p>{t('session.summary', { done: queue.done, later: queue.later, aside: queue.seen.length - queue.done - queue.later })}</p>
           <button className="btn primary" onClick={leave}>{t('section.moveBack')}</button>
@@ -230,7 +237,6 @@ export function Session() {
       )}
       <footer>
         <button disabled={!previous} onClick={() => act('undo')}><Icon name="reset" size="sm" /> {t('common.undo')} <kbd>Z</kbd></button>
-        <span>{t('session.left', { left: rows.length, total: queue.seen.length })}</span>
       </footer>
     </dialog>
   );

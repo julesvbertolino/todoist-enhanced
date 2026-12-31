@@ -26,7 +26,8 @@
 .ast-note .descview{min-height:32px}
 .col>.ast-note{min-height:32px}
 }
-@media(prefers-reduced-motion:reduce){.deschint.ast-hint{animation:none}}
+@media(prefers-reduced-motion:reduce){.deschint.ast-hint{animation:none}
+}
 .ast-note .descview{margin:0 0 0 -6px;border:0;line-height:20px;max-width:100%;padding-block:1px}
 .gheadblock>.ast-note{margin-top:-11px;padding-bottom:8px}
 .gheadblock>.ast-note:has(textarea){margin-top:0}
@@ -36,98 +37,17 @@
 .board:has(.ast-note.filled) .col:has(.ast-note) .chead-title .gnamewrap{width:auto;min-width:0;flex:0 1 auto}
 .board:has(.ast-note.filled) .col:has(.ast-note) .chead-title small{display:none}
 .ast-count{font-size:var(--fs-12);color:var(--muted);font-weight:400}
-@media(max-width:760px){.board .col>.ast-note{min-height:32px}.gheadblock>.ast-note{padding-bottom:4px;margin-top:-10px}}
+@media(max-width:760px){.board .col>.ast-note{min-height:32px}.gheadblock>.ast-note{padding-bottom:4px;margin-top:-10px}
+}
 .ast-launch.btn{font-size:var(--fs-12);min-height:34px;gap:6px;padding:0 12px}
 .timelist .ast-launch{margin:0 0 12px;width:100%;justify-content:center;min-height:40px}
-dialog.ast-session{width:calc(100% - 24px);height:calc(100dvh - 24px);max-width:none;max-height:none;margin:auto;padding:0;--wash:var(--accent);background:radial-gradient(ellipse at 42% -20%,color-mix(in srgb,var(--wash) 23%,transparent),transparent 65%),radial-gradient(ellipse at 74% 125%,color-mix(in srgb,var(--wash) 14%,transparent),transparent 63%),var(--surface)}
-.ast-session.late{--wash:#dc392d}.ast-session.quick{--wash:#3785db}
-.ast-session::backdrop{background:#15131240}
-.ast-session footer{display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:18px 26px;color:var(--muted)}
-.ast-session footer button{display:flex;align-items:center;gap:8px;min-height:32px}
-.ast-session footer button:disabled{visibility:hidden}
-.ast-work{flex:1;min-height:0;display:grid;grid-template-columns:1fr minmax(430px,1.22fr);gap:clamp(36px,6vw,92px);padding:24px 36px;max-width:1060px;width:100%;margin:auto;align-items:center;overflow:auto}
-.ast-deck{min-width:0;max-height:100%;display:flex;flex-direction:column;align-self:center;isolation:isolate;padding-bottom:12px}
-.ast-card,.ast-next,.ast-queue{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:0 10px 32px #241a1410}
-.ast-card{z-index:2;min-height:0;display:flex;flex-direction:column}
-.ast-card .pomo-fs-task{border:0;background:none;box-shadow:none;padding:24px 26px 20px;overflow:auto;display:block}
-.ast-card .pomo-fs-task>*+*{margin-top:12px}
-.ast-card .pomo-fs-title{height:auto;min-height:1.35em;field-sizing:content}
-.ast-actions{display:flex;align-items:center;gap:4px;padding:14px 18px;border-top:1px solid var(--border)}
-.ast-actions .btn{font-size:13px;gap:8px;min-height:38px;padding-inline:12px}
-.ast-actions .primary{margin-left:auto}
-.ast-session kbd{font:inherit;font-size:11px;opacity:.76;border:1px solid currentColor;padding:1px 4px;line-height:1.2;border-radius:4px}
-.ast-next{padding:30px 18px 14px;margin:-16px 16px 0;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);position:relative;z-index:1;flex:none}
-.ast-next[aria-expanded=false]:after{content:'';position:absolute;inset:auto 16px -10px;height:9px;background:var(--surface);opacity:.68;border:1px solid var(--border);border-top:0;border-radius:0 0 14px 14px}
-.ast-next span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;flex:1}
-.ast-next:hover{color:var(--text)}
-.ast-next[aria-expanded=true] .ic:last-child{transform:rotate(180deg)}
-.ast-queue{padding:20px 20px 8px;margin:-14px 16px 0;overflow:auto;min-height:116px;max-height:30vh;flex:none}
-.ast-queue li{padding:12px 0;display:flex;align-items:center;gap:14px;font-size:13px}
-.ast-queue li+li{border-top:1px solid var(--border)}.ast-queue small{white-space:nowrap;margin-left:auto;color:var(--muted)}
-.ast-end{margin:auto;display:grid;justify-items:center;gap:16px}
 @media(max-width:820px){
- dialog.ast-session{inset:0;width:100%;height:100dvh;border-radius:0}
- .ast-session>header,.ast-session footer{padding:10px 16px}
- .ast-work{display:flex;flex-direction:column;gap:32px;padding:12px 16px 28px}
- .ast-session .pomo-fs-timer{margin-top:auto;position:sticky;top:0;z-index:3}
- .ast-session.linked .pomo-fs-digits{font-size:76px}
- .ast-session .pomo-fs-phase{margin:0 0 12px}
- .ast-deck{width:100%;max-width:520px;max-height:none;margin-bottom:auto;flex:none}
- .ast-card .pomo-fs-task{padding:16px 18px;max-height:32dvh}
- .ast-card .pomo-fs-title{font-size:20px}
- .ast-actions{padding:10px;justify-content:space-between}
- .ast-actions .btn{min-height:44px;padding-inline:10px}
- .ast-session kbd{display:none}
- .ast-actions .primary{margin-left:0}
- .ast-next{margin-inline:10px}
- .ast-session:has(.ast-queue) .pomo-fs-timer{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:32px;padding:5px 8px 5px 18px;box-shadow:var(--sh-sm)}
- .ast-session:has(.ast-queue) .pomo-fs-digits{font-size:32px}
- .ast-session:has(.ast-queue) .pomo-fs-phase{display:none}
- .ast-session:has(.ast-queue) .pomo-fs-controls .btn{min-width:auto}
- .ast-session:has(.ast-queue) .pomo-fs-task{max-height:25vh}
  .ast-launch.btn{min-height:36px;padding:0 10px}
 }
 .page .pactions .btn.ast-launch{width:auto;max-width:none;flex:none;background:var(--subtle);border-radius:var(--r-full)}
-@media(max-width:820px){dialog.ast-session.linked:has(.ast-queue) .pomo-fs-digits{font-size:32px}.ast-session:has(.ast-queue) .pomo-fs-timer{max-width:100%;flex-wrap:wrap;justify-content:center}}
-.ast-session .pomo-fs-project{min-width:0;overflow-wrap:anywhere}
 .pactions>.btn.ast-launch{padding:0 12px;gap:6px;min-width:max-content;font-weight:500;line-height:1}
 .page .pactions .btn.ast-launch,.pactions>.btn.ast-launch{background:var(--hover);color:var(--text);border:0;box-shadow:none}
 .page .pactions .btn.ast-launch:hover{background:var(--border)}
-.ast-session .pomo-fs-controls .btn{background:color-mix(in srgb,var(--surface) 64%,transparent);box-shadow:none;border:1px solid var(--border);font-weight:500}
-.ast-session .pomo-fs-controls .btn:hover{background:var(--surface)}
-.ast-actions .btn{color:var(--muted);font-weight:500}
-.ast-actions .ast-done{color:var(--text);font-weight:600}
-.ast-actions kbd{border:0;padding:0;color:var(--muted)}
-.ast-props,.ast-props span{display:flex;align-items:center;gap:6px}
-.ast-props{flex-wrap:wrap;margin-left:30px;font-size:12px;color:var(--muted);gap:8px 14px}
-.ast-props span{overflow-wrap:anywhere;min-width:0}
-.ast-props button{padding:3px 8px;background:var(--subtle);border-radius:var(--r-full)}
-.ast-card .pomo-fs-subs,.ast-card .pomo-fs-desc{overflow:visible;max-height:none}
-.ast-card .pomo-fs-task{overscroll-behavior:contain}
-.ast-deck .ast-card{overflow:hidden}
-.ast-deck .ast-actions{flex:none}
-.ast-session .ast-work{grid-template-rows:minmax(0,1fr)}
-.ast-queue{max-height:min(25dvh,230px)}
-@media(max-width:820px){
- .ast-session .ast-work[data-long]{gap:18px;padding-block:4px 14px}
- .ast-work[data-long] .ast-deck{flex:1;min-height:0;max-height:100%;margin-bottom:0}
- .ast-work[data-long] .ast-card .pomo-fs-task{max-height:none;min-height:0;flex:1 1 auto}
- .ast-session .ast-work[data-long] .pomo-fs-timer{margin:0;flex:none}
- .ast-session.linked .ast-work[data-long] .pomo-fs-digits{font-size:58px}
- .ast-work[data-long] .ast-card{flex:1}
- .ast-work[data-long] .ast-queue{max-height:21dvh}
- .ast-props{margin-left:28px}
- .ast-session .ast-work .ast-actions .btn{font-size:12px}
-}
-.ast-session.linked:has(.ast-queue) .ast-work[data-long] .pomo-fs-digits{font-size:clamp(28px,4vw,48px)}
-@media(min-width:821px){.ast-session.linked:has(.ast-queue) .ast-work[data-long] .pomo-fs-digits{font-size:clamp(70px,8.5vw,112px)}}
-@media(max-height:660px) and (max-width:820px){
- .ast-session .ast-work[data-long] .pomo-fs-timer{display:flex;align-items:center;gap:12px}
- .ast-session.linked .ast-work[data-long] .pomo-fs-digits{font-size:30px}
- .ast-session .ast-work[data-long] .pomo-fs-phase{display:none}
- .ast-session .ast-work[data-long] .pomo-fs-controls .btn{min-width:auto}
- .ast-session .ast-work[data-long] .ast-queue{min-height:84px}
-}
 /* Above the title's touch area, without taking the clicks meant for it. */
 .gheadblock>.ast-note{position:relative;z-index:1;pointer-events:none}
 .ast-note>*{pointer-events:auto}
@@ -140,3 +60,103 @@ dialog.ast-session{width:calc(100% - 24px);height:calc(100dvh - 24px);max-width:
 .pactions .ast-launch span{display:none}
 .pactions .ast-launch b{position:absolute;top:-4px;right:-4px;min-width:17px;padding:0 4px;border-radius:9px;font-size:11px;line-height:17px;color:#fff;background:var(--accent)}
 }
+
+/* Focus (#538): the task on top of its pile, the timer beside it. */
+dialog.ast-session{width:calc(100% - 24px);height:calc(100dvh - 24px);max-width:none;max-height:none;margin:auto;padding:0;background:radial-gradient(720px 520px at 22% 46%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 72%),var(--subtle)}
+.ast-session::backdrop{background:#15131240}
+.ast-session>header{display:grid;grid-template-columns:1fr auto 1fr;padding:16px 20px 16px 26px;font-size:var(--fs-13)}
+.ast-session>header>span:first-child{font-weight:600}
+.ast-session>header>button{grid-column:3;justify-self:end}
+.ast-session .ast-progress{gap:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ast-progress i{display:block;width:140px;height:5px;border-radius:5px;background:var(--border);overflow:hidden}
+.ast-progress b{display:block;height:100%;border-radius:inherit;background:var(--ok);transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.ast-session footer{padding:12px 26px 18px;font-size:var(--fs-13);color:var(--muted)}
+.ast-session footer button{display:flex;align-items:center;gap:8px;min-height:32px}
+.ast-session footer button:hover{color:var(--text)}
+.ast-session footer button:disabled{visibility:hidden}
+.ast-session kbd{font:inherit;font-size:11px;opacity:.65}
+.ast-work{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr) / 232px minmax(0,600px);justify-content:center;align-items:center;gap:clamp(32px,6vw,88px);padding:8px 36px}
+.ast-timer{display:grid;justify-items:center;gap:22px}
+.ast-dial{position:relative;display:grid;place-content:center;justify-items:center;width:232px;aspect-ratio:1}
+.ast-dial svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ast-dial circle{fill:none;stroke:var(--border);stroke-width:3}
+.ast-dial circle+circle{stroke:var(--accent);stroke-linecap:round;transition:stroke-dasharray .5s linear}
+.ast-timer:is([data-state=idle],[data-state=paused]) circle+circle{stroke:var(--border-strong)}
+.ast-digits{font-size:52px;font-weight:500;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums}
+.ast-phase{position:absolute;top:calc(50% + 36px);left:0;right:0;text-align:center;font-size:var(--fs-12);color:var(--muted)}
+.ast-controls{display:flex;align-items:center;gap:6px}
+.ast-controls .btn{min-width:112px;min-height:38px;justify-content:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-full);font-size:var(--fs-13)}
+.ast-controls .btn:hover{background:var(--hover)}
+.ast-deck{min-width:0;max-height:100%;display:flex;flex-direction:column;isolation:isolate;padding-bottom:12px}
+.ast-card,.ast-next,.ast-queue{background:var(--surface);border:1px solid var(--border);border-radius:18px}
+.ast-card{z-index:2;min-height:0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 14px 40px #1a141014,0 2px 6px #1a14100a;animation:ast-deal .32s cubic-bezier(.2,.8,.2,1)}
+/* The next task comes up from the pile it was waiting in. */
+@keyframes ast-deal{from{transform:translateY(26px) scale(.965);opacity:.35}}
+.ast-card .pomo-fs-task{display:block;padding:24px 28px 26px;border:0;background:none;box-shadow:none;overflow:auto;overscroll-behavior:contain}
+.ast-card .pomo-fs-task>*+*{margin-top:12px}
+.ast-card .pomo-fs-project{min-width:0;font-weight:500;font-size:var(--fs-13);overflow-wrap:anywhere}
+.ast-card .pomo-fs-open{margin:-6px -8px -6px auto;padding:8px;min-height:32px}
+.ast-card .pomo-fs-open span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ast-card .pomo-fs-open svg{width:17px;height:17px}
+.ast-card .pomo-fs-title{height:auto;min-height:1.35em;font-size:26px;letter-spacing:-.022em;line-height:1.3}
+.ast-card .pomo-fs-titlerow .check{width:20px;height:20px;border-radius:6px;margin-top:9px}
+.ast-card :is(.pomo-fs-meta,.pomo-fs-desc,.ast-props,.pomo-fs-label,.pomo-fs-sub){margin-left:32px}
+.ast-card .pomo-fs-title a{color:inherit;text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:4px}
+.ast-card .pomo-fs-title code{padding:1px 6px;border-radius:7px;font-size:.86em;background:var(--hover)}
+.ast-card .pomo-fs-meta{font-size:var(--fs-13)}
+.ast-card .pomo-fs-desc{max-width:calc(100% - 32px);overflow:visible;max-height:none}
+.ast-card .descview{padding:0;border:0}
+.ast-card .pomo-fs-subs{overflow:visible;max-height:none}
+.ast-props,.ast-props span{display:flex;align-items:center;gap:6px;overflow-wrap:anywhere;min-width:0}
+.ast-props{flex-wrap:wrap;font-size:var(--fs-13);color:var(--muted);gap:8px 14px}
+.ast-props button{padding:3px 8px;background:var(--subtle);border-radius:var(--r-full)}
+.ast-actions{display:flex;align-items:center;gap:4px;flex:none;padding:12px 16px;border-top:1px solid var(--border)}
+.ast-actions .btn{min-height:38px;gap:8px;padding-inline:14px;font-size:var(--fs-13)}
+.ast-actions .quiet{color:var(--muted);font-weight:500}
+.ast-actions .quiet:hover{color:var(--text)}
+.ast-actions .primary{margin-left:auto}
+.ast-next{position:relative;z-index:1;flex:none;display:flex;align-items:center;gap:10px;margin:-16px 18px 0;padding:30px 18px 14px;font-size:var(--fs-13);color:var(--muted)}
+.ast-next[aria-expanded=false]::after{content:'';position:absolute;z-index:-1;inset:auto 18px -10px;height:10px;background:var(--surface);border:1px solid var(--border);border-top:0;border-radius:0 0 14px 14px;opacity:.7}
+.ast-next:not(:has(b))::after{display:none}
+.ast-next span,.ast-queue span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.ast-next:hover{color:var(--text)}
+.ast-next b{font-weight:500;font-variant-numeric:tabular-nums}
+.ast-next[aria-expanded=true] .ic:last-child{transform:rotate(180deg)}
+.ast-next .check,.ast-queue .check{width:14px;height:14px;margin:0;opacity:.8;pointer-events:none}
+.ast-queue{flex:0 1 auto;min-height:104px;max-height:min(30dvh,262px);margin:-14px 18px 0;padding:20px 18px 8px;overflow:auto;overscroll-behavior:contain}
+.ast-queue li{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:var(--fs-13)}
+.ast-queue small{color:var(--muted);white-space:nowrap}
+dialog.ast-session:has(.ast-end){background:var(--subtle)}
+.ast-end{margin:auto;padding:24px;display:grid;justify-items:center;gap:12px;text-align:center}
+.ast-end>span{display:grid;place-items:center;width:64px;height:64px;margin-bottom:6px;border-radius:50%;color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,var(--surface))}
+.ast-end h1{font-size:var(--fs-26);letter-spacing:-.025em}
+.ast-end p{color:var(--muted)}
+.ast-end .btn{margin-top:12px}
+/* On a phone or a low window the timer is one line, and the task keeps the room. */
+@media(max-width:820px),(max-height:620px){
+ .ast-work{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:14px;width:100%;max-width:640px;margin:0 auto;padding:4px 16px 0}
+ .ast-timer{display:flex;align-items:center;gap:12px;flex:none;padding:8px 8px 8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-full)}
+ .ast-dial{display:flex;place-content:normal;align-items:center;gap:10px;width:auto;aspect-ratio:auto;flex:1;min-width:0}
+ .ast-dial svg{position:static;width:28px;height:28px;flex:none}
+ .ast-dial circle{stroke-width:14;r:50px}
+ .ast-digits{font-size:20px;letter-spacing:-.02em;font-weight:600}
+ .ast-phase{position:static;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .ast-controls .btn{min-width:0;padding-inline:16px;background:var(--hover);border:0}
+}
+@media(max-width:820px){
+ dialog.ast-session{inset:0;width:100%;height:100dvh;border:0;border-radius:0}
+ .ast-session>header{padding:max(8px,env(safe-area-inset-top)) 8px 8px 16px}
+ .ast-progress i{width:64px}
+ .ast-session footer{padding:6px 16px max(10px,env(safe-area-inset-bottom))}
+ .ast-session footer button{min-height:44px}
+ .ast-session kbd{display:none}
+ .ast-card .pomo-fs-task{padding:18px 18px 22px}
+ .ast-card .pomo-fs-title{font-size:22px}
+ .ast-card .pomo-fs-titlerow .check{margin-top:6px}
+ .ast-actions{padding:10px}
+ .ast-actions .btn{min-height:44px}
+ .ast-controls :is(.btn,.iconbtn){min-height:40px}
+ .ast-next{margin-inline:12px}
+ .ast-queue{margin-inline:12px}
+}
+@media(prefers-reduced-motion:reduce){.ast-card{animation:none}.ast-progress b,.ast-dial circle+circle{transition:none}}

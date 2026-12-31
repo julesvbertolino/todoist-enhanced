@@ -60,6 +60,7 @@ import {
   MoreHorizontalIcon,
   Notification01Icon,
   PaletteIcon,
+  PauseIcon,
   QuoteDownIcon,
   Refresh03Icon,
   RepeatIcon,
@@ -97,7 +98,7 @@ export type IconName =
   | 'section' | 'sliders' | 'someday' | 'sort' | 'stack' | 'star' | 'subtask'
   | 'table' | 'tag' | 'tasks' | 'user' | 'eye' | 'sparkles' | 'info' | 'palette'
   | 'checkbox' | 'paperclip' | 'react' | 'copy' | 'trash' | 'arrow-up' | 'file' | 'image' | 'download'
-  | 'goal' | 'trend' | 'upcoming' | 'warning' | 'week' | 'lock' | 'globe'
+  | 'goal' | 'pause' | 'trend' | 'upcoming' | 'warning' | 'week' | 'lock' | 'globe'
   | 'bold' | 'italic' | 'strike' | 'heading1' | 'heading2' | 'quote' | 'code' | 'list-ordered';
 
 /** Hugeicons Free (Stroke Rounded), picked to stay close to the Lucide drawings they replace. */
@@ -169,6 +170,7 @@ const ICONS: Record<IconName, IconSvgElement> = {
   logout: LogOutIcon,
   menu: Menu01Icon,
   more: MoreHorizontalIcon,
+  pause: PauseIcon,
   plus: PlusIcon,
   project: Folder01Icon,
   repeat: RepeatIcon,

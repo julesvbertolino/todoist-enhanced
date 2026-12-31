@@ -67,7 +67,7 @@ test('#538 the queue completes, skips, undoes and resumes', async ({ demo: page 
   await go(page, '#/today');
   await page.getByRole('button', { name: 'Focus', exact: true }).click();
   const session = page.locator('dialog.ast-session');
-  const left = session.locator('footer span');
+  const left = session.locator('.ast-progress small');
   const first = await current(page);
   const before = await left.innerText();
 
@@ -151,4 +151,26 @@ test('#548 the section form keeps its buttons in view in a table wider than the 
   await page.locator('.screen.active').getByRole('button', { name: 'Section actions' }).first().click();
   await page.getByRole('menuitem', { name: 'Edit', exact: true }).click();
   await expect(page.locator('.addsection-form').getByRole('button', { name: 'Save' })).toBeInViewport({ ratio: 1 });
+});
+
+test('#538 a formatted title reads as formatted, and shows its marks only while edited', async ({ demo: page }) => {
+  await page.locator('.screen.active [data-task-id] .ttitle').first().click();
+  const panel = page.getByRole('dialog').first();
+  const title = panel.locator('textarea, [contenteditable=true]').first();
+  await title.click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('Review the **homepage** brief');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  await page.locator('.screen.active .ast-launch').first().click();
+  const shown = page.locator('.ast-session .pomo-fs-title');
+  await expect(shown).toHaveText('Review the homepage brief');
+  await expect(shown.locator('strong')).toHaveText('homepage');
+  await shown.click();
+  await expect(shown).toHaveValue('Review the **homepage** brief');
+  await expect(shown).toBeFocused();
+  await shown.press('Escape');
+  await expect(shown).toHaveText('Review the homepage brief');
 });

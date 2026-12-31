@@ -1,7 +1,10 @@
+import { parseISO } from 'date-fns';
 import { Icon } from '@/components/Icon';
 import { Overlay } from '@/components/overlays/Overlay';
 import { Select } from '@/components/Select';
+import { formatDay } from '@/domain/dates';
 import { goalOf } from '@/domain/goals';
+import { plainTitle } from '@/domain/markdown';
 import { displayTaskContent, type Item } from '@/domain/types';
 import { navigate } from '@/hooks/useRoute';
 import { attachTask, linkSource, useGoalBook, type Saved } from '@/store/goals';
@@ -61,11 +64,12 @@ export function GoalField({ item }: { item: Item }) {
 export function GoalPicker({ source }: { source: string }) {
   const snapshot = useStore((s) => s.snapshot);
   const { goals } = useGoalBook();
-  const { say, locale } = useGoalText();
+  const { say } = useGoalText();
+  const day = useGoalDate();
   const saved = useSaved();
   const [kind, id] = [source[0], source.slice(2)];
   const task = kind === 't' ? snapshot.items[id] : undefined;
-  const name = task ? displayTaskContent(task) : (kind === 'p' ? snapshot.projects : snapshot.sections)[id]?.name;
+  const name = task ? plainTitle(displayTaskContent(task)) : (kind === 'p' ? snapshot.projects : snapshot.sections)[id]?.name;
   const current = task ? goalOf(task, goals) : goals.find((goal) => goal.state !== 'achieved' && goal.sources.includes(source));
   const close = () => useGoalRequest.setState({ picking: null });
   const assign = (goalId: string | null) => { close(); void saved(task ? attachTask(task, goalId) : linkSource(source, goalId)); };
@@ -78,7 +82,7 @@ export function GoalPicker({ source }: { source: string }) {
         {choices.length > 0 && <div className="goal-list" role="radiogroup" aria-label={say('goal')}>
           {choices.map((goal) => (
             <button key={goal.id} role="radio" aria-checked={goal === current} onClick={() => assign(goal.id)}>
-              <Icon name="goal" size="sm" /><span><b>{goal.name}</b><small>{shortDate(goal.date, locale) || say('noDate')}</small></span>
+              <Icon name="goal" size="sm" /><span><b>{goal.name}</b><small>{day(goal.date) || say('noDate')}</small></span>
               <i>{goal === current && <Icon name="check" size="sm" />}</i>
             </button>
           ))}
@@ -92,5 +96,9 @@ export function GoalPicker({ source }: { source: string }) {
   );
 }
 
-export const shortDate = (date: string, locale: string) => date
-  ? new Date(`${date.slice(0, 10)}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short', ...(date.startsWith(String(new Date().getFullYear())) ? {} : { year: 'numeric' }) }) : '';
+/** A goal's day, written the way Settings writes every date. */
+export function useGoalDate() {
+  const { locale } = useGoalText();
+  const format = useStore((s) => s.prefs.dateFormat);
+  return (date: string) => date ? formatDay(parseISO(date.slice(0, 10)), locale, format) : '';
+}
