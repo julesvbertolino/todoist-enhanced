@@ -359,3 +359,30 @@ test('Upcoming contextual composer recognises in one month over its prefilled da
   });
   expect(due).toBe(expected);
 });
+
+test('an assignee never covers the title of a board card', async ({ demo }) => {
+  await seed(demo);
+  await demo.evaluate(async () => {
+    const url = performance.getEntriesByType('resource').map((entry) => entry.name).find((url) => /\/src\/store\/store\.ts(?:\?|$)/.test(url))!;
+    const { useStore } = await import(url); const { snapshot } = useStore.getState();
+    const content = 'Prepare the content of the new website with the whole team before the launch';
+    const items = { ...snapshot.items };
+    items['203-today-other'] = { ...items['203-today-other'], content };
+    items['203-child'] = { ...items['203-child'], content, responsible_uid: 'demo-alex' };
+    useStore.setState({ snapshot: { ...snapshot, items } });
+  });
+  await go(demo, '#/project/site');
+  await demo.getByRole('button', { name: /^Display/ }).click();
+  await demo.getByRole('button', { name: /^Board/ }).or(demo.getByRole('radio', { name: /^Board/ })).first().click();
+  await demo.keyboard.press('Escape');
+  await demo.mouse.move(0, 0);
+  for (const id of ['203-today-other', '203-child']) {
+    const card = demo.locator(`.screen.active .col [data-task-id="${id}"]`);
+    await expect(card.getByRole('img', { name: /Assigned to: Alex Martin/ })).toBeVisible();
+    expect(await card.evaluate((node) => {
+      const avatar = node.querySelector('.person-avatar')!.getBoundingClientRect();
+      const text = document.createRange(); text.selectNodeContents(node.querySelector('.ttitle')!);
+      return Array.from(text.getClientRects()).some((line) => line.right > avatar.left && line.left < avatar.right && line.bottom > avatar.top && line.top < avatar.bottom);
+    })).toBe(false);
+  }
+});
