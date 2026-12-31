@@ -9,6 +9,9 @@ export type ChangelogVisual =
  * Add a preview deliberately, including an occasional design entry with a concrete UI change.
  */
 export const CHANGELOG_VISUALS = {
+  '2.49.0:0': 'illustration:2.49.0-0', // Goals, each at its own pace.
+  '2.49.0:1': 'illustration:2.49.0-1', // Focus: the task on its pile, the timer beside it.
+  '2.49.0:2': 'illustration:2.49.0-2', // A section with its description.
   '2.49.0:3': 'illustration:2.19.0-0', // Saved project views.
   '2.48.0:0': 'illustration:2.48.0-3', // The language list, open in Settings.
   '2.48.0:1': 'status248',

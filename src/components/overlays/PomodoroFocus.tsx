@@ -164,13 +164,13 @@ export function TaskPanel({ item, queue }: { item: Item; queue?: boolean }) {
     <article className="pomo-fs-task" onKeyDownCapture={(event) => { if (editing) editSurfaceKeys(event, titleRef.current); }}>
       <div className="pomo-fs-top">
         {project && (
-          <div className="pomo-fs-project" style={{ color: colorValue(project.color) }}>
+          <div className="pomo-fs-project">
             {/* The project's own mark, as on a task row: the Inbox, its icon, or `#`. */}
-            <span>{project.inbox_project ? <Icon name="inbox" size="sm" /> : projectIcon ? <ProjectIcon iconId={projectIcon} size="sm" /> : '#'}</span>{project.name}
+            <span style={{ color: colorValue(project.color) }}>{project.inbox_project ? <Icon name="inbox" size="sm" /> : projectIcon ? <ProjectIcon iconId={projectIcon} size="sm" /> : '#'}</span>{project.name}
           </div>
         )}
         <button type="button" className="pomo-fs-open" onClick={() => { usePomodoro.getState().setFullscreen(false); window.dispatchEvent(new CustomEvent('pomodoro:open-task', { detail: item.id })); }}>
-          <HugeiconsIcon icon={LinkSquare02Icon} size={13} />{t('pomodoro.openTask')}
+          <HugeiconsIcon icon={LinkSquare02Icon} size={13} /><span>{t('pomodoro.openTask')}</span>
         </button>
       </div>
       <div className="pomo-fs-titlerow">

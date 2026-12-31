@@ -11,6 +11,7 @@ export interface PageMenuItem {
   checked?: boolean;
   /** Drawn in the warning colour: it deletes something. */
   danger?: boolean;
+  disabled?: boolean;
   onPick: () => void;
 }
 
@@ -54,6 +55,7 @@ export function PageMenu({ items, label }: { items: PageMenuItem[]; label?: stri
               className={`opt${item.danger ? ' danger' : ''}`}
               role="menuitemradio"
               aria-checked={item.checked}
+              disabled={item.disabled}
               onClick={() => { setOpen(false); item.onPick(); }}
             >
               {item.icon && <Icon name={item.icon} size="sm" />}

@@ -67,7 +67,7 @@ test('#538 the queue completes, skips, undoes and resumes', async ({ demo: page 
   await go(page, '#/today');
   await page.getByRole('button', { name: 'Focus', exact: true }).click();
   const session = page.locator('dialog.ast-session');
-  const left = session.locator('footer span');
+  const left = session.locator('.ast-progress small');
   const first = await current(page);
   const before = await left.innerText();
 

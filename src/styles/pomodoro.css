@@ -32,7 +32,7 @@
 .pomo-fs-controls{display:flex;gap:9px}
 .pomo-fs-controls .btn{min-width:110px;min-height:39px;justify-content:center;gap:8px;border-radius:999px;font-size:12px}
 .pomo-fs-task{background:var(--surface);border:1px solid var(--border-strong,var(--border));border-radius:14px;box-shadow:0 10px 40px #1410191a;padding:24px 28px;align-content:start}
-.pomo-fs-project{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.pomo-fs-project{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
 .pomo-fs-label{font-size:11px;color:var(--muted);font-weight:600;margin-top:10px}
 .pomo-fs-sub{display:flex;align-items:center;gap:10px;font-size:13px;padding:9px 0;border-top:1px solid var(--border);cursor:pointer}
 .pomo-fs-sub input{position:absolute;opacity:0;pointer-events:none}

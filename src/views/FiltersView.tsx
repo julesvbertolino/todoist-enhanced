@@ -59,9 +59,9 @@ export function FiltersView() {
           <h1 className="ptitle">{t('nav.filters')}</h1>
         </div>
         <div className="pactions">
-          <button className="btn accent" onClick={() => setSheet({ mode: 'create' })}>
+          <button className="btn accent" aria-label={t('filters.new')} onClick={() => setSheet({ mode: 'create' })}>
             <Icon name="plus" />
-            {t('filters.new')}
+            <span className="tb-label">{t('filters.new')}</span>
           </button>
         </div>
       </div>
