@@ -2,6 +2,7 @@ import { Icon } from '@/components/Icon';
 import { Overlay } from '@/components/overlays/Overlay';
 import { Select } from '@/components/Select';
 import { goalOf } from '@/domain/goals';
+import { plainTitle } from '@/domain/markdown';
 import { displayTaskContent, type Item } from '@/domain/types';
 import { navigate } from '@/hooks/useRoute';
 import { attachTask, linkSource, useGoalBook, type Saved } from '@/store/goals';
@@ -65,7 +66,7 @@ export function GoalPicker({ source }: { source: string }) {
   const saved = useSaved();
   const [kind, id] = [source[0], source.slice(2)];
   const task = kind === 't' ? snapshot.items[id] : undefined;
-  const name = task ? displayTaskContent(task) : (kind === 'p' ? snapshot.projects : snapshot.sections)[id]?.name;
+  const name = task ? plainTitle(displayTaskContent(task)) : (kind === 'p' ? snapshot.projects : snapshot.sections)[id]?.name;
   const current = task ? goalOf(task, goals) : goals.find((goal) => goal.state !== 'achieved' && goal.sources.includes(source));
   const close = () => useGoalRequest.setState({ picking: null });
   const assign = (goalId: string | null) => { close(); void saved(task ? attachTask(task, goalId) : linkSource(source, goalId)); };

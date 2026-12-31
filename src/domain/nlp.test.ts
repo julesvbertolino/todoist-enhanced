@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import './languagePackData';
 import { readNaturalDate } from './nlp';
 
 /* A Monday, so nothing below depends on which day the tests happen to run. */
@@ -58,6 +59,24 @@ describe('a numeric date follows the Date format setting (#123)', () => {
 
   it('reads a year when there is one', () => {
     expect(read('12/03/2027')?.date).toBe('2027-03-12');
+  });
+
+  it.each([
+    ['31 dec 27', 'en'], ['31 dec 2027', 'en'], ["31 dec '27", 'en'], ['dec 31, 2027', 'en'], ['31 décembre 2027', 'fr'], ['31 déc. 27', 'fr'],
+    ['31 dicembre 2027', 'it'], ['31 december 27', 'nl'], ['31 de dezembro de 2027', 'pt-BR'], ['31.12.27', 'en'], ['31-12-2027', 'fr'],
+  ] as const)('reads the year written after a month: %s', (typed, locale) => {
+    expect(read(typed, { locale })).toMatchObject({ date: '2027-12-31', matched: typed });
+  });
+
+  it('reads « 15 jan » in French too', () => {
+    expect(read('15 jan', { locale: 'fr' })?.date).toBe('2027-01-15');
+  });
+
+  it('does not take an hour, a count or a version for a year', () => {
+    expect(read('Dinner 31 dec 14:30')?.date).toBe('2026-12-31T14:30:00');
+    expect(read('Dinner 31 dec 20:30')?.date).toBe('2026-12-31T20:30:00');
+    expect(read('Dinner 31 dec 27 guests')).toMatchObject({ date: '2026-12-31', matched: '31 dec' });
+    expect(read('Ship 2.4.12 to everyone')).toBeNull();
   });
 });
 

@@ -11,6 +11,7 @@ import { useT } from '@/hooks/useT';
 import { dueForDate } from '@/domain/recurrence';
 import { displayMsAt, formatClock } from '@/domain/pomodoro';
 import { effectiveEstimate, formatDuration } from '@/domain/estimates';
+import { plainTitle } from '@/domain/markdown';
 import { displayTaskContent, isUncompletable, type Item } from '@/domain/types';
 import { isOverdue, toApiDate } from '@/domain/dates';
 import { Icon } from '@/components/Icon';
@@ -206,7 +207,7 @@ export function Session() {
             {rest.length > 0 && (
               <button className="ast-next" aria-expanded={list} onClick={() => setList(!list)}>
                 <Icon name="list-ordered" size="sm" />
-                <span>{list ? t('session.hideQueue') : displayTaskContent(rest[0])}</span>
+                <span>{list ? t('session.hideQueue') : plainTitle(displayTaskContent(rest[0]))}</span>
                 <b>+{rest.length}</b><Icon name="caret" size="sm" />
               </button>
             )}
@@ -214,7 +215,7 @@ export function Session() {
               <ol className="ast-queue">
                 {rest.map((task) => {
                   const estimate = minutesOf(task);
-                  return <li key={task.id}><span>{displayTaskContent(task)}</span><small>{estimate ? formatDuration(estimate, locale) : '—'}</small></li>;
+                  return <li key={task.id}><span>{plainTitle(displayTaskContent(task))}</span><small>{estimate ? formatDuration(estimate, locale) : '—'}</small></li>;
                 })}
               </ol>
             )}

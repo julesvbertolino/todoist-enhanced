@@ -18,8 +18,10 @@ async function create(page: Page, name: string, projects: string[]) {
   await expect(sheet.locator('.goal-foot small')).toContainText(projects.length ? /tasks? left, and future ones/ : 'You can add more later');
   await shot(page, `sheet-${name.length}`);
   await sheet.getByRole('button', { name: 'Create goal' }).click();
-  await expect(view(page).getByRole('heading', { level: 1, name })).toBeVisible();
+  // The list stays in front, with the new goal in it.
+  await expect(view(page).locator('.goal-card', { hasText: name })).toBeVisible();
 }
+const open = (page: Page, name: string) => view(page).locator('.goal-card', { hasText: name }).click();
 const back = (page: Page) => view(page).locator('.goal-back').click();
 
 test('#539 a goal is created, followed, achieved, reopened and deleted', async ({ demo: page }) => {
@@ -31,6 +33,7 @@ test('#539 a goal is created, followed, achieved, reopened and deleted', async (
   const name = (await page.locator('.screen.active h1').first().innerText()).trim();
   await go(page, '#/goals');
   await create(page, 'Launch the new website', [name]);
+  await open(page, 'Launch the new website');
   await expect(view(page).locator('[data-task-id]').first()).toBeVisible();
   await view(page).getByRole('button', { name: '1 project' }).hover();
   await expect(view(page).locator('.goal-links .popover')).toContainText(name);
@@ -42,7 +45,6 @@ test('#539 a goal is created, followed, achieved, reopened and deleted', async (
   await expect(done).toHaveText(new RegExp(`^${before + 1} of`));
   await back(page);
   await create(page, 'Read twelve novels', []);
-  await back(page);
   await expect(view(page).locator('.goal-card')).toHaveCount(2);
   await view(page).locator('.goal-card', { hasText: 'Read twelve' }).click();
   await view(page).getByRole('button', { name: 'Manage' }).click();
@@ -66,7 +68,7 @@ test('#539 a goal is created, followed, achieved, reopened and deleted', async (
 
 test('#539 a sixth goal waits for one to be paused', async ({ demo: page }) => {
   await go(page, '#/goals');
-  for (const name of ['One', 'Two', 'Three', 'Four', 'Five']) { await create(page, name, []); await back(page); }
+  for (const name of ['One', 'Two', 'Three', 'Four', 'Five']) await create(page, name, []);
   await expect(view(page).getByText('Five goals in progress.')).toBeVisible();
   await expect(view(page).getByRole('button', { name: 'New goal' })).toBeDisabled();
 });
@@ -116,9 +118,40 @@ test('#539 the goal sheet fits a phone, in French', async ({ demo: page }) => {
   await expect(page.getByRole('button', { name: 'Créer l’objectif' })).toBeInViewport({ ratio: 1 });
   await shot(page, 'phone-sheet');
   await page.getByRole('button', { name: 'Créer l’objectif' }).click();
+  await open(page, 'Publier mon portfolio');
   await expect(view(page).locator('.goal-progress')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await shot(page, 'phone-detail');
   await back(page);
   await shot(page, 'phone-list');
+});
+
+test('#539 a goal takes a date with its year, and a subtask', async ({ demo: page }) => {
+  const [parent, child] = await page.evaluate(async () => {
+    const url = performance.getEntriesByType('resource').map((entry) => entry.name).find((name) => /\/src\/store\/store\.ts(?:\?|$)/.test(name));
+    if (!url) return [];
+    const { useStore } = await import(url);
+    const { snapshot } = useStore.getState();
+    const base = (Object.values(snapshot.items) as Array<Record<string, unknown>>).find((item) => !item.parent_id && !item.checked)!;
+    const child = { ...base, id: 'goal-child', parent_id: base.id, content: 'Pick the **cover** photo', due: null, labels: [] };
+    useStore.setState({ snapshot: { ...snapshot, items: { ...snapshot.items, 'goal-child': child } } });
+    return [base.id, child.id] as string[];
+  });
+  test.skip(!parent, 'Needs the source modules: PLAYWRIGHT_DEV=1');
+  await go(page, '#/goals');
+  await view(page).getByRole('button', { name: 'New goal' }).click();
+  const sheet = page.getByRole('dialog', { name: 'New goal' });
+  await sheet.getByRole('textbox', { name: 'Title' }).fill('Publish my portfolio');
+  await sheet.locator('.pjrow button').first().click();
+  const date = page.getByRole('dialog', { name: 'Target date' }).locator('input').first();
+  await date.fill('31 dec 28');
+  await date.press('Enter');
+  await expect(sheet.locator('.pjrow')).toContainText('2028');
+  await sheet.getByRole('button', { name: 'Continue' }).click();
+  await sheet.getByRole('button', { name: /^Tasks/ }).click();
+  await sheet.getByRole('searchbox').fill('cover photo');
+  await sheet.getByRole('checkbox', { name: /Pick the cover photo/ }).click();
+  await sheet.getByRole('button', { name: 'Create goal' }).click();
+  await open(page, 'Publish my portfolio');
+  await expect(view(page).locator(`[data-task-id="${child}"]`)).toBeVisible();
 });

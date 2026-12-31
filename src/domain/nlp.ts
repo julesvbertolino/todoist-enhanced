@@ -123,6 +123,19 @@ export function readTime(text: string, locale?: Locale): TimeReading | null {
   return null;
 }
 
+/**
+ * The year written after a day and its month: "31 dec 2027", "31 dec 27".
+ *
+ * Two digits are a year only at the very end and from this year on, so that
+ * "31 dec 14:30" keeps its hour and "31 dec 27 guests" its guests.
+ */
+function yearAfter(rest: string, thisYear: number): { year: number; matched: string } | null {
+  const match = rest.match(/^,?\s+(?:de\s+)?(?:(20\d{2})(?![\d:])|['’]?(\d{2})(?=\s*$))/);
+  if (!match) return null;
+  const year = Number(match[1] ?? `20${match[2]}`);
+  return match[1] || (year >= thisYear && year <= thisYear + 20) ? { year, matched: match[0] } : null;
+}
+
 /** How far a time may sit from its day and still belong to it. */
 const TIME_GAP = 3;
 
@@ -282,8 +295,10 @@ export function readNaturalDate(
       if (!match) continue;
       const dayOfMonth = Number(match[1]);
       if (dayOfMonth < 1 || dayOfMonth > 31) continue;
-      let day = new Date(today.getFullYear(), month, dayOfMonth);
-      if (day < today) day = new Date(today.getFullYear() + 1, month, dayOfMonth);
+      const year = yearAfter(text.slice(match.index! + match[0].length), today.getFullYear());
+      if (year) match[0] += year.matched;
+      let day = new Date(year?.year ?? today.getFullYear(), month, dayOfMonth);
+      if (!year && day < today) day = new Date(today.getFullYear() + 1, month, dayOfMonth);
       if (day.getMonth() !== month) continue;   // 31 February and friends
       if (!earliest || match.index! < earliest.at) earliest = { at: match.index!, day, match };
     }
@@ -311,7 +326,11 @@ export function readNaturalDate(
 
   /* "12/03" and "12/03/2026". Day first, except when the Date format setting
      says month first: the order is a preference, not a fact about a language. */
-  const numeric = text.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
+  const numeric = text.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/)
+    /* Dots and dashes also write versions and references ("2.4.12"): they need
+       the whole year, or to be all that was typed. */
+    ?? text.match(/\b(\d{1,2})[.-](\d{1,2})[.-](20\d{2})\b/)
+    ?? text.match(/^\s*(\d{1,2})[.-](\d{1,2})[.-](\d{2})\s*$/);
   if (numeric) {
     const monthFirst = options.dateFormat === 'mdy';
     const dayOfMonth = Number(numeric[monthFirst ? 2 : 1]);

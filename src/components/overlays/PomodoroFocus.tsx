@@ -16,6 +16,8 @@ import { Icon } from '../Icon';
 import { ProjectIcon } from '../ProjectIcon';
 import { projectIconOf } from '@/domain/projectIcons';
 import { editSurfaceKeys } from '../editSurfaceKeys';
+import { inlineSpans } from '@/domain/inlineMarks';
+import { plainTitle, renderTitle } from '@/domain/markdown';
 import { toggleItemAt } from '@/domain/checklist';
 import { DescriptionEditor, DescriptionView } from '../Checklist';
 
@@ -151,6 +153,7 @@ export function TaskPanel({ item, queue }: { item: Item; queue?: boolean }) {
     setEditing(false);
   };
   const cancelEdit = () => { draft.current.editing = false; setTitle(displayTaskContent(item)); setDescription(item.description); setEditing(false); };
+  const editTitle = () => { setFocusDescription(false); setEditing(true); };
   const tick = (line: number) => {
     const latest = useStore.getState().snapshot.items[item.id]?.description ?? item.description;
     const next = toggleItemAt(latest, line);
@@ -175,8 +178,17 @@ export function TaskPanel({ item, queue }: { item: Item; queue?: boolean }) {
         {isUncompletable(item)
           ? <span className={`check p${priority} nocheck`} aria-hidden="true" />
           : <button type="button" className={`check p${priority}`} role="checkbox" aria-checked={item.checked} aria-label={t('task.complete')} onClick={() => void toggleTask(item.id)} />}
-        <textarea
+        {/* A formatted title reads as it does everywhere else, and shows its marks only while it is edited. */}
+        {!editing && inlineSpans(title).length > 0 ? (
+          <div
+            role="button" tabIndex={0} className="pomo-fs-title" aria-label={`${t('detail.title')}: ${plainTitle(title)}`}
+            onClick={(event) => { if (!(event.target as Element).closest('a[href]')) editTitle(); }}
+            onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); editTitle(); } }}
+            dangerouslySetInnerHTML={{ __html: renderTitle(title) }}
+          />
+        ) : <textarea
           ref={titleRef}
+          autoFocus={editing && !focusDescription}
           className="pomo-fs-title"
           rows={2}
           value={title}
@@ -187,7 +199,7 @@ export function TaskPanel({ item, queue }: { item: Item; queue?: boolean }) {
             if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); cancelEdit(); }
             if (event.key === 'Enter') { event.preventDefault(); commitTitle(); }
           }}
-        />
+        />}
       </div>
       {(when || minutes !== null) && (
         <p className="pomo-fs-meta">
@@ -232,7 +244,7 @@ export function TaskPanel({ item, queue }: { item: Item; queue?: boolean }) {
             <label className={`pomo-fs-sub${child.checked ? ' done' : ''}`} key={child.id}>
               <input type="checkbox" checked={child.checked} onChange={() => void toggleTask(child.id)} />
               <span className="pomo-fs-check" aria-hidden="true" />
-              <span>{displayTaskContent(child)}</span>
+              <span dangerouslySetInnerHTML={{ __html: renderTitle(displayTaskContent(child), { anchors: false }) }} />
             </label>
           ))}
         </div>

@@ -58,8 +58,19 @@ describe('which goal a task counts in', () => {
 });
 
 describe('progress', () => {
-  it('leaves out recurring tasks, subtasks and headings', () => {
-    expect([task('a'), task('b', { parent_id: 'a' }), task('c', { due: { is_recurring: true } as Item['due'] }), task('d', { content: '* heading' })].map(counts)).toEqual([true, false, false, false]);
+  it('leaves out recurring tasks and headings', () => {
+    expect([task('a'), task('b', { parent_id: 'a' }), task('c', { due: { is_recurring: true } as Item['due'] }), task('d', { content: '* heading' })].map(counts)).toEqual([true, true, false, false]);
+  });
+  it('counts a subtask only when it was picked and nothing above it counts already', () => {
+    const items = by(task('a'), task('b', { parent_id: 'a' }), task('c', { parent_id: 'b' }));
+    const open = (...sources: string[]) => { const one = goal('g', sources); return progressOf(one, [one], snap({ items }), { now }).open.map((item) => item.id); };
+    expect(open('t:b')).toEqual(['b']);
+    expect(open('t:a', 't:b')).toEqual(['a']);
+    expect(open('t:a', 't:c')).toEqual(['a']);
+    expect(open('p:p', 't:b')).toEqual(['a']);
+    const done = { items: by(task('a'), task('b', { parent_id: 'a', checked: true })) };
+    expect(settleTasks(goal('g', ['t:b']), done).sources).toEqual(['d:b']);
+    expect(settleTasks(goal('g', ['t:a', 't:b']), done).sources).toEqual(['t:a']);
   });
   it('lists recurring tasks apart from the score', () => {
     const one = goal('a', ['p:p']);

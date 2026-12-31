@@ -52,8 +52,7 @@
 .goal-manage .opt{width:100%;padding:14px 6px;justify-content:flex-start;text-align:left}
 /* The sheet: the app's own, its footer always in view. */
 .goal-title{--c:var(--accent);align-items:center}
-.goal-title .pcx-icon{display:grid;place-items:center;color:var(--accent-ink);cursor:default}
-.goal-title .pcx-icon::after,.goal-title .pcx-icon::before{display:none}
+.goal-title .pcx-icon{display:grid;place-items:center;color:var(--accent-ink)}
 .goal-title .pcx-main{align-self:center}
 .goal-title .pcx-name{min-height:0}
 .goal-form{display:grid;gap:14px;align-content:start}

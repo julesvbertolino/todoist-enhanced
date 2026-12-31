@@ -156,11 +156,23 @@ export const withLink = (key: string, goalId: string | null, goals: Goal[]): Goa
   return { ...goal, sources: linked ? goal.sources.filter((other) => other !== key) : [...goal.sources, key] };
 });
 
+/** Whether a task can be picked for a goal, subtasks included. A recurring one never ends. */
+export const counts = (item: Item) => !item.is_deleted && !item.due?.is_recurring && !isUncompletable(item);
+
+/** Whether a task above this one is picked itself, which makes this one a step of it. */
+function underPicked(item: Placed & Partial<Item>, goal: Goal, items: Snapshot['items']): boolean {
+  const parent = item.parent_id ? items[item.parent_id] : undefined;
+  return !!parent && (goal.sources.includes(`t:${parent.id}`) || goal.sources.includes(`d:${parent.id}`) || underPicked(parent, goal, items));
+}
+
 /**
- * Whether a task counts. A recurring one never ends and a subtask is a step of
- * its parent: neither is in Todoist's own completed counts either.
+ * A subtask is a step of its parent, and is not in Todoist's own completed
+ * counts either: it counts only when it was picked itself, where neither its
+ * place nor a task above it already counts.
  */
-export const counts = (item: Item) => !item.is_deleted && !item.parent_id && !item.due?.is_recurring && !isUncompletable(item);
+const countsIn = (item: Item, goal: Goal, items: Snapshot['items']) => counts(item) && (!item.parent_id
+  || (goal.sources.includes(`t:${item.id}`) && !goal.sources.includes(`p:${item.project_id}`)
+    && !goal.sources.includes(`s:${item.section_id}`) && !underPicked(item, goal, items)));
 
 /**
  * How many tasks Todoist says are completed where a goal looks.
@@ -192,7 +204,7 @@ export interface Progress { open: Item[]; recurring: Item[]; done: number; total
 /** `recent`: what was completed in the last two weeks, when it has been read. */
 export function progressOf(goal: Goal, goals: Goal[], snapshot: Snapshot, options: { now: Date; demo?: boolean; recent?: Placed[] }): Progress {
   if (goal.state === 'achieved') return { open: [], recurring: [], done: goal.done ?? 0, total: goal.total ?? 0, status: 'achieved' };
-  const mine = Object.values(snapshot.items).filter((item) => counts(item) && goalOf(item, goals)?.id === goal.id);
+  const mine = Object.values(snapshot.items).filter((item) => countsIn(item, goal, snapshot.items) && goalOf(item, goals)?.id === goal.id);
   const left = mine.filter((item) => !item.checked);
   const recurring = Object.values(snapshot.items).filter((item) => item.due?.is_recurring && !item.checked && !item.is_deleted && !item.parent_id
     && goalOf(item, goals)?.id === goal.id);
@@ -201,7 +213,7 @@ export function progressOf(goal: Goal, goals: Goal[], snapshot: Snapshot, option
     const item = snapshot.items[key.slice(2)];
     if (!item) return key[0] === 'd';
     // One that sits in a linked project or section is already in Todoist's count.
-    return counts(item) && item.checked && !options.demo
+    return countsIn(item, goal, snapshot.items) && item.checked && !options.demo
       && !goal.sources.includes(`p:${item.project_id}`) && !goal.sources.includes(`s:${item.section_id}`);
   }).length;
   const ticked = mine.filter((item) => item.checked);
@@ -235,7 +247,7 @@ export function settleTasks(goal: Goal, snapshot: Pick<Snapshot, 'items'>, histo
     const done = item ?? past.get(id);
     if (!done) return [key];
     changed = true;
-    return goal.sources.includes(`p:${done.project_id}`) || goal.sources.includes(`s:${done.section_id}`) ? [] : [`d:${id}`];
+    return underPicked(done, goal, snapshot.items) || goal.sources.includes(`p:${done.project_id}`) || goal.sources.includes(`s:${done.section_id}`) ? [] : [`d:${id}`];
   });
   return changed ? { ...goal, sources } : goal;
 }

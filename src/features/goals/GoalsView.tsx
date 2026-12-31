@@ -9,6 +9,7 @@ import { Overlay } from '@/components/overlays/Overlay';
 import { markerStyle } from '@/domain/colors';
 import { counts, MAX_ACTIVE, MAX_OPEN, progressOf, withGoal, type Goal } from '@/domain/goals';
 import { matchesSearch } from '@/domain/search';
+import { plainTitle } from '@/domain/markdown';
 import { displayTaskContent, toDisplayPriority, type CompletedItem, type Item } from '@/domain/types';
 import { useData } from '@/hooks/useData';
 import { navigate } from '@/hooks/useRoute';
@@ -89,7 +90,7 @@ export function GoalsView({ id, onOpen }: { id?: string; onOpen: (id: string) =>
 
   const apply = async (draft: Goal) => {
     const next = withGoal({ ...draft, name: draft.name.trim() }, goalBook(useStore.getState().snapshot).goals);
-    if (await saved(saveGoals(next))) { close(); navigate('goals', draft.id); }
+    if (await saved(saveGoals(next))) close();
   };
   const manage = async (one: Goal, action: 'pause' | 'reopen' | 'achieve' | 'delete') => {
     close();
@@ -182,7 +183,7 @@ function Links({ goal, edit }: { goal: Goal; edit: () => void }) {
   const label = (key: string) => {
     const id = key.slice(2);
     const task = snapshot.items[id];
-    return snapshot.projects[id]?.name ?? snapshot.sections[id]?.name ?? (task ? displayTaskContent(task) : say('gone'));
+    return snapshot.projects[id]?.name ?? snapshot.sections[id]?.name ?? (task ? plainTitle(displayTaskContent(task)) : say('gone'));
   };
   return (
     <span className="goal-links"
@@ -224,7 +225,12 @@ function GoalSheet({ sheet, goals, full, limit, apply, manage, onStep, onClose }
       Object.values(snapshot.sections).filter((s) => !s.is_deleted && !s.is_archived && live.has(s.project_id))
         .map((s) => ({ key: `s:${s.id}`, name: s.name, where: snapshot.projects[s.project_id].name, color: snapshot.projects[s.project_id].color })),
       Object.values(snapshot.items).filter((item) => counts(item) && !item.checked && live.has(item.project_id))
-        .map((item) => ({ key: `t:${item.id}`, name: displayTaskContent(item), where: snapshot.projects[item.project_id].name, color: '' })),
+        .map((item) => {
+          // A subtask says whose it is: its own words are rarely enough.
+          const parent = snapshot.items[item.parent_id ?? ''];
+          const where = [parent && plainTitle(displayTaskContent(parent)), snapshot.projects[item.project_id].name].filter(Boolean).join(' · ');
+          return { key: `t:${item.id}`, name: plainTitle(displayTaskContent(item)), where, color: '' };
+        }),
     ];
   }, [snapshot]);
   const matches = step === 'links' ? choices[tab].filter((one) => matchesSearch(`${one.name} ${one.where}`, search)) : [];
@@ -256,7 +262,7 @@ function GoalSheet({ sheet, goals, full, limit, apply, manage, onStep, onClose }
       ) : <>
         <div className="sheet-body goal-form">
           {step === 'name' ? <>
-            <div className="pcx goal-title"><span className="pcx-icon"><Icon name="goal" /></span><div className="pcx-main">
+            <div className="pcx goal-title"><span className="pcx-icon static"><Icon name="goal" /></span><div className="pcx-main">
               <input className="pcx-name" data-autofocus maxLength={100} value={draft.name} aria-label={say('title')} placeholder={say('example')}
                 onChange={(event) => setDraft({ ...draft, name: event.target.value })} onKeyDown={(event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) void submit(); }} />
             </div></div>
